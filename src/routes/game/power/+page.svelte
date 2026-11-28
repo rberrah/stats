@@ -76,6 +76,7 @@
 <p>{t('Puissance approximative sous ces hypothèses','Approximate power under these assumptions')}: <strong>{fmt(actual*100,1)}%</strong>.</p>
 <p>{t('Au cas de référence, 834 évaluables par groupe, 1 756 inclusions avec 5 % de pertes. Le plan publié prévoit 1 760, en tenant compte d’un test différent et d’une analyse intermédiaire. Ne pas recalculer une « puissance observée » à partir de l’effet mesuré : examiner plutôt l’IC.','For the reference case, 834 evaluable per group, 1,756 enrollments with 5% loss. The published plan targets 1,760, accounting for a different test and interim analysis. Do not compute “observed power” from the measured effect: examine the CI instead.')}</p>
 <p>{t('Limites : approximation asymptotique, hypothèses de risques fixes, indépendance et absence de plan séquentiel. Pas de calcul pour essais en grappes, non-infériorité ou mesures répétées.','Limits: asymptotic approximation, fixed-risk assumptions, independence and no sequential plan. Not for cluster trials, noninferiority or repeated measures.')}</p>
+<p><a href={base+'/learn/?lang='+$language+'#power'}>{t('Revoir le cours de puissance','Review the power lesson')}</a> · <a href={base+'/practice/?lang='+$language+'#power'}>{t('Exercice associé','Related practice')}</a></p>
 <a href="https://doi.org/10.1136/bmj.k3750">DELTA² · {t('Recommandations méthodologiques','Methodological guidance')}</a>
 </section>
 <style>

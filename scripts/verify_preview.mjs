@@ -4,8 +4,8 @@ import {chromium} from 'playwright';
 const origin='http://127.0.0.1:4173/stats/';
 const registry=JSON.parse(fs.readFileSync(new URL('../src/lib/ecosystem.json',import.meta.url),'utf8'));
 const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-basics.json',import.meta.url),'utf8'));
-assert.equal(topics.length,7);
-assert.equal(new Set(topics.map(t=>t.id)).size,7);
+assert.equal(topics.length,9);
+assert.equal(new Set(topics.map(t=>t.id)).size,9);
 for (const topic of topics) for(const lang of ['fr','en']) assert.ok(topic[lang].length===6&&topic[lang].every(s=>typeof s==='string'&&s.trim()));
 for (const path of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','explore/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
   assert.ok(fs.existsSync('build/'+path+'index.html'),path+' must be prerendered');
@@ -28,6 +28,8 @@ try {
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await overflow();
   await open('game/');
+  assert.equal(await page.locator('.journey-choice').count(),5);
+  assert.equal(await page.locator('.journey-choice a').count(),10);
   await page.getByRole('radio',{name:/Randomized trial/}).check();
   await page.getByRole('radio',{name:/All patients in their randomized groups/}).check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
