@@ -142,8 +142,10 @@ try {
     for(const mode of ['light','dark']){
       await direct.getByLabel(locale==='en'?'Theme':'Thème',{exact:true}).selectOption(mode);
       for(const url of links){
+        const before=new URL(direct.url()),target=new URL(url);
+        const sameDocument=before.origin===target.origin&&before.pathname===target.pathname&&before.search===target.search;
         const r=await direct.goto(url);
-        assert.ok(r?.ok(),url);
+        assert.ok(r?r.ok():sameDocument,url);
         await direct.waitForFunction(l=>document.documentElement.lang===l,locale);
         await direct.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
         assert.equal(new URL(direct.url()).hash,'#interpret-results');
