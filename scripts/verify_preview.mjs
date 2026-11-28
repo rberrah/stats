@@ -74,6 +74,10 @@ try {
   await page.getByRole('checkbox',{name:'Recorded sex',exact:true}).check();
   await page.getByText('n = 227',{exact:false}).waitFor();
   await page.getByText('Age (+10 years)',{exact:true}).last().waitFor();
+  await page.locator('#diagnostics').getByText('Global test',{exact:false}).waitFor();
+  await page.getByRole('radio',{name:'Insufficient evidence against the null for this alternative; continue diagnostics.'}).check();
+  await page.getByRole('button',{name:'Check diagnostics'}).click();
+  await page.locator('#diagnostics').getByRole('status').filter({hasText:'Correct'}).waitFor();
   await page.getByLabel('Language',{exact:true}).selectOption('fr');
   await page.getByRole('heading',{name:'Construire un modèle multivariable'}).waitFor();
   assert.ok(await page.getByRole('checkbox',{name:'Âge (+10 ans)',exact:true}).isChecked());

@@ -3,17 +3,20 @@
   import {base} from '$app/paths';
   import {language} from '$lib/preferences.js';
   import result from '$lib/game/ncctg-cox.json';
+  import diagnostics from '$lib/game/ncctg-cox-diagnostics.json';
   import {onMount} from 'svelte';
   const t=(fr,en)=>$language==='en'?en:fr;
   const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const names=i=>[t('ECOG 2–3 vs 0–1','ECOG 2–3 vs 0–1'),t('Âge (+10 ans)','Age (+10 years)'),t('Sexe enregistré : féminin vs masculin','Recorded sex: female vs male')][i];
   let age=$state(false),sex=$state(false),choice=$state(''),guess=$state(''),checked=$state(false),ready=$state(false);
   let index=$derived((age?1:0)+(sex?2:0)),model=$derived(result.models[index]);
+  let diagnostic=$derived(diagnostics.models[index]);
+  let diagnosticAnswer=$state(''),diagnosticChecked=$state(false);
   let crude=result.models[0].coefficients[0],effect=$derived(model.coefficients[0]),answer=$derived(choice==='conditional'&&String(guess).trim()!==''&&Math.abs(Number(String(guess).replace(',','.'))-effect.hr)<.03);
   const x=v=> 100*Math.log(v/.2)/Math.log(5/.2);
   onMount(()=>{try{const d=JSON.parse(localStorage.getItem('stats-cox-v1')||'null');if(d){age=d.age===true;sex=d.sex===true;}}catch{}ready=true;});
   $effect(()=>{const snapshot={age,sex};if(ready)try{localStorage.setItem('stats-cox-v1',JSON.stringify(snapshot))}catch{}});
-  function resetAnswer(){checked=false;guess='';choice='';}
+  function resetAnswer(){checked=false;guess='';choice='';diagnosticAnswer='';diagnosticChecked=false;}
 </script>
 <svelte:head><title>Stats Game · Cox regression</title></svelte:head>
 <p><a href={base+'/game/?lang='+$language}>{t('Retour aux parcours','Back to journeys')}</a> · <a href={base+'/game/survival/?lang='+$language}>{t('Kaplan-Meier','Kaplan–Meier')}</a></p>
@@ -52,8 +55,31 @@
   </fieldset>
   <button class="btn btn-primary" onclick={()=>checked=true}>{t('Vérifier','Check')}</button>
   {#if checked}<p class="feedback" role="status">{answer?t('Exact. Le HR n’est pas un risque relatif à un temps fixé.','Correct. The HR is not a risk ratio at a fixed time.'):t('À revoir : exponentiez β et distinguez le risque instantané du risque cumulé.','Review: exponentiate β and distinguish instantaneous hazard from cumulative risk.')}</p>{/if}
-  <p>{t('Limites : l’hypothèse des risques proportionnels, la linéarité de l’âge sur l’échelle log-hazard et la censure doivent être évaluées. Les diagnostics de Schoenfeld et la validation externe ne sont pas encore réalisés dans ce module. Une variation du HR après ajustement ne démontre pas à elle seule une confusion (non-collapsibilité du HR).','Limits: proportional hazards, log-hazard linearity of age and censoring must be assessed. Schoenfeld diagnostics and external validation have not yet been performed in this module. A changed HR after adjustment alone does not establish confounding (HR noncollapsibility).')}</p>
+  <p>{t('Limites : l’hypothèse des risques proportionnels, la linéarité de l’âge sur l’échelle log-hazard et la censure doivent être évaluées. Les tests ci-dessous évaluent des alternatives précises ; la validation externe et l’hypothèse de censure restent non vérifiées. Une variation du HR après ajustement ne démontre pas à elle seule une confusion (non-collapsibilité du HR).','Limits: proportional hazards, log-hazard linearity of age and censoring must be assessed. The tests below assess specific alternatives; external validation and the censoring assumption remain unverified. A changed HR after adjustment alone does not establish confounding (HR noncollapsibility).')}</p>
   <a href={base+'/learn/?lang='+$language+'#regression'}>{t('Revoir la régression et la confusion','Review regression and confounding')}</a>
+</section>
+<section class="card" id="diagnostics">
+  <h2>{t('4. Vérifier les hypothèses du modèle','4. Check model assumptions')}</h2>
+  <h3>{t('Risques proportionnels','Proportional hazards')}</h3>
+  <p>{t('Test du score : ajouter une interaction entre chaque covariable et log(t/100). Le modèle de Cox à coefficient constant est l’hypothèse nulle. Ce test n’est pas une reproduction de cox.zph par défaut.','Score test: add an interaction between each covariate and log(t/100). Constant Cox coefficients are the null hypothesis. This is not a reproduction of default cox.zph.')}</p>
+  <div class="summary"><p>{t('Test global','Global test')}: χ²({diagnostic.global.df}) = {fmt(diagnostic.global.chi2,3)} · p = {fmt(diagnostic.global.p,3)}</p>
+  {#each diagnostic.individual as v,i}<p>{names(model.columns[i])}: χ²(1) = {fmt(v.chi2,3)} · p = {fmt(v.p,3)}</p>{/each}</div>
+  <p>{t('Les tests individuels ajoutent une interaction à la fois, le test global les ajoute toutes. Les p-values sont exploratoires et non corrigées pour multiplicité. Un résultat non significatif ne démontre pas la proportionnalité, surtout si la puissance est limitée.','Individual tests add one interaction at a time; the global test adds them all. P-values are exploratory and not adjusted for multiplicity. A nonsignificant result does not establish proportionality, particularly with limited power.')}</p>
+  <h3>{t('Forme de l’effet de l’âge','Functional form of age')}</h3>
+  {#if diagnostic.quadratic}
+    <p>{t('Comparaison par rapport de vraisemblance : âge linéaire contre âge + âge², même cohorte et mêmes autres covariables.','Likelihood ratio comparison: linear age versus age + age², same cohort and other covariates.')}</p>
+    <p>χ²(1) = {fmt(diagnostic.quadratic.lr,3)} · p = {fmt(diagnostic.quadratic.p,3)}</p>
+    <p>{t('Ce test ne détecte qu’une alternative quadratique ; il ne valide pas toute la forme fonctionnelle.','This test detects only a quadratic alternative; it does not validate the entire functional form.')}</p>
+  {:else}
+    <p>{t('Ajoutez l’âge pour comparer une forme linéaire à une alternative quadratique.','Add age to compare a linear form with a quadratic alternative.')}</p>
+  {/if}
+  <fieldset><legend>{t('Si p > 0,05, quelle conclusion est justifiée ?','If p > 0.05, which conclusion is justified?')}</legend>
+    <label><input type="radio" name="diagnostic" value="prove" bind:group={diagnosticAnswer} onchange={()=>diagnosticChecked=false}/> {t('Toutes les hypothèses sont démontrées.','All assumptions are proven.')}</label>
+    <label><input type="radio" name="diagnostic" value="limited" bind:group={diagnosticAnswer} onchange={()=>diagnosticChecked=false}/> {t('Pas de preuve suffisante contre l’hypothèse nulle pour cette alternative ; poursuivre les diagnostics.','Insufficient evidence against the null for this alternative; continue diagnostics.')}</label>
+  </fieldset>
+  <button class="btn btn-primary" onclick={()=>diagnosticChecked=true}>{t('Vérifier les diagnostics','Check diagnostics')}</button>
+  {#if diagnosticChecked}<p role="status" class="feedback">{diagnosticAnswer==='limited'?t('Exact. Un test non significatif ne valide pas un modèle.','Correct. A nonsignificant test does not validate a model.'):t('À revoir : distinguez absence de preuve et preuve d’absence.','Review: distinguish absence of evidence from evidence of absence.')}</p>{/if}
+  <p>{t('Diagnostics calculés sur les données NCCTG via statsmodels PHReg et les ensembles à risque de Breslow. L’analyse reste secondaire et exploratoire.','Diagnostics calculated on NCCTG data using statsmodels PHReg and Breslow risk sets. The analysis remains secondary and exploratory.')}</p>
 </section>
 <style>
 .card{max-width:950px;margin:1.2rem 0;scroll-margin:1rem}fieldset{border:1px solid var(--border-strong);padding:.8rem;border-radius:6px}label{display:block;margin:.7rem 0}input{font:inherit;max-width:100%;accent-color:var(--accent-pk)}input:not([type=checkbox],[type=radio]){background:var(--bg-primary);color:var(--text-primary);padding:.5rem;border:1px solid var(--border-strong);border-radius:5px}input[type=checkbox],input[type=radio]{width:20px;height:20px;vertical-align:middle}.summary,.feedback{background:var(--bg-secondary);padding:.8rem;border-radius:5px}.summary strong{font-size:1.4rem}.plot{position:relative;height:32px;background:var(--bg-secondary)}.plot i{position:absolute;height:100%;border-left:2px dashed var(--text-secondary)}.plot span{position:absolute;top:14px;height:4px;background:var(--accent-pk)}.plot b{position:absolute;top:10px;width:12px;height:12px;border-radius:50%;transform:translateX(-50%);background:var(--accent-pk)}.axis{position:relative;height:1.6rem;margin-top:.4rem;font-size:.8rem}.axis span{position:absolute;transform:translateX(-50%)}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}.coef{margin:.8rem 0}
