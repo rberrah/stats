@@ -12,7 +12,7 @@
 <p><a class="btn btn-primary" href={base+'/chapitres/?lang='+lang}>{t('Ouvrir tous les chapitres détaillés','Open all full chapters (French)')}</a></p>
 <div class="topics">
 {#each topics as topic}
-  <section class="card" id={topic.id}><h2>{topic[lang][0]}</h2><p>{topic[lang][1]}</p>
+  <section class="card" id={topic.id}><h2>{topic[$language==='en'?'en':'fr'][0]}</h2><p>{topic[$language==='en'?'en':'fr'][1]}</p>
     <p><a href={base+'/practice/?lang='+lang+'#'+topic.id}>{t('Exercice associé','Related exercise')}</a></p>
   </section>
 {/each}

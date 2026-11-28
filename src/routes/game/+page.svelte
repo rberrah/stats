@@ -105,7 +105,7 @@
     <p class="eyebrow">{t('Parcours indépendant','Independent path')}</p>
     <h2>{t('Interpréter les résultats','Interpret results')}</h2>
     <p>{t('Manipulez le niveau de confiance de votre RR brut. Le niveau modifie la largeur de l’intervalle, pas l’effet estimé.','Change the confidence level of your crude RR. The level changes interval width, not the point estimate.')}</p>
-    <label>{t('Niveau de confiance','Confidence level')} <select bind:value={level}><option value="90">90 %</option><option value="95">95 %</option><option value="99">99 %</option></select></label>
+    <label>{t('Niveau de confiance','Confidence level')} <select aria-label={t('Niveau de confiance','Confidence level')} bind:value={level}><option value="90">90 %</option><option value="95">95 %</option><option value="99">99 %</option></select></label>
     <p>RR = {fmt(e.rr)} · {t('IC','CI')} {level}% [{interval.rrCI.map(v=>fmt(v)).join(' ; ')}]</p>
     <div class="forest" aria-hidden="true"><div class="null-line"></div><span class="ci" style:left={interval.rrCI[0]/2*100+'%'} style:width={(interval.rrCI[1]-interval.rrCI[0])/2*100+'%'}></span><span class="dot" style:left={e.rr/2*100+'%'}></span></div>
     <div class="axis"><span>0</span><span>1</span><span>2</span></div>

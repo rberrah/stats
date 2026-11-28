@@ -52,8 +52,8 @@
       <details><summary>{t('Ressources','Resources')}</summary><div class="dropdown">{#each resources as [path,fr,en]}<a href={href(path)}>{t(fr,en)}{#if $language==='en'} <small>(FR)</small>{/if}</a>{/each}</div></details>
     </nav>
     <div class="preferences">
-      <label>{t('Langue','Language')} <select value={$language} onchange={e=>changeLanguage(e.currentTarget.value)}><option value="fr">FR</option><option value="en">EN</option></select></label>
-      <label>{t('Thème','Theme')} <select bind:value={$theme}><option value="system">{t('Système','System')}</option><option value="light">{t('Clair','Light')}</option><option value="dark">{t('Sombre','Dark')}</option></select></label>
+      <label>{t('Langue','Language')} <select aria-label={t('Langue','Language')} value={$language} onchange={e=>changeLanguage(e.currentTarget.value)}><option value="fr">FR</option><option value="en">EN</option></select></label>
+      <label>{t('Thème','Theme')} <select aria-label={t('Thème','Theme')} bind:value={$theme}><option value="system">{t('Système','System')}</option><option value="light">{t('Clair','Light')}</option><option value="dark">{t('Sombre','Dark')}</option></select></label>
     </div>
   </header>
   <main id="main-content" lang={translated?$language:'fr'}>

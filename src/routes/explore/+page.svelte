@@ -12,7 +12,7 @@
 <section class="card">
   <h2>{t('Précision et niveau de confiance','Precision and confidence level')}</h2>
   <p>{t('Données agrégées réelles de RECOVERY. Le RR brut reste identique lorsque le niveau de confiance change.','Real RECOVERY aggregate counts. The crude RR remains unchanged as confidence level changes.')}</p>
-  <label>{t('Niveau de confiance','Confidence level')} <select bind:value={z}><option value={1.644853626951}>90%</option><option value={1.959963984540054}>95%</option><option value={2.575829303549}>99%</option></select></label>
+  <label>{t('Niveau de confiance','Confidence level')} <select aria-label={t('Niveau de confiance','Confidence level')} bind:value={z}><option value={1.644853626951}>90%</option><option value={1.959963984540054}>95%</option><option value={2.575829303549}>99%</option></select></label>
   <p>RR = {fmt(result.rr)} · {t('Intervalle','Interval')} [{result.rrCI.map(fmt).join(' ; ')}]</p>
   <div class="plot" aria-hidden="true"><i></i><span style:left={result.rrCI[0]*50+'%'} style:width={(result.rrCI[1]-result.rrCI[0])*50+'%'}></span><b style:left={result.rr*50+'%'}></b></div>
   <div class="axis"><span>0</span><span>1</span><span>2</span></div>
