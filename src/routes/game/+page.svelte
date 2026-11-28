@@ -24,6 +24,7 @@
 </script>
 <svelte:head><title>Stats Game · RECOVERY</title></svelte:head>
 <div lang={$language}>
+  <p><a class="btn btn-outline" href={base+'/game/survival/?lang='+$language}>{t('Parcours 2 · Analyser une étude de survie (NCCTG)','Journey 2 · Analyze a survival study (NCCTG)')}</a></p>
   <p class="eyebrow">Stats Game · {t('Données agrégées publiées','Published aggregate data')}</p>
   <h1>{t('Vous êtes le biostatisticien','You are the biostatistician')}</h1>
   <p>{t('Votre mission : évaluer la mortalité à 28 jours dans l’essai randomisé RECOVERY. Construisez votre analyse avant de consulter les résultats des auteurs.','Your mission: assess 28-day mortality in the randomized RECOVERY trial. Build your analysis before consulting the authors’ results.')}</p>

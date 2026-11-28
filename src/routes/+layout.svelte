@@ -12,11 +12,11 @@
   let { children }=$props();
   let canonical=$derived(canonicalUrl($page.url.pathname));
   let local=$derived($page.url.pathname.replace(/^\/stats(?=\/|$)/,'').replace(/\/$/,'')||'/');
-  let translated=$derived(['/','/game','/tools','/explore','/learn','/practice'].includes(local));
+  let translated=$derived(['/','/game','/game/survival','/tools','/explore','/learn','/practice'].includes(local));
   const t=(fr,en)=>$language==='en'?en:fr;
   const spaces=[['/game','Game','Game'],['/learn','Apprendre','Learn'],['/practice','Exercices','Practice'],['/tools','Outils','Tools'],['/explore','Illustrations','Explore']];
   const resources=[['/chapitres','Cours détaillés','Full courses'],['/exercices','Banque d’exercices','Full exercise bank'],['/resume','Choisir un test','Choose a test'],['/fiches','Fiches','Reference sheets'],['/glossaire','Glossaire','Glossary'],['/references','Références','References'],['/a-propos','À propos','About']];
-  const legacy=href=>!['/','/game','/tools','/explore','/learn','/practice'].includes(href);
+  const legacy=href=>!['/','/game','/game/survival','/tools','/explore','/learn','/practice'].includes(href);
   const href=path=>base+path.replace(/\/$/,'')+'/?lang='+$language;
   let mounted=$state(false);
   onMount(()=>{
