@@ -62,9 +62,9 @@ try {
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
   await page.getByRole('button',{name:'2. Calculate'}).click();
   await page.getByRole('heading',{name:'Build Kaplan–Meier'}).waitFor();
-  await page.getByLabel('S(t) (%)',{exact:true}).fill('100');
+  await page.getByLabel('S(t) (%)',{exact:true}).fill('99.432');
   await page.getByRole('button',{name:'Check',exact:true}).click();
-  await page.getByRole('status').waitFor();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
   await overflow();
   await page.getByLabel('Follow-up day',{exact:false}).fill('180');
   await page.getByText('S(180) =',{exact:false}).first().waitFor();
