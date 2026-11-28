@@ -1,6 +1,7 @@
 <script>
   import { base } from '$app/paths';
   import { language } from '$lib/preferences.js';
+  import { jsonLdScript, authorNode, COURSE_NAME, LICENSE_URL, SITE_URL } from '$lib/site';
   /** @param {string} fr @param {string} en */
   const t=(fr,en)=>$language==='en'?en:fr;
   const spaces=[
@@ -10,7 +11,24 @@
     ['/tools/','Outils','Tools','Arbre de décision et ressources de calcul.','Test-selection tree and analysis resources.'],
     ['/explore/','Illustrations','Explore','Observer comment les hypothèses et l’incertitude changent les résultats.','Explore assumptions and uncertainty.']
   ];
+  // Données structurées du cours — déclarées UNE SEULE FOIS, sur cette page d'accueil.
+  // Les chapitres s'y rattachent par `isPartOf`.
+  const courseJsonLd = jsonLdScript({
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: COURSE_NAME,
+    description:
+      "Cours de biostatistique à l'usage des médecins et des biologistes : fluctuations d'échantillonnage, principe des tests, χ², comparaison de moyennes, analyse de la variance, corrélation et régression, tests non paramétriques, épidémiologie clinique et analyse de survie.",
+    url: SITE_URL,
+    inLanguage: 'fr',
+    license: LICENSE_URL,
+    author: authorNode(),
+    provider: authorNode(),
+    about: ['Biostatistique', 'Statistique médicale', 'Épidémiologie clinique'],
+    educationalLevel: 'Enseignement supérieur — santé'
+  });
 </script>
+<svelte:head>{@html courseJsonLd}</svelte:head>
 <p class="eyebrow">{t('Biostatistique · médecine & biologie','Biostatistics · medicine & biology')}</p>
 <h1>{t('Comprendre les statistiques, puis les appliquer','Understand statistics, then apply them')}</h1>
 <p class="lede">{t('Un parcours interactif pour choisir une méthode, comprendre ses conditions et interpréter les résultats. Explorez chaque espace indépendamment.','An interactive resource to choose methods, understand assumptions and interpret results. Explore each space independently.')}</p>

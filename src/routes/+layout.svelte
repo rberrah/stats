@@ -4,6 +4,7 @@
   import '$lib/styles/theme.css';
   import { base } from '$app/paths';
   import { page } from '$app/stores';
+  import { afterNavigate, replaceState } from '$app/navigation';
   import { onMount } from 'svelte';
   import { canonicalUrl, NAV_LINKS, LICENSE_LABEL, LICENSE_URL } from '$lib/site';
   import { language,theme,languageKey,themeKey,persist,read } from '$lib/preferences.js';
@@ -32,10 +33,11 @@
       persist(languageKey,$language);persist(themeKey,$theme);
     }
   });
+  afterNavigate(()=>{const explicit=new URL(location.href).searchParams.get('lang');if(['fr','en'].includes(explicit))language.set(explicit);});
   function changeLanguage(value){
     language.set(value);
     const url=new URL(location.href);url.searchParams.set('lang',value);
-    history.replaceState(history.state,'',url);
+    replaceState(url,$page.state);
   }
   function external(item){return item.localized?item.url+'?lang='+$language:item.url;}
 </script>

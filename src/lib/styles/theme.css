@@ -187,3 +187,6 @@ input[type='range']::-moz-range-thumb {
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){color-scheme:dark;--bg-primary:#141923;--bg-secondary:#252c39;--bg-tertiary:#1c2330;--text-primary:#eef1f7;--text-secondary:#c8d0dd;--text-muted:#aab7ca;--accent-pk:#b9b4ff;--accent-pd:#d2b4ff;--accent-ai:#9ec5ff;--border-subtle:#495568;--border-strong:#8492aa;--focus-ring:#c7c3ff;--quiz-success-bg:#183c30;--quiz-success-text:#bcf4d0;--quiz-error-bg:#492a2b;--quiz-error-text:#ffd5d1}}
 :focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
 .btn-primary:hover{color:var(--bg-primary)}
+
+/* Header is in flow; legacy chapter sticky subnavigation no longer needs a header offset. */
+:root{--header-h:0px}
