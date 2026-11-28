@@ -76,7 +76,8 @@
     <section class="summary"><h3>{label(i)} (n = {curves[i].total})</h3><p>S({day}) = {fmt(e.s*100)} % · {t('IC95 % ponctuel','Pointwise 95% CI')} [{fmt(e.lo*100)} ; {fmt(e.hi*100)}] %</p><p>{t('Complément brut des décès observés','Crude complement of observed deaths')} : {fmt(e.naive*100)} % · {t('médiane de survie','median survival')} : {curves[i].median} {t('jours','days')}</p></section>
   {/each}
   <p>{t('Les IC sont des intervalles ponctuels Greenwood sur l’échelle log-log, pas des bandes simultanées. Un log-rank significatif ne donne pas une taille d’effet ni un effet causal. Vérifier la censure, les facteurs de confusion et les hypothèses du modèle avant une analyse ajustée.','CIs are pointwise Greenwood log–log intervals, not simultaneous bands. A significant log-rank test does not provide an effect size or establish causality. Check censoring, confounding and model assumptions before adjusted analysis.')}</p>
-  <a href={base+'/chapitres/g-8-survie-kaplan-meier/?lang='+$language}>{t('Cours détaillé de survie','Full survival course (French)')}</a>
+  <a href={base+'/learn/?lang='+$language+'#survival'}>{t('Revoir les méthodes de survie','Review survival methods')}</a>
+  <p><a class="btn btn-outline" href={base+'/game/cox/?lang='+$language}>{t('Poursuivre : modèle de Cox multivariable','Continue: multivariable Cox model')}</a></p>
 </section>
 <style>
   .card{max-width:950px;margin:1.2rem 0;scroll-margin:1rem}.actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}

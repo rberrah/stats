@@ -7,11 +7,11 @@ const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-ba
 assert.equal(topics.length,7);
 assert.equal(new Set(topics.map(t=>t.id)).size,7);
 for (const topic of topics) for(const lang of ['fr','en']) assert.ok(topic[lang].length===6&&topic[lang].every(s=>typeof s==='string'&&s.trim()));
-for (const path of ['','game/','learn/','practice/','tools/','explore/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
+for (const path of ['','game/','game/survival/','game/cox/','learn/','practice/','tools/','explore/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
   assert.ok(fs.existsSync('build/'+path+'index.html'),path+' must be prerendered');
 }
 const sitemap=fs.readFileSync('build/sitemap.xml','utf8');
-for(const route of ['game','learn','practice','tools','explore','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
+for(const route of ['game','game/survival','game/cox','learn','practice','tools','explore','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
 const browser=await chromium.launch();
 try {
  for(const width of [375,1280]){
@@ -55,6 +55,32 @@ try {
   }
   await open('practice/');
   const section=page.locator('#design');await section.getByRole('radio').first().check();await section.getByRole('button',{name:'Check'}).click();await section.getByRole('status').filter({hasText:'Correct.'}).waitFor();
+  await open('game/survival/');
+  await page.getByRole('heading',{name:'Understand censoring'}).waitFor();
+  await page.getByRole('radio',{name:'Follow-up ends without an observed death'}).check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await page.getByRole('button',{name:'2. Calculate'}).click();
+  await page.getByRole('heading',{name:'Build Kaplan–Meier'}).waitFor();
+  await page.getByLabel('S(t) (%)',{exact:true}).fill('100');
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').waitFor();
+  await overflow();
+  await page.getByLabel('Follow-up day',{exact:false}).fill('180');
+  await page.getByText('S(180) =',{exact:false}).first().waitFor();
+  await open('game/cox/');
+  await page.getByRole('heading',{name:'Build a multivariable model'}).waitFor();
+  await page.getByRole('checkbox',{name:'Age (+10 years)',exact:true}).check();
+  await page.getByRole('checkbox',{name:'Recorded sex',exact:true}).check();
+  await page.getByText('n = 227',{exact:false}).waitFor();
+  await page.getByText('Age (+10 years)',{exact:true}).last().waitFor();
+  await page.getByLabel('Language',{exact:true}).selectOption('fr');
+  await page.getByRole('heading',{name:'Construire un modèle multivariable'}).waitFor();
+  assert.ok(await page.getByRole('checkbox',{name:'Âge (+10 ans)',exact:true}).isChecked());
+  await page.reload();
+  await page.getByRole('heading',{name:'Construire un modèle multivariable'}).waitFor();
+  assert.ok(await page.getByRole('checkbox',{name:'Sexe enregistré',exact:true}).isChecked());
+  await overflow();
   await open('chapitres/');await page.getByText('This existing course or exercise is currently available in French only.',{exact:false}).waitFor();
   assert.deepEqual(errors,[],'browser page errors');
   await context.close();

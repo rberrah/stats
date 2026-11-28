@@ -30,6 +30,7 @@ export const NAV_LINKS = [
   { href: '/', key: 'home', label: 'Accueil' },
   { href: '/game', key: 'game', label: 'Game' },
   { href: '/game/survival', key: 'survival', label: 'Analyse de survie' },
+  { href: '/game/cox', key: 'cox', label: 'Modèle de Cox' },
   { href: '/learn', key: 'learn', label: 'Apprendre' },
   { href: '/practice', key: 'practice', label: 'Exercices interactifs' },
   { href: '/tools', key: 'tools', label: 'Outils' },
