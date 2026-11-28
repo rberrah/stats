@@ -24,6 +24,7 @@
 </script>
 <svelte:head><title>Stats Game · RECOVERY</title></svelte:head>
 <div lang={$language}>
+  <p><a class="btn btn-outline" href={base+'/game/power/?lang='+$language}>{t('Parcours 5 · Dimensionner un essai clinique','Journey 5 · Plan the size of a clinical trial')}</a></p>
   <p><a class="btn btn-outline" href={base+'/game/roc/?lang='+$language}>{t('Parcours 4 · Évaluer un test diagnostique (ROC)','Journey 4 · Evaluate a diagnostic test (ROC)')}</a></p>
   <p><a class="btn btn-outline" href={base+'/game/cox/?lang='+$language}>{t('Parcours 3 · Construire un modèle multivariable (Cox)','Journey 3 · Build a multivariable model (Cox)')}</a></p>
   <p><a class="btn btn-outline" href={base+'/game/survival/?lang='+$language}>{t('Parcours 2 · Analyser une étude de survie (NCCTG)','Journey 2 · Analyze a survival study (NCCTG)')}</a></p>

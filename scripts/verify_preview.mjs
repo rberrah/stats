@@ -7,11 +7,11 @@ const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-ba
 assert.equal(topics.length,7);
 assert.equal(new Set(topics.map(t=>t.id)).size,7);
 for (const topic of topics) for(const lang of ['fr','en']) assert.ok(topic[lang].length===6&&topic[lang].every(s=>typeof s==='string'&&s.trim()));
-for (const path of ['','game/','game/survival/','game/cox/','game/roc/','learn/','practice/','tools/','explore/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
+for (const path of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','explore/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
   assert.ok(fs.existsSync('build/'+path+'index.html'),path+' must be prerendered');
 }
 const sitemap=fs.readFileSync('build/sitemap.xml','utf8');
-for(const route of ['game','game/survival','game/cox','game/roc','learn','practice','tools','explore','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
+for(const route of ['game','game/survival','game/cox','game/roc','game/power','learn','practice','tools','explore','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
 const browser=await chromium.launch();
 try {
  for(const width of [375,1280]){
@@ -101,6 +101,24 @@ try {
   await page.reload();
   await page.getByRole('heading',{name:'Évaluer un test diagnostique'}).waitFor();
   assert.equal(await page.getByLabel('Prévalence',{exact:true}).inputValue(),'25');
+  await overflow();
+  await open('game/power/');
+  await page.getByRole('heading',{name:'Plan the size of a clinical trial'}).waitFor();
+  await page.getByRole('radio',{name:'Probability of rejecting H₀ if the target effect and assumptions are true.'}).check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await page.getByRole('button',{name:'2. Calculate'}).click();
+  await page.getByLabel('Evaluable group size',{exact:true}).fill('834');
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await page.getByLabel('Target reduction',{exact:true}).fill('5');
+  await page.getByText('3,526',{exact:true}).waitFor();
+  await page.getByLabel('Language',{exact:true}).selectOption('fr');
+  await page.getByRole('heading',{name:'Dimensionner un essai clinique'}).waitFor();
+  assert.equal(await page.getByLabel('Réduction cible',{exact:true}).inputValue(),'5');
+  await page.reload();
+  await page.getByRole('heading',{name:'Dimensionner un essai clinique'}).waitFor();
+  assert.equal(await page.getByLabel('Réduction cible',{exact:true}).inputValue(),'5');
   await overflow();
   await open('chapitres/');await page.getByText('This existing course or exercise is currently available in French only.',{exact:false}).waitFor();
   assert.deepEqual(errors,[],'browser page errors');
