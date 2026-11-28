@@ -29,6 +29,8 @@ export const LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/deed.
 export const NAV_LINKS = [
   { href: '/', key: 'home', label: 'Accueil' },
   { href: '/game', key: 'game', label: 'Game' },
+  { href: '/learn', key: 'learn', label: 'Apprendre' },
+  { href: '/practice', key: 'practice', label: 'Exercices interactifs' },
   { href: '/tools', key: 'tools', label: 'Outils' },
   { href: '/explore', key: 'explore', label: 'Illustrations' },
   { href: '/chapitres', key: 'course', label: 'Le cours' },

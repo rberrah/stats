@@ -1,0 +1,21 @@
+<script>
+  import { base } from '$app/paths';
+  import { language } from '$lib/preferences.js';
+  import topics from '$lib/content/bilingual-basics.json';
+  /** @param {string} fr @param {string} en */
+  const t=(fr,en)=>$language==='en'?en:fr;
+  let lang=$derived($language==='en'?'en':'fr');
+</script>
+<svelte:head><title>Stats Explain · Learn / Apprendre</title></svelte:head>
+<h1>{t('Apprendre la biostatistique','Learn biostatistics')}</h1>
+<p>{t('Sept fiches de méthode bilingues : de la conception d’étude à l’interprétation. Les chapitres détaillés historiques restent accessibles en français.','Seven bilingual methodological primers: from study design to interpretation. The full original chapters remain available in French.')}</p>
+<p><a class="btn btn-primary" href={base+'/chapitres/?lang='+lang}>{t('Ouvrir tous les chapitres détaillés','Open all full chapters (French)')}</a></p>
+<div class="topics">
+{#each topics as topic}
+  <section class="card" id={topic.id}><h2>{topic[lang][0]}</h2><p>{topic[lang][1]}</p>
+    <p><a href={base+'/practice/?lang='+lang+'#'+topic.id}>{t('Exercice associé','Related exercise')}</a></p>
+  </section>
+{/each}
+</div>
+<p><a href={base+'/game/?lang='+lang}>{t('Appliquer sur l’étude RECOVERY','Apply to the RECOVERY trial')}</a></p>
+<style>.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}.card h2{margin-top:0;font-size:1.35rem}.card{scroll-margin:1rem}</style>

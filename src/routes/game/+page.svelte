@@ -16,8 +16,8 @@
   const close=(x,v,tol)=>String(x).trim()!==''&&Number.isFinite(Number(String(x).replace(',','.')))&&Math.abs(Number(String(x).replace(',','.'))-v)<=tol;
   const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   let correct=$derived(step===0?design==='rct'&&population==='itt':step===1?close(p1,e.p*100,.1)&&close(p0,e.q*100,.1):step===2?['chi','fisher'].includes(method)&&hypothesis==='equal':step===3?close(rr,e.rr,.015)&&close(rd,e.rd*100,.12):true);
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&Number.isInteger(d.step)&&d.step>=0&&d.step<=4){step=d.step;design=d.design||'';method=d.method||'';p1=d.p1||'';p0=d.p0||'';rr=d.rr||'';rd=d.rd||'';interpretation=d.interpretation||'';population=d.population||'';hypothesis=d.hypothesis||'';report=d.report||'';validated=Array.isArray(d.validated)?d.validated.filter(x=>Number.isInteger(x)&&x>=0&&x<4):[];}}catch{}ready=true;});
-  $effect(()=>{const snapshot={step,design,method,p1,p0,rr,rd,interpretation,population,hypothesis,report,validated};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&Number.isInteger(d.step)&&d.step>=0&&d.step<=4){step=d.step;design=d.design||'';method=d.method||'';p1=d.p1||'';p0=d.p0||'';rr=d.rr||'';rd=d.rd||'';interpretation=d.interpretation||'';population=d.population||'';hypothesis=d.hypothesis||'';report=d.report||'';level=['90','95','99'].includes(d.level)?d.level:'95';validated=Array.isArray(d.validated)?d.validated.filter(x=>Number.isInteger(x)&&x>=0&&x<4):[];}}catch{}ready=true;});
+  $effect(()=>{const snapshot={step,design,method,p1,p0,rr,rd,interpretation,population,hypothesis,report,validated,level};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
   function move(n){step=n;checked=false;hint=false;}
   function reset(){design=method=p1=p0=rr=rd=interpretation=population=hypothesis=report='';validated=[];level='95';move(0);}
   function verify(){checked=true;if(correct&&!validated.includes(step))validated=[...validated,step];}
@@ -28,7 +28,7 @@
   <h1>{t('Vous êtes le biostatisticien','You are the biostatistician')}</h1>
   <p>{t('Votre mission : évaluer la mortalité à 28 jours dans l’essai randomisé RECOVERY. Construisez votre analyse avant de consulter les résultats des auteurs.','Your mission: assess 28-day mortality in the randomized RECOVERY trial. Build your analysis before consulting the authors’ results.')}</p>
   <p><a href="https://pubmed.ncbi.nlm.nih.gov/32678530/">RECOVERY Collaborative Group. NEJM 2021;384:693–704. PMID 32678530</a> · <a href="#interpret-results">{t('Interpréter les résultats directement','Go directly to interpreting results')}</a></p>
-  <p class="muted">{t('Effectifs publiés, sans données individuelles. Les calculs bruts sont pédagogiques et ne reproduisent pas l’analyse de survie ajustée. Pas de recommandation thérapeutique.','Published counts, no individual data. Crude calculations are educational and do not reproduce the adjusted survival analysis. Not treatment advice.')}</p>
+  <p class="muted">{t('Effectifs publiés, sans données individuelles. Les calculs bruts sont pédagogiques et ne reproduisent pas l’analyse de survie ajustée. Les formulaires de suivi étaient complets pour 98,8 % et 99,0 % des groupes : les risques calculés décrivent les décès observés, sans reconstruire la censure. Pas de recommandation thérapeutique.','Published counts, no individual data. Crude calculations are educational and do not reproduce the adjusted survival analysis. Follow-up forms were complete for 98.8% and 99.0% of the groups: calculated risks describe observed deaths, without reconstructing censoring. Not treatment advice.')}</p>
   <section class="card journey">
     <div class="topline"><strong>{t('Mission','Mission')} {step+1}/5</strong><progress max="4" value={validated.length} aria-label={t('Missions vérifiées','Checked missions')}></progress><span>{validated.length}/4 {t('validées','checked')}</span><button class="btn btn-outline" onclick={reset}>{t('Recommencer','Reset')}</button></div>
     <div class="steps" aria-label={t('Étapes','Steps')}>
@@ -111,6 +111,7 @@
     <div class="axis"><span>0</span><span>1</span><span>2</span></div>
     <h3>{t('Résultats ajustés publiés, selon l’assistance respiratoire','Published adjusted results by respiratory support')}</h3>
     <p>{t('Rapports de taux ajustés sur l’âge et IC95 % ; valeurs fixes de l’article, non modifiées par le sélecteur précédent.','Age-adjusted rate ratios and 95% CIs; fixed published values, not affected by the previous selector.')}</p>
+    <p>{t('Les auteurs ont estimé les effets des sous-groupes dans un modèle ajusté sur trois classes d’âge comportant une interaction traitement × assistance respiratoire (figure 2). Notre table agrégée ne permet pas de reproduire ce modèle.','The authors estimated subgroup effects using an age-adjusted model with three age categories and a treatment × respiratory support interaction (Figure 2). Our aggregate table cannot reproduce this model.')}</p>
     {#each published as row}
       <div class="forestrow"><strong>{row[$language]}</strong><span>{fmt(row.estimate)} [{fmt(row.lo)} ; {fmt(row.hi)}]</span></div>
       <div class="forest" aria-hidden="true"><div class="null-line"></div><span class="ci" style:left={row.lo/2*100+'%'} style:width={(row.hi-row.lo)/2*100+'%'}></span><span class="dot" style:left={row.estimate/2*100+'%'}></span></div>

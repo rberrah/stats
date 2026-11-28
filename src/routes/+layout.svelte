@@ -12,11 +12,11 @@
   let { children }=$props();
   let canonical=$derived(canonicalUrl($page.url.pathname));
   let local=$derived($page.url.pathname.replace(/^\/stats(?=\/|$)/,'').replace(/\/$/,'')||'/');
-  let translated=$derived(['/','/game','/tools','/explore'].includes(local));
+  let translated=$derived(['/','/game','/tools','/explore','/learn','/practice'].includes(local));
   const t=(fr,en)=>$language==='en'?en:fr;
-  const spaces=[['/game','Game','Game'],['/chapitres','Apprendre','Learn'],['/exercices','Exercices','Practice'],['/tools','Outils','Tools'],['/explore','Illustrations','Explore']];
-  const resources=[['/resume','Choisir un test','Choose a test'],['/fiches','Fiches','Reference sheets'],['/glossaire','Glossaire','Glossary'],['/references','Références','References'],['/a-propos','À propos','About']];
-  const legacy=href=>!['/','/game','/tools','/explore'].includes(href);
+  const spaces=[['/game','Game','Game'],['/learn','Apprendre','Learn'],['/practice','Exercices','Practice'],['/tools','Outils','Tools'],['/explore','Illustrations','Explore']];
+  const resources=[['/chapitres','Cours détaillés','Full courses'],['/exercices','Banque d’exercices','Full exercise bank'],['/resume','Choisir un test','Choose a test'],['/fiches','Fiches','Reference sheets'],['/glossaire','Glossaire','Glossary'],['/references','Références','References'],['/a-propos','À propos','About']];
+  const legacy=href=>!['/','/game','/tools','/explore','/learn','/practice'].includes(href);
   const href=path=>base+path.replace(/\/$/,'')+'/?lang='+$language;
   let mounted=$state(false);
   onMount(()=>{
@@ -47,7 +47,7 @@
   <header>
     <div class="brand"><a class="logo" href={href('/')}>Stat &amp; Biologie <span class="muted">· Stats Explain</span></a><a href="https://rberrah.github.io/">{t('Portail','Main portal')}</a></div>
     <nav aria-label={t('Navigation principale','Main navigation')}>
-      <details><summary>Ecosystem</summary><div class="dropdown">{#each ecosystem as item}<a href={external(item)} aria-current={item.key==='stats'?'page':undefined}>{item[$language]}</a>{/each}</div></details>
+      <details><summary>{t('Écosystème','Ecosystem')}</summary><div class="dropdown">{#each ecosystem as item}<a href={external(item)} aria-current={item.key==='stats'?'page':undefined}>{item[$language]}</a>{/each}</div></details>
       {#each spaces as [path,fr,en]}<a href={href(path)} aria-current={local===path||local.startsWith(path+'/')?'page':undefined}>{t(fr,en)}{#if $language==='en'&&legacy(path)} <small>(FR)</small>{/if}</a>{/each}
       <details><summary>{t('Ressources','Resources')}</summary><div class="dropdown">{#each resources as [path,fr,en]}<a href={href(path)}>{t(fr,en)}{#if $language==='en'} <small>(FR)</small>{/if}</a>{/each}</div></details>
     </nav>
@@ -57,7 +57,7 @@
     </div>
   </header>
   <main id="main-content" lang={translated?$language:'fr'}>
-    {#if !translated&&$language==='en'}<p class="translation-note" lang="en">This existing course or exercise is currently available in French only. <a href={href('/game')}>Open the bilingual Stats Game</a>.</p>{/if}
+    {#if !translated&&$language==='en'}<p class="translation-note" lang="en">This existing course or exercise is currently available in French only. <a href={href('/learn')}>Open the bilingual learning space</a>.</p>{/if}
     {@render children()}
   </main>
   <footer>
