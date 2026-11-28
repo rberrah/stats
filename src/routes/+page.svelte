@@ -5,10 +5,10 @@
   /** @param {string} fr @param {string} en */
   const t=(fr,en)=>$language==='en'?en:fr;
   const spaces=[
-    ['/game/','Game','Game','Analyser un véritable essai clinique, de la question aux résultats.','Analyze a real clinical trial, from question to results.'],
+    ['/game/','Game','Game','Cinq parcours fondés sur des études publiées : de la conception à l’interprétation.','Five journeys based on published studies: from design to interpretation.'],
     ['/learn/','Apprendre','Learn','Les fondations, les tests, la régression et la survie.','Foundations, tests, regression and survival.'],
     ['/practice/','Exercices','Practice','Exercices et corrections pour appliquer les méthodes.','Practice problems and worked answers.'],
-    ['/tools/','Outils','Tools','Arbre de décision et ressources de calcul.','Test-selection tree and analysis resources.'],
+    ['/tools/','Outils','Tools','Arbre de décision, ROC et calcul de puissance.','Test-selection tree, ROC and power calculation.'],
     ['/explore/','Illustrations','Explore','Observer comment les hypothèses et l’incertitude changent les résultats.','Explore assumptions and uncertainty.']
   ];
   // Données structurées du cours — déclarées UNE SEULE FOIS, sur cette page d'accueil.

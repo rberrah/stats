@@ -39,6 +39,7 @@
     const url=new URL(location.href);url.searchParams.set('lang',value);
     replaceState(url,$page.state);
   }
+  function closeMenu(e){if(e.key==='Escape'){const menu=e.currentTarget;if(menu.open){menu.open=false;menu.querySelector('summary')?.focus();e.stopPropagation();}}}
   function external(item){return item.localized?item.url+'?lang='+$language:item.url;}
 </script>
 <svelte:head><title>Stat &amp; Biologie</title><link rel="canonical" href={canonical}/></svelte:head>
@@ -47,16 +48,16 @@
   <header>
     <div class="brand"><a class="logo" href={href('/')}>Stat &amp; Biologie <span class="muted">· Stats Explain</span></a><a href="https://rberrah.github.io/">{t('Portail','Main portal')}</a></div>
     <nav aria-label={t('Navigation principale','Main navigation')}>
-      <details><summary>{t('Écosystème','Ecosystem')}</summary><div class="dropdown">{#each ecosystem as item}<a href={external(item)} aria-current={item.key==='stats'?'page':undefined}>{item[$language]}</a>{/each}</div></details>
+      <details onkeydown={closeMenu}><summary>{t('Écosystème','Ecosystem')}</summary><div class="dropdown">{#each ecosystem as item}<a href={external(item)} aria-current={item.key==='stats'?'page':undefined}>{item[$language]}</a>{/each}</div></details>
       {#each spaces as [path,fr,en]}<a href={href(path)} aria-current={local===path||local.startsWith(path+'/')?'page':undefined}>{t(fr,en)}{#if $language==='en'&&legacy(path)} <small>(FR)</small>{/if}</a>{/each}
-      <details><summary>{t('Ressources','Resources')}</summary><div class="dropdown">{#each resources as [path,fr,en]}<a href={href(path)}>{t(fr,en)}{#if $language==='en'} <small>(FR)</small>{/if}</a>{/each}</div></details>
+      <details onkeydown={closeMenu}><summary>{t('Ressources','Resources')}</summary><div class="dropdown">{#each resources as [path,fr,en]}<a href={href(path)}>{t(fr,en)}{#if $language==='en'} <small>(FR)</small>{/if}</a>{/each}</div></details>
     </nav>
     <div class="preferences">
       <label>{t('Langue','Language')} <select aria-label={t('Langue','Language')} value={$language} onchange={e=>changeLanguage(e.currentTarget.value)}><option value="fr">FR</option><option value="en">EN</option></select></label>
       <label>{t('Thème','Theme')} <select aria-label={t('Thème','Theme')} bind:value={$theme}><option value="system">{t('Système','System')}</option><option value="light">{t('Clair','Light')}</option><option value="dark">{t('Sombre','Dark')}</option></select></label>
     </div>
   </header>
-  <main id="main-content" lang={translated?$language:'fr'}>
+  <main id="main-content" class:game-space={local==='/game'||local.startsWith('/game/')} lang={translated?$language:'fr'}>
     {#if !translated&&$language==='en'}<p class="translation-note" lang="en">This existing course or exercise is currently available in French only. <a href={href('/learn')}>Open the bilingual learning space</a>.</p>{/if}
     {@render children()}
   </main>

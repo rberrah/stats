@@ -190,3 +190,15 @@ input[type='range']::-moz-range-thumb {
 
 /* Header is in flow; legacy chapter sticky subnavigation no longer needs a header offset. */
 :root{--header-h:0px}
+
+/* Native Game controls: generous hit areas, visible focus, contrast via theme tokens. */
+.game-space fieldset{min-inline-size:0}
+.game-space input[type="range"]{display:block;min-height:32px;height:32px;margin:.55rem 0;background:transparent}
+.game-space input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:var(--border-strong)}
+.game-space input[type="range"]::-webkit-slider-thumb{height:22px;width:22px;margin-top:-8px}
+.game-space input[type="range"]::-moz-range-track{height:6px;border-radius:4px;background:var(--border-strong)}
+.game-space input[type="range"]::-moz-range-thumb{height:22px;width:22px}
+.game-space input[type="range"]:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+.game-space .btn{min-height:44px;max-width:100%;white-space:normal}
+.game-space .card{min-width:0;overflow-wrap:break-word}
+@media(max-width:480px){.game-space .card{padding:1rem}.game-space .btn{padding:.65rem .8rem}.game-space fieldset{padding:.7rem}.game-space table{font-size:.875rem}}

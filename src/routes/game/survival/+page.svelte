@@ -19,8 +19,8 @@
   function verify(){checked=true;if(correct&&!done.includes(step))done=[...done,step];}
   function reset(){done=[];group=0;idx=0;day=365;censor=true;move(0);}
   function chooseGroup(i){group=i;idx=0;guess='';checked=false;}
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){step=Number.isInteger(d.step)&&d.step>=0&&d.step<4?d.step:0;done=Array.isArray(d.done)?[...new Set(d.done.filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];day=Number.isFinite(d.day)?Math.min(730,Math.max(0,d.day)):365;group=d.group===1?1:0;idx=Number.isInteger(d.idx)?Math.min(curves[group].points.length-1,Math.max(0,d.idx)):0;}}catch{}ready=true;});
-  $effect(()=>{const snapshot={step,done,day,group,idx};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){step=Number.isInteger(d.step)&&d.step>=0&&d.step<4?d.step:0;done=Array.isArray(d.done)?[...new Set(d.done.filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];day=Number.isFinite(d.day)?Math.min(730,Math.max(0,Math.round(d.day))):365;censor=d.censor!==false;group=d.group===1?1:0;idx=Number.isInteger(d.idx)?Math.min(curves[group].points.length-1,Math.max(0,d.idx)):0;}}catch{}ready=true;});
+  $effect(()=>{const snapshot={step,done,day,group,idx,censor};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
   const x=v=>52+Math.min(v,730)/730*630,y=v=>20+(1-v)*260;
   function path(curve){let result='M '+x(0)+' '+y(1),s=1;for(const p of curve.points){if(p.t>730)break;result+=' H '+x(p.t)+' V '+y(p.s);s=p.s;}return result+' H '+x(730);}
 </script>
@@ -40,7 +40,7 @@
   {:else if step===1}
     <h2>{t('Construire Kaplan-Meier','Build Kaplan–Meier')}</h2>
     <label>{t('Groupe','Group')} <select value={group} onchange={e=>chooseGroup(Number(e.currentTarget.value))}><option value={0}>ECOG 0–1</option><option value={1}>ECOG 2–3</option></select></label>
-    <label>{t('Jour observé','Observed day')} {point.t} <input type="range" min="0" max={curves[group].points.length-1} bind:value={idx} oninput={()=>{guess='';checked=false;}}/></label>
+    <label>{t('Jour observé','Observed day')} {point.t} <input aria-label={t('Jour observé','Observed day')} type="range" min="0" max={curves[group].points.length-1} bind:value={idx} oninput={()=>{guess='';checked=false;}}/></label>
     <div class="metrics"><p>{t('À risque juste avant','At risk just before')} <strong>{point.risk}</strong></p><p>{t('Décès','Deaths')} <strong>{point.d}</strong></p><p>{t('Censures','Censorings')} <strong>{point.c}</strong></p><p>S(t−) <strong>{fmt(point.before*100,3)} %</strong></p></div>
     <p>{t('Calculez S(t) en pourcentage après les événements de ce jour. Les décès précèdent les censures lors des ex æquo.','Calculate S(t) as a percentage after this day’s events. Deaths precede censorings at ties.')}</p>
     <label>S(t) (%) <input inputmode="decimal" bind:value={guess} oninput={()=>checked=false}/></label>
@@ -60,7 +60,7 @@
 </section>
 <section class="card" id="interpret-results">
   <h2>{t('Explorer les courbes et interpréter','Explore and interpret the curves')}</h2>
-  <label>{t('Jour de suivi','Follow-up day')}: {day} <input type="range" min="0" max="730" bind:value={day}/></label>
+  <label>{t('Jour de suivi','Follow-up day')}: {day} <input aria-label={t('Jour de suivi','Follow-up day')} type="range" min="0" max="730" bind:value={day}/></label>
   <label><input type="checkbox" bind:checked={censor}/> {t('Afficher les marques de censure','Show censoring marks')}</label>
   <svg viewBox="0 0 710 324" role="img" aria-label={t('Deux courbes Kaplan-Meier avec axe des jours et probabilité de survie','Two Kaplan–Meier curves with days and survival probability axes')}>
     {#each [0,.25,.5,.75,1] as p}<line x1="52" x2="682" y1={y(p)} y2={y(p)} stroke="var(--border-subtle)"/><text x="44" y={y(p)+4} text-anchor="end">{Math.round(p*100)}%</text>{/each}

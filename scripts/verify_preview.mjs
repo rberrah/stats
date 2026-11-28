@@ -23,7 +23,9 @@ try {
   await page.getByText('Ecosystem',{exact:true}).click();
   const actual=await page.locator('header details').first().locator('a').evaluateAll(a=>a.map(x=>x.href));
   assert.deepEqual(actual,registry.map(r=>r.url+(r.localized?'?lang=en':'')));
-  await page.getByText('Ecosystem',{exact:true}).click();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('header details').first().getAttribute('open'),null);
+  assert.ok(await page.locator('header details').first().locator('summary').evaluate(e=>e===document.activeElement));
   await page.getByLabel('Theme').selectOption('dark');
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await overflow();
@@ -96,6 +98,11 @@ try {
   await page.getByLabel('Sensitivity (%)',{exact:true}).fill('75.94');
   await page.getByRole('button',{name:'Check',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await page.getByRole('button',{name:'3. Choose cutoff'}).click();
+  const exact=page.getByLabel('Exact cutoff',{exact:true});
+  await exact.selectOption({label:'13.61'});
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
   await page.getByLabel('Prevalence',{exact:true}).fill('25');
   await page.getByLabel('Language',{exact:true}).selectOption('fr');
   await page.getByRole('heading',{name:'Évaluer un test diagnostique'}).waitFor();
@@ -123,6 +130,34 @@ try {
   assert.equal(await page.getByLabel('Réduction cible',{exact:true}).inputValue(),'5');
   await overflow();
   await open('chapitres/');await page.getByText('This existing course or exercise is currently available in French only.',{exact:false}).waitFor();
+  // Independently open all interpretation links in a clean storage context, both locales and themes.
+  const independent=await browser.newContext({viewport:{width:width===375?320:1280,height:900}});
+  const direct=await independent.newPage();
+  const directErrors=[];direct.on('pageerror',e=>directErrors.push(e.message));
+  for(const locale of ['en','fr']){
+    await direct.goto(origin+'game/?lang='+locale);
+    await direct.waitForFunction(l=>document.documentElement.lang===l,locale);
+    const links=await direct.locator('.journey-choice a:not(.btn)').evaluateAll(as=>as.map(a=>a.href));
+    assert.equal(links.length,5);
+    for(const mode of ['light','dark']){
+      await direct.getByLabel(locale==='en'?'Theme':'Thème',{exact:true}).selectOption(mode);
+      for(const url of links){
+        const r=await direct.goto(url);
+        assert.ok(r?.ok(),url);
+        await direct.waitForFunction(l=>document.documentElement.lang===l,locale);
+        await direct.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
+        assert.equal(new URL(direct.url()).hash,'#interpret-results');
+        assert.equal(await direct.locator('#interpret-results').count(),1);
+        assert.ok(await direct.locator('#interpret-results').isVisible());
+        assert.ok(await direct.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'overflow '+url+' '+mode);
+        for(const slider of await direct.locator('main input[type=range]').all()){
+          assert.ok(await slider.evaluate(e=>e.getBoundingClientRect().height>=24),'slider hit area');
+        }
+      }
+    }
+  }
+  assert.deepEqual(directErrors,[],'independent journey errors');
+  await independent.close();
   assert.deepEqual(errors,[],'browser page errors');
   await context.close();
   console.log('Browser smoke passed at',width);

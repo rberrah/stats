@@ -38,8 +38,8 @@
       <article class="card journey-choice">
         <p class="muted">{t('Parcours','Journey')} {i+1} · {source}</p>
         <h2>{title}</h2><p>{description}</p>
-        <div class="catalog-actions"><a class="btn btn-primary" href={path?base+'/game'+path+'?lang='+$language:anchor}>{t('Commencer','Start')}</a>
-        <a href={path?base+'/game'+path+'?lang='+$language+interpret:interpret}>{t('Interpréter les résultats','Interpret results')}</a></div>
+        <div class="catalog-actions"><a class="btn btn-primary" href={path?base+'/game'+path+'?lang='+$language:anchor} aria-label={t('Commencer','Start')+' — '+title}>{t('Commencer','Start')}</a>
+        <a href={path?base+'/game'+path+'?lang='+$language+interpret:interpret} aria-label={t('Interpréter les résultats','Interpret results')+' — '+title}>{t('Interpréter les résultats','Interpret results')}</a></div>
       </article>
     {/each}
   </section>
