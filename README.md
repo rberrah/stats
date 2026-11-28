@@ -6,7 +6,7 @@ corrélation…), exercices et QCM corrigés — pour **comprendre** le raisonne
 seulement appliquer une formule.
 
 Construit sur la même architecture que les autres sites (SvelteKit + adapter-static),
-**français uniquement**. La progression suit l'ordre classique de l'enseignement de la
+**français pour les cours historiques ; nouvelles pages Game, Tools et Explore et navigation FR/EN (migration en cours)**. La progression suit l'ordre classique de l'enseignement de la
 biostatistique ; **tout le contenu (textes, exemples chiffrés, visualisations) est original**.
 Des ouvrages de référence sont cités en bibliographie dans la page « À propos ».
 

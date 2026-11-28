@@ -180,3 +180,10 @@ input[type='range']::-moz-range-thumb {
 /* Lien d evitement : cache jusqu au focus, permet de sauter la navigation au clavier. */
 .skip-link { position:absolute; left:8px; top:-60px; z-index:1000; padding:var(--space-3) var(--space-4); background:var(--text-primary); color:var(--bg-primary); border-radius:var(--radius); font-weight:600; text-decoration:none; transition:top 0.15s ease; }
 .skip-link:focus { top:8px; }
+
+/* Theme adapter: shared pk-theme preference. Legacy visualizations still require visual audit. */
+:root{color-scheme:light;--space-5:1.25rem;--space-7:1.75rem;--space-10:2.5rem}
+:root[data-theme="dark"]{color-scheme:dark;--bg-primary:#141923;--bg-secondary:#252c39;--bg-tertiary:#1c2330;--text-primary:#eef1f7;--text-secondary:#c8d0dd;--text-muted:#aab7ca;--accent-pk:#b9b4ff;--accent-pd:#d2b4ff;--accent-ai:#9ec5ff;--border-subtle:#495568;--border-strong:#8492aa;--focus-ring:#c7c3ff;--quiz-success-bg:#183c30;--quiz-success-text:#bcf4d0;--quiz-error-bg:#492a2b;--quiz-error-text:#ffd5d1}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){color-scheme:dark;--bg-primary:#141923;--bg-secondary:#252c39;--bg-tertiary:#1c2330;--text-primary:#eef1f7;--text-secondary:#c8d0dd;--text-muted:#aab7ca;--accent-pk:#b9b4ff;--accent-pd:#d2b4ff;--accent-ai:#9ec5ff;--border-subtle:#495568;--border-strong:#8492aa;--focus-ring:#c7c3ff;--quiz-success-bg:#183c30;--quiz-success-text:#bcf4d0;--quiz-error-bg:#492a2b;--quiz-error-text:#ffd5d1}}
+:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+.btn-primary:hover{color:var(--bg-primary)}
