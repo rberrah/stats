@@ -2,6 +2,9 @@
   // @ts-nocheck
   import 'katex/dist/katex.min.css';
   import '$lib/styles/theme.css';
+  import '$lib/styles/common-header.css';
+  import { resolveLanguage, resolveTheme, languageHref, SPACES, LABELS } from '$lib/explain-contract.mjs';
+  import manifest from '$lib/platform.json';
   import { base } from '$app/paths';
   import { page } from '$app/stores';
   import { afterNavigate, replaceState } from '$app/navigation';
@@ -14,16 +17,19 @@
   let local=$derived($page.url.pathname.replace(/^\/stats(?=\/|$)/,'').replace(/\/$/,'')||'/');
   let translated=$derived(['/','/game','/tools','/explore','/learn','/practice'].includes(local));
   const t=(fr,en)=>$language==='en'?en:fr;
-  const spaces=[['/game','Game','Game'],['/learn','Apprendre','Learn'],['/practice','Exercices','Practice'],['/tools','Outils','Tools'],['/explore','Illustrations','Explore']];
+  const spaces=SPACES.map(id=>({...manifest.spaces.find(s=>s.id===id),label:LABELS[id]}));
+  const space=id=>spaces.find(s=>s.id===id);
+  let menuOpen=$state(false),navigation=$state(),burger=$state();
+  function closeNavigation(){menuOpen=false;navigation?.querySelectorAll('details[open]').forEach(x=>x.open=false);}
+  function handleEscape(e){if(e.key!=='Escape')return;const summary=navigation?.querySelector('details[open] summary');if(summary){navigation.querySelectorAll('details[open]').forEach(x=>x.open=false);summary.focus();}else if(menuOpen){menuOpen=false;burger?.focus();}}
+  const active=path=>local===path.replace(/\/$/,'')||local.startsWith(path.replace(/\/$/,'')+'/');
   const resources=[['/chapitres','Cours détaillés','Full courses'],['/exercices','Banque d’exercices','Full exercise bank'],['/resume','Choisir un test','Choose a test'],['/fiches','Fiches','Reference sheets'],['/glossaire','Glossaire','Glossary'],['/references','Références','References'],['/a-propos','À propos','About']];
   const legacy=href=>!['/','/game','/tools','/explore','/learn','/practice'].includes(href);
   const href=path=>base+path.replace(/\/$/,'')+'/?lang='+$language;
   let mounted=$state(false);
   onMount(()=>{
-    const explicit=new URL(location.href).searchParams.get('lang');
-    const saved=read(languageKey), savedTheme=read(themeKey);
-    language.set(['fr','en'].includes(explicit)?explicit:['fr','en'].includes(saved)?saved:'fr');
-    theme.set(['light','dark','system'].includes(savedTheme)?savedTheme:'system');
+    language.set(resolveLanguage({search:location.search,stored:read(languageKey)}));
+    theme.set(resolveTheme(read(themeKey)));
     mounted=true;
   });
   $effect(()=>{
@@ -33,23 +39,30 @@
       persist(languageKey,$language);persist(themeKey,$theme);
     }
   });
-  afterNavigate(()=>{const explicit=new URL(location.href).searchParams.get('lang');if(['fr','en'].includes(explicit))language.set(explicit);});
+  afterNavigate(()=>{const explicit=new URL(location.href).searchParams.get('lang');if(['fr','en'].includes(explicit))language.set(explicit);closeNavigation();});
   function changeLanguage(value){
     language.set(value);
     const url=new URL(location.href);url.searchParams.set('lang',value);
     replaceState(url,$page.state);
   }
-  function external(item){return item.localized?item.url+'?lang='+$language:item.url;}
+  function external(item){return item.localized?languageHref(item.url,$language):item.url;}
 </script>
 <svelte:head><title>Stat &amp; Biologie</title><link rel="canonical" href={canonical}/></svelte:head>
+<svelte:window onkeydown={handleEscape} onclick={e=>{if(navigation&&e.target instanceof Node&&!navigation.contains(e.target)&&!burger?.contains(e.target))closeNavigation();}} />
 <a class="skip-link" href="#main-content">{t('Aller au contenu','Skip to content')}</a>
 <div class="app">
-  <header>
-    <div class="brand"><a class="logo" href={href('/')}>Stat &amp; Biologie <span class="muted">· Stats Explain</span></a><a href="https://rberrah.github.io/">{t('Portail','Main portal')}</a></div>
-    <nav aria-label={t('Navigation principale','Main navigation')}>
-      <details><summary>{t('Écosystème','Ecosystem')}</summary><div class="dropdown">{#each ecosystem as item}<a href={external(item)} aria-current={item.key==='stats'?'page':undefined}>{item[$language]}</a>{/each}</div></details>
-      {#each spaces as [path,fr,en]}<a href={href(path)} aria-current={local===path||local.startsWith(path+'/')?'page':undefined}>{t(fr,en)}{#if $language==='en'&&legacy(path)} <small>(FR)</small>{/if}</a>{/each}
-      <details><summary>{t('Ressources','Resources')}</summary><div class="dropdown">{#each resources as [path,fr,en]}<a href={href(path)}>{t(fr,en)}{#if $language==='en'} <small>(FR)</small>{/if}</a>{/each}</div></details>
+  <header class="stats-header" data-testid="site-header">
+    <div class="brand"><a class="logo" href={href('/')}><span class="mark" aria-hidden="true">St</span><span class="word">Stats <em>Explain</em></span></a><span class="muted">Stat &amp; Biologie</span></div>
+    <button class="burger" bind:this={burger} type="button" aria-expanded={menuOpen} aria-controls="site-nav" onclick={()=>menuOpen=!menuOpen}><span class="burger-bars" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
+    <nav id="site-nav" bind:this={navigation} class:open={menuOpen} aria-label={t('Navigation principale','Main navigation')}>
+      <details name="stats-nav"><summary>{t('Écosystème','Ecosystem')}</summary><div class="dropdown">{#each ecosystem as item}<a href={external(item)} aria-current={item.key==='stats'?'page':undefined} onclick={closeNavigation}>{item[$language]}</a>{/each}</div></details>
+      <details name="stats-nav"><summary>{t('Apprendre','Learn')}</summary><div class="dropdown">
+        {#each ['game','learn','practice'] as id}{@const s=space(id)}<a href={href(s.route)} aria-current={active(s.route)?'page':undefined} onclick={closeNavigation}>{id==='learn'?t('Cours','Courses'):s.label[$language]}</a>{/each}
+        <a href={href('/chapitres')} onclick={closeNavigation}>{t('Cours détaillés','Full courses (FR)')}</a>
+        <a href={href('/exercices')} onclick={closeNavigation}>{t('Banque d’exercices','Full exercise bank (FR)')}</a>
+      </div></details>
+      {#each ['tools','explore'] as id}{@const s=space(id)}<a href={href(s.route)} aria-current={active(s.route)?'page':undefined} onclick={closeNavigation}>{s.label[$language]}</a>{/each}
+      <details name="stats-nav"><summary>{t('Ressources','Resources')}</summary><div class="dropdown">{#each resources.filter(r=>!['/chapitres','/exercices'].includes(r[0])) as [path,fr,en]}<a href={href(path)} onclick={closeNavigation}>{t(fr,en)}{#if $language==='en'} <small>(FR)</small>{/if}</a>{/each}<a href={languageHref('https://rberrah.github.io/',$language)} onclick={closeNavigation}>{t('Portail','Main portal')}</a><a href={languageHref('https://rberrah.github.io/tools/',$language)} onclick={closeNavigation}>{t('Catalogue des outils','Tools catalog')}</a></div></details>
     </nav>
     <div class="preferences">
       <label>{t('Langue','Language')} <select aria-label={t('Langue','Language')} value={$language} onchange={e=>changeLanguage(e.currentTarget.value)}><option value="fr">FR</option><option value="en">EN</option></select></label>
@@ -68,18 +81,8 @@
 </div>
 <style>
   .app{min-height:100vh;display:flex;flex-direction:column}
-  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding:.7rem 1.25rem;background:var(--bg-tertiary);border-bottom:1px solid var(--border-subtle)}
-  .brand,.preferences,nav{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
-  .brand a,.logo,nav a{font-weight:600;text-decoration:none}
-  .logo{color:var(--text-primary)}
-  nav a,summary{display:block;color:var(--text-primary);padding:.6rem;border-radius:6px;min-height:44px;font-size:.95rem;cursor:pointer}
-  nav a:hover,summary:hover,nav a[aria-current]{background:var(--bg-secondary);color:var(--accent-pk)}
-  details{position:relative}summary{display:list-item}
-  .dropdown{position:absolute;top:100%;left:0;min-width:220px;z-index:20;background:var(--bg-tertiary);border:1px solid var(--border-strong);border-radius:8px;padding:.3rem}
-  .preferences label{font-size:.875rem;display:flex;align-items:center;gap:.3rem}
-  select{font:inherit;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:5px;padding:.45rem;min-height:44px}
   main{flex:1;width:100%;max-width:var(--maxw);margin:auto;padding:2rem 1.5rem 4rem}
   footer{display:grid;gap:.3rem;text-align:center;padding:1.5rem;background:var(--bg-secondary);color:var(--text-secondary);font-size:.875rem}
   .translation-note{padding:.75rem;border:1px solid var(--border-strong);border-radius:6px}
-  @media(max-width:760px){header{align-items:flex-start;padding:.75rem;flex-direction:column}nav{gap:.15rem}.dropdown{position:static;min-width:0}main{padding:1rem .85rem 3rem}}
+  @media(max-width:760px){main{padding:1rem .85rem 3rem}}
 </style>

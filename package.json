@@ -11,7 +11,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
 		"validate": "node scripts/validate_content.mjs",
 		"smoke": "node scripts/smoke_test.mjs",
-		"test": "node scripts/validate_content.mjs && node scripts/smoke_test.mjs && node scripts/test_recovery.mjs"
+		"test": "node scripts/validate_content.mjs && node scripts/smoke_test.mjs && node scripts/test_recovery.mjs && node scripts/test_common_shell.mjs"
 	},
 	"devDependencies": {
 		"@sveltejs/kit": "^2.50.2",

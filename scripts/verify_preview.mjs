@@ -20,10 +20,18 @@ try {
   const open=async(route,language='en')=>{const r=await page.goto(origin+route+'?lang='+language);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);};
   const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow at '+page.url());
   await open('');
+  const toggle=page.locator('.stats-header .burger');
+  if(await toggle.isVisible())await toggle.click();
   await page.getByText('Ecosystem',{exact:true}).click();
   const actual=await page.locator('header details').first().locator('a').evaluateAll(a=>a.map(x=>x.href));
   assert.deepEqual(actual,registry.map(r=>r.url+(r.localized?'?lang=en':'')));
-  await page.getByText('Ecosystem',{exact:true}).click();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('header details').first().getAttribute('open'),null);
+  assert.ok(await page.locator('header details').first().locator('summary').evaluate(e=>e===document.activeElement));
+  await page.locator('header').getByText('Learn',{exact:true}).click();
+  assert.equal(await page.locator('header details').nth(1).locator('a').count(),5);
+  await page.keyboard.press('Escape');
+  if(await toggle.isVisible()){await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');}
   await page.getByLabel('Theme').selectOption('dark');
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await overflow();
@@ -56,6 +64,18 @@ try {
   await open('practice/');
   const section=page.locator('#design');await section.getByRole('radio').first().check();await section.getByRole('button',{name:'Check'}).click();await section.getByRole('status').filter({hasText:'Correct.'}).waitFor();
   await open('chapitres/');await page.getByText('This existing course or exercise is currently available in French only.',{exact:false}).waitFor();
+  for(const locale of ['fr','en'])for(const mode of ['light','dark','system']){
+    await open('',locale);
+    await page.getByLabel(locale==='fr'?'Thème':'Theme',{exact:true}).selectOption(mode);
+    await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
+    for(const route of ['','game/','learn/','practice/','tools/','explore/']){
+      await open(route,locale);await overflow();
+      assert.equal(await page.locator('main').getAttribute('lang'),locale);
+      assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),mode);
+    }
+    await page.reload();
+    await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
+  }
   assert.deepEqual(errors,[],'browser page errors');
   await context.close();
   console.log('Browser smoke passed at',width);
