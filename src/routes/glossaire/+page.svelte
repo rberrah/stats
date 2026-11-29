@@ -1,45 +1,21 @@
 <script>
-  import { onMount } from 'svelte';
-  import { page } from '$app/stores';
-  import { browser } from '$app/environment';
-  import { glossary } from '$lib/content/glossary';
-
-  let query = '';
-  // Pré-remplit depuis ?q= (liens « Rappels » des chapitres). Lecture côté client
-  // uniquement : searchParams est interdit pendant le prérendu.
-  $: initial = browser ? ($page.url.searchParams.get('q') ?? '') : '';
-  // Pre-remplissage ONE-SHOT. En instruction reactive, elle dependait de `query` : des que
-  // l utilisateur vidait le champ, elle le re-remplissait — champ impossible a effacer.
-  onMount(() => {
-    const q = $page.url.searchParams.get('q') ?? '';
-    if (q) query = q;
-  });
-
-  $: filtered = glossary
-    .filter((g) => {
-      const q = query.trim().toLowerCase();
-      return !q || g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q);
-    })
-    .sort((a, b) => a.term.localeCompare(b.term, 'fr'));
+ import {onMount} from 'svelte';
+ import {page} from '$app/stores';
+ import {language} from '$lib/preferences.js';
+ import {searchGlossary,normalizeTerm} from '$lib/content/glossary.js';
+ let query='',initial='';
+ onMount(()=>{initial=$page.url.searchParams.get('q')??'';query=initial;});
+ $: t=(fr,en)=>$language==='en'?en:fr;
+ $: filtered=searchGlossary(query,$language);
 </script>
-
-<header class="head">
-  <p class="eyebrow">Définitions</p>
-  <h1>Glossaire</h1>
-  <input class="search" type="search" placeholder="Rechercher un terme…" bind:value={query} />
-</header>
-
+<svelte:head><title>Stats Explain · {t('Glossaire','Glossary')}</title></svelte:head>
+<header class="head"><p class="eyebrow">{t('Définitions','Definitions')}</p><h1>{t('Glossaire','Glossary')}</h1>
+<label for="glossary-search">{t('Rechercher un terme','Search for a term')}</label>
+<input id="glossary-search" class="search" type="search" placeholder={t('Ex. intervalle de confiance','E.g. confidence interval')} bind:value={query}/></header>
 <div class="list">
-  {#each filtered as g}
-    <article class="entry" class:hi={initial && g.term.toLowerCase() === initial.toLowerCase()}>
-      <h2>{g.term}</h2>
-      <p>{g.def}</p>
-    </article>
-  {:else}
-    <p class="empty">Aucun terme ne correspond à « {query} ».</p>
-  {/each}
+{#each filtered as g (g.key)}<article class="entry" class:hi={!!initial&&g.aliases.some(a=>normalizeTerm(a)===normalizeTerm(initial))}><h2>{g.term}</h2><p>{g.def}</p></article>
+{:else}<p class="empty">{t('Aucun terme ne correspond à','No matching term for')} « {query} ».</p>{/each}
 </div>
-
 <style>
   .head { max-width: 640px; margin-bottom: var(--space-8); }
   h1 { font-size: var(--text-3xl); margin: var(--space-2) 0 var(--space-4); }
