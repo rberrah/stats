@@ -81,6 +81,11 @@ try {
       assert.equal(style.ink,dark?'rgb(232, 230, 225)':'rgb(20, 23, 26)');
       assert.equal(style.accent,dark?'#e8845c':'#a4441f');assert.equal(style.radius,'5px');assert.equal(style.header,'sticky');
       assert.ok(style.heading.includes('Source Serif 4 Variable')&&style.body.includes('Inter Variable')&&style.fonts.every(Boolean));
+      // Check the actual CTA, not just its theme token. A transition from the SSR
+      // light background can produce an unreadable intermediate colour on hydration.
+      const primary=await page.locator('main a.btn-primary:visible').evaluateAll(es=>es.map(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,color:s.color,transition:s.transitionProperty};}));
+      for(const b of primary){assert.equal(b.background,dark?'rgb(232, 230, 225)':'rgb(20, 23, 26)');assert.equal(b.color,dark?'rgb(20, 22, 26)':'rgb(251, 250, 248)');assert.equal(b.transition,'none');}
+      if(width===320)assert.ok(await page.locator('header').evaluate(e=>e.getBoundingClientRect().height<=65),'compact 320px header');
       for(const control of await page.locator('header .language-toggle button,header .theme-toggle,header .burger:visible').all())assert.ok(await control.evaluate(e=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44));
       if(mode!=='system'&&['','game/','learn/','tools/','explore/'].includes(route)){fs.mkdirSync('visual-evidence',{recursive:true});await page.screenshot({path:'visual-evidence/'+width+'-'+locale+'-'+mode+'-'+(route.replaceAll('/','')||'home')+'.png',fullPage:false});}
     }

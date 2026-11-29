@@ -135,7 +135,7 @@ h1{font-size:var(--text-3xl)}h2{font-size:var(--text-2xl)}h3{font-size:var(--tex
 a{color:var(--accent-pk);text-decoration-thickness:1px;text-underline-offset:.18em}
 :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
 code,kbd{font-family:var(--font-mono);font-size:.88em;background:var(--bg-secondary);padding:.1em .4em;border-radius:4px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding:var(--space-3) var(--space-6);font:550 var(--text-base)/1.4 var(--font-body);letter-spacing:-.005em;border-radius:var(--radius);cursor:pointer;text-decoration:none;border:1px solid transparent;min-height:44px;max-width:100%;text-align:center;transition:background-color .18s ease,border-color .18s ease}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding:var(--space-3) var(--space-6);font:550 var(--text-base)/1.4 var(--font-body);letter-spacing:-.005em;border-radius:var(--radius);cursor:pointer;text-decoration:none;border:1px solid transparent;min-height:44px;max-width:100%;text-align:center;transition:none}
 .btn-primary{background:var(--text-primary);color:var(--bg-primary);border-color:var(--text-primary)}
 .btn-primary:hover{background:var(--accent-pk);border-color:var(--accent-pk);color:var(--bg-primary)}
 .btn-outline{background:transparent;color:var(--text-primary);border-color:var(--border-strong)}

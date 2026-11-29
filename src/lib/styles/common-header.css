@@ -34,3 +34,7 @@
  .stats-header .preferences{margin-left:auto}
 }
 @media(max-width:420px){.stats-header{padding:.5rem}.stats-header .logo{gap:.35rem;font-size:1rem}.stats-header .preferences{gap:.25rem}.stats-header .mark{width:34px}}
+
+/* On narrow phones retain the full accessible brand name but show the monogram only.
+   44px controls remain visible in one row. */
+@media(max-width:360px){.stats-header .word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.stats-header .preferences{margin-left:auto}.stats-header{flex-wrap:nowrap}}
