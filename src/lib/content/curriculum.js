@@ -18,7 +18,10 @@ export const recoverySequence=Object.freeze([
 /** @template {{programItem?:string}} T
  * @param {T[]} chapters */
 export function partitionChapters(chapters){
- const core=[],reference=[];
+ /** @type {T[]} */
+ const core=[];
+ /** @type {T[]} */
+ const reference=[];
  for(const chapter of chapters)(['MERGE','MOVE'].includes(statusFor(chapter.programItem))?reference:core).push(chapter);
  return {core,reference};
 }
