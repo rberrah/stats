@@ -356,6 +356,17 @@ try {
   const rocFr=page.locator('.viz').filter({has:page.getByRole('img',{name:'Courbe ROC',exact:true})});
   assert.equal(await rocFr.getByRole('slider',{name:/Seuil de décision/}).inputValue(),'2');
   await setLang('en');
+  await open('chapitres/g-8-survie-kaplan-meier/');
+  const kmViz=page.locator('.viz').filter({has:page.getByRole('img',{name:'Kaplan–Meier survival curves',exact:true})});
+  await kmViz.getByRole('slider',{name:/Generating HR/}).fill('1.4');
+  const kmPath=await kmViz.locator('path.curve.c1').getAttribute('d');
+  assert.equal(await kmViz.getByRole('table').locator('tbody tr').count(),2);
+  await setLang('fr');
+  const kmFr=page.locator('.viz').filter({has:page.getByRole('img',{name:'Courbes de survie de Kaplan-Meier',exact:true})});
+  assert.equal(await kmFr.getByRole('slider',{name:/HR générateur/}).inputValue(),'1.4');
+  assert.equal(await kmFr.locator('path.curve.c1').getAttribute('d'),kmPath);
+  await setLang('en');
+  assert.equal(translations.length,45);assert.equal(originalSlugs.length,45);
   const untranslated=originalSlugs.find(slug=>!translations.some(c=>c.slug===slug));
   if(untranslated){
     await open('chapitres/'+untranslated+'/');

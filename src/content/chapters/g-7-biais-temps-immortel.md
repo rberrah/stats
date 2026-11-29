@@ -51,7 +51,7 @@ En classant les patients un jour traités comme traités dès le diagnostic, le 
 
 $$S_{\text{un jour traité}}=81/90=90\,\%,\qquad S_{\text{jamais traité}}=81/110\approx73{,}6\,\%$$
 
-L'écart est d'environ 16,4 points malgré des risques observés identiques après J90 (9/90) et l'effet nul posé. Cet exemple construit remplace l'ancien contraste 82 % contre 68 % non détaillé. Ce ne sont pas des données cliniques.
+L'écart est d'environ 16,4 points malgré des risques observés identiques après J90 (9/90) et l'effet nul posé. Ce ne sont pas des données cliniques.
 <!-- /step -->
 
 <!-- step:title="Mécanisme et sens du biais" -->
