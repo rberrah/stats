@@ -1,0 +1,50 @@
+{
+  "title": "Correlation and regression: two distinct questions",
+  "description": "Measuring the strength of a linear association and predicting one variable from another are different problems, one symmetric and the other directional.",
+  "quiz": [
+    {
+      "prompt": "You want to estimate a patient's systolic blood pressure from their age. Which tool addresses this question?",
+      "options": [
+        "Regression, because one variable (SBP) is predicted from the other (age).",
+        "Correlation, because both measured variables are quantitative.",
+        "Student's t-test, because blood pressure is compared according to age."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "What fundamentally distinguishes correlation from regression?",
+      "options": [
+        "Correlation describes a symmetric association; regression chooses a prediction direction.",
+        "Correlation is mainly for small samples, regression for large samples.",
+        "Correlation concerns categorical variables, regression quantitative variables."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "Two variables that vary together",
+      "body": "In adults, systolic blood pressure (SBP) tends to increase with age. Notice the word *tends*: it is not a deterministic relationship. Some people in their sixties have lower SBP than people in their forties. The association is **statistical**, with substantial individual variation.\n\nWhen two quantitative variables are observed in the same individuals — age and blood pressure, height and weight, dose and plasma concentration — two distinct questions arise.\n\n- **First question:** do the variables vary together, and how closely do they follow a linear pattern? This is Pearson **correlation**.\n- **Second question:** can we *predict* one from the other, and with what model and uncertainty? This is **regression**."
+    },
+    {
+      "title": "Correlation: a symmetric association",
+      "body": "Correlation measures how closely two variables follow a linear pattern: as one increases, does the other tend to increase or decrease?\n\nThe question is **symmetric**. Asking whether age and SBP vary together is the same as asking whether SBP and age vary together. Neither variable is designated the response. Swapping them leaves the correlation coefficient unchanged. Correlation does not establish a causal direction.\n\nPearson correlation is summarized by **one number**, $r$, between $-1$ and $+1$ when both variables have nonzero variance. The next chapter explains it in detail.\n\n:::howto\n**Reading the plot.** Each point represents a simulated pair of observations. Move the correlation control to change the linear pattern. A narrow, upward or downward cloud indicates strong linear association; a diffuse cloud can have correlation near zero. The illustration has fixed axes and does not provide an axis-swap control; mathematically, exchanging the axes leaves Pearson's r unchanged. A nonlinear pattern may have zero correlation despite a strong association.\n:::"
+    },
+    {
+      "title": "Regression: prediction requires a direction",
+      "body": "Regression asks a different question: knowing a patient's age, what SBP should we expect? One variable is the response (SBP, denoted $y$), the other the predictor (age, $x$).\n\nThis choice breaks symmetry. Predicting SBP from age is not the same optimization as predicting age from SBP. In ordinary simple linear regression the two fitted lines generally differ. A linear model gives a fitted value $\\hat{y}=a\\,x+b$.\n\n:::key\n**Correlation = strength and direction of a symmetric linear association** (a number, $r$). **Regression = modeling a response conditional on predictors** (for example a fitted line). Regression can be used for prediction or association estimation.\n:::\n\nA correlation alone does not establish useful predictive performance. Predictive models also require appropriate functional form, uncertainty assessment and validation on new data. Regression need not be linear."
+    },
+    {
+      "title": "One scatter plot, two interpretations",
+      "body": "Consider five illustrative adults, age $x$ (years) and SBP $y$ (mmHg):\n\n| Age $x$ | 30 | 40 | 50 | 60 | 70 |\n|---|---|---|---|---|---|\n| SBP $y$ | 119 | 137 | 131 | 141 | 157 |\n\nThe same table supports both questions.\n\n- **Correlation:** the columns generally increase together. We will calculate $r\\approx0.91$, a strong but imperfect linear association (the 40-year-old has higher SBP than the 50-year-old).\n- **Regression:** the fitted line is $\\hat{y}=0.80\\,x+97$, corresponding to 0.80 mmHg higher fitted mean SBP per additional year of age.\n\nThe scatter plot thus supports both description and modeling. Do not equate an in-sample association with validated predictive performance."
+    },
+    {
+      "title": "Pitfall: association does not establish direction",
+      "body": ":::pitfall\nStrong correlation establishes neither a causal direction nor the existence of a causal effect. Correlation between age and SBP does not mean that SBP causes aging. In other settings, the direction may be less obvious. Choosing a response in a regression is a modeling decision, not a demonstration of causality.\n:::\n\nChoose the scientific question first, inspect the scatter plot and fit a suitable model if needed. Do not use a Pearson correlation as a compulsory screen before nonlinear or multivariable modeling. Chapter C-5 returns to causal interpretation."
+    },
+    {
+      "title": "Key points",
+      "body": "- Two quantitative variables raise distinct questions: **correlation** (linear association) and **regression** (modeling a response given predictors).\n- Pearson correlation is symmetric; swapping variables leaves $r\\in[-1,+1]$ unchanged.\n- Simple linear regression is directional: choose the response and predictor, then fit $\\hat{y}=ax+b$.\n- Description and prediction are different tasks; prediction requires evaluation beyond the fitted association.\n- Strong association alone does not establish **causality**."
+    }
+  ]
+}

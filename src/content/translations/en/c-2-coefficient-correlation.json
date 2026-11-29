@@ -1,0 +1,54 @@
+{
+  "title": "The correlation coefficient r and its test",
+  "description": "How Pearson r summarizes linear association, what r squared means in simple linear regression, and how sample size affects inference.",
+  "quiz": [
+    {
+      "prompt": "A study reports r = 0.70 between two measurements. What fraction of the sample response variation is accounted for by simple least-squares regression with an intercept?",
+      "options": [
+        "49%, because r² = 0.70² = 0.49.",
+        "70%, because r is already 0.70.",
+        "84%, from the square root of 0.70."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "Two studies report r = 0.45, one with eight subjects, the other with 200. Under the classical Pearson test assumptions, what can be said?",
+      "options": [
+        "The first is not significant at 5%, whereas the second is highly significant.",
+        "The associations in the two populations are necessarily identical.",
+        "The estimate from eight subjects is more reliable."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "Summarizing a scatter plot with one number",
+      "body": "A scatter plot shows structure that a single statistic cannot fully convey. A useful summary asks whether points cluster around an increasing line, a decreasing line, or show little linear association.\n\nThe **Pearson correlation coefficient** $r$ summarizes this pattern:\n\n- Its sign indicates the direction of linear association.\n- Its magnitude indicates the strength of linear association; near 1 in absolute value, points are close to a straight line. Near zero, linear association is weak, but nonlinear structure may remain.\n- Its bounds, for nonconstant variables, are fixed:\n\n$$-1\\le r\\le+1$$\n\nThe coefficient is undefined if either variable has zero variance."
+    },
+    {
+      "title": "What r measures: linear association",
+      "body": "Pearson r measures association along a **straight line**, not arbitrary dependence. It normalizes the covariance by the standard deviations:\n\n$$r=\\dfrac{\\sum(x_i-\\bar{x})(y_i-\\bar{y})}{\\sqrt{\\sum(x_i-\\bar{x})^2\\;\\sum(y_i-\\bar{y})^2}}=\\dfrac{s_{xy}}{s_xs_y}$$\n\nPoints above both means or below both contribute positive cross-products; points on opposite sides contribute negative cross-products. The denominator scales the result between −1 and +1.\n\n:::howto\n**Reading the plot.** Change the correlation setting to obtain simulated point clouds with different linear associations. This plot does not have a U-shaped mode. A separate mathematical counterexample is a symmetric distribution of x and y=x²: the covariance is zero even though y is completely determined by x. Thus r≈0 is not evidence that no relationship exists.\n:::"
+    },
+    {
+      "title": "r squared: fraction of variation accounted for",
+      "body": "For simple ordinary least-squares regression **with an intercept**, the coefficient of determination equals the squared sample correlation:\n\n$$r^2=\\text{fraction of sample response sum of squares accounted for by the fitted line}$$\n\nFor $r=0.70$, $r^2=0.49$. The fitted line accounts for 49% of the centered sample sum of squares; 51% remains residual. The residual fraction is not a measured causal contribution of other factors.\n\n| $r$ | 0.30 | 0.50 | 0.70 | 0.90 |\n|---|---|---|---|---|\n| $r^2$ | 0.09 | 0.25 | 0.49 | 0.81 |\n\n:::key\nThe squared correlation provides an interpretable in-sample fit measure for this model: r=0.50 corresponds to 25% of centered variation accounted for. It loses the sign, is not a causal attribution and does not measure out-of-sample predictive accuracy.\n:::"
+    },
+    {
+      "title": "Calculating r in our example",
+      "body": "Return to the five adults in C-1 (age $x$, SBP $y$). Their means are $\\bar{x}=50$ years and $\\bar{y}=137$ mmHg. The centered sums are\n\n$$\\sum(x_i-\\bar{x})(y_i-\\bar{y})=800,\\quad\\sum(x_i-\\bar{x})^2=1000,\\quad\\sum(y_i-\\bar{y})^2=776$$\n\nso\n\n$$r=\\dfrac{800}{\\sqrt{1000\\times776}}=\\dfrac{800}{880.9}\\approx0.91$$\n\nThe squared correlation is about 0.825. Thus the fitted age–SBP line accounts for about **82% of centered SBP variation in this sample**. The residual 18% may reflect omitted predictors, measurement variation, random variation or model misspecification; this decomposition cannot identify their separate contributions."
+    },
+    {
+      "title": "Testing r: sample size matters",
+      "body": "Even if the population correlation is zero, a small sample can produce a large sample correlation. For independent observations from a bivariate normal population, the classical two-sided test of zero population Pearson correlation uses\n\n$$t=\\dfrac{r\\sqrt{n-2}}{\\sqrt{1-r^2}}$$\n\nwith $n-2$ degrees of freedom under the null hypothesis. The absolute correlation required for rejection at 5% decreases as $n$ increases:\n\n| $n$ | 5 | 10 | 30 | 100 |\n|---|---|---|---|---|\n| Approximate critical absolute $r$ | 0.88 | 0.63 | 0.36 | 0.20 |\n\nFor our five observations, the unrounded r gives $t\\approx3.76$ on three degrees of freedom (two-sided $p\\approx0.03295$). A correlation of 0.45 gives $p\\approx0.263$ for eight observations, versus about $2.3\\times10^{-11}$ for 200. The same effect estimate can have very different precision. These p-values require the classical test assumptions."
+    },
+    {
+      "title": "Pitfall: a misleading correlation",
+      "body": ":::pitfall\nThree common problems.\n**1. Nonlinearity:** a symmetric U-shaped relationship can have r≈0 despite strong dependence.\n**2. Influential points:** a single extreme observation can create or destroy an apparent linear association. Inspect the scatter plot.\n**3. Significance versus importance:** with n=10,000, r=0.03 can be significant at 5%, yet r²=0.0009. Whether the association matters depends on the scientific context.\n:::\n\nReport the sample size, estimate and uncertainty, inspect the data and examine whether the statistical assumptions are plausible."
+    },
+    {
+      "title": "Key points",
+      "body": "- Pearson $r$ measures **linear** association, including its sign, when both variables vary.\n- Zero correlation does not imply independence or absence of nonlinear association.\n- In simple OLS with an intercept, $r^2$ is the in-sample fraction of centered response variation accounted for by the line.\n- The classical test of zero correlation uses $t=r\\sqrt{n-2}/\\sqrt{1-r^2}$ with $n-2$ degrees of freedom under its assumptions.\n- Statistical significance, association strength and practical value are distinct."
+    }
+  ]
+}
