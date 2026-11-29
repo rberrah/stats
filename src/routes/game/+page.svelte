@@ -132,7 +132,7 @@
   .topline progress{flex:1;min-width:80px;accent-color:var(--accent-pk)}
   .steps,.actions{margin:1rem 0}
   .steps button[aria-current="step"]{border:2px solid var(--accent-pk);color:var(--accent-pk)}
-  fieldset{border:1px solid var(--border-strong);border-radius:8px;margin:1rem 0;padding:1rem}
+  fieldset{border:1px solid var(--border-strong);border-radius:var(--radius);margin:1rem 0;padding:1rem}
   label{display:block;margin:.6rem 0}
   input:not([type=radio]),select,textarea{max-width:100%;padding:.55rem;border:1px solid var(--border-strong);background:var(--bg-primary);color:var(--text-primary);border-radius:5px;font:inherit}
   textarea{display:block;width:100%;margin-top:.5rem}summary{cursor:pointer;font-weight:600;color:var(--accent-pk);padding:.6rem 0}
@@ -146,6 +146,6 @@
   .barlabel{margin-top:.5rem}.axis{display:flex;justify-content:space-between;font-size:.85rem}
   .forest{height:30px;margin:.25rem 0}.null-line{position:absolute;height:100%;left:50%;border-left:2px dashed var(--text-secondary)}
   .ci{position:absolute;top:14px;height:3px;background:var(--accent-pk)}.dot{position:absolute;top:10px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;background:var(--accent-pk)}
-  .forestrow{justify-content:space-between;margin-top:.7rem}.feedback{border-left:4px solid var(--accent-pk);padding:.75rem;background:var(--bg-secondary)}
+  .forestrow{justify-content:space-between;margin-top:.7rem}.feedback{border-left:3px solid var(--accent-pk);padding:var(--space-3);background:var(--bg-secondary);border-radius:var(--radius)}
   @media(max-width:600px){.journey{padding:1rem}.btn{padding:.65rem .8rem}.topline{align-items:flex-start}}
 </style>
