@@ -1,0 +1,59 @@
+{
+  "title": "The ROC curve and threshold selection",
+  "description": "Understand sensitivity–specificity trade-offs, area under the ROC curve, and threshold selection for a defined use.",
+  "quiz": [
+    {
+      "prompt": "For a marker classified positive at or above the threshold, lowering that threshold:",
+      "options": [
+        "Cannot decrease sensitivity or increase specificity.",
+        "Always increases both sensitivity and specificity.",
+        "Cannot increase sensitivity or decrease specificity."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "An ROC AUC of 0.5 means:",
+      "options": [
+        "The test is necessarily clinically acceptable.",
+        "The average pairwise ranking is equivalent to chance, counting half of ties.",
+        "Sensitivity is 50% at every threshold."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "If the main purpose of screening is to minimize missed cases, and additional investigations are acceptable, which property should be prioritized?",
+      "options": [
+        "Specificity alone.",
+        "Sensitivity, subject to the consequences of false positives.",
+        "Youden's index regardless of clinical consequences."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "A threshold on a continuous scale",
+      "body": "Many diagnostic tools report a concentration or score rather than a binary result. Suppose larger values indicate greater evidence of disease. Define a positive test as a value at or above a threshold.\n\nThe distributions in affected and unaffected individuals may overlap. Changing the threshold changes the proportions classified positive in each group. The receiver operating characteristic (ROC) curve describes this trade-off without choosing one threshold in advance."
+    },
+    {
+      "title": "Sensitivity versus specificity",
+      "body": "Lowering the threshold cannot decrease sensitivity, but cannot increase specificity. Raising it has the opposite monotone effects. With discrete or finite samples, some changes may leave either measure unchanged.\n\nConsider these fictional operating points for a continuous marker:\n\n| Threshold | Sensitivity | Specificity |\n|---|---|---|\n| Low (2.0) | 98% | 55% |\n| Intermediate (3.5) | 88% | 85% |\n| High (5.0) | 60% | 97% |\n\nA lower threshold reduces missed cases at the cost of more positive results among unaffected people. The consequences of each type of error determine which trade-off is appropriate."
+    },
+    {
+      "title": "The ROC curve",
+      "body": ":::howto\nEach point corresponds to a threshold: horizontal axis = false-positive rate (1−Sp), vertical axis = sensitivity (Se). Move the threshold to see the operating point change. The explorer uses simulated normal distributions with common variance, not the fictional threshold table above. Change separation to modify their discrimination. The diagonal is the equal-distribution reference in this model.\n:::\n\nA ROC curve traces sensitivity against the false-positive rate across thresholds. It includes the endpoints (0,0) and (1,1). A curve nearer the upper-left corner has better sensitivity at comparable false-positive rates; curves may cross. A diagonal curve provides no discrimination using this score ordering. AUC alone does not determine performance at a particular operating point."
+    },
+    {
+      "title": "Area under the ROC curve (AUC)",
+      "body": "AUC is the area under the ROC curve and lies between 0 and 1.\n\n$$\\text{AUC}=P(S_D>S_N)+\\tfrac12P(S_D=S_N)$$\n\nHere scores are independently drawn from the affected and unaffected populations. AUC=0.85 means an 85% probability of correctly ranking a random pair when ties receive half credit. AUC=1 means perfect separation by the ordering; AUC=0.5 means chance-level average ranking, but does not rule out useful discrimination in a region or a nonmonotone relationship. Below 0.5 indicates reversed average ordering. Reversing the score changes AUC to 1−AUC.\n\nAUC does not require a fixed threshold and is unaffected by changing the prevalence alone with fixed conditional score distributions. It can change with disease severity, spectrum, selection and measurement. Report confidence intervals and validation context rather than relying on universal quality cutoffs.\n\n:::pitfall\nA high AUC is not proof of clinical usefulness, calibration or external validity. Two curves with identical AUC can have different performance at clinically relevant thresholds.\n:::"
+    },
+    {
+      "title": "Selecting a threshold for clinical use",
+      "body": "Define the intended use and consequences of false positives and false negatives. A screening setting that prioritizes avoiding missed cases may require high sensitivity; a costly or harmful intervention may require strong evidence before action. These are examples of decision priorities, not universal clinical rules.\n\nA descriptive criterion is Youden's index:\n\n$$J=Se+Sp-1$$\n\nIt maximizes the vertical distance above the diagonal, equivalently equal weighting of the two conditional error rates. In the example, J is 0.53, 0.73 and 0.57 at the low, middle and high thresholds. The middle threshold maximizes J among these three options. That is not generally equivalent to minimizing clinical expected harm, which also depends on prevalence and error costs.\n\nPrespecify a clinically justified threshold or selection criterion, distinguish development from validation, and assess uncertainty on independent data. Selecting and evaluating a threshold in the same sample can be optimistic."
+    },
+    {
+      "title": "Key points",
+      "body": "- Define the positive-score direction and threshold convention.\n- Lowering a threshold increases or preserves sensitivity and decreases or preserves specificity.\n- ROC plots sensitivity against false-positive rate.\n- AUC is a pairwise ranking probability with half credit for ties, between 0 and 1.\n- Changing prevalence alone with fixed score distributions leaves ROC unchanged; clinical spectrum can change it.\n- Select and validate thresholds for the intended use; Youden's index is not a universal clinical optimum."
+    }
+  ]
+}

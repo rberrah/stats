@@ -12,41 +12,36 @@ level: "intermediate"
 sources: ["hanley-mcneil-1982", "youden-1950", "altman"]
 reviewed_on: "2026-07-09"
 quiz:
-  - prompt: "Sur une échelle continue, abaisser le seuil de positivité a pour effet de :"
+  - prompt: "Pour un score positif à partir du seuil, abaisser le seuil de positivité a pour effet de :"
     options:
-      - "augmenter la sensibilité et diminuer la spécificité"
+      - "augmenter ou conserver la sensibilité et diminuer ou conserver la spécificité"
       - "augmenter à la fois la sensibilité et la spécificité"
       - "diminuer la sensibilité et augmenter la spécificité"
     correct: 0
   - prompt: "Une aire sous la courbe ROC (AUC) de 0,5 correspond à :"
     options:
       - "un test de discrimination moyenne, acceptable en clinique"
-      - "un test qui ne discrimine pas mieux qu'un tirage au hasard"
+      - "un classement moyen par paires équivalent au hasard, avec demi-poids des égalités"
       - "un test dont la sensibilité atteint 50 % à chaque seuil"
     correct: 1
-  - prompt: "Pour un test de dépistage d'une maladie grave et curable, on choisira plutôt un seuil qui privilégie :"
+  - prompt: "Pour un dépistage visant surtout à limiter les cas manqués, si les investigations supplémentaires sont acceptables, on privilégie :"
     options:
       - "la spécificité, pour limiter les faux positifs"
-      - "la sensibilité, pour ne manquer aucun malade"
+      - "la sensibilité, en tenant compte des conséquences des faux positifs"
       - "un équilibre Se/Sp obtenu via l'indice de Youden"
     correct: 1
 ---
 
 <!-- step:title="Un seuil à placer sur une échelle continue" -->
-Beaucoup de tests ne sont pas « positif / négatif » par nature : ils mesurent une **grandeur continue** — une concentration sanguine, un score, une glycémie. Pour décider, il faut fixer un **seuil** : au-dessus, « positif » ; en dessous, « négatif ».
+Beaucoup de tests fournissent une concentration ou un score continu. Supposons que les valeurs élevées soient davantage associées à la maladie : un test est positif si sa valeur atteint ou dépasse le seuil.
 
-Le problème est que les malades et les sains ne sont pas parfaitement séparés : leurs distributions se **chevauchent**. Imaginons un marqueur sanguin dont la valeur est en moyenne plus élevée chez les malades, mais avec une zone de recouvrement où l'on trouve les deux.
-
-Où placer la barre ? Tout seuil est un compromis, car chaque déplacement améliore une qualité au détriment de l'autre. La courbe ROC est l'outil qui rend visible ce compromis.
+Les distributions chez les malades et non-malades peuvent se chevaucher. Déplacer le seuil modifie la proportion de positifs dans chaque groupe. La courbe ROC décrit ce compromis sans imposer d'emblée un seuil unique.
 <!-- /step -->
 
 <!-- step:title="Déplacer le seuil : Se contre Sp" -->
-Suivons les effets d'un déplacement du seuil.
+Abaisser le seuil ne peut pas diminuer la sensibilité ni augmenter la spécificité. L'élever produit l'effet inverse. Sur des données discrètes ou finies, certaines modifications laissent ces mesures inchangées.
 
-- **Seuil bas** : on déclare positif au moindre signe. On attrape presque tous les malades (**Se élevée**), mais on classe aussi beaucoup de sains en positifs (**Sp faible**, beaucoup de faux positifs).
-- **Seuil haut** : on n'est positif qu'en cas de valeur franchement anormale. On rassure à juste titre les sains (**Sp élevée**), mais on rate des malades aux valeurs modérées (**Se faible**).
-
-Un mini-tableau sur notre marqueur illustre l'arbitrage :
+Voici trois points de fonctionnement fictifs :
 
 | Seuil | Sensibilité | Spécificité |
 |---|---|---|
@@ -54,50 +49,48 @@ Un mini-tableau sur notre marqueur illustre l'arbitrage :
 | Moyen (3,5) | 88 % | 85 % |
 | Haut (5,0) | 60 % | 97 % |
 
-On ne peut pas maximiser les deux à la fois : gagner en Se coûte de la Sp, et réciproquement. Le bon seuil dépend de ce que l'on redoute le plus.
+Le choix dépend des conséquences des faux négatifs et des faux positifs.
 <!-- /step -->
 
 <!-- step:title="La courbe ROC" viz="CourbeROC" -->
 :::howto
-**Comment lire le schéma.** Chaque point de la courbe correspond à **un seuil** : en abscisse le taux de faux positifs ($1 - \text{Sp}$), en ordonnée la sensibilité ($\text{Se}$). Déplacez le seuil : le point glisse le long de la courbe. En bas à gauche, seuil haut (peu de positifs) ; en haut à droite, seuil bas (beaucoup de positifs). La diagonale représente un test sans valeur.
+Chaque point correspond à un seuil : en abscisse le taux de faux positifs (1−Sp), en ordonnée la sensibilité (Se). Déplacer le seuil modifie le point de fonctionnement. L'explorateur utilise des distributions normales simulées de variance commune, non le tableau fictif ci-dessus. Modifier la séparation change la discrimination. La diagonale correspond aux distributions identiques dans ce modèle.
 :::
 
-La **courbe ROC** (Receiver Operating Characteristic) balaie tous les seuils possibles et trace, pour chacun, la sensibilité en fonction du taux de faux positifs. Elle résume d'un seul trait le comportement du test sur toute la plage de décision.
-
-Plus la courbe **se rapproche du coin supérieur gauche** (Se = 100 %, faux positifs = 0), meilleur est le test. Une courbe collée à la diagonale traduit un test qui ne distingue pas mieux que le tirage à pile ou face.
+La ROC trace Se en fonction du taux de faux positifs pour les seuils possibles. Elle inclut (0,0) et (1,1). Une courbe proche du coin supérieur gauche offre une meilleure sensibilité à taux de faux positifs comparable ; des courbes peuvent se croiser. Une diagonale ne discrimine pas avec cet ordre des scores. L'AUC seule ne précise pas la performance à un seuil particulier.
 <!-- /step -->
 
 <!-- step:title="L'aire sous la courbe (AUC)" -->
-Pour résumer la courbe en un seul chiffre, on mesure l'**aire sous la courbe** (AUC, *area under the curve*), comprise entre 0,5 et 1.
+L'aire sous la ROC (AUC) appartient à [0,1].
 
-$$\text{AUC} = 0{,}5 \ \Rightarrow \text{ test inutile (hasard)} \qquad \text{AUC} = 1 \ \Rightarrow \text{ test parfait}$$
+$$\text{AUC}=P(S_M>S_N)+\tfrac12P(S_M=S_N)$$
 
-L'AUC a une interprétation élégante : c'est la **probabilité que le test attribue une valeur plus élevée à un malade tiré au hasard qu'à un sain tiré au hasard**. Une AUC de 0,85 signifie que, dans 85 % des paires (un malade, un sain), le malade a bien la valeur la plus haute.
+Les scores sont tirés indépendamment parmi les malades et non-malades. Une AUC de 0,85 correspond à 85 % de paires bien classées en attribuant un demi-poids aux égalités. AUC=1 indique une séparation parfaite ; AUC=0,5 un classement moyen équivalent au hasard, sans exclure une information dans une zone ou une relation non monotone. Une AUC inférieure à 0,5 indique un ordre moyen inverse. Inverser le score transforme l'AUC en 1−AUC.
 
-Repères courants : AUC $< 0{,}7$ médiocre, $0{,}7$–$0{,}8$ acceptable, $0{,}8$–$0{,}9$ bonne, $> 0{,}9$ excellente. Atout majeur : l'AUC ne dépend **d'aucun seuil** ni de la prévalence — elle mesure le pouvoir discriminant *global* du test, ce qui permet de comparer deux tests entre eux d'un coup d'œil.
+L'AUC ne nécessite pas de seuil fixé. Elle ne change pas si seule la prévalence change à distributions conditionnelles constantes, mais peut varier avec le spectre clinique, la sélection et la mesure. Rapporter l'incertitude et le contexte de validation plutôt que des seuils universels de qualité.
 
 :::pitfall
-Une belle AUC ne dispense **pas** de choisir un seuil. Deux tests peuvent avoir la même AUC tout en étant préférables dans des zones différentes de la courbe. Et un test à forte AUC peut rester peu utile en pratique si aucun seuil n'offre simultanément la Se et la Sp requises par la clinique.
+Une AUC élevée ne démontre ni l'utilité clinique, ni la calibration, ni la validité externe. Deux ROC d'AUC identique peuvent différer dans les zones cliniquement pertinentes.
 :::
 <!-- /step -->
 
 <!-- step:title="Choisir le seuil selon le contexte clinique" -->
-Le seuil optimal n'est pas une propriété mathématique : il dépend du **coût relatif** des deux erreurs.
+Définir l'usage et les conséquences des erreurs. Un dépistage visant à limiter les cas manqués peut privilégier la sensibilité ; une intervention coûteuse ou dangereuse peut demander des preuves fortes avant décision. Ce sont des priorités illustratives, non des règles universelles de prise en charge.
 
-- **Maladie grave, curable, que l'on ne veut pas manquer** (dépistage d'un cancer, embolie pulmonaire) : on privilégie la **sensibilité**. Un faux positif entraîne un examen de confirmation, désagréable mais réparable ; un faux négatif peut être fatal. Seuil bas.
-- **Décision lourde et irréversible** (chirurgie mutilante, traitement toxique) : on privilégie la **spécificité**, pour ne pas traiter un sujet sain. Seuil haut.
+Un critère descriptif est l'indice de Youden :
 
-Quand aucune erreur ne prime, un compromis équilibré consiste à choisir le seuil qui maximise l'**indice de Youden** :
+$$J=Se+Sp-1$$
 
-$$J = \text{Se} + \text{Sp} - 1$$
+Il maximise la distance verticale à la diagonale, soit une pondération égale des deux taux d'erreur conditionnels. Dans le tableau, J vaut 0,53, 0,73 et 0,57. Le seuil moyen maximise J parmi ces trois choix. Cela ne minimise pas nécessairement les conséquences cliniques attendues, qui dépendent aussi de la prévalence et des coûts des erreurs.
 
-C'est le point de la courbe ROC le plus éloigné de la diagonale. Sur notre tableau, le seuil moyen (Se 88 %, Sp 85 %) donne $J = 0{,}73$, meilleur que le seuil bas ($0{,}53$) ou haut ($0{,}57$) — un bon compromis quand le contexte ne penche ni d'un côté ni de l'autre.
+Préspécifier un seuil ou critère justifié, séparer développement et validation et estimer l'incertitude sur des données indépendantes. Choisir et évaluer le seuil sur le même échantillon peut surestimer sa performance.
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- Pour un test à mesure continue, le **seuil** arbitre entre sensibilité et spécificité : les augmenter simultanément est impossible.
-- **Seuil bas** → Se élevée, Sp faible (beaucoup de faux positifs) ; **seuil haut** → l'inverse.
-- La **courbe ROC** trace Se en fonction du taux de faux positifs ($1-\text{Sp}$) pour tous les seuils ; plus elle monte vers le coin supérieur gauche, meilleur est le test.
-- L'**AUC** (0,5 = hasard, 1 = parfait) mesure le pouvoir discriminant global, indépendamment du seuil et de la prévalence.
-- Le **choix du seuil est clinique** : privilégier la Se pour ne rien manquer, la Sp pour éviter les décisions lourdes à tort ; à défaut, maximiser $J = \text{Se} + \text{Sp} - 1$.
+- Définir le sens du score et la convention de positivité.
+- Abaisser le seuil augmente ou conserve Se, diminue ou conserve Sp.
+- La ROC trace Se en fonction du taux de faux positifs.
+- L'AUC mesure un classement par paires, avec demi-poids des égalités, entre 0 et 1.
+- La prévalence seule à distributions conditionnelles fixes ne change pas la ROC ; le spectre clinique peut la modifier.
+- Choisir et valider le seuil selon l'usage ; Youden n'est pas un optimum clinique universel.
 <!-- /step -->
