@@ -14,25 +14,27 @@ const sitemap=fs.readFileSync('build/sitemap.xml','utf8');
 for(const route of ['game','learn','practice','tools','explore','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
 const browser=await chromium.launch();
 try {
- for(const width of [375,1280]){
+ for(const width of [320,390,1440]){
   const context=await browser.newContext({viewport:{width,height:900}});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const open=async(route,language='en')=>{const r=await page.goto(origin+route+'?lang='+language);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);};
   const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow at '+page.url());
+  const setLang=async l=>{await page.locator('.language-toggle').getByRole('button',{name:l.toUpperCase(),exact:true}).click();await page.waitForFunction(v=>document.documentElement.lang===v,l);};
+  const setTheme=async m=>{for(let i=0;i<3;i++){if(await page.locator('.theme-toggle').getAttribute('data-theme-mode')===m)break;await page.locator('.theme-toggle').click();}await page.waitForFunction(v=>document.documentElement.dataset.theme===v,m);};
   await open('');
   const toggle=page.locator('.stats-header .burger');
   if(await toggle.isVisible())await toggle.click();
-  await page.getByText('Ecosystem',{exact:true}).click();
-  const actual=await page.locator('header details').first().locator('a').evaluateAll(a=>a.map(x=>x.href));
+  await page.getByTestId('goal-ecosystem').locator('summary').click();
+  const actual=await page.getByTestId('goal-ecosystem').locator('a').evaluateAll(a=>a.map(x=>x.href));
   assert.deepEqual(actual,registry.map(r=>r.url+(r.localized?'?lang=en':'')));
   await page.keyboard.press('Escape');
-  assert.equal(await page.locator('header details').first().getAttribute('open'),null);
-  assert.ok(await page.locator('header details').first().locator('summary').evaluate(e=>e===document.activeElement));
-  await page.locator('header').getByText('Learn',{exact:true}).click();
-  assert.equal(await page.locator('header details').nth(1).locator('a').count(),5);
+  assert.equal(await page.getByTestId('goal-ecosystem').getAttribute('open'),null);
+  assert.ok(await page.getByTestId('goal-ecosystem').locator('summary').evaluate(e=>e===document.activeElement));
+  await page.getByTestId('goal-learn').locator('summary').click();
+  assert.equal(await page.getByTestId('goal-learn').locator('a').count(),5);
   await page.keyboard.press('Escape');
   if(await toggle.isVisible()){await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');}
-  await page.getByLabel('Theme').selectOption('dark');
+  await setTheme('dark');
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await overflow();
   await open('game/');
@@ -46,7 +48,7 @@ try {
   await page.getByLabel('Usual care (%)',{exact:true}).fill('25.7');
   await page.getByRole('button',{name:'Check',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
-  await page.getByLabel('Language',{exact:true}).selectOption('fr');
+  await setLang('fr');
   await page.getByRole('heading',{name:'Construire les proportions'}).waitFor();
   assert.equal(await page.getByLabel('Dexaméthasone (%)',{exact:true}).inputValue(),'22.9');
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
@@ -54,7 +56,7 @@ try {
   await page.getByRole('heading',{name:'Construire les proportions'}).waitFor();
   assert.equal(await page.getByLabel('Dexaméthasone (%)',{exact:true}).inputValue(),'22.9');
   await page.getByLabel('Niveau de confiance',{exact:true}).selectOption('99');
-  await page.getByLabel('Langue',{exact:true}).selectOption('en');
+  await setLang('en');
   assert.equal(await page.getByLabel('Confidence level',{exact:true}).inputValue(),'99');
   await overflow();
   for(const [route,title] of [['learn/','Learn biostatistics'],['practice/','Independent practice'],['tools/','Statistical tools'],['explore/','Interactive explorations']]){
@@ -66,12 +68,21 @@ try {
   await open('chapitres/');await page.getByText('This existing course or exercise is currently available in French only.',{exact:false}).waitFor();
   for(const locale of ['fr','en'])for(const mode of ['light','dark','system']){
     await open('',locale);
-    await page.getByLabel(locale==='fr'?'Thème':'Theme',{exact:true}).selectOption(mode);
+    await setTheme(mode);
     await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
     for(const route of ['','game/','learn/','practice/','tools/','explore/']){
       await open(route,locale);await overflow();
       assert.equal(await page.locator('main').getAttribute('lang'),locale);
       assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),mode);
+      await page.evaluate(()=>document.fonts.ready);
+      const style=await page.evaluate(()=>({bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color,body:getComputedStyle(document.body).fontFamily,heading:getComputedStyle(document.querySelector('h1')).fontFamily,accent:getComputedStyle(document.documentElement).getPropertyValue('--accent-pk').trim(),radius:getComputedStyle(document.documentElement).getPropertyValue('--radius').trim(),header:getComputedStyle(document.querySelector('header')).position,fonts:['Source Serif 4 Variable','Inter Variable','JetBrains Mono Variable'].map(x=>document.fonts.check('16px "'+x+'"'))}));
+      const dark=mode==='dark'||(mode==='system'&&await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches));
+      assert.equal(style.bg,dark?'rgb(20, 22, 26)':'rgb(251, 250, 248)');
+      assert.equal(style.ink,dark?'rgb(232, 230, 225)':'rgb(20, 23, 26)');
+      assert.equal(style.accent,dark?'#e8845c':'#a4441f');assert.equal(style.radius,'5px');assert.equal(style.header,'sticky');
+      assert.ok(style.heading.includes('Source Serif 4 Variable')&&style.body.includes('Inter Variable')&&style.fonts.every(Boolean));
+      for(const control of await page.locator('header .language-toggle button,header .theme-toggle,header .burger:visible').all())assert.ok(await control.evaluate(e=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44));
+      if(mode!=='system'&&['','game/','learn/','tools/','explore/'].includes(route)){fs.mkdirSync('visual-evidence',{recursive:true});await page.screenshot({path:'visual-evidence/'+width+'-'+locale+'-'+mode+'-'+(route.replaceAll('/','')||'home')+'.png',fullPage:false});}
     }
     await page.reload();
     await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
