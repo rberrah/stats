@@ -29,7 +29,7 @@ quiz:
 <!-- step:title="La question la plus fréquente en biologie" -->
 Un nouvel antihypertenseur baisse-t-il davantage la pression que le placebo ? Le temps de coagulation diffère-t-il entre deux réactifs ? Presque toute expérience se ramène à comparer **deux moyennes** : celle du groupe traité et celle du groupe témoin.
 
-On observe forcément un écart entre les deux moyennes. La vraie question n'est pas « y a-t-il un écart ? » — il y en a toujours un — mais : **cet écart est-il trop grand pour être le simple fruit du hasard d'échantillonnage ?** Le test $t$ de Student répond précisément à cela.
+On peut observer un écart entre les deux moyennes même si les moyennes de population sont égales. La vraie question n'est pas « y a-t-il un écart ? »  mais : **cet écart est-il trop grand pour être le simple fruit du hasard d'échantillonnage ?** Le test $t$ de Student répond précisément à cela.
 <!-- /step -->
 
 <!-- step:title="L'idée : comparer l'écart à sa propre fluctuation" -->
@@ -40,7 +40,7 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{s_d}$$
 - Le **numérateur** $\bar{x}_1 - \bar{x}_2$ est le signal : l'écart entre les deux moyennes.
 - Le **dénominateur** $s_d$ est le bruit : l'erreur-standard de cette différence, soit de combien la différence fluctuerait si le hasard seul jouait.
 
-Si $t$ est petit (proche de 0 ou de 1), l'écart n'excède pas le bruit ordinaire : rien de probant. Si $t$ est grand (2, 3, 4…), l'écart dépasse largement ce que le hasard produirait : la différence est **significative**.
+Une grande valeur absolue de t est plus inhabituelle sous H₀. La décision dépend des degrés de liberté et du seuil α choisi, pas d'un seuil universel de 2.
 <!-- /step -->
 
 <!-- step:title="Le dénominateur : erreur-standard de la différence" viz="LoiNormale" -->
@@ -55,7 +55,7 @@ $$s_d = \sqrt{s^2\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}$$
 La statistique $t$ se compare à la **loi de Student** à $\nu = n_1 + n_2 - 2$ degrés de liberté. Cette loi ressemble à la loi normale mais avec des queues un peu plus épaisses, d'autant plus marquées que $\nu$ est petit.
 
 :::howto
-**Comment lire le schéma.** La cloche représente les valeurs de $t$ attendues **si les deux moyennes étaient réellement égales**. Les zones extrêmes (2,5 % de chaque côté) sont la région de rejet. Placez la valeur de $t$ calculée : si elle tombe dans une queue, l'écart est trop grand pour le hasard.
+**Comment lire le schéma.** L'explorateur normal illustre la zone centrale à 95 % et les seuils limites ±1,96. Ce n'est pas une loi de Student à nombre fini de degrés de liberté. Utilisez la table de Student ou le calculateur de moyennes dans Outils.
 :::
 <!-- /step -->
 
@@ -75,9 +75,9 @@ $$s_d = \sqrt{20{,}5 \times \left(\tfrac{1}{10}+\tfrac{1}{10}\right)} = \sqrt{20
 
 Statistique de test :
 
-$$t = \frac{18{,}0 - 12{,}0}{2{,}02} = \frac{6{,}0}{2{,}02} \approx 2{,}97$$
+$$t = \frac{18{,}0-12{,}0}{\sqrt{4{,}1}}\approx 2{,}96$$
 
-Avec $\nu = 18$ degrés de liberté, la valeur seuil de la table à 5 % (bilatéral) est **2,10**. Comme $2{,}97 > 2{,}10$, on **rejette** l'hypothèse d'égalité : la différence de 6 mmHg entre les deux traitements est significative.
+Avec $\nu = 18$ degrés de liberté, la valeur seuil de la table à 5 % (bilatéral) est **2,10**. Comme $2{,}96 > 2{,}10$, on **rejette** l'hypothèse d'égalité : la différence observée de 6 mmHg est statistiquement significative (p bilatérale ≈ 0,0083).
 <!-- /step -->
 
 <!-- step:title="Lire la table de Student" -->
@@ -98,12 +98,12 @@ Deux enseignements : le seuil **diminue** quand $\nu$ augmente (plus de données
 <!-- step:title="Les conditions d'application" -->
 Le test $t$ classique repose sur trois hypothèses :
 
-1. **Indépendance** des observations (les deux groupes sont distincts, aucun sujet dans les deux).
-2. **Normalité** approximative des données dans chaque groupe — condition peu exigeante dès que $n$ dépasse ~30 (théorème central limite), mais à surveiller sur les petits échantillons.
+1. **Indépendance** des observations au sein et entre les groupes.
+2. **Normalité** approximative des données dans chaque groupe — nécessaire pour une loi exacte à petit effectif ; une approximation peut être adéquate aux grands effectifs, sans seuil universel de 30.
 3. **Égalité des variances** (homoscédasticité) : les deux groupes ont des dispersions comparables, ce qui justifie de les fondre en un $s^2$ commun.
 
 :::pitfall
-Si les variances sont franchement différentes, le calcul du $s^2$ commun n'est plus légitime : on emploie alors une variante (test de Welch) qui n'agrège pas les variances et ajuste les degrés de liberté. Vérifier l'égalité des variances **avant** le test $t$ est précisément le rôle du test $F$ (chapitre B-6). Et n'oubliez pas la condition la plus élémentaire : le test compare des **groupes indépendants** — pour des mesures appariées, c'est le test des couples (B-5) qu'il faut.
+Si les variances sont franchement différentes, le calcul du $s^2$ commun n'est plus légitime : on emploie alors une variante (test de Welch) qui n'agrège pas les variances et ajuste les degrés de liberté. Une valeur p non significative au test F ne démontre pas l'égalité des variances. Ne choisissez pas Student ou Welch uniquement selon ce prétest : spécifiez la méthode a priori. Welch est souvent un choix raisonnable pour des groupes indépendants. Et n'oubliez pas la condition la plus élémentaire : le test compare des **groupes indépendants** — pour des mesures appariées, c'est le test des couples (B-5) qu'il faut.
 :::
 <!-- /step -->
 

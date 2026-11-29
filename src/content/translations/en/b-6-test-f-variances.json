@@ -1,0 +1,54 @@
+{
+  "title": "Comparing two variances: the F test",
+  "description": "Compare dispersion using a variance ratio, the F distribution and the limits of preliminary variance testing.",
+  "quiz": [
+    {
+      "prompt": "How is the F statistic constructed to compare two variances?",
+      "options": [
+        "Subtract the smaller variance from the larger.",
+        "Take the ratio of the sample variances, with the larger numerator in the ordered-ratio convention.",
+        "Divide the sum of the variances by their degrees of freedom."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "What is the role of the two-variance F test when planning a comparison of means?",
+      "options": [
+        "It replaces the t-test if sample sizes are small.",
+        "It tests equality of variances, but a nonsignificant result does not justify choosing the pooled t-test over Welch.",
+        "It directly compares the two means."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Comparing dispersion rather than location",
+      "body": "Sometimes the scientific question concerns **dispersion**, not the mean. Two assays may have similar mean glucose readings, but one may be more repeatable. Precision and accuracy are different properties.\n\nComparing two population variances can be done with the **F test** under independent normal sampling. A test of variance is not itself a complete assessment of analytical performance."
+    },
+    {
+      "title": "The idea: a ratio, not a difference",
+      "body": "For two means, consider a difference; for two variances, a ratio. Under equality of variances, the ratio has a reference distribution depending on sample sizes, not necessarily expectation exactly one.\n\nA common table-reading convention places the larger sample variance in the numerator:\n\n$$F=\\frac{s_1^2}{s_2^2}\\qquad(s_1^2\\geq s_2^2)$$\n\nThen the degrees of freedom must follow the actual numerator and denominator. For the usual equal-tail **two-sided** test at 5%, use the upper 2.5% critical value in this ordered-ratio convention. Equivalently, keep a fixed group order and compare with both 2.5% tails of the corresponding F distribution.\n\nA ratio near 1 may be compatible with equal variances. A large ratio may be evidence against equality, but its significance depends on the reference distribution and the sample sizes."
+    },
+    {
+      "title": "The F distribution and its table",
+      "body": "For a fixed group order under equal population variances, independent normally distributed observations give an **F distribution** for the sample variance ratio. It has two degrees-of-freedom parameters: numerator $\\nu_1=n_1-1$ and denominator $\\nu_2=n_2-1$.\n\nThe table is indexed by both values. For a two-sided equal-tail test at 5%, use the 97.5th percentile for the upper tail and the 2.5th percentile for the lower tail.\n\n:::note\nUnlike the Student distribution, the F distribution is **asymmetric**, positive and often right-skewed. The accompanying generic normal explorer is only a comparison with a symmetric reference distribution, not an F distribution calculator.\n:::"
+    },
+    {
+      "title": "A numerical example",
+      "body": "Compare repeatability of two hemoglobin assays (g/dL) using illustrative independent measurements:\n\n- Assay A: $n_1=13$, sample variance $s_1^2=0.36$.\n- Assay B: $n_2=16$, sample variance $s_2^2=0.12$.\n\nThe ordered ratio is:\n\n$$F=\\frac{0.36}{0.12}=3.0$$\n\nThe numerator and denominator degrees of freedom are 12 and 15. The upper 2.5% critical value is approximately **2.963**. Thus $3.0>2.963$: the two-sided equal-tail test rejects equal variances narrowly ($p\\approx0.0476$), under independent normal sampling. Reading the upper 5% critical value (about 2.475) instead would be incorrect for the specified two-sided 5% test."
+    },
+    {
+      "title": "Why not use F as a mandatory preliminary test?",
+      "body": "The classical pooled t-test (B-4) assumes equal population variances. The F test can address a scientific question about those variances, but a preliminary nonsignificant F test does not establish that they are equal.\n\nSelecting a mean-comparison method according to a preliminary test on the same data can affect the overall error rate. Instead:\n\n1. Define the mean contrast and study design.\n2. Prespecify a suitable method; Welch is often a reasonable default for independent groups without an equal-variance assumption.\n3. Evaluate the dispersion and assumptions in context, rather than using preliminary significance as an automatic switch.\n\n:::key\nThe two-variance F test answers a question about **variances**. It is not a required gate for choosing Student versus Welch. Related F distributions underpin analysis of variance (B-7), where the ratio of mean squares addresses a question about means.\n:::"
+    },
+    {
+      "title": "A common pitfall",
+      "body": ":::pitfall\nThe classical two-variance F test is **highly sensitive to departures from normality**. Skewness and outliers can distort its calibration. Consider robust variance-comparison methods such as Brown–Forsythe when appropriate. For a fixed group order, read both tails correctly; if ordering the ratio, also reorder the degrees of freedom. Do not search across preliminary tests for a preferred conclusion.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Compare two variances using a **ratio**, under appropriate assumptions.\n- $F=s_1^2/s_2^2$; the ordered-ratio convention puts the larger observed variance above the smaller.\n- The F distribution is positive and asymmetric, with two degrees-of-freedom parameters $\\nu_1=n_1-1$ and $\\nu_2=n_2-1$.\n- The p-value depends on the ratio, degrees of freedom and alternative, not just how far F is from 1.\n- Do not use a preliminary F test as an automatic rule for selecting Student or Welch. ANOVA also uses F distributions, for a different scientific question."
+    }
+  ]
+}
