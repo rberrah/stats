@@ -12,106 +12,94 @@ level: "advanced"
 sources: ["hosmer-lemeshow", "rothman"]
 reviewed_on: "2026-07-09"
 quiz:
-  - prompt: "Pourquoi ne pas utiliser une régression linéaire ordinaire pour prédire une variable binaire (malade / sain) ?"
+  - prompt: "Quelle limite de la régression linéaire ordinaire pour prédire une probabilité binaire ?"
     options:
-      - "parce qu'elle peut prédire des probabilités inférieures à 0 ou supérieures à 1"
-      - "parce qu'une droite ne peut pas s'ajuster à des points valant tous 0 ou 1"
-      - "parce qu'elle exige que la variable à prédire suive une loi normale"
+      - "Les valeurs prédites peuvent sortir de [0,1]."
+      - "Une droite ne peut être ajustée à des observations binaires."
+      - "Les observations binaires doivent être normales pour estimer les moindres carrés."
     correct: 0
-  - prompt: "Dans une régression logistique, un coefficient s'interprète, après exponentiation, comme :"
+  - prompt: "Dans un modèle logistique additif sans interaction pertinente, exponentier une pente donne :"
     options:
-      - "un risque relatif entre les deux groupes"
-      - "un odds ratio, à autres variables constantes"
-      - "une différence de moyennes entre les groupes"
+      - "Un risque relatif."
+      - "Un odds ratio conditionnel par unité supplémentaire."
+      - "Une différence de moyennes."
     correct: 1
-  - prompt: "Que vaut le logit d'une probabilité ?"
+  - prompt: "Que vaut le logit de p ?"
     options:
-      - "le logarithme de la probabilité seule, soit ln(p)"
-      - "le logarithme des odds, soit ln[p / (1 − p)]"
-      - "le rapport p / (1 − p), sans passer au logarithme"
+      - "ln(p)"
+      - "ln[p/(1−p)]"
+      - "p/(1−p)"
     correct: 1
 ---
 
-<!-- step:title="Prédire une réponse par oui ou non" -->
-Beaucoup de questions cliniques appellent une réponse **binaire** : le patient est-il malade ou sain ? l'intervention a-t-elle réussi ou échoué ? y a-t-il eu complication ou non ?
-
-On voudrait relier cette issue $Y$ (codée 0 ou 1) à des variables explicatives : âge, glycémie, tabac… Autrement dit, **prédire la probabilité** $p$ que $Y = 1$ à partir de ces facteurs. C'est exactement ce que fait la **régression logistique**, le pendant de la régression linéaire pour une sortie **oui/non**.
+<!-- step:title="Modéliser une réponse binaire" -->
+Une issue clinique peut être maladie, complication ou succès, codée Y=0/1. La régression logistique modélise la probabilité conditionnelle p=P(Y=1|X) pour une population et un horizon définis. Un modèle binaire ne prend pas directement en compte la censure ; des méthodes de survie peuvent être nécessaires. Préciser l'objectif : prédiction, description ou inférence causale.
 <!-- /step -->
 
-<!-- step:title="Pourquoi pas une régression linéaire ?" -->
-La tentation serait d'écrire $p = a + b\,x$ et d'ajuster une droite, comme en C-1. Deux obstacles rédhibitoires.
-
-D'abord, une probabilité est **bornée entre 0 et 1**, mais une droite file vers $\pm\infty$. Pour un âge assez grand, le modèle prédirait $p = 1{,}3$ ou $p = -0{,}2$ — dépourvus de sens.
-
-Ensuite, la relation entre un facteur et une probabilité est rarement linéaire : elle sature. Passer de 20 à 30 ans change peu le risque d'infarctus ; passer de 60 à 70 ans le change beaucoup. La bonne forme est une courbe **en S** (sigmoïde), pas une droite.
+<!-- step:title="Pourquoi une fonction de lien ?" -->
+Un modèle de probabilité linéaire peut estimer des contrastes additifs utiles, mais les prédictions peuvent sortir de [0,1] et la variance de Bernoulli p(1−p) dépend de p. Des erreurs standard robustes peuvent traiter l'hétéroscédasticité pour une inférence adaptée ; un modèle linéaire n'est pas mathématiquement impossible.
 
 :::pitfall
-Forcer une droite sur une issue binaire donne des probabilités hors de [0 ; 1] et une variance non constante (les conditions de la régression linéaire, chapitre C, sont violées). Il faut **transformer** la probabilité avant de la modéliser linéairement.
+La logistique borne les probabilités ajustées dans (0,1), mais suppose une relation spécifiée sur l'échelle logit. Une sigmoïde n'est pas une loi biologique universelle ; termes non linéaires ou modèles alternatifs peuvent convenir. Une sortie bornée ne garantit pas la validité.
 :::
 <!-- /step -->
 
-<!-- step:title="Odds et log-odds (logit)" -->
-La solution passe par une réécriture de la probabilité. On définit d'abord les **odds** (la « cote ») : le rapport de la probabilité que l'événement survienne à celle qu'il ne survienne pas.
+<!-- step:title="Cotes et logit" -->
+Définir la cote :
 
-$$\text{odds} = \frac{p}{1 - p}$$
+$$o=\dfrac{p}{1-p}$$
 
-Si $p = 0{,}80$, les odds valent $0{,}80 / 0{,}20 = 4$ : l'événement est « 4 fois plus probable que son contraire ». Les odds vont de $0$ à $+\infty$ — on a déjà supprimé la borne haute. En prenant le **logarithme**, on obtient le **logit**, qui s'étend de $-\infty$ à $+\infty$ :
+Pour p=0,8, elle vaut 4. Pour 0<p<1, le logit est
 
-$$\text{logit}(p) = \ln\!\left( \frac{p}{1 - p} \right)$$
+$$\operatorname{logit}(p)=\ln\left(\dfrac{p}{1-p}\right)$$
 
-C'est **cette** quantité, sans borne, que l'on modélise linéairement :
+Le modèle logistique additif s'écrit
 
-$$\text{logit}(p) = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_k x_k$$
+$$\operatorname{logit}(p)=\eta=\beta_0+\beta_1x_1+\cdots+\beta_kx_k$$
 
-En sens inverse, on revient à la probabilité par la sigmoïde $p = 1 / (1 + e^{-(\beta_0 + \beta_1 x_1 + \dots)})$, toujours comprise entre 0 et 1. Le tour est joué : linéaire sur l'échelle logit, borné sur l'échelle des probabilités.
+Inverser le lien : p=1/(1+exp(−η)). Les coefficients sont généralement estimés par maximum de vraisemblance. Une séparation complète peut conduire à des estimations ordinaires infinies ; des méthodes pénalisées peuvent être nécessaires. Examiner information disponible, données manquantes et surajustement.
 <!-- /step -->
 
-<!-- step:title="Les coefficients sont des odds ratios" -->
-Que signifie un coefficient $\beta_1$ ? Sur l'échelle logit, augmenter $x_1$ d'une unité **ajoute** $\beta_1$. Sur l'échelle des odds, cela **multiplie** les odds par $e^{\beta_1}$. Or ce facteur multiplicatif des odds est précisément un **odds ratio** (chapitre G-2) :
+<!-- step:title="Coefficients et odds ratios" -->
+Pour une augmentation unitaire de x_1, autres covariables fixées et sans interaction pertinente,
 
-$$\text{OR} = e^{\beta_1}$$
+$$OR=e^{\beta_1}$$
 
-Interprétation : $\text{OR} = 1$ signifie aucun effet ; $\text{OR} > 1$ un facteur de risque ; $\text{OR} < 1$ un facteur protecteur.
+OR=1 indique des cotes modélisées égales, pas la preuve d'une absence d'effet causal. Dans un modèle fictif d'infection chirurgicale, le tabac (0/1) a un coefficient 0,59 :
 
-Mini-exemple chiffré original. On modélise la survenue d'une infection du site opératoire selon le tabac ($x = 1$ fumeur, $0$ non-fumeur). Le modèle donne $\beta_{\text{tabac}} = 0{,}59$, d'où :
+$$OR=e^{0{,}59}\approx1{,}804$$
 
-$$\text{OR} = e^{0{,}59} \approx 1{,}80$$
-
-Les fumeurs ont des odds d'infection **1,8 fois** plus élevés que les non-fumeurs. Pour une variable **continue** comme la glycémie, avec $\beta = 0{,}26$ par mmol/L, chaque mmol/L supplémentaire multiplie les odds par $e^{0{,}26} \approx 1{,}30$, soit **+30 %** par unité.
+Pour la glycémie de coefficient 0,26 par mmol/L, les cotes sont multipliées par exp(0,26)≈1,297 par unité. Ces mesures ne sont pas des rapports de probabilités.
 
 :::key
-En régression logistique, on **exponentie** chaque coefficient pour lire un **odds ratio**. C'est le fil direct avec le chapitre G-2 : le modèle produit des OR, mais pour **plusieurs** facteurs à la fois.
+Avec interaction, l'OR conditionnel dépend de la covariable interagissant ; avec terme non linéaire, il peut dépendre de la valeur initiale. Exponentier le contraste pertinent de log-cotes, pas automatiquement une seule pente.
 :::
 <!-- /step -->
 
-<!-- step:title="L'ajustement multivarié et la confusion" -->
-Le vrai pouvoir du modèle est d'estimer chaque OR **en tenant les autres variables constantes**. Chaque odds ratio est alors **ajusté** : c'est l'effet propre du facteur, débarrassé des autres.
+<!-- step:title="Ajustement et non-collapsibilité" -->
+Un OR conditionnel compare les cotes modélisées aux autres covariables fixées. Supposons un OR fictif du tabac passant de 2,10 brut à 1,80 après inclusion du diabète :
 
-C'est l'outil de choix contre les **facteurs de confusion** (chapitre G-6). Reprenons le tabac. En analyse **brute**, l'OR d'infection du site opératoire pour le tabac est de 2,10. Mais les fumeurs de l'étude étaient aussi plus souvent **diabétiques**, or le diabète favorise l'infection. En introduisant le diabète dans le modèle, l'OR du tabac **descend** à 1,80 :
+$$OR_{\text{brut}}=2{,}10\longrightarrow OR_{\text{ajusté}}=1{,}80$$
 
-$$\text{OR}_{\text{tabac, brut}} = 2{,}10 \quad\longrightarrow\quad \text{OR}_{\text{tabac, ajusté}} = 1{,}80$$
-
-La différence (2,10 → 1,80) correspond à la part de l'association qui passait en réalité **par le diabète**. L'OR ajusté isole l'effet du tabac « à diabète égal ». Comme pour tout modèle, un OR dont l'intervalle de confiance **exclut 1** est statistiquement significatif.
+La variation ne quantifie pas la confusion supprimée : l'OR est non collapsible, et les estimands marginal et conditionnel diffèrent même sans confusion. Un ajustement requiert une structure causale justifiée et des hypothèses pour l'inférence causale. Un IC95 % correspondant excluant 1 soutient la significativité sous modèle, non l'utilité clinique.
 
 :::note
-La régression logistique est à l'issue **binaire** ce que le modèle de Cox (chapitre G-9) est à l'issue **de survie** : tous deux ajustent l'effet d'un facteur sur des covariables. Logistique → **odds ratio** (a-t-on l'événement ?) ; Cox → **hazard ratio** (quand survient-il ?).
+La logistique modélise les cotes binaires ; Cox les risques instantanés. Pour la prédiction, valider discrimination, calibration et performance sur des données indépendantes et évaluer l'utilité décisionnelle. Pour un contraste causal marginal de risques, envisager la standardisation ou une méthode adaptée sous hypothèses d'identification.
 :::
 <!-- /step -->
 
-<!-- step:title="Un piège d'interprétation : OR n'est pas risque relatif" -->
-L'odds ratio se lit souvent, à tort, comme un risque relatif. Les deux **coïncident** seulement quand l'événement est **rare** (incidence faible). Dès que l'événement est **fréquent**, l'OR **s'éloigne** du risque relatif et **exagère** l'effet.
-
-Illustration. Si un facteur fait passer une probabilité de 0,40 à 0,60, le risque relatif vaut $0{,}60/0{,}40 = 1{,}5$, mais les odds passent de $0{,}67$ à $1{,}5$, soit un OR de $2{,}25$ — nettement plus impressionnant. Annoncer « le risque double » sur la foi d'un OR de 2 serait une **surinterprétation** quand l'issue est courante.
+<!-- step:title="OR et RR sont distincts" -->
+Pour des probabilités 0,40 et 0,60, RR=1,5, tandis que OR=(0,60/0,40)/(0,40/0,60)=2,25. Pour une probabilité de base p_0 et un OR spécifié, p_1=OR·p_0/(1−p_0+OR·p_0). Le changement de probabilité dépend du risque initial.
 
 :::pitfall
-Ne traduisez pas machinalement un odds ratio par « le risque est multiplié par… ». Pour un événement fréquent, l'OR **surestime** le risque relatif. Réservez la lecture « OR ≈ RR » aux événements **rares**.
+Ne pas traduire directement l'OR par « risque multiplié par ». OR et RR bruts sont proches lorsque les deux risques sont faibles ; la comparaison d'estimands ajustés différents demande davantage de précautions. Rapporter probabilités absolues ou contrastes pour des profils pertinents et leur incertitude.
 :::
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- La **régression logistique** prédit une issue **binaire** (0/1) en modélisant la **probabilité** $p$ que $Y = 1$.
-- La régression **linéaire** échoue : elle prédit des probabilités hors de [0 ; 1] et suppose une relation droite là où la forme est **sigmoïde**.
-- On modélise le **logit** $\ln[p/(1-p)]$ (les log-odds), sans borne, de façon linéaire, puis on revient à $p$ par la sigmoïde.
-- Chaque coefficient exponentié donne un **odds ratio** ($\text{OR} = e^{\beta}$) ; le modèle fournit des **OR ajustés** qui neutralisent les **facteurs de confusion** (lien G-2 et G-6).
-- Piège : l'OR **n'égale** le risque relatif que si l'événement est **rare** ; sur un événement fréquent, il **exagère** l'effet.
+- Définir issue binaire, horizon, population et objectif.
+- La logistique modélise les log-cotes puis revient à la probabilité.
+- Exponentier le contraste pertinent de log-cotes pour obtenir un OR conditionnel.
+- Ajuster n'identifie pas automatiquement un effet causal ; les OR sont non collapsibles.
+- Examiner adéquation et validation indépendante ; distinguer OR, RR et variations absolues de probabilité.
 <!-- /step -->
