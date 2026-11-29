@@ -8,12 +8,12 @@
 </script>
 <svelte:head><title>Stats Explain · Learn / Apprendre</title></svelte:head>
 <h1>{t('Apprendre la biostatistique','Learn biostatistics')}</h1>
-<p>{t('Sept fiches de méthode bilingues : de la conception d’étude à l’interprétation. Les chapitres détaillés historiques restent accessibles en français.','Seven bilingual methodological primers: from study design to interpretation. The full original chapters remain available in French.')}</p>
+<p>{t('Neuf fiches de méthode bilingues : de la conception d’étude à l’interprétation. Les chapitres détaillés historiques restent accessibles en français.','Nine bilingual methodological primers: from study design to interpretation. The full original chapters remain available in French.')}</p>
 <p><a class="btn btn-primary" href={base+'/chapitres/?lang='+lang}>{t('Ouvrir tous les chapitres détaillés','Open all full chapters (French)')}</a></p>
 <div class="topics">
 {#each topics as topic}
   <section class="card" id={topic.id}><h2>{topic[$language==='en'?'en':'fr'][0]}</h2><p>{topic[$language==='en'?'en':'fr'][1]}</p>
-    <p><a href={base+'/practice/?lang='+lang+'#'+topic.id}>{t('Exercice associé','Related exercise')}</a></p>
+    <p><a href={base+'/practice/?lang='+lang+'#'+topic.id}>{t('Exercice associé','Related exercise')}</a>{#if topic.id==='power'} · <a href={base+'/game/power/?lang='+lang}>{t('Cas publié','Published case')}</a>{:else if topic.id==='diagnostic'} · <a href={base+'/game/roc/?lang='+lang}>{t('Cas publié','Published case')}</a>{:else if topic.id==='regression'} · <a href={base+'/game/cox/?lang='+lang}>{t('Cas publié','Published case')}</a>{:else if topic.id==='survival'} · <a href={base+'/game/survival/?lang='+lang}>{t('Cas publié','Published case')}</a>{/if}</p>
   </section>
 {/each}
 </div>

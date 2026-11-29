@@ -9,8 +9,8 @@
       "route": "/game/",
       "status": "available",
       "description": {
-        "fr": "Étude clinique interactive",
-        "en": "Interactive clinical study"
+        "fr": "Cinq parcours sur des études publiées",
+        "en": "Five journeys using published studies"
       }
     },
     {

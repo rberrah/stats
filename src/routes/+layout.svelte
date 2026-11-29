@@ -18,7 +18,7 @@
   let { children }=$props();
   let canonical=$derived(canonicalUrl($page.url.pathname));
   let local=$derived($page.url.pathname.replace(/^\/stats(?=\/|$)/,'').replace(/\/$/,'')||'/');
-  let translated=$derived(['/','/game','/tools','/explore','/learn','/practice'].includes(local));
+  let translated=$derived(['/','/game','/tools','/explore','/learn','/practice','/game/survival','/game/cox','/game/roc','/game/power'].includes(local));
   const t=(fr,en)=>$language==='en'?en:fr;
   const spaces=SPACES.map(id=>({...manifest.spaces.find(s=>s.id===id),label:LABELS[id]}));
   const space=id=>spaces.find(s=>s.id===id);
@@ -78,7 +78,7 @@
       </button>
     </div>
   </header>
-  <main id="main-content" lang={translated?$language:'fr'}>
+  <main id="main-content" class:game-space={local==='/game'||local.startsWith('/game/')} lang={translated?$language:'fr'}>
     {#if !translated&&$language==='en'}<p class="translation-note" lang="en">This existing course or exercise is currently available in French only. <a href={href('/learn')}>Open the bilingual learning space</a>.</p>{/if}
     {@render children()}
   </main>

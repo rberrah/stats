@@ -153,3 +153,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .skip-link{position:fixed;left:8px;top:-60px;z-index:1000;padding:var(--space-3) var(--space-4);background:var(--text-primary);color:var(--bg-primary);border-radius:var(--radius);font-weight:600;text-decoration:none}.skip-link:focus{top:8px}
 fieldset{min-inline-size:0}select,input:not([type=radio],[type=checkbox],[type=range]){max-width:100%;font-family:var(--font-body)}
 @media(max-width:480px){.card{padding:var(--space-4)}.btn{padding:.65rem .85rem}}
+
+/* Native Game controls; PMx tokens unchanged. */
+.game-space fieldset{min-inline-size:0}
+.game-space input[type=range]{display:block;min-height:32px;height:32px;margin:.55rem 0}
+.game-space .btn{min-height:44px;max-width:100%;white-space:normal}
+.game-space .card{min-width:0;overflow-wrap:break-word}
+.game-space select,.game-space input:not([type=radio],[type=checkbox],[type=range]){min-height:44px}
+.game-space table th,.game-space table td{overflow-wrap:anywhere}
+@media(max-width:480px){.game-space .card{padding:1rem}.game-space fieldset{padding:.65rem}.game-space table{font-size:.875rem}}

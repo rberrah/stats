@@ -131,5 +131,43 @@
       "Yes: the two p-values are sufficient.",
       "Different sample sizes and variances can produce different p-values even with similar effects. An interaction directly evaluates the contrast between effects."
     ]
+  },
+  {
+    "id": "diagnostic",
+    "fr": [
+      "Performance diagnostique",
+      "La sensibilité est la proportion de positifs parmi les malades selon le critère de référence. La spécificité est la proportion de négatifs parmi les non-malades. La ROC représente la sensibilité selon 1 − spécificité pour les seuils possibles. L’AUC décrit le classement, pas la calibration ou l’utilité clinique. Les valeurs prédictives dépendent de la prévalence ; la sensibilité et la spécificité peuvent aussi varier avec le spectre des patients.",
+      "Un seuil est choisi en maximisant l’indice de Youden puis évalué sur les mêmes données. Quelle limite faut-il signaler ?",
+      "La sélection et l’évaluation sur la même cohorte peuvent rendre les performances optimistes.",
+      "Le seuil est automatiquement validé pour tous les contextes.",
+      "Il faut figer le seuil et estimer les performances dans des données indépendantes représentatives du contexte d’utilisation."
+    ],
+    "en": [
+      "Diagnostic performance",
+      "Sensitivity is the proportion testing positive among diseased observations according to the reference standard. Specificity is the proportion testing negative among non-diseased observations. The ROC plots sensitivity against 1 − specificity for possible cutoffs. AUC describes ranking, not calibration or clinical utility. Predictive values depend on prevalence; sensitivity and specificity can also vary with patient spectrum.",
+      "A cutoff is selected by maximizing Youden’s index and then evaluated on the same data. Which limitation should be stated?",
+      "Selection and evaluation on the same cohort can yield optimistic performance.",
+      "The cutoff is automatically validated for all settings.",
+      "Freeze the cutoff and estimate performance using independent data representative of the intended use."
+    ]
+  },
+  {
+    "id": "power",
+    "fr": [
+      "Puissance et dimensionnement",
+      "La puissance est la probabilité de rejeter l’hypothèse nulle sous une alternative définie, avec des hypothèses et une procédure de test données. Choisir la différence cliniquement pertinente, le risque contrôle et alpha avant l’analyse. Une différence cible plus faible nécessite généralement davantage de sujets. Distinguer effectif évaluable et recruté ; anticiper les pertes et les éventuelles analyses intermédiaires.",
+      "Il faut 200 évaluables et on anticipe 20 % de pertes. Combien recruter selon la majoration simple ?",
+      "250, car 200 / 0,80 = 250.",
+      "240, car 200 × 1,20 = 240.",
+      "La fraction attendue évaluable est 0,80. Cette majoration ne corrige pas un biais dû à des données manquantes informatives."
+    ],
+    "en": [
+      "Power and sample size",
+      "Power is the probability of rejecting the null under a defined alternative, given the assumptions and testing procedure. Choose the clinically relevant target difference, control risk and alpha before analysis. A smaller target difference generally requires more participants. Distinguish evaluable and enrolled counts; account for attrition and any interim analyses.",
+      "You require 200 evaluable participants and expect 20% loss. How many should you enroll using simple inflation?",
+      "250, because 200 / 0.80 = 250.",
+      "240, because 200 × 1.20 = 240.",
+      "The expected evaluable fraction is 0.80. This inflation does not correct bias from informative missing data."
+    ]
   }
 ]

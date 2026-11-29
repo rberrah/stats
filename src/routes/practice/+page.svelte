@@ -7,11 +7,11 @@
   let lang=$derived($language==='en'?'en':'fr');
   let answers=$state({});
   let revealed=$state({});
-  const order=[0,1,1,0,1,0,1];
+  const order=[0,1,1,0,1,0,1,0,1];
 </script>
 <svelte:head><title>Stats Explain · Practice / Exercices</title></svelte:head>
 <h1>{t('Exercices indépendants','Independent practice')}</h1>
-<p>{t('Choisissez une réponse, puis examinez le raisonnement. Les cas sont fictifs et indépendants du jeu RECOVERY.','Choose an answer, then review the reasoning. The cases are fictional and independent of the RECOVERY game.')}</p>
+<p>{t('Choisissez une réponse, puis examinez le raisonnement. Les cas sont fictifs et indépendants des études du Game.','Choose an answer, then review the reasoning. The cases are fictional and independent of the Game studies.')}</p>
 <p><a class="btn btn-outline" href={base+'/exercices/?lang='+lang}>{t('Banque historique complète','Full original exercise bank (French)')}</a></p>
 {#each topics as topic,i}
   <section class="card" id={topic.id}>
