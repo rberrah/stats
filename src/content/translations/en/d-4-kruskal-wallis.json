@@ -1,0 +1,54 @@
+{
+  "title": "Several independent groups: the Kruskal–Wallis test",
+  "description": "Extend pooled-rank comparisons to several groups, compute H and interpret a global test without assuming normality.",
+  "quiz": [
+    {
+      "prompt": "Which parametric procedure is commonly contrasted with the Kruskal–Wallis rank test for several independent groups?",
+      "options": [
+        "One-way analysis of variance (ANOVA).",
+        "The two-sample Student t-test.",
+        "The chi-square test of independence."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "For sufficiently large samples, which reference distribution is used for H with K groups?",
+      "options": [
+        "Standard normal, without degrees of freedom.",
+        "Chi-square with K−1 degrees of freedom.",
+        "Chi-square with N−1 degrees of freedom."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Beyond two groups",
+      "body": "Mann–Whitney compares two independent groups. With three diets, four drug doses or five laboratories, we may want to test a global hypothesis involving all groups.\n\nRunning every pairwise Mann–Whitney test without adjustment does not generally control the familywise false-positive rate. This resembles the multiplicity problem encountered before ANOVA.\n\n**Kruskal–Wallis** is a global rank-based test for several independent groups. Its classical null is identical group distributions. It does not generally test equality of arithmetic means or medians; a location interpretation requires additional distributional assumptions."
+    },
+    {
+      "title": "The idea: compare average ranks",
+      "body": "1. Pool observations from the $K$ groups and rank them from 1 to $N$, assigning midranks to ties.\n2. For group $i$, calculate its rank sum $R_i$ and mean rank $\\bar R_i=R_i/n_i$.\n3. Under identical distributions and independent sampling, expected group mean ranks are $(N+1)/2$. Differences in mean ranks contribute to the test statistic.\n\nWithout ties,\n\n$$H=\\frac{12}{N(N+1)}\\sum_{i=1}^{K}\\frac{R_i^2}{n_i}-3(N+1)$$\n\nLarger H reflects greater separation of observed average ranks. A small H does not establish that the group distributions are identical."
+    },
+    {
+      "title": "A complete numerical example",
+      "body": "Illustrative enzyme activity (IU/L) in rats under three diets, four independent rats per diet:\n\n- A: 12, 15, 18, 21.\n- B: 20, 24, 27, 30.\n- C: 28, 33, 36, 40.\n\n**Pooled ranking**, $N=12$:\n\n| Value | 12 | 15 | 18 | 20 | 21 | 24 | 27 | 28 | 30 | 33 | 36 | 40 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Group | A | A | A | B | A | B | B | C | B | C | C | C |\n| Rank | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |\n\n**Rank sums**\n\n$$R_A=1+2+3+5=11\\qquad R_B=4+6+7+9=26\\qquad R_C=8+10+11+12=41$$\n\nThe total is 78=12×13/2. Mean ranks are 2.75, 6.5 and 10.25, increasing from A to C."
+    },
+    {
+      "title": "Calculating H and deciding",
+      "body": "First compute\n\n$$\\sum_i\\frac{R_i^2}{n_i}=\\frac{11^2}{4}+\\frac{26^2}{4}+\\frac{41^2}{4}=\\frac{121+676+1681}{4}=619.5$$\n\nThen\n\n$$H=\\frac{12}{12\\times13}\\times619.5-3\\times13=\\frac{619.5}{13}-39\\approx8.65$$\n\nUnder the classical null, with adequate sample sizes, H follows approximately a chi-square distribution with $K-1$ degrees of freedom. Here there are two.\n\n:::key\nFor the chi-square approximation, reject identical group distributions when the appropriately tie-corrected H exceeds the critical value at the prespecified level. For small groups, use an exact or appropriate permutation reference distribution when justified.\n:::\n\nThe 5% chi-square cutoff with two degrees of freedom is 5.99. The asymptotic p-value is approximately **0.01321**. With only four observations per group, this approximation deserves caution. The result is evidence against the global null under the assumptions, not proof of a causal dietary effect."
+    },
+    {
+      "title": "What H does and does not tell us",
+      "body": "Kruskal–Wallis is a **global** test; rejection does not identify which groups differ. Follow-up comparisons should reflect the scientific question. Dunn's test uses pooled ranks; pairwise rank-sum tests use ranks within each pair. With an appropriate multiplicity adjustment such as Holm, either may address a defined family of contrasts. Their statistics are not identical.\n\n:::note\nFor two groups without ties, uncorrected H is the square of the standardized directed Mann–Whitney U (without continuity correction). Corresponding asymptotic p-values agree; exact, continuity-corrected or otherwise differing conventions need not give identical decisions.\n:::"
+    },
+    {
+      "title": "Pitfall: small samples and ties",
+      "body": "The chi-square approximation can be inaccurate with very small groups. Five observations per group is a common rough guideline, not a guarantee. An exact label-permutation test is justified when observations are exchangeable under the null.\n\n:::pitfall\nTies require attention. If tie groups have sizes $t_j$, divide H by $C=1-\\sum_j(t_j^3-t_j)/(N^3-N)$ when $C>0$. If all values are identical, the statistic is undefined. Never assume that unadjusted pairwise comparisons inherit the global test's error control.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Kruskal–Wallis is a global pooled-rank test for independent groups, with an identical-distribution null.\n- Calculate group rank sums and $H=12\\sum_i(R_i^2/n_i)/[N(N+1)]-3(N+1)$, applying tie correction where needed.\n- The example gives H≈8.65 and asymptotic p≈0.01321.\n- Use the chi-square approximation with K−1 degrees of freedom when appropriate; consider permutation inference for small samples.\n- Global rejection does not locate differences, establish causality or automatically authorize unadjusted pairwise tests."
+    }
+  ]
+}
