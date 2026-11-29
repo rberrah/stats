@@ -19,5 +19,6 @@
   <p>{t('IC approximatif sur l’échelle logarithmique du RR ; non ajusté, distinct du rapport de taux publié.','Approximate interval on the log RR scale; unadjusted, distinct from the published rate ratio.')}</p>
   <a href="https://pubmed.ncbi.nlm.nih.gov/32678530/">PubMed · RECOVERY</a>
 </section>
-<p><a href={base+'/chapitres/?lang='+$language}>{t('Autres visualisations dans les cours existants','More visualizations within the existing French courses')}</a></p>
+<p><a href={base+'/chapitres/e-3-normalite-henry/?lang='+$language}>{t("Graphique Q–Q normal","Normal Q–Q plot")}</a></p>
+<p><a href={base+'/chapitres/?lang='+$language}>{t('Autres visualisations dans les cours existants','More visualizations within the courses')}</a></p>
 <style>.card{max-width:850px}.plot{position:relative;height:36px;background:var(--bg-secondary);border-radius:5px}.plot i{position:absolute;left:50%;height:100%;border-left:2px dashed var(--text-secondary)}.plot span{position:absolute;height:4px;top:16px;background:var(--accent-pk)}.plot b{position:absolute;top:12px;width:12px;height:12px;background:var(--accent-pk);border-radius:50%;transform:translateX(-50%)}.axis{display:flex;justify-content:space-between}select{font:inherit;color:var(--text-primary);background:var(--bg-primary);padding:.5rem}</style>

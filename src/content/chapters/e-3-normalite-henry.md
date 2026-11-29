@@ -46,13 +46,11 @@ L'**écart-réduit** $z$ mesure la distance à la moyenne en nombre d'écarts-ty
 :::
 <!-- /step -->
 
-<!-- step:title="Lire le graphique" viz="LoiNormale" -->
-L'explorateur adjacent illustre une densité normale et des aires, pas un QQ-plot ni une fonction de répartition affichée. Pour un diagnostic, tracer les observations ordonnées contre les quantiles théoriques. La droite de Henry n'est rien d'autre que cette répartition « redressée » : ce qui est une courbe en S sur une échelle ordinaire devient une ligne droite dès qu'on gradue l'axe vertical en écarts-réduits.
-
-Repérez sur la loi normale les repères clés — la moyenne au centre, les points à $\pm 1$ et $\pm 2$ écarts-types — puis imaginez que l'on « étire » l'axe des fréquences cumulées pour transformer le S en droite : c'est le passage de la cloche à la droite de Henry.
+<!-- step:title="Lire le graphique" viz="NormalQQ" -->
+Le graphique Q–Q adjacent place les quantiles normaux théoriques en abscisse et les 25 observations fictives ordonnées en ordonnée. La droite pointillée utilise la moyenne et l'écart-type de l'échantillon.
 
 :::howto
-**Comment lire le schéma.** Variez moyenne et écart-type de la densité. Dans un QQ-plot avec quantiles théoriques en abscisse et observations en ordonnée, ces paramètres modifieraient l'ordonnée à l'origine et la pente, sans courbure. L'explorateur actuel ne génère pas d'observations ni leurs points QQ.
+**Comment lire le schéma.** Comparez le tirage gaussien, l'asymétrie à droite, les queues accentuées et la valeur extrême. Modifiez le décalage et le facteur d'échelle : les coordonnées changent mais pas le motif d'écart à la droite. Les axes se réajustent. Un alignement approximatif ne prouve pas la normalité ; ce graphique ne fournit ni test formel ni enveloppe de confiance.
 :::
 <!-- /step -->
 

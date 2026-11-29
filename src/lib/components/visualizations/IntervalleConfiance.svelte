@@ -35,8 +35,9 @@
   const W = 460, H = 300, m = { top: 14, right: 14, bottom: 28, left: 14 };
   $: iW = W - m.left - m.right;
   $: iH = H - m.top - m.bottom;
-  const XMIN = 0, XMAX = 1;
-  $: xOf = (v) => ((v - XMIN) / (XMAX - XMIN)) * iW;
+  $: XMIN = Math.min(0,...samples.map(s=>s.lo));
+  $: XMAX = Math.max(1,...samples.map(s=>s.hi));
+  $: xOf = ((lo,hi,w)=>(v)=>((v-lo)/(hi-lo))*w)(XMIN,XMAX,iW);
   $: rowY = (k) => (k + 0.5) * (iH / K);
 </script>
 
@@ -64,7 +65,7 @@
     <label>{t("n (taille de chaque échantillon)","n (sample size)")} <span>{n}</span>
       <input type="range" min="20" max="400" step="10" bind:value={n} /></label>
   </div>
-  <p class="hint">{t("L’IC de Wald vise une couverture de 95 % en répétant l’étude. La couverture réelle peut s’écarter de 95 %, surtout aux petits effectifs ou près de 0 et 1. Augmenter n réduit généralement la largeur des IC. Le résultat sur 25 tirages n’est pas une estimation précise de la couverture.","The Wald interval targets 95% coverage across repeated studies. Actual coverage can differ, especially at small sample sizes or near 0 and 1. Increasing n generally narrows intervals. Coverage in just 25 samples is not a precise estimate.")}</p>
+  <p class="hint">{t("L’IC de Wald vise une couverture de 95 % en répétant l’étude. La couverture réelle peut s’écarter de 95 %, surtout aux petits effectifs ou près de 0 et 1. Augmenter n réduit généralement la largeur des IC. Les bornes de Wald ne sont pas tronquées à [0,1] ; le graphique élargit son axe si nécessaire. Le résultat sur 25 tirages n’est pas une estimation précise de la couverture.","The Wald interval targets 95% coverage across repeated studies. Actual coverage can differ, especially at small sample sizes or near 0 and 1. Increasing n generally narrows intervals. Wald limits are not truncated to [0,1]; the plot expands its axis when needed. Coverage in just 25 samples is not a precise estimate.")}</p>
 </div>
 
 <style>

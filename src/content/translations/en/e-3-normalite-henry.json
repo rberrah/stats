@@ -32,7 +32,7 @@
     },
     {
       "title": "Reading the graph",
-      "body": "The adjacent normal-distribution explorer illustrates a density and areas between standardized bounds, not a Q–Q plot or a diagnostic on observed data. For an actual diagnostic, compute the ordered observations and reference quantiles described above.\n\nWith theoretical z on the horizontal axis and observations on the vertical axis, the intercept is the location and the slope reflects the scale. The opposite axis convention reverses the slope interpretation.\n\n:::howto\n**Reading the illustration.** Change the mean and standard deviation of the normal density. In a normal Q–Q plot of that population these changes would shift the intercept and change the slope, without introducing curvature. The existing density explorer does not generate a sample or its Q–Q points.\n:::"
+      "body": "The adjacent Q–Q plot places theoretical normal quantiles on the horizontal axis and 25 ordered fictional observations on the vertical axis. The dashed reference line uses the sample mean and standard deviation.\n\n:::howto\n**Reading the illustration.** Compare the Gaussian draw, right skew, emphasized tails and an extreme value. Change location and scale: coordinates change but the departure pattern remains the same. Axes rescale. Approximate alignment does not establish normality; the plot supplies neither a formal test nor a confidence envelope.\n:::"
     },
     {
       "title": "Recognizing systematic departures",
