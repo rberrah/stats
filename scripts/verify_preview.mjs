@@ -4,6 +4,9 @@ import {chromium} from 'playwright';
 const origin='http://127.0.0.1:4173/stats/';
 const registry=JSON.parse(fs.readFileSync(new URL('../src/lib/ecosystem.json',import.meta.url),'utf8'));
 const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-basics.json',import.meta.url),'utf8'));
+const translationDir=new URL('../src/content/translations/en/',import.meta.url);
+const translations=fs.readdirSync(translationDir).filter(x=>x.endsWith('.json')).map(file=>({slug:file.slice(0,-5),...JSON.parse(fs.readFileSync(new URL(file,translationDir),'utf8'))}));
+const originalSlugs=fs.readdirSync(new URL('../src/content/chapters/',import.meta.url)).filter(x=>x.endsWith('.md')&&!x.startsWith('_')).map(x=>x.slice(0,-3));
 assert.equal(topics.length,9);
 assert.equal(new Set(topics.map(t=>t.id)).size,9);
 for (const topic of topics) for(const lang of ['fr','en']) assert.ok(topic[lang].length===6&&topic[lang].every(s=>typeof s==='string'&&s.trim()));
@@ -143,7 +146,7 @@ try {
   assert.equal(await page.getByLabel('Réduction cible',{exact:true}).inputValue(),'5');
   await overflow();
   await open('chapitres/');await page.getByRole('heading',{name:'Learn biostatistics',exact:true}).waitFor();
-  assert.ok(await page.locator('#catalogue-fr a[lang="en"]').count()>=5);assert.ok(await page.locator('#catalogue-fr a[lang="fr"]').count()>=40);
+  assert.equal(await page.locator('#catalogue-fr a[lang="en"]').count(),translations.length);assert.equal(await page.locator('#catalogue-fr a[lang="fr"]').count(),originalSlugs.length-translations.length);
   assert.equal(await page.locator('#catalogue-fr a[href*="/chapitres/"]').count()>0,true);
   await open('exercices/');assert.equal(await page.locator('#banque-fr').count(),1);
   await open('');assert.deepEqual(await page.locator('main [data-mirror]').evaluateAll(es=>es.map(e=>e.dataset.mirror)),['hero','game-feature','beginner','objectives','teaching-resources','learning-map','featured-chapters']);
@@ -277,16 +280,20 @@ try {
   await page.getByRole('heading',{name:'Comparing a proportion with a theoretical value: principles of hypothesis testing',exact:true}).waitFor();
   assert.equal(await page.locator('.step[data-index]').count(),6);
   await page.getByText('one-sided',{exact:false}).first().waitFor();
-  for(const [slug,title] of [['a-3-intervalle-confiance-pourcentage','Precision of a proportion: the confidence interval'],['a-4-comparaison-deux-pourcentages','Comparing two observed proportions'],['a-5-test-chi2','The chi-square test: goodness of fit to a theoretical distribution']]){
-    await open('chapitres/'+slug+'/');
-    await page.getByRole('heading',{name:title,exact:true}).waitFor();
+  for(const chapter of translations){
+    await open('chapitres/'+chapter.slug+'/');
+    await page.getByRole('heading',{name:chapter.title,exact:true}).waitFor();
     assert.equal(await page.locator('main').getAttribute('lang'),'en');
-    assert.equal(await page.locator('.step[data-index]').count(),6);
+    assert.equal(await page.locator('.step[data-index]').count(),chapter.steps.length);
     assert.equal(await page.locator('.translation-note').count(),0);
+    await overflow();
   }
-  await open('chapitres/a-6-chi2-independance/');
-  assert.equal(await page.locator('main').getAttribute('lang'),'fr');
-  assert.equal(await page.locator('.translation-note').count(),1);
+  const untranslated=originalSlugs.find(slug=>!translations.some(c=>c.slug===slug));
+  if(untranslated){
+    await open('chapitres/'+untranslated+'/');
+    assert.equal(await page.locator('main').getAttribute('lang'),'fr');
+    assert.equal(await page.locator('.translation-note').count(),1);
+  }
   // Explicit system dark/light, not only the runner's default.
   await open('', 'en');await setTheme('system');
   for(const scheme of ['dark','light']){

@@ -5,13 +5,18 @@ import {exercises,localizedExercises} from '../src/lib/content/exercises.js';
 import {markedTerms} from '../src/lib/content/marks.js';
 const root=new URL('../src/content/',import.meta.url);
 const translated=fs.readdirSync(new URL('translations/en/',root)).filter(x=>x.endsWith('.json'));
-assert.ok(translated.length>=2);
+assert.ok(translated.length>=8);
+const originalSlugs=fs.readdirSync(new URL('chapters/',root)).filter(x=>/^a-\d+-.*\.md$/.test(x)).map(x=>x.replace(/\.md$/,'.json'));
+assert.equal(originalSlugs.length,8);
+for(const slug of originalSlugs)assert.ok(translated.includes(slug),'Missing proportions chapter '+slug);
 for(const file of translated){
  const slug=file.replace(/\.json$/,'');
  const original=matter(fs.readFileSync(new URL('chapters/'+slug+'.md',root),'utf8'));
  const en=JSON.parse(fs.readFileSync(new URL('translations/en/'+file,root),'utf8'));
  const steps=[...original.content.matchAll(/<!--\s*step:([^>]*)-->([\s\S]*?)<!--\s*\/step\s*-->/g)];
  assert.ok(en.title.trim()&&en.description.trim());
+ assert.equal((original.content.match(/<!--\s*\/step\s*-->/g)||[]).length,steps.length,'Unmatched step ending: '+slug);
+ assert.equal((original.content.match(/<!--\s*step:/g)||[]).length,steps.length,'Unmatched step opening: '+slug);
  assert.equal(en.steps.length,steps.length);
  assert.equal(en.quiz.length,original.data.quiz.length);
  for(let i=0;i<steps.length;i++){
