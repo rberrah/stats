@@ -1,6 +1,6 @@
 // Identité publique du site : constantes uniques pour l'attribution, la licence,
 // les URL canoniques et les données structurées (JSON-LD, sitemap).
-// Site français uniquement : aucune plomberie bilingue, aucun hreflang.
+// Navigation et nouvelles pages FR/EN; cours historiques FR, sans hreflang distinct.
 
 /** Origine publique réelle (GitHub Pages, repo « projet »). */
 export const SITE_ORIGIN = 'https://rberrah.github.io';
@@ -28,6 +28,11 @@ export const LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/deed.
  */
 export const NAV_LINKS = [
   { href: '/', key: 'home', label: 'Accueil' },
+  { href: '/game', key: 'game', label: 'Game' },
+  { href: '/learn', key: 'learn', label: 'Apprendre' },
+  { href: '/practice', key: 'practice', label: 'Exercices interactifs' },
+  { href: '/tools', key: 'tools', label: 'Outils' },
+  { href: '/explore', key: 'explore', label: 'Illustrations' },
   { href: '/chapitres', key: 'course', label: 'Le cours' },
   { href: '/resume', key: 'resume', label: 'Résumé' },
   { href: '/fiches', key: 'fiches', label: 'Fiches' },

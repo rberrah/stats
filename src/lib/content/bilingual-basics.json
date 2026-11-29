@@ -1,0 +1,135 @@
+[
+  {
+    "id": "design",
+    "fr": [
+      "Plan d’étude et estimand",
+      "Avant le test, définir la population, l’intervention, le critère, la durée de suivi et le contraste recherché. La randomisation limite les déséquilibres systématiques mais n’élimine pas les fluctuations aléatoires. L’intention de traiter compare les groupes attribués, même si le traitement reçu diffère.",
+      "Deux mesures avant/après chez les mêmes patients sont-elles indépendantes ?",
+      "Non : l’appariement doit être pris en compte.",
+      "Oui : il suffit de comparer les moyennes.",
+      "L’unité d’analyse et le plan déterminent la dépendance. Pour un critère continu, un test apparié peut analyser les différences intra-individuelles."
+    ],
+    "en": [
+      "Study design and estimand",
+      "Before selecting a test, define population, intervention, endpoint, follow-up and contrast. Randomization limits systematic imbalance but does not eliminate chance imbalance. Intention-to-treat compares assigned groups even if actual treatment differs.",
+      "Are two before/after measurements in the same patients independent?",
+      "No: the pairing must be accounted for.",
+      "Yes: comparing means is sufficient.",
+      "The analysis unit and design determine dependence. For a continuous endpoint, a paired test can analyze within-person differences."
+    ]
+  },
+  {
+    "id": "description",
+    "fr": [
+      "Décrire les données",
+      "La moyenne et l’écart-type décrivent le centre et la dispersion ; la médiane et l’intervalle interquartile sont souvent utiles pour une distribution asymétrique. Inspecter histogramme, valeurs extrêmes, données manquantes et structure des groupes avant l’inférence. L’erreur standard de la moyenne mesure une précision, non la dispersion individuelle.",
+      "Un biomarqueur est très asymétrique à droite. Quel résumé complète utilement la moyenne ?",
+      "Médiane et intervalle interquartile.",
+      "Uniquement l’erreur standard.",
+      "La médiane et l’IQR résument la distribution sans être dominés par quelques valeurs extrêmes. Examiner aussi la distribution et les valeurs manquantes."
+    ],
+    "en": [
+      "Describe the data",
+      "Mean and standard deviation describe center and spread; median and interquartile range are often useful for skewed distributions. Inspect histograms, outliers, missingness and group structure before inference. The standard error of the mean measures precision, not individual dispersion.",
+      "A biomarker is strongly right-skewed. Which summary usefully complements the mean?",
+      "Median and interquartile range.",
+      "Standard error alone.",
+      "Median and IQR summarize a distribution without being dominated by a few extreme observations. Also inspect its shape and missingness."
+    ]
+  },
+  {
+    "id": "tests",
+    "fr": [
+      "Choisir un test",
+      "Pour deux proportions indépendantes, un χ² de Pearson peut convenir si les effectifs attendus sont suffisants ; Fisher est une alternative exacte. Pour comparer des moyennes indépendantes, Welch évite l’hypothèse d’égalité des variances. Un test de rangs ne teste pas nécessairement une différence de médianes.",
+      "Deux groupes indépendants ont une variable continue et des variances différentes. Quel test de moyenne envisager ?",
+      "Test t de Welch.",
+      "Test t apparié.",
+      "Welch compare les moyennes de groupes indépendants sans imposer des variances égales, sous ses conditions de validité. Un appariement n’existe pas ici."
+    ],
+    "en": [
+      "Choose a test",
+      "For two independent proportions, Pearson chi-square can be suitable when expected counts are adequate; Fisher is an exact alternative. For independent means, Welch avoids assuming equal variances. A rank test is not necessarily a test of medians.",
+      "Two independent groups have a continuous outcome and unequal variances. Which mean-comparison test is appropriate to consider?",
+      "Welch’s t-test.",
+      "Paired t-test.",
+      "Welch compares independent means without requiring equal variances, under its validity conditions. There is no pairing here."
+    ]
+  },
+  {
+    "id": "uncertainty",
+    "fr": [
+      "Effet et incertitude",
+      "Un IC fréquentiste à 95 % est construit par une procédure couvrant le paramètre dans 95 % des répétitions sous les hypothèses du modèle. La p-value mesure la compatibilité des données avec H₀ selon le test, pas la probabilité que H₀ soit vraie. Présenter l’effet, son intervalle et le seuil cliniquement pertinent.",
+      "RR = 0,91, IC95 % [0,74 ; 1,13]. Peut-on conclure à l’équivalence ?",
+      "Non : l’intervalle contient 1, et l’équivalence nécessite des marges et un plan adaptés.",
+      "Oui : la p-value est supérieure à 0,05.",
+      "L’absence de preuve d’un effet n’est pas une preuve d’absence. L’IC reste compatible avec des effets bénéfiques ou défavorables."
+    ],
+    "en": [
+      "Effect and uncertainty",
+      "A frequentist 95% CI is constructed by a procedure that covers the parameter in 95% of repetitions under model assumptions. A p-value measures compatibility of the data with H₀ under the test, not the probability that H₀ is true. Report the effect, its interval and clinically relevant threshold.",
+      "RR = 0.91, 95% CI [0.74, 1.13]. Can equivalence be concluded?",
+      "No: the interval crosses 1, and equivalence requires appropriate margins and design.",
+      "Yes: the p-value is above 0.05.",
+      "Absence of evidence of an effect is not evidence of absence. The interval remains compatible with beneficial or adverse effects."
+    ]
+  },
+  {
+    "id": "regression",
+    "fr": [
+      "Régression et confusion",
+      "Une régression estime une relation conditionnelle à des covariables. Ajuster des variables choisies sur la base de la question et des connaissances, pas uniquement de leurs p-values. Vérifier la forme fonctionnelle et les diagnostics adaptés au modèle ; une association ajustée n’est pas automatiquement causale.",
+      "Une covariable pré-exposition influence l’exposition et le résultat. Que faire ?",
+      "Évaluer son rôle de facteur de confusion avant de choisir l’ajustement.",
+      "L’exclure si sa p-value univariée dépasse 0,05.",
+      "La sélection causale des variables ne repose pas sur une simple p-value. Éviter aussi d’ajuster sans justification des médiateurs et colliders."
+    ],
+    "en": [
+      "Regression and confounding",
+      "Regression estimates a relationship conditional on covariates. Select adjustment variables based on the question and subject-matter knowledge, not only p-values. Check functional form and model-appropriate diagnostics; an adjusted association is not automatically causal.",
+      "A pre-exposure variable influences both exposure and outcome. What should you do?",
+      "Evaluate its confounding role before choosing adjustment.",
+      "Exclude it if its univariate p-value exceeds 0.05.",
+      "Causal variable selection is not based on a simple p-value. Avoid adjusting for mediators and colliders without justification."
+    ]
+  },
+  {
+    "id": "survival",
+    "fr": [
+      "Survie et censure",
+      "Kaplan–Meier estime la fonction de survie en tenant compte des ensembles à risque et des censures, sous des hypothèses de censure appropriées. Le log-rank compare les courbes ; le modèle de Cox estime un hazard ratio sous l’hypothèse de risques proportionnels pour un HR constant. Le HR n’est pas un risque relatif à un temps fixé.",
+      "Un patient est perdu de vue à J10 sans décès observé. Comment traiter son temps dans Kaplan–Meier ?",
+      "Le censurer à J10, sous l’hypothèse de censure non informative appropriée.",
+      "Le compter comme décédé à J10.",
+      "La censure indique que l’événement n’est pas observé jusqu’au dernier suivi, et non que le patient est mort ou a survécu jusqu’à J28."
+    ],
+    "en": [
+      "Survival and censoring",
+      "Kaplan–Meier estimates survival using risk sets and censoring under appropriate censoring assumptions. The log-rank test compares survival curves; Cox regression estimates a hazard ratio under proportional hazards for a constant HR. An HR is not a risk ratio at a fixed time.",
+      "A patient is lost to follow-up at day 10 without an observed death. How should Kaplan–Meier handle that time?",
+      "Censor at day 10, under an appropriate noninformative censoring assumption.",
+      "Count the patient as dead on day 10.",
+      "Censoring means the event was not observed up to the last follow-up, not that the patient died or survived until day 28."
+    ]
+  },
+  {
+    "id": "multiple",
+    "fr": [
+      "Multiplicité et sous-groupes",
+      "Tester de nombreuses hypothèses augmente le risque de faux positifs. Définir les analyses principales, secondaires et exploratoires, puis adapter la correction au contrôle d’erreur visé. Pour comparer l’effet entre sous-groupes, tester une interaction plutôt que comparer deux p-values.",
+      "Le traitement est significatif dans A mais pas dans B. Cela prouve-t-il une différence d’effet ?",
+      "Non : examiner l’interaction et son incertitude.",
+      "Oui : les deux p-values suffisent.",
+      "Des tailles et variances différentes peuvent donner des p-values différentes même si les effets sont similaires. Une interaction évalue directement le contraste entre effets."
+    ],
+    "en": [
+      "Multiplicity and subgroups",
+      "Testing many hypotheses increases the risk of false positives. Define primary, secondary and exploratory analyses, then match adjustment to the target error control. To compare effects across subgroups, test an interaction rather than comparing p-values.",
+      "Treatment is significant in A but not in B. Does that prove different effects?",
+      "No: examine the interaction and its uncertainty.",
+      "Yes: the two p-values are sufficient.",
+      "Different sample sizes and variances can produce different p-values even with similar effects. An interaction directly evaluates the contrast between effects."
+    ]
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "title": {
+    "fr": "Stat & Biologie · Stats Explain",
+    "en": "Stat & Biologie · Stats Explain"
+  },
+  "spaces": [
+    {
+      "id": "game",
+      "route": "/game/",
+      "status": "available",
+      "description": {
+        "fr": "Étude clinique interactive",
+        "en": "Interactive clinical study"
+      }
+    },
+    {
+      "id": "learn",
+      "route": "/learn/",
+      "status": "available",
+      "description": {
+        "fr": "Fiches méthodologiques",
+        "en": "Methodological primers"
+      }
+    },
+    {
+      "id": "practice",
+      "route": "/practice/",
+      "status": "available",
+      "description": {
+        "fr": "Exercices indépendants",
+        "en": "Independent exercises"
+      }
+    },
+    {
+      "id": "tools",
+      "route": "/tools/",
+      "status": "available",
+      "description": {
+        "fr": "Choix des tests et calculs",
+        "en": "Test selection and calculations"
+      }
+    },
+    {
+      "id": "explore",
+      "route": "/explore/",
+      "status": "available",
+      "description": {
+        "fr": "Illustrations interactives",
+        "en": "Interactive explorations"
+      }
+    }
+  ]
+}

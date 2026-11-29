@@ -1,0 +1,151 @@
+<script>
+  // @ts-nocheck
+  import { onMount } from 'svelte';
+  import { base } from '$app/paths';
+  import { language } from '$lib/preferences.js';
+  import { recovery, effects, published } from '$lib/game/recovery.js';
+  const key='stats-recovery-v1';
+  const t=(fr,en)=>$language==='en'?en:fr;
+  const e=effects();
+  let step=$state(0), design=$state(''), method=$state(''), p1=$state(''), p0=$state(''), rr=$state(''), rd=$state(''), checked=$state(false), hint=$state(false);
+  let interpretation=$state(''), level=$state('95'), ready=$state(false), validated=$state([]);
+  let hypothesis=$state(''), population=$state('');
+  let report=$state('');
+  const levels={'90':1.644853626951,'95':1.959963984540054,'99':2.575829303549};
+  let interval=$derived(effects(levels[level]));
+  const close=(x,v,tol)=>String(x).trim()!==''&&Number.isFinite(Number(String(x).replace(',','.')))&&Math.abs(Number(String(x).replace(',','.'))-v)<=tol;
+  const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  let correct=$derived(step===0?design==='rct'&&population==='itt':step===1?close(p1,e.p*100,.1)&&close(p0,e.q*100,.1):step===2?['chi','fisher'].includes(method)&&hypothesis==='equal':step===3?close(rr,e.rr,.015)&&close(rd,e.rd*100,.12):true);
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&Number.isInteger(d.step)&&d.step>=0&&d.step<=4){step=d.step;design=d.design||'';method=d.method||'';p1=d.p1||'';p0=d.p0||'';rr=d.rr||'';rd=d.rd||'';interpretation=d.interpretation||'';population=d.population||'';hypothesis=d.hypothesis||'';report=d.report||'';level=['90','95','99'].includes(d.level)?d.level:'95';validated=Array.isArray(d.validated)?d.validated.filter(x=>Number.isInteger(x)&&x>=0&&x<4):[];}}catch{}ready=true;});
+  $effect(()=>{const snapshot={step,design,method,p1,p0,rr,rd,interpretation,population,hypothesis,report,validated,level};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
+  function move(n){step=n;checked=false;hint=false;}
+  function reset(){design=method=p1=p0=rr=rd=interpretation=population=hypothesis=report='';validated=[];level='95';move(0);}
+  function verify(){checked=true;if(correct&&!validated.includes(step))validated=[...validated,step];}
+</script>
+<svelte:head><title>Stats Game · RECOVERY</title></svelte:head>
+<div lang={$language}>
+  <p class="eyebrow">Stats Game · {t('Données agrégées publiées','Published aggregate data')}</p>
+  <h1>{t('Vous êtes le biostatisticien','You are the biostatistician')}</h1>
+  <p>{t('Votre mission : évaluer la mortalité à 28 jours dans l’essai randomisé RECOVERY. Construisez votre analyse avant de consulter les résultats des auteurs.','Your mission: assess 28-day mortality in the randomized RECOVERY trial. Build your analysis before consulting the authors’ results.')}</p>
+  <p><a href="https://pubmed.ncbi.nlm.nih.gov/32678530/">RECOVERY Collaborative Group. NEJM 2021;384:693–704. PMID 32678530</a> · <a href="#interpret-results">{t('Interpréter les résultats directement','Go directly to interpreting results')}</a></p>
+  <p class="muted">{t('Effectifs publiés, sans données individuelles. Les calculs bruts sont pédagogiques et ne reproduisent pas l’analyse de survie ajustée. Les formulaires de suivi étaient complets pour 98,8 % et 99,0 % des groupes : les risques calculés décrivent les décès observés, sans reconstruire la censure. Pas de recommandation thérapeutique.','Published counts, no individual data. Crude calculations are educational and do not reproduce the adjusted survival analysis. Follow-up forms were complete for 98.8% and 99.0% of the groups: calculated risks describe observed deaths, without reconstructing censoring. Not treatment advice.')}</p>
+  <section class="card journey">
+    <div class="topline"><strong>{t('Mission','Mission')} {step+1}/5</strong><progress max="4" value={validated.length} aria-label={t('Missions vérifiées','Checked missions')}></progress><span>{validated.length}/4 {t('validées','checked')}</span><button class="btn btn-outline" onclick={reset}>{t('Recommencer','Reset')}</button></div>
+    <div class="steps" aria-label={t('Étapes','Steps')}>
+      {#each [t('Protocole','Design'),t('Décrire','Describe'),t('Tester','Test'),t('Estimer','Estimate'),t('Rapporter','Report')] as name,i}
+        <button class="btn btn-outline" aria-current={step===i?'step':undefined} onclick={()=>move(i)}>{i+1}. {name}</button>
+      {/each}
+    </div>
+    {#if step===0}
+      <h2>{t('Définir l’analyse avant les résultats','Define the analysis before seeing results')}</h2>
+      <p>{t('Les patients hospitalisés sont répartis aléatoirement entre dexaméthasone et soins usuels. Quel est le plan d’étude ?','Hospitalized patients are randomly allocated to dexamethasone or usual care. What is the study design?')}</p>
+      <fieldset><legend>{t('Choisissez le plan','Choose the design')}</legend>
+        {#each [['rct',t('Essai randomisé, groupes indépendants','Randomized trial, independent groups')],['paired',t('Étude appariée avant/après','Paired before/after study')],['cohort',t('Cohorte observationnelle','Observational cohort')]] as [v,label]}
+          <label><input type="radio" name="design" value={v} bind:group={design} onchange={()=>checked=false}/> {label}</label>
+        {/each}
+      </fieldset>
+      <fieldset><legend>{t('Quelle population d’analyse ?','Which analysis population?')}</legend>
+        {#each [['itt',t('Tous les patients dans leur groupe de randomisation (intention de traiter)','All patients in their randomized groups (intention to treat)')],['actual',t('Seulement ceux qui ont pris le traitement comme prévu','Only participants who took treatment as planned')]] as [v,label]}
+          <label><input type="radio" name="population" value={v} bind:group={population} onchange={()=>checked=false}/> {label}</label>
+        {/each}
+      </fieldset>
+    {:else if step===1}
+      <h2>{t('Construire les proportions','Calculate the proportions')}</h2>
+      <table><caption>{t('Effectifs publiés : décès et patients randomisés','Published counts: deaths and randomized patients')}</caption><thead><tr><th>{t('Groupe','Group')}</th><th>{t('Décès','Deaths')}</th><th>N</th></tr></thead><tbody><tr><th>{t('Dexaméthasone','Dexamethasone')}</th><td>{recovery.treated}</td><td>{recovery.nt}</td></tr><tr><th>{t('Soins usuels','Usual care')}</th><td>{recovery.control}</td><td>{recovery.nc}</td></tr></tbody></table>
+      <p>{t('Calculez les deux pourcentages observés.','Calculate both observed percentages.')}</p>
+      <label>{t('Dexaméthasone (%)','Dexamethasone (%)')} <input inputmode="decimal" bind:value={p1} oninput={()=>checked=false}/></label>
+      <label>{t('Soins usuels (%)','Usual care (%)')} <input inputmode="decimal" bind:value={p0} oninput={()=>checked=false}/></label>
+      {#if checked&&correct}
+        {#each [[t('Dexaméthasone','Dexamethasone'),e.p],[t('Soins usuels','Usual care'),e.q]] as [label,p]}
+          <div class="barlabel">{label} — {fmt(p*100,1)} %</div><div class="bar"><span style:width={p*100+'%'}></span></div>
+        {/each}
+        <small>{t('Échelle commune de 0 à 100 %.','Common 0–100% scale.')}</small>
+      {/if}
+    {:else if step===2}
+      <h2>{t('Choisir un test adapté à la table agrégée','Select a test for the aggregate table')}</h2>
+      <p>{t('Nous comparons deux proportions indépendantes, avec des effectifs élevés. Les effectifs attendus sous H₀ sont :','Compare two independent proportions with large counts. Expected counts under H₀ are:')} {e.expected.map(n=>fmt(n,1)).join(' / ')}.</p>
+      <fieldset><legend>{t('Hypothèse nulle du test brut','Null hypothesis of the crude test')}</legend>
+        {#each [['equal',t('Les deux probabilités de décès sont égales','The two death probabilities are equal')],['zero',t('La probabilité de décès est nulle dans les deux groupes','The death probability is zero in both groups')]] as [v,label]}
+          <label><input type="radio" name="hypothesis" value={v} bind:group={hypothesis} onchange={()=>checked=false}/> {label}</label>
+        {/each}
+      </fieldset>
+      <fieldset><legend>{t('Pour une comparaison brute','For a crude comparison')}</legend>
+        {#each [['chi',t('χ² de Pearson (ou test z à deux proportions)','Pearson χ² (or two-proportion z test)')],['fisher',t('Test exact de Fisher','Fisher exact test')],['paired',t('Test t apparié','Paired t test')],['cox',t('Cox ajusté calculé sur ces quatre effectifs','Adjusted Cox fit from these four counts')]] as [v,label]}
+          <label><input type="radio" name="method" value={v} bind:group={method} onchange={()=>checked=false}/> {label}</label>
+        {/each}
+      </fieldset>
+    {:else if step===3}
+      <h2>{t('Quantifier l’effet et son incertitude','Quantify effect and uncertainty')}</h2>
+      <p>{t('À partir de 482/2104 et 1110/4321, estimez le risque relatif brut (traitement / contrôle) et la différence de risque (traitement − contrôle, en points de pourcentage).','From 482/2104 and 1110/4321, estimate the crude risk ratio (treatment / control) and risk difference (treatment − control, in percentage points).')}</p>
+      <label>{t('Risque relatif brut','Crude risk ratio')} <input inputmode="decimal" bind:value={rr} oninput={()=>checked=false}/></label>
+      <label>{t('Différence de risque (points)','Risk difference (points)')} <input inputmode="decimal" bind:value={rd} oninput={()=>checked=false}/></label>
+      {#if checked&&correct}
+        <p>RR = {fmt(e.rr)} · {t('Différence','Difference')} = {fmt(e.rd*100)} {t('points','percentage points')} · NNT ≈ {e.nnt}.</p>
+        <p>{t('NNT brut approximatif sur 28 jours dans cette population ; ce n’est pas un NNT ajusté ni une constante du médicament.','Approximate crude NNT over 28 days in this population; not an adjusted NNT or a drug constant.')}</p>
+      {/if}
+    {:else}
+      <h2>{t('Rédiger le résultat','Report your result')}</h2>
+      <label>{t('Rédigez d’abord votre conclusion (facultatif)','Draft your conclusion first (optional)')}<textarea rows="3" bind:value={report}></textarea></label>
+      <details><summary>{t('Comparer avec une correction','Compare with a worked answer')}</summary>
+      <p>{t('Analyse brute : RR','Crude analysis: RR')} {fmt(e.rr)} ({t('IC95 %','95% CI')} {e.rrCI.map(v=>fmt(v)).join('–')}); {t('différence de risque','risk difference')} {fmt(e.rd*100)} {t('points','percentage points')} ({e.rdCI.map(v=>fmt(v*100)).join('–')}).</p>
+      <p>{t('Les auteurs rapportent un rapport de taux ajusté sur l’âge de 0,83 [0,75–0,93]. Ce n’est pas le même estimand que notre RR brut ; le tableau ne permet pas de reproduire leur analyse temporelle.','The authors report an age-adjusted rate ratio of 0.83 [0.75–0.93]. This is not the same estimand as our crude RR; aggregate counts cannot reproduce their time-to-event analysis.')}</p>
+      </details>
+      <a class="btn btn-primary" href="#interpret-results">{t('Interpréter les résultats','Interpret results')}</a>
+    {/if}
+    {#if step<4}
+      <div class="actions"><button class="btn btn-outline" onclick={()=>hint=!hint}>{hint?t('Masquer l’indice','Hide hint'):t('Indice facultatif','Optional hint')}</button><button class="btn btn-primary" onclick={verify}>{t('Vérifier','Check')}</button></div>
+      {#if hint}<p>{[t('Cherchez comment le traitement est attribué.','Look at treatment allocation.'),t('Divisez le nombre de décès par le nombre de patients, puis multipliez par 100.','Divide deaths by randomized patients and multiply by 100.'),t('Vérifiez l’indépendance et les effectifs attendus.','Check independence and expected cell counts.'),t('RR = pT/pC ; différence = 100 × (pT − pC).','RR = pT/pC; difference = 100 × (pT − pC).')][step]}</p>{/if}
+      {#if checked}
+        <p role="status" class="feedback">{correct?[t('Exact. La randomisation définit deux groupes indépendants ; le critère est la mortalité à 28 jours.','Correct. Randomization defines independent groups; the endpoint is 28-day mortality.'),t('Exact. Les proportions ont des dénominateurs différents.','Correct. The proportions have different denominators.'),method==='fisher'?t('Défendable : Fisher est valide pour cette table. Les effectifs élevés rendent également l’approximation du χ² appropriée. Le résultat χ² est présenté à titre de comparaison.','Defensible: Fisher is valid for this table. Large counts also justify the chi-square approximation. The chi-square result is shown for comparison.'):t('Exact. χ² = ','Correct. χ² = ')+fmt(e.chi2)+t(' ; p ≈ 0,015 pour ce test brut. Fisher est également valide.','; p ≈ 0.015 for this crude test. Fisher is also valid.'),t('Exact. Le RR est sans unité et la différence est signée.','Correct. RR is unitless and the difference is signed.')][step]:t('Reprenez les données et le raisonnement. Un indice est disponible ; vous pouvez aussi avancer librement.','Review the data and reasoning. A hint is available; you may also move on freely.')}</p>
+      {/if}
+    {/if}
+    <div class="actions"><button class="btn btn-outline" disabled={step===0} onclick={()=>move(step-1)}>{t('Précédent','Back')}</button><button class="btn btn-outline" disabled={step===4} onclick={()=>move(step+1)}>{t('Suivant','Next')}</button></div>
+  </section>
+  <section class="card journey" id="interpret-results">
+    <p class="eyebrow">{t('Parcours indépendant','Independent path')}</p>
+    <h2>{t('Interpréter les résultats','Interpret results')}</h2>
+    <p>{t('Manipulez le niveau de confiance de votre RR brut. Le niveau modifie la largeur de l’intervalle, pas l’effet estimé.','Change the confidence level of your crude RR. The level changes interval width, not the point estimate.')}</p>
+    <label>{t('Niveau de confiance','Confidence level')} <select aria-label={t('Niveau de confiance','Confidence level')} bind:value={level}><option value="90">90 %</option><option value="95">95 %</option><option value="99">99 %</option></select></label>
+    <p>RR = {fmt(e.rr)} · {t('IC','CI')} {level}% [{interval.rrCI.map(v=>fmt(v)).join(' ; ')}]</p>
+    <div class="forest" aria-hidden="true"><div class="null-line"></div><span class="ci" style:left={interval.rrCI[0]/2*100+'%'} style:width={(interval.rrCI[1]-interval.rrCI[0])/2*100+'%'}></span><span class="dot" style:left={e.rr/2*100+'%'}></span></div>
+    <div class="axis"><span>0</span><span>1</span><span>2</span></div>
+    <h3>{t('Résultats ajustés publiés, selon l’assistance respiratoire','Published adjusted results by respiratory support')}</h3>
+    <p>{t('Rapports de taux ajustés sur l’âge et IC95 % ; valeurs fixes de l’article, non modifiées par le sélecteur précédent.','Age-adjusted rate ratios and 95% CIs; fixed published values, not affected by the previous selector.')}</p>
+    <p>{t('Les auteurs ont estimé les effets des sous-groupes dans un modèle ajusté sur trois classes d’âge comportant une interaction traitement × assistance respiratoire (figure 2). Notre table agrégée ne permet pas de reproduire ce modèle.','The authors estimated subgroup effects using an age-adjusted model with three age categories and a treatment × respiratory support interaction (Figure 2). Our aggregate table cannot reproduce this model.')}</p>
+    {#each published as row}
+      <div class="forestrow"><strong>{row[$language]}</strong><span>{fmt(row.estimate)} [{fmt(row.lo)} ; {fmt(row.hi)}]</span></div>
+      <div class="forest" aria-hidden="true"><div class="null-line"></div><span class="ci" style:left={row.lo/2*100+'%'} style:width={(row.hi-row.lo)/2*100+'%'}></span><span class="dot" style:left={row.estimate/2*100+'%'}></span></div>
+    {/each}
+    <div class="axis"><span>0</span><span>{t('1 : absence d’effet','1: no effect')}</span><span>2</span></div>
+    <fieldset><legend>{t('Quelle conclusion est défendable ?','Which conclusion is defensible?')}</legend>
+      {#each [['all',t('Le bénéfice est identique chez tous les patients.','Benefit is identical in all patients.')],['none',t('Sans oxygène, la non-significativité prouve l’équivalence.','Without oxygen, nonsignificance proves equivalence.')],['limited',t('Le résultat global est favorable ; le sous-groupe sans assistance reste incertain, et l’hétérogénéité exige une analyse d’interaction.','The overall result is favorable; the no-support subgroup remains uncertain, and heterogeneity requires an interaction analysis.')]] as [v,label]}
+        <label><input type="radio" name="interpretation" value={v} bind:group={interpretation}/> {label}</label>
+      {/each}
+    </fieldset>
+    {#if interpretation}<p role="status" class="feedback">{interpretation==='limited'?t('Exact. Les IC et la pertinence clinique comptent. Comparer les p-values des sous-groupes ne teste pas une interaction ; les analyses multiples demandent de la prudence.','Correct. CIs and clinical relevance matter. Comparing subgroup p-values is not an interaction test; multiple analyses require caution.'):t('Attention : un IC qui contient 1 ne démontre ni l’équivalence ni l’absence d’effet. Le résultat moyen ne garantit pas un bénéfice individuel.','An interval crossing 1 demonstrates neither equivalence nor absence of effect. An average result does not guarantee individual benefit.')}</p>{/if}
+    <p><a href={base+'/chapitres/g-2-risque-relatif-odds-ratio/'} lang="fr">{t('Cours sur les mesures de risque','Risk measures course (French)')}</a> · <a href={base+'/chapitres/g-8-survie-kaplan-meier/'} lang="fr">{t('Analyse de survie','Survival analysis (French)')}</a></p>
+  </section>
+</div>
+<style>
+  .journey{margin:1.5rem 0;scroll-margin-top:2rem;max-width:950px}
+  .topline,.actions,.steps,.forestrow{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+  .topline progress{flex:1;min-width:80px;accent-color:var(--accent-pk)}
+  .steps,.actions{margin:1rem 0}
+  .steps button[aria-current="step"]{border:2px solid var(--accent-pk);color:var(--accent-pk)}
+  fieldset{border:1px solid var(--border-strong);border-radius:8px;margin:1rem 0;padding:1rem}
+  label{display:block;margin:.6rem 0}
+  input:not([type=radio]),select,textarea{max-width:100%;padding:.55rem;border:1px solid var(--border-strong);background:var(--bg-primary);color:var(--text-primary);border-radius:5px;font:inherit}
+  textarea{display:block;width:100%;margin-top:.5rem}summary{cursor:pointer;font-weight:600;color:var(--accent-pk);padding:.6rem 0}
+  input[type=radio]{accent-color:var(--accent-pk);width:20px;height:20px;vertical-align:middle}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:.45rem;border-bottom:1px solid var(--border-subtle)}
+  caption{text-align:left;font-weight:600}
+  .bar,.forest{position:relative;background:var(--bg-secondary);height:22px;border-radius:4px;overflow:hidden}
+  .bar span{display:block;height:100%;background:var(--accent-pk)}
+  .barlabel{margin-top:.5rem}.axis{display:flex;justify-content:space-between;font-size:.85rem}
+  .forest{height:30px;margin:.25rem 0}.null-line{position:absolute;height:100%;left:50%;border-left:2px dashed var(--text-secondary)}
+  .ci{position:absolute;top:14px;height:3px;background:var(--accent-pk)}.dot{position:absolute;top:10px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;background:var(--accent-pk)}
+  .forestrow{justify-content:space-between;margin-top:.7rem}.feedback{border-left:4px solid var(--accent-pk);padding:.75rem;background:var(--bg-secondary)}
+  @media(max-width:600px){.journey{padding:1rem}.btn{padding:.65rem .8rem}.topline{align-items:flex-start}}
+</style>

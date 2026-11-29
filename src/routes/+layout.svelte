@@ -1,120 +1,88 @@
 <script>
+  // @ts-nocheck
   import 'katex/dist/katex.min.css';
   import '$lib/styles/theme.css';
+  import '$lib/styles/common-header.css';
+  import { resolveLanguage, resolveTheme, languageHref, SPACES, LABELS } from '$lib/explain-contract.mjs';
+  import manifest from '$lib/platform.json';
   import { base } from '$app/paths';
   import { page } from '$app/stores';
+  import { afterNavigate, replaceState } from '$app/navigation';
+  import { onMount } from 'svelte';
   import { canonicalUrl, NAV_LINKS, LICENSE_LABEL, LICENSE_URL } from '$lib/site';
-  let { children } = $props();
-
-  // URL canonique de la page courante : dérivée du chemin de route (pas du
-  // navigateur), donc identique au prérendu et en navigation client.
-  let canonical = $derived(canonicalUrl($page.url.pathname));
-
-  // Navigation et sitemap partagent la même liste (voir $lib/site.js).
-  const links = NAV_LINKS;
-
-  let menuOpen = $state(false);
-  const isActive = (/** @type {string} */ href) =>
-    href === '/'
-      ? $page.url.pathname === `${base}/` || $page.url.pathname === base + '/'
-      : $page.url.pathname.startsWith(`${base}${href}`);
+  import { language,theme,languageKey,themeKey,persist,read } from '$lib/preferences.js';
+  import ecosystem from '$lib/ecosystem.json';
+  let { children }=$props();
+  let canonical=$derived(canonicalUrl($page.url.pathname));
+  let local=$derived($page.url.pathname.replace(/^\/stats(?=\/|$)/,'').replace(/\/$/,'')||'/');
+  let translated=$derived(['/','/game','/tools','/explore','/learn','/practice'].includes(local));
+  const t=(fr,en)=>$language==='en'?en:fr;
+  const spaces=SPACES.map(id=>({...manifest.spaces.find(s=>s.id===id),label:LABELS[id]}));
+  const space=id=>spaces.find(s=>s.id===id);
+  let menuOpen=$state(false),navigation=$state(),burger=$state();
+  function closeNavigation(){menuOpen=false;navigation?.querySelectorAll('details[open]').forEach(x=>x.open=false);}
+  function handleEscape(e){if(e.key!=='Escape')return;const summary=navigation?.querySelector('details[open] summary');if(summary){navigation.querySelectorAll('details[open]').forEach(x=>x.open=false);summary.focus();}else if(menuOpen){menuOpen=false;burger?.focus();}}
+  const active=path=>local===path.replace(/\/$/,'')||local.startsWith(path.replace(/\/$/,'')+'/');
+  const resources=[['/chapitres','Cours détaillés','Full courses'],['/exercices','Banque d’exercices','Full exercise bank'],['/resume','Choisir un test','Choose a test'],['/fiches','Fiches','Reference sheets'],['/glossaire','Glossaire','Glossary'],['/references','Références','References'],['/a-propos','À propos','About']];
+  const legacy=href=>!['/','/game','/tools','/explore','/learn','/practice'].includes(href);
+  const href=path=>base+path.replace(/\/$/,'')+'/?lang='+$language;
+  let mounted=$state(false);
+  onMount(()=>{
+    language.set(resolveLanguage({search:location.search,stored:read(languageKey)}));
+    theme.set(resolveTheme(read(themeKey)));
+    mounted=true;
+  });
+  $effect(()=>{
+    if(mounted){
+      document.documentElement.lang=$language;
+      document.documentElement.dataset.theme=$theme;
+      persist(languageKey,$language);persist(themeKey,$theme);
+    }
+  });
+  afterNavigate(()=>{const explicit=new URL(location.href).searchParams.get('lang');if(['fr','en'].includes(explicit))language.set(explicit);closeNavigation();});
+  function changeLanguage(value){
+    language.set(value);
+    const url=new URL(location.href);url.searchParams.set('lang',value);
+    replaceState(url,$page.state);
+  }
+  function external(item){return item.localized?languageHref(item.url,$language):item.url;}
 </script>
-
-<svelte:head>
-  <title>Stat &amp; Biologie</title>
-  <link rel="canonical" href={canonical} />
-</svelte:head>
-
-<a class="skip-link" href="#main-content">Aller au contenu</a>
+<svelte:head><title>Stat &amp; Biologie</title><link rel="canonical" href={canonical}/></svelte:head>
+<svelte:window onkeydown={handleEscape} onclick={e=>{if(navigation&&e.target instanceof Node&&!navigation.contains(e.target)&&!burger?.contains(e.target))closeNavigation();}} />
+<a class="skip-link" href="#main-content">{t('Aller au contenu','Skip to content')}</a>
 <div class="app">
-  <header>
-    <a class="logo" href={`${base}/`}>
-      <span class="mark">Sβ</span>
-      <span class="word">Stat<em>&amp; Biologie</em></span>
-    </a>
-    <button class="burger" aria-label="Menu" onclick={() => (menuOpen = !menuOpen)}>
-      <span></span><span></span><span></span>
-    </button>
-    <nav class:open={menuOpen} aria-label="Navigation principale">
-      {#each links as link}
-        <a
-          class:active={isActive(link.href)}
-          href={`${base}${link.href}`}
-          onclick={() => (menuOpen = false)}
-        >{link.label}</a>
-      {/each}
+  <header class="stats-header" data-testid="site-header">
+    <div class="brand"><a class="logo" href={href('/')}><span class="mark" aria-hidden="true">St</span><span class="word">Stats <em>Explain</em></span></a><span class="muted">Stat &amp; Biologie</span></div>
+    <button class="burger" bind:this={burger} type="button" aria-expanded={menuOpen} aria-controls="site-nav" onclick={()=>menuOpen=!menuOpen}><span class="burger-bars" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
+    <nav id="site-nav" bind:this={navigation} class:open={menuOpen} aria-label={t('Navigation principale','Main navigation')}>
+      <details name="stats-nav"><summary>{t('Écosystème','Ecosystem')}</summary><div class="dropdown">{#each ecosystem as item}<a href={external(item)} aria-current={item.key==='stats'?'page':undefined} onclick={closeNavigation}>{item[$language]}</a>{/each}</div></details>
+      <details name="stats-nav"><summary>{t('Apprendre','Learn')}</summary><div class="dropdown">
+        {#each ['game','learn','practice'] as id}{@const s=space(id)}<a href={href(s.route)} aria-current={active(s.route)?'page':undefined} onclick={closeNavigation}>{id==='learn'?t('Cours','Courses'):s.label[$language]}</a>{/each}
+        <a href={href('/chapitres')} onclick={closeNavigation}>{t('Cours détaillés','Full courses (FR)')}</a>
+        <a href={href('/exercices')} onclick={closeNavigation}>{t('Banque d’exercices','Full exercise bank (FR)')}</a>
+      </div></details>
+      {#each ['tools','explore'] as id}{@const s=space(id)}<a href={href(s.route)} aria-current={active(s.route)?'page':undefined} onclick={closeNavigation}>{s.label[$language]}</a>{/each}
+      <details name="stats-nav"><summary>{t('Ressources','Resources')}</summary><div class="dropdown">{#each resources.filter(r=>!['/chapitres','/exercices'].includes(r[0])) as [path,fr,en]}<a href={href(path)} onclick={closeNavigation}>{t(fr,en)}{#if $language==='en'} <small>(FR)</small>{/if}</a>{/each}<a href={languageHref('https://rberrah.github.io/',$language)} onclick={closeNavigation}>{t('Portail','Main portal')}</a><a href={languageHref('https://rberrah.github.io/tools/',$language)} onclick={closeNavigation}>{t('Catalogue des outils','Tools catalog')}</a></div></details>
     </nav>
+    <div class="preferences">
+      <label>{t('Langue','Language')} <select aria-label={t('Langue','Language')} value={$language} onchange={e=>changeLanguage(e.currentTarget.value)}><option value="fr">FR</option><option value="en">EN</option></select></label>
+      <label>{t('Thème','Theme')} <select aria-label={t('Thème','Theme')} bind:value={$theme}><option value="system">{t('Système','System')}</option><option value="light">{t('Clair','Light')}</option><option value="dark">{t('Sombre','Dark')}</option></select></label>
+    </div>
   </header>
-
-  <main id="main-content">
+  <main id="main-content" lang={translated?$language:'fr'}>
+    {#if !translated&&$language==='en'}<p class="translation-note" lang="en">This existing course or exercise is currently available in French only. <a href={href('/learn')}>Open the bilingual learning space</a>.</p>{/if}
     {@render children()}
   </main>
-
   <footer>
-    <span>
-      Contenu pédagogique original · Texte sous licence
-      <a href={LICENSE_URL} target="_blank" rel="license noopener noreferrer">{LICENSE_LABEL}</a>
-      · Code du site sous licence MIT
-    </span>
-    <span class="muted">
-      Écrit et maintenu par Racym Berrah, PharmD, doctorant en pharmacologie ·
-      <a href="https://github.com/rberrah/stats/issues/new" target="_blank" rel="noopener noreferrer">Une erreur ? Signalez-la</a>
-    </span>
+    <span>{t('Contenu pédagogique original · Licence','Original educational content · License')} <a href={LICENSE_URL} rel="license">{LICENSE_LABEL}</a> · {t('Code MIT','MIT code')}</span>
+    <span>Racym Berrah, PharmD · <a href="https://github.com/rberrah/stats/issues/new">{t('Signaler une erreur','Report an issue')}</a></span>
+    <span>{t('Support pédagogique, pas un outil de décision clinique.','Educational resource, not a clinical decision tool.')}</span>
   </footer>
-
-  <div class="disclaimer" role="note">
-    Cours de biostatistique original — support pédagogique, ne remplace pas un cours complet ni les ouvrages de référence.
-  </div>
 </div>
-
 <style>
-  .app { min-height: 100vh; display: flex; flex-direction: column; }
-  header {
-    display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
-    padding: var(--space-3) var(--space-6);
-    min-height: var(--header-h);
-    position: sticky; top: 0; z-index: 50;
-    background: rgba(247, 249, 249, 0.85);
-    backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border-subtle);
-  }
-  .logo { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; color: var(--text-primary); }
-  .mark {
-    font-family: var(--font-heading); font-weight: 900; color: var(--bg-primary);
-    background: var(--accent-pk); width: 34px; height: 34px; border-radius: 8px;
-    display: grid; place-items: center; font-size: 0.9rem; letter-spacing: -0.04em;
-  }
-  .word { font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; }
-  .word em { font-style: normal; color: var(--accent-pk); }
-  nav { display: flex; gap: var(--space-1); }
-  nav a {
-    text-decoration: none; color: var(--text-secondary);
-    padding: var(--space-2) var(--space-3); border-radius: 6px; font-weight: 600;
-    font-size: var(--text-sm); transition: background-color 0.2s ease, color 0.2s ease;
-  }
-  nav a:hover { color: var(--text-primary); background: var(--bg-secondary); }
-  nav a.active { color: var(--accent-pk); background: color-mix(in srgb, var(--accent-pk) 10%, transparent); }
-  .burger { display: none; flex-direction: column; gap: 4px; background: none; border: none; cursor: pointer; padding: 8px; }
-  .burger span { width: 22px; height: 2px; background: var(--text-primary); display: block; }
-  main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: var(--space-8) var(--space-6) var(--space-24); }
-  footer {
-    display: flex; flex-direction: column; gap: 2px; text-align: center;
-    padding: var(--space-8) var(--space-6) calc(var(--space-12) + 16px);
-    color: var(--text-secondary); font-size: var(--text-sm);
-    border-top: 1px solid var(--border-subtle); background: var(--bg-secondary);
-  }
-  .disclaimer {
-    position: fixed; bottom: 0; left: 0; width: 100%; z-index: 100;
-    background: var(--disclaimer-bg); color: var(--disclaimer-text);
-    text-align: center; padding: 6px var(--space-4);
-    font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.02em;
-  }
-  @media (max-width: 760px) {
-    .burger { display: flex; }
-    nav { position: absolute; top: 100%; right: 0; left: 0; flex-direction: column;
-      background: var(--bg-primary); border-bottom: 1px solid var(--border-subtle);
-      padding: var(--space-3) var(--space-6); display: none; }
-    nav.open { display: flex; }
-    main { padding: var(--space-6) var(--space-4) var(--space-24); }
-  }
+  .app{min-height:100vh;display:flex;flex-direction:column}
+  main{flex:1;width:100%;max-width:var(--maxw);margin:auto;padding:2rem 1.5rem 4rem}
+  footer{display:grid;gap:.3rem;text-align:center;padding:1.5rem;background:var(--bg-secondary);color:var(--text-secondary);font-size:.875rem}
+  .translation-note{padding:.75rem;border:1px solid var(--border-strong);border-radius:6px}
+  @media(max-width:760px){main{padding:1rem .85rem 3rem}}
 </style>
