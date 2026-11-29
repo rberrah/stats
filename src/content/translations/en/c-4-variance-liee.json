@@ -1,0 +1,54 @@
+{
+  "title": "Population correlation ρ and decomposition of variation",
+  "description": "Distinguish population from sample correlation and partition the response sum of squares into fitted and residual components.",
+  "quiz": [
+    {
+      "prompt": "In OLS regression with an intercept, the centered response sum of squares decomposes into:",
+      "options": [
+        "Fitted sum of squares plus residual sum of squares.",
+        "The sum of variances of x and y.",
+        "Measurement variance plus biological variance only."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "In simple OLS with an intercept, how does r² relate to the decomposition?",
+      "options": [
+        "r² = fitted / total centered sum of squares.",
+        "r² = residual / total centered sum of squares.",
+        "r² = fitted / residual sum of squares."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "The sample r is an estimate",
+      "body": "Five observations yielded $r\\approx0.91$. They are one possible sample. The population Pearson correlation, if defined, is denoted by $\\rho$.\n\n- $\\rho$ is the fixed, usually unknown population correlation.\n- $r$ is its sample estimate and varies across repeated samples.\n\nAn estimate from five observations is uncertain. Testing zero correlation addresses one question; an interval can describe precision. A large sample correlation need not correspond to an equally large population correlation."
+    },
+    {
+      "title": "Where does variation in y come from?",
+      "body": "The fitted SBP line captures a component of sample variation associated with age. The remaining variation is residual to that line and might reflect omitted predictors, measurement variation, model misspecification or other sources.\n\nFor ordinary least squares with an intercept, the fitted and residual components are orthogonal. Their squared deviations add exactly. This is an algebraic decomposition, not identification of biological causes."
+    },
+    {
+      "title": "The sum-of-squares decomposition",
+      "body": "Write the centered response $y_i-\\bar y$ as the fitted deviation $\\hat y_i-\\bar y$ plus the residual $y_i-\\hat y_i$. Squaring and summing eliminates the cross-product because of OLS orthogonality with an intercept:\n\n$$\\underbrace{\\sum(y_i-\\bar y)^2}_{SS_{\\text{total}}}=\\underbrace{\\sum(\\hat y_i-\\bar y)^2}_{SS_{\\text{fitted}}}+\\underbrace{\\sum(y_i-\\hat y_i)^2}_{SS_{\\text{residual}}}$$\n\nIn words:\n\n$$\\text{total centered sum of squares}=\\text{fitted sum of squares}+\\text{residual sum of squares}$$\n\n:::key\nThe exact partition concerns **sums of squares**. Dividing every term by the same denominator preserves the identity; using different degrees of freedom generally does not. This is not a causal partition.\n:::"
+    },
+    {
+      "title": "Calculating the components",
+      "body": "For the five adults the total centered SBP sum of squares is 776. The fitted component is\n\n$$SS_{\\text{fitted}}=\\dfrac{[\\sum(x_i-\\bar x)(y_i-\\bar y)]^2}{\\sum(x_i-\\bar x)^2}=\\dfrac{800^2}{1000}=640$$\n\nThe residual component is\n\n$$SS_{\\text{residual}}=776-640=136$$\n\nThe partition is exact: $776=640+136$, in squared SBP units. The age-based fitted line represents 640 units of centered variation and leaves 136 residual."
+    },
+    {
+      "title": "r squared is this ratio",
+      "body": "For simple OLS with an intercept and nonconstant variables,\n\n$$r^2=\\dfrac{SS_{\\text{fitted}}}{SS_{\\text{total}}}=\\dfrac{640}{776}\\approx0.82$$\n\nThe fitted line reduces the in-sample centered sum of squared residuals by about 82% relative to the intercept-only model. About 18% remains residual.\n\n:::note\nHere $1-r^2=136/776$ is the residual fraction. The residual variance estimate in C-3 uses the residual sum of squares divided by $n-2$, not the total degrees of freedom.\n:::"
+    },
+    {
+      "title": "Pitfall: explained does not mean caused",
+      "body": ":::pitfall\n**Explained variation** describes fit, not causation. An age-based line accounting for 82% of sample SBP variation does not demonstrate that 82% of blood pressure variation is caused by age.\n:::\n\nIn-sample R² can be optimistic, especially in small samples. Adding predictors to nested OLS models on identical observations cannot decrease ordinary R², even if the predictors are unhelpful. Adding observations can increase or decrease it. Adjusted R² and external validation answer different questions; predictive performance requires evaluation on new data."
+    },
+    {
+      "title": "Key points",
+      "body": "- $\\rho$ is the population correlation; $r$ is a fluctuating sample estimate.\n- With an intercept, OLS partitions the centered sum of squares into fitted and residual components.\n- For simple OLS with nonconstant variables, $r^2=SS_{\\text{fitted}}/SS_{\\text{total}}$; here 640/776≈0.82.\n- Explained variation describes sample fit, **not causality**.\n- In-sample R² may overstate generalization; evaluate uncertainty and external predictive performance."
+    }
+  ]
+}
