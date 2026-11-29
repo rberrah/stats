@@ -1,0 +1,50 @@
+{
+  "title": "Statistical decisions and the risk of error",
+  "description": "Understand the null and alternative hypotheses, p-values, rejection rules and the limits of statistical evidence.",
+  "quiz": [
+    {
+      "prompt": "In a conventional two-sided superiority test, what does the null hypothesis usually state?",
+      "options": [
+        "The specified population contrast equals zero.",
+        "The treatment has a real and certain effect.",
+        "The hypothesis we intend to prove true."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "A test reports p=0.30 at a prespecified 5% level. What can we conclude?",
+      "options": [
+        "Do not reject the null; the result does not establish equality.",
+        "The null is proven and no difference exists.",
+        "The treatment is certainly ineffective."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "Decisions under uncertainty",
+      "body": "A new analgesic is compared with placebo. Mean pain decreases slightly more in the treatment group. Does the evidence support a difference in the target population, or is the observed contrast compatible with sampling variation under the null model?\n\nSamples from the same population can differ. The observed contrast alone does not establish a population difference. Hypothesis testing supplies a decision rule with a calibrated error rate under explicit assumptions. The result remains uncertain; study design, measurement and model adequacy also matter."
+    },
+    {
+      "title": "Two hypotheses",
+      "body": "Suppose the question is a two-sided comparison of mean pain reductions. Write the population mean contrast as $\\Delta$.\n\n- **Null hypothesis** $H_0$: $\\Delta=0$.\n- **Alternative hypothesis** $H_1$: $\\Delta\\ne0$.\n\nThese statements concern the specified estimand. Other questions use different nulls, for example noninferiority or equivalence margins; a null is not always zero. The test does not distinguish every possible explanation of an observed difference.\n\n:::key\nDefine the estimand and hypotheses before inspecting results. A test assesses evidence against its null model; rejection is not automatically a demonstration of causality, clinical relevance or a particular alternative mechanism.\n:::"
+    },
+    {
+      "title": "Reasoning from the null model",
+      "body": "Calculate a statistic summarizing the observed contrast relative to sampling uncertainty. Determine its reference distribution under the null and the assumptions of the test.\n\nThe **p-value** is the probability under that null model of a test statistic at least as extreme as the observed statistic, according to the specified alternative and ordering. With a composite null, the calculation must appropriately handle nuisance parameters and control the error over the null.\n\nA small p-value is evidence of incompatibility with the null model. A large p-value does not establish that the model is true.\n\n:::note\nThis reasoning is probabilistic, not a logical proof by contradiction. A small p-value can arise when the null holds, or reflect invalid assumptions. It is not the probability that the null is true or that the result occurred by chance.\n:::"
+    },
+    {
+      "title": "A threshold and an error rate",
+      "body": "Prespecify a significance level $\\alpha$, often 0.05, and the decision rule:\n\n$$\\text{if }p\\le\\alpha,\\ \\text{reject }H_0;\\qquad\\text{if }p>\\alpha,\\ \\text{do not reject }H_0$$\n\nFor example, a comparison of recovery rates reports p=0.013. At the specified 5% level, reject the null. The p-value means that a statistic at least as extreme has probability 0.013 under the relevant null reference distribution; it does not mean that this rejection has a 1.3% probability of being wrong. A valid level-0.05 procedure rejects a true null at most 5% of the time in repeated studies.\n\n:::pitfall\nStatistical significance is not clinical importance or certainty. A very small effect may be significant in a large sample, while an important effect may remain uncertain in a small sample. Report the estimated contrast and its confidence interval.\n:::"
+    },
+    {
+      "title": "Failure to reject is not proof of equality",
+      "body": "Suppose p=0.30. At alpha=0.05 the test does not reject the null. This decision does not establish that the population contrast is zero. Some alternatives may also generate the data, especially if precision is limited.\n\n:::key\nFailure to reject a superiority null is not evidence sufficient to establish equivalence. A justified equivalence margin and appropriate inference can support a conclusion of practical equivalence. Inspect the confidence interval relative to clinically important effects.\n:::\n\nThe distinction between rejection and failure to reject leads to the two decision error probabilities discussed next."
+    },
+    {
+      "title": "Key points",
+      "body": "- Define the estimand and the null and alternative hypotheses.\n- A p-value refers to a reference distribution under the null model, not to the probability of a hypothesis.\n- Reject when p≤α according to the prespecified rule; otherwise do not reject.\n- A valid test controls the probability of false rejection under the null at its nominal level.\n- Statistical significance, clinical relevance and causality are distinct.\n- Failure to reject does not establish equality; report effects and uncertainty."
+    }
+  ]
+}

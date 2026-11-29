@@ -12,88 +12,78 @@ level: "beginner"
 sources: ["asa-pvalue", "ioannidis-2005", "fisher-1925", "altman-bland-nonsig"]
 reviewed_on: "2026-07-09"
 quiz:
-  - prompt: "Dans un test statistique, l'hypothèse nulle H0 énonce en général :"
+  - prompt: "Dans un test de supériorité bilatéral classique, l'hypothèse nulle H0 énonce :"
     options:
-      - "L'absence de différence : « c'est le hasard qui explique tout »"
+      - "L'égalité à zéro du contraste de population spécifié"
       - "L'existence d'un effet réel et certain du traitement testé"
       - "L'hypothèse que l'on cherche à démontrer comme étant vraie"
     correct: 0
   - prompt: "Un test ne montre pas de différence significative (p = 0,30). Que peut-on conclure ?"
     options:
-      - "On ne rejette pas H0 : compatible avec le hasard, mais non prouvé"
+      - "On ne rejette pas H0 au seuil de 5 % ; cela ne démontre pas l'égalité"
       - "H0 est prouvée : l'absence de différence est établie avec certitude"
       - "Le traitement est à coup sûr inefficace, sans aucun effet réel"
     correct: 0
 ---
 
 <!-- step:title="Décider, c'est parier" -->
-Un nouvel antalgique est testé. Dans le groupe traité, la douleur baisse en moyenne un peu plus que dans le groupe placebo. La question brûle les lèvres : **cette différence est-elle réelle, ou n'est-ce qu'un coup de chance de l'échantillonnage ?**
+Un nouvel antalgique est comparé au placebo. Dans le groupe traité, la douleur baisse en moyenne un peu plus. Les données soutiennent-elles une différence dans la population cible, ou le contraste observé reste-t-il compatible avec la fluctuation sous le modèle nul ?
 
-Vous connaissez maintenant le problème (chapitre F-2) : deux échantillons diffèrent toujours un peu, même tirés de la même urne. Donc observer une différence ne suffit *jamais* à prouver qu'elle existe dans la population.
-
-Face à cette incertitude, le statisticien ne cherche pas la vérité absolue : il **parie**. Il fait un pari raisonné, en acceptant d'avance de pouvoir se tromper — mais rarement, et de façon contrôlée. Comprendre ce pari, c'est comprendre l'esprit de tous les tests que vous rencontrerez.
+Deux échantillons d'une même population peuvent différer. Le contraste observé ne suffit pas à établir une différence de population. Un test fournit une règle de décision dont le risque d'erreur est calibré sous hypothèses explicites ; le plan, la mesure et le modèle restent importants.
 <!-- /step -->
 
 <!-- step:title="Deux hypothèses en présence" -->
-Tout test oppose deux affirmations rivales, entre lesquelles il faut trancher.
+Pour une comparaison bilatérale de moyennes de diminution de douleur, notons $\Delta$ le contraste de population.
 
-- L'**hypothèse nulle** $H_0$ : « il n'y a rien à voir ». La différence observée n'est que du bruit d'échantillonnage ; dans la population, l'antalgique ne fait pas mieux que le placebo. C'est l'hypothèse du **hasard seul**.
-- L'**hypothèse alternative** $H_1$ : « il se passe quelque chose ». L'antalgique a un effet réel, la différence n'est pas due au seul hasard.
+- **Hypothèse nulle** $H_0$ : $\Delta=0$.
+- **Hypothèse alternative** $H_1$ : $\Delta\ne0$.
 
-Pourquoi ce nom d'hypothèse « nulle » ? Parce qu'elle énonce presque toujours une *absence* : différence nulle, effet nul, écart nul. C'est l'hypothèse de la prudence, du « statu quo ».
+Ces hypothèses portent sur l'estimand spécifié. D'autres questions utilisent des hypothèses nulles différentes, notamment avec des marges de non-infériorité ou d'équivalence.
 
 :::key
-$H_0$ est l'hypothèse du hasard (« aucune différence réelle »), $H_1$ celle de l'effet (« une différence réelle existe »). Un test met $H_0$ à l'épreuve des données. Il ne cherche pas à *confirmer* $H_0$, mais à voir si les données sont assez surprenantes pour la *rejeter*.
+Définir l'estimand et les hypothèses avant d'observer les résultats. Un test évalue les éléments contre son modèle nul ; un rejet ne démontre pas automatiquement la causalité, l'intérêt clinique ou un mécanisme particulier.
 :::
 <!-- /step -->
 
-<!-- step:title="Le raisonnement par l'absurde du statisticien" -->
-Le mécanisme est celui d'un raisonnement par l'absurde, emprunté à la logique mais teinté de probabilités.
+<!-- step:title="Raisonner sous le modèle nul" -->
+On calcule une statistique résumant le contraste observé relativement à son incertitude d'échantillonnage, puis sa loi de référence sous H₀ et les hypothèses du test.
 
-On commence par **supposer $H_0$ vraie** : admettons que le hasard seul soit à l'œuvre. Puis on calcule : *si c'était vrai, quelle serait la probabilité d'observer une différence aussi grande que celle que j'ai sous les yeux ?*
+La **valeur p** est la probabilité sous le modèle nul d'une statistique au moins aussi extrême que celle observée, selon l'alternative et la règle d'extrémalité. Pour une hypothèse composite, il faut traiter les paramètres de nuisance et contrôler le risque sur l'ensemble de H₀.
 
-- Si cette probabilité est **confortable**, l'observation est banale sous $H_0$. Le hasard suffit à l'expliquer : on **ne rejette pas** $H_0$.
-- Si cette probabilité est **minuscule**, l'observation serait un quasi-miracle sous $H_0$. Plutôt que de croire au miracle, on préfère abandonner l'hypothèse de départ : on **rejette** $H_0$ au profit de $H_1$.
-
-Cette probabilité-clé, « la chance d'observer un écart au moins aussi extrême si $H_0$ est vraie », est le fameux **degré de signification**, noté $p$.
+Une petite valeur p apporte des éléments d'incompatibilité avec le modèle nul. Une grande valeur p n'établit pas sa vérité.
 
 :::note
-Le raisonnement ne dit pas « $H_0$ est fausse ». Il dit : « les données seraient trop improbables si $H_0$ était vraie, donc je parie contre $H_0$. » C'est un pari fondé sur l'étonnement, pas une démonstration.
+Ce raisonnement est probabiliste, non une démonstration par l'absurde. Une petite valeur p peut survenir sous H₀ ou refléter des hypothèses invalides. Elle n'est ni la probabilité que H₀ soit vraie ni celle que le résultat soit dû au hasard.
 :::
 <!-- /step -->
 
 <!-- step:title="Un seuil, un pari, un risque" -->
-Reste à fixer la frontière entre « confortable » et « minuscule ». On choisit **à l'avance** un seuil, le **risque de première espèce** $\alpha$, presque toujours pris à $\alpha = 0{,}05$ (5 %).
+On préspécifie le niveau $\alpha$, souvent 0,05, et la règle :
 
-La règle de décision devient limpide :
+$$\text{si } p\le\alpha\Rightarrow\text{rejet de }H_0;\qquad\text{si }p>\alpha\Rightarrow\text{non-rejet de }H_0$$
 
-$$\text{si } p \le \alpha \Rightarrow \text{on rejette } H_0 \qquad \text{si } p > \alpha \Rightarrow \text{on ne rejette pas } H_0$$
-
-Prenons un exemple chiffré. Vous comparez la fréquence de guérison entre deux traitements et le test renvoie $p = 0{,}013$. Comme $0{,}013 \le 0{,}05$, vous rejetez $H_0$ : la différence est dite **statistiquement significative**.
-
-Mais voici le cœur du pari : ce $p = 0{,}013$ signifie que, *même si $H_0$ était vraie*, un écart aussi marqué surviendrait par pur hasard environ 13 fois sur 1000. Vous rejetez $H_0$ tout en sachant qu'il vous reste une petite chance de vous tromper. En fixant $\alpha = 0{,}05$, vous acceptez d'avance de rejeter $H_0$ à tort dans au plus 5 % des cas où elle est vraie.
+Par exemple, une comparaison des fréquences de guérison donne p=0,013. Au seuil fixé de 5 %, on rejette H₀. La probabilité d'une statistique au moins aussi extrême sous la loi de référence nulle est 0,013 ; ce n'est pas une probabilité de 1,3 % de se tromper dans ce rejet. Une procédure valide de niveau 0,05 rejette à tort une H₀ vraie dans au plus 5 % des répétitions.
 
 :::pitfall
-« Significatif » ne veut pas dire « important » ni « certain ». Cela veut dire : « trop improbable pour être attribué au hasard, au seuil qu'on s'est fixé ». Une différence minuscule et sans intérêt clinique peut être significative sur un très grand échantillon ; une différence énorme peut ne pas l'être sur un tout petit.
+Significativité statistique ne signifie ni intérêt clinique ni certitude. Un effet faible peut être significatif à grand effectif ; un effet important peut rester incertain à petit effectif. Rapporter le contraste estimé et son intervalle de confiance.
 :::
 <!-- /step -->
 
-<!-- step:title="On ne prouve jamais H0" -->
-Piège symétrique, tout aussi fréquent. Que faire quand $p = 0{,}30$, donc quand on **ne rejette pas** $H_0$ ?
-
-La tentation est de conclure « il n'y a pas de différence ». C'est une faute. Ne pas rejeter $H_0$ signifie seulement que **les données sont compatibles avec le hasard**, pas que le hasard soit la vraie explication. Peut-être n'y a-t-il aucun effet ; peut-être y en a-t-il un, mais votre échantillon était trop petit pour le détecter.
+<!-- step:title="Le non-rejet ne démontre pas l'égalité" -->
+Si p=0,30, au seuil de 5 % on ne rejette pas H₀. Cela n'établit pas que le contraste de population soit nul. Certaines alternatives peuvent aussi être compatibles avec les données, surtout si la précision est limitée.
 
 :::key
-L'absence de preuve n'est pas la preuve de l'absence. On peut **rejeter** $H_0$ (conclusion forte : « il y a une différence »), mais on ne peut jamais la **démontrer** (« il n'y a aucune différence »). Le test est une machine à réfuter le hasard, pas à le confirmer.
+Le non-rejet d'une hypothèse nulle de supériorité ne suffit pas à établir l'équivalence. Des marges justifiées et une inférence adaptée peuvent soutenir une conclusion d'équivalence pratique. Examiner l'intervalle de confiance au regard des effets cliniquement importants.
 :::
 
-Ce déséquilibre — rejeter est fort, ne pas rejeter est faible — annonce directement le chapitre suivant : il existe *deux* façons distinctes de se tromper, et elles n'ont ni le même nom, ni le même risque.
+Cette distinction introduit les deux risques d'erreur étudiés au chapitre suivant.
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- Décider en statistique, c'est **parier** sur une population à partir d'un échantillon, en acceptant d'avance un risque d'erreur maîtrisé.
-- Tout test oppose $H_0$ (le **hasard seul**, aucune différence réelle) à $H_1$ (un **effet réel** existe).
-- On raisonne **par l'absurde** : on suppose $H_0$ vraie, puis on calcule le degré de signification $p$ = probabilité d'un écart au moins aussi extrême sous $H_0$.
-- Règle : $p \le \alpha \Rightarrow$ on rejette $H_0$ ; $p > \alpha \Rightarrow$ on ne rejette pas. Le seuil $\alpha$ (souvent 5 %) est **fixé à l'avance** : c'est le risque assumé de rejeter $H_0$ à tort.
-- **On ne prouve jamais $H_0$.** Rejeter est une conclusion forte ; ne pas rejeter signifie seulement « compatible avec le hasard ». L'absence de preuve n'est pas la preuve de l'absence.
+- Définir l'estimand, H₀ et H₁.
+- La valeur p concerne une loi de référence sous le modèle nul, non la probabilité d'une hypothèse.
+- Rejeter si p≤α selon la règle préspécifiée ; sinon ne pas rejeter.
+- Un test valide contrôle le risque de rejet à tort sous H₀ au niveau nominal.
+- Distinguer significativité, intérêt clinique et causalité.
+- Le non-rejet ne démontre pas l'égalité ; rapporter effet et incertitude.
 <!-- /step -->

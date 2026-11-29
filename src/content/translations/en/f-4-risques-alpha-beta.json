@@ -1,0 +1,54 @@
+{
+  "title": "Two types of error: alpha, beta and power",
+  "description": "Interpret the decision-by-truth table, power at a specified alternative and prospective sample-size planning.",
+  "quiz": [
+    {
+      "prompt": "The true effect differs from zero but a valid superiority test fails to reject equality. Which decision error is this?",
+      "options": [
+        "Type II error, with probability beta at that alternative.",
+        "Type I error, a false rejection.",
+        "No decision error."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "With alpha, target effect, variance and design otherwise fixed, what generally increases power for a two-sample mean test?",
+      "options": [
+        "Increase the number of independent observations.",
+        "Lower alpha to less than 0.01.",
+        "Repeat testing until p<0.05."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "Two ways to make an error",
+      "body": "A test may reject a true null hypothesis, or fail to reject a false one. These are distinct errors. A smoke alarm offers an analogy: it can give a false alarm without fire, or fail to detect a fire. Adjusting the threshold trades off the two probabilities within a fixed system. Statistical tests similarly require an explicit design and decision rule."
+    },
+    {
+      "title": "The 2×2 decision-by-truth table",
+      "body": "Compare the decision with the underlying parameter state:\n\n| Decision | Null true | Specified alternative true |\n|---|---|---|\n| Do not reject H₀ | Correct non-rejection | Type II error |\n| Reject H₀ | Type I error | Correct rejection |\n\nFor a valid test, the probability of Type I error under the null is at most the nominal level $\\alpha$. The Type II error probability $\\beta$ is evaluated at a specified alternative. Power is $1-\\beta$. These are repeated-sampling probabilities, not probabilities that individual conclusions are wrong."
+    },
+    {
+      "title": "Reading the illustration",
+      "body": ":::howto\nThe interactive diagram shows two normal reference distributions for a one-sided upper-tail test, one under H₀ and one under a specified H₁. The vertical line is the decision threshold. Moving it right decreases alpha (null area to the right) and increases beta (alternative area to the left). Increasing standardized separation at a fixed threshold leaves alpha unchanged and reduces beta. With greater separation one may choose a new threshold improving both error probabilities. This is not a two-sided rejection region.\n:::"
+    },
+    {
+      "title": "The alpha–beta trade-off",
+      "body": "For a fixed design and test family, a stricter cutoff reduces false rejections but generally increases beta at the chosen alternative. Lowering alpha from 0.05 to 0.01 makes rejection harder and usually reduces power at that alternative.\n\nA more permissive threshold increases the chance of rejection both under the null and the alternative. The decision depends on the costs of errors and the study question.\n\n:::pitfall\nDo not treat a lower alpha as universally better, or choose it after seeing the results. Prespecify the threshold, alternative and multiplicity strategy. Error control depends on the validity of the entire procedure.\n:::"
+    },
+    {
+      "title": "Improving power through study design",
+      "body": "More independent observations can reduce standard errors, often proportional to $1/\\sqrt n$. Better measurement, appropriate pairing and allocation can also improve the error trade-off. At fixed alpha, improved information typically reduces beta for a specified nonzero effect.\n\nConsider detecting a 5 mmHg difference in mean blood pressure, common population SD 10 mmHg, with independent normal groups of equal size and a two-sided pooled t-test at alpha=0.05. The standardized effect is 0.5.\n\n- With 20 observations per group, power is approximately **0.338**.\n- With 100 per group, power is approximately **0.940**.\n\nThese values come from the noncentral t reference distribution with 2n−2 degrees of freedom and noncentrality $0.5\\sqrt{n/2}$. The first design misses this specified alternative about 66% of the time; the second about 6%.\n\n:::key\nAt a fixed threshold, greater information improves power without lowering nominal alpha. A different threshold can then reduce both errors if the separation permits. Plan sample size prospectively under justified assumptions; power is not a guarantee of detecting every real effect.\n:::"
+    },
+    {
+      "title": "Pitfall: interpreting a nonsignificant trial",
+      "body": "A superiority trial reports p=0.22 with 15 patients per group and concludes that the treatments are equivalent. Neither the p-value nor sample size alone establishes equivalence or power at an unspecified effect.\n\nIf the prospective power at a particular clinically meaningful contrast was 0.30, the probability of missing that contrast under the assumed model would be 0.70. Interpret the estimate and confidence interval after the study instead of computing observed power from the observed effect.\n\n:::note\nEquivalence requires prespecified clinically justified margins and appropriate inference. A nonsignificant superiority result alone is insufficient. A confidence interval that includes clinically important differences indicates uncertainty for that question.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Type I error is false rejection under the null, controlled by the nominal level of a valid procedure.\n- Type II error is non-rejection at a specified alternative; power is 1−beta.\n- At fixed design, moving the threshold trades off the two errors.\n- More information, lower variance or a more efficient design can improve power.\n- For the stated two-sample example, power is 0.338 at n=20 per group and 0.940 at n=100 per group.\n- Plan power prospectively; interpret nonsignificant findings using effects, intervals and clinically justified margins."
+    }
+  ]
+}
