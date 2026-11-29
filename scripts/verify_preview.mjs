@@ -293,6 +293,18 @@ try {
   await setLang('fr');
   await page.getByRole('img',{name:'Courbe de la loi normale',exact:true}).waitFor();
   await setLang('en');
+  await open('chapitres/b-7-analyse-variance/');
+  const anova=page.getByRole('img',{name:'Three-group scatter plot, analysis of variance',exact:true});
+  await anova.waitFor();
+  const originalPoints=await anova.locator('circle').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('cx'),n.getAttribute('cy')]));
+  await page.getByRole('button',{name:'Resample ↻',exact:true}).click();
+  await page.waitForFunction(old=>JSON.stringify([...document.querySelectorAll('svg[aria-label="Three-group scatter plot, analysis of variance"] circle')].map(n=>[n.getAttribute('cx'),n.getAttribute('cy')]))!==JSON.stringify(old),originalPoints);
+  const currentPoints=await anova.locator('circle').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('cx'),n.getAttribute('cy')]));
+  await setLang('fr');
+  const frenchAnova=page.getByRole('img',{name:'Nuage de trois groupes, analyse de la variance',exact:true});
+  await frenchAnova.waitFor();
+  assert.deepEqual(await frenchAnova.locator('circle').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('cx'),n.getAttribute('cy')])),currentPoints);
+  await setLang('en');
   const untranslated=originalSlugs.find(slug=>!translations.some(c=>c.slug===slug));
   if(untranslated){
     await open('chapitres/'+untranslated+'/');
