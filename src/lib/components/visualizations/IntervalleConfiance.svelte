@@ -1,4 +1,9 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  function translator(locale){return (fr,en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+  $: fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+
   // @ts-nocheck
   // Intervalle de confiance à 95 %. On simule de nombreux échantillons ; pour chacun
   // on calcule l'IC f ± 1,96·√(f(1−f)/n). En moyenne 95 % de ces intervalles
@@ -19,7 +24,7 @@
       let succ = 0;
       for (let i = 0; i < n; i++) if (rng() < ptrue) succ++;
       const f = succ / n;
-      const se = Math.sqrt((f * (1 - f)) / n) || 0.0001;
+      const se = Math.sqrt((f * (1 - f)) / n); // Exact Wald formula; degenerate at f=0 or 1.
       const lo = f - 1.96 * se, hi = f + 1.96 * se;
       out.push({ f, lo, hi, covers: lo <= ptrue && ptrue <= hi });
     }
@@ -36,10 +41,10 @@
 </script>
 
 <div class="viz">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Intervalles de confiance de plusieurs échantillons">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Intervalles de confiance de plusieurs échantillons","Confidence intervals from repeated samples")}>
     <g transform={`translate(${m.left},${m.top})`}>
       <line x1={xOf(ptrue)} x2={xOf(ptrue)} y1="0" y2={iH} class="truth" />
-      <text x={xOf(ptrue)} y={iH+18} class="truthlbl">vraie valeur p = {ptrue.toFixed(2)}</text>
+      <text x={xOf(ptrue)} y={iH+18} class="truthlbl">{t("vraie valeur","true value")} p = {fmt(ptrue)}</text>
       {#each samples as s, k}
         <line x1={xOf(s.lo)} x2={xOf(s.hi)} y1={rowY(k)} y2={rowY(k)} class="ci" class:miss={!s.covers} />
         <circle cx={xOf(s.f)} cy={rowY(k)} r="2.6" class="dot" class:miss={!s.covers} />
@@ -48,18 +53,18 @@
   </svg>
 
   <div class="stats">
-    <span class="pill cover">{nCover}/{K} contiennent p ({Math.round(nCover/K*100)} %)</span>
-    <span class="pill miss">{K-nCover} manquent</span>
-    <button on:click={() => (seed += 1)}>Rééchantillonner ↻</button>
+    <span class="pill cover">{nCover}/{K} {t("contiennent p","cover p")} ({Math.round(nCover/K*100)} %)</span>
+    <span class="pill miss">{K-nCover} {t("manquent p","miss p")}</span>
+    <button on:click={() => (seed += 1)}>{t("Rééchantillonner","Resample")} ↻</button>
   </div>
 
   <div class="controls">
-    <label>p (vraie valeur) <span>{ptrue.toFixed(2)}</span>
+    <label>{t("p (vraie valeur)","p (true value)")} <span>{fmt(ptrue)}</span>
       <input type="range" min="0.1" max="0.9" step="0.05" bind:value={ptrue} /></label>
-    <label>n (taille de chaque échantillon) <span>{n}</span>
+    <label>{t("n (taille de chaque échantillon)","n (sample size)")} <span>{n}</span>
       <input type="range" min="20" max="400" step="10" bind:value={n} /></label>
   </div>
-  <p class="hint">« 95 % de confiance » ne dit pas que p a 95 % de chances d'être dans <em>votre</em> intervalle : c'est la <strong>méthode</strong> qui capture p 95 fois sur 100. Augmentez n : les intervalles rétrécissent (plus de précision), la couverture reste ≈ 95 %.</p>
+  <p class="hint">{t("L’IC de Wald vise une couverture de 95 % en répétant l’étude. La couverture réelle peut s’écarter de 95 %, surtout aux petits effectifs ou près de 0 et 1. Augmenter n réduit généralement la largeur des IC. Le résultat sur 25 tirages n’est pas une estimation précise de la couverture.","The Wald interval targets 95% coverage across repeated studies. Actual coverage can differ, especially at small sample sizes or near 0 and 1. Increasing n generally narrows intervals. Coverage in just 25 samples is not a precise estimate.")}</p>
 </div>
 
 <style>

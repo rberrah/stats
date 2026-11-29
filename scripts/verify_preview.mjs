@@ -143,7 +143,7 @@ try {
   assert.equal(await page.getByLabel('Réduction cible',{exact:true}).inputValue(),'5');
   await overflow();
   await open('chapitres/');await page.getByRole('heading',{name:'Learn biostatistics',exact:true}).waitFor();
-  assert.ok(await page.locator('#catalogue-fr a[lang="en"]').count()>=2);assert.ok(await page.locator('#catalogue-fr a[lang="fr"]').count()>=43);
+  assert.ok(await page.locator('#catalogue-fr a[lang="en"]').count()>=5);assert.ok(await page.locator('#catalogue-fr a[lang="fr"]').count()>=40);
   assert.equal(await page.locator('#catalogue-fr a[href*="/chapitres/"]').count()>0,true);
   await open('exercices/');assert.equal(await page.locator('#banque-fr').count(),1);
   await open('');assert.deepEqual(await page.locator('main [data-mirror]').evaluateAll(es=>es.map(e=>e.dataset.mirror)),['hero','game-feature','beginner','objectives','teaching-resources','learning-map','featured-chapters']);
@@ -277,7 +277,14 @@ try {
   await page.getByRole('heading',{name:'Comparing a proportion with a theoretical value: principles of hypothesis testing',exact:true}).waitFor();
   assert.equal(await page.locator('.step[data-index]').count(),6);
   await page.getByText('one-sided',{exact:false}).first().waitFor();
-  await open('chapitres/a-3-intervalle-confiance-pourcentage/');
+  for(const [slug,title] of [['a-3-intervalle-confiance-pourcentage','Precision of a proportion: the confidence interval'],['a-4-comparaison-deux-pourcentages','Comparing two observed proportions'],['a-5-test-chi2','The chi-square test: goodness of fit to a theoretical distribution']]){
+    await open('chapitres/'+slug+'/');
+    await page.getByRole('heading',{name:title,exact:true}).waitFor();
+    assert.equal(await page.locator('main').getAttribute('lang'),'en');
+    assert.equal(await page.locator('.step[data-index]').count(),6);
+    assert.equal(await page.locator('.translation-note').count(),0);
+  }
+  await open('chapitres/a-6-chi2-independance/');
   assert.equal(await page.locator('main').getAttribute('lang'),'fr');
   assert.equal(await page.locator('.translation-note').count(),1);
   // Explicit system dark/light, not only the runner's default.
