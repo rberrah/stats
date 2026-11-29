@@ -164,6 +164,7 @@ export function localizedReference(r,lang){
    else if(r.id==='spf'){title='Santé publique France';note=lang==='en'?enNotes[r.id]:'Méthodes et surveillance épidémiologique';}
    else note=lang==='en'?enNotes[r.id]:(notesFr[r.id]??'');
  }
+ if(r.id==='equator')title='EQUATOR Network';
  const where=lang==='en'?({'schwartz':'Médecine-Sciences Flammarion','cochran-sampling':'3rd ed., Wiley 1977','fisher-1925':'Oliver & Boyd — 1st ed. 1925; ISBN of the 14th ed. (1970)'}[r.id]??r.where):r.where;
  const authors=lang==='en'&&r.id==='cochrane'?r.authors?.replace('(dir.)','(eds.)'):r.authors;
  return {...r,title,note,where,authors};
