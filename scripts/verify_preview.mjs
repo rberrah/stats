@@ -458,6 +458,7 @@ try {
   await open('game/');
   const mission=page.locator('section.journey').first();
   await mission.getByRole('button',{name:'Reset',exact:true}).click();
+  assert.equal(await mission.getByRole('button',{name:'Next',exact:true}).isEnabled(),false);
   await mission.locator('input[name="design"][value="rct"]').check();
   await mission.locator('input[name="population"][value="itt"]').check();
   await mission.getByRole('combobox',{name:/Absolute benefit threshold/}).selectOption('6');
@@ -485,9 +486,16 @@ try {
   assert.equal(await mission.getByRole('button',{name:'Download analysis report'}).isEnabled(),true);
   await mission.getByRole('button',{name:'3. Test',exact:true}).click();
   await mission.locator('input[name="method"][value="chi"]').check();
+  assert.equal(await mission.getByRole('button',{name:'5. Report',exact:true}).isEnabled(),false);
   await mission.getByRole('button',{name:'Check',exact:true}).click();
   await mission.getByRole('button',{name:'5. Report',exact:true}).click();
   assert.match(await mission.getByRole('status').filter({hasText:'Selected crude analysis'}).innerText(),/Pearson.*0\.0154/);
+  await open('chapitres/');
+  assert.equal(await page.locator('#catalogue-fr a[lang="en"]').count(),45);
+  assert.equal(await page.locator('#reference-chapters a[lang="en"]').count(),16);
+  await page.locator('#reference-chapters summary').click();
+  assert.equal(await page.locator('#reference-chapters').getAttribute('open'),'');
+  await page.getByRole('heading',{name:'From clinical question to statistical report'}).waitFor();
   // Explicit system dark/light, not only the runner's default.
   await open('', 'en');await setTheme('system');
   for(const scheme of ['dark','light']){

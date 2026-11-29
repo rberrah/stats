@@ -226,7 +226,7 @@
     </div>
 
     {#if !narrow || !chapter.steps.some(s=>s.viz && vizMap[s.viz])}
-    <aside class="viz-panel">
+    <aside class="viz-panel" tabindex="0" aria-label={t('Illustration interactive du cours','Interactive course illustration')}>
       <div class="viz-inner">
         {#if activeViz && vizMap[activeViz]}
           {#key activeViz}
@@ -307,7 +307,7 @@
   .chip-term:hover { border-color: var(--accent-ai); color: var(--accent-ai); }
 
   .viz-panel { position: relative; }
-  @media (min-width: 920px) { .viz-panel { position: sticky; top: 80px; height: calc(100vh - 110px); display: flex; align-items: center; } }
+  @media (min-width: 920px) { .viz-panel { position: sticky; top: 80px; max-height: calc(100vh - 110px); overflow-y: auto; overscroll-behavior: contain; min-width: 0; } }
   .viz-inner { width: 100%; background: var(--bg-tertiary); border: 1px solid var(--border-subtle); border-radius: 12px; padding: var(--space-6); box-shadow: 0 14px 40px rgba(22, 32, 31, 0.07); }
   .viz-swap { width: 100%; }
   .viz-empty { color: var(--text-muted); text-align: center; padding: var(--space-12) var(--space-4); }

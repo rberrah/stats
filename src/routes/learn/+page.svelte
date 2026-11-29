@@ -2,13 +2,17 @@
   import { base } from '$app/paths';
   import { language } from '$lib/preferences.js';
   import topics from '$lib/content/bilingual-basics.json';
+  import RecoveryPath from '$lib/components/ui/RecoveryPath.svelte';
   /** @param {string} fr @param {string} en */
   const t=(fr,en)=>$language==='en'?en:fr;
   let lang=$derived($language==='en'?'en':'fr');
 </script>
 <svelte:head><title>Stats Explain · Learn / Apprendre</title></svelte:head>
 <h1>{t('Apprendre la biostatistique','Learn biostatistics')}</h1>
-<p>{t('Neuf fiches de méthode bilingues : de la conception d’étude à l’interprétation. Le catalogue détaillé est accessible ci-dessous ; les traductions sont intégrées aux mêmes chapitres.','Nine bilingual methodological primers: from study design to interpretation. Full chapters are available in the catalogue; translations are added to the same chapter pages.')}</p>
+<p>{t('Apprenez en suivant une question scientifique, puis approfondissez les méthodes selon vos besoins.','Learn through a scientific question, then explore methods as needed.')}</p>
+<RecoveryPath/>
+<h2>{t('Repères méthodologiques','Methodological reference points')}</h2>
+<p>{t('Les neuf fiches ci-dessous sont des repères complémentaires, non neuf nouveaux parcours complets.','The nine primers below are complementary references, not nine additional complete journeys.')}</p>
 <p><a class="btn btn-primary" href={base+'/chapitres/?lang='+lang+'#catalogue-fr'}>{t('Ouvrir tous les chapitres détaillés','Open full chapter catalogue')}</a></p>
 <div class="topics">
 {#each topics as topic}
