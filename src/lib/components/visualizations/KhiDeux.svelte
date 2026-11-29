@@ -1,8 +1,9 @@
 <script>
   import {language} from '$lib/preferences.js';
-  function translator(locale){return (fr,en)=>locale==='en'?en:fr;}
+  /** @param {string} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
   $: t=translator($language==='en'?'en':'fr');
-  $: fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  $: fmt=(/** @type {number} */ n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 
   // @ts-nocheck
   // Test du χ² (ajustement). On compare des effectifs OBSERVÉS à des effectifs
@@ -34,7 +35,7 @@
   $: iW = W - m.left - m.right;
   $: iH = H - m.top - m.bottom;
   const YMAX = 90;
-  $: yOf = (v) => iH - (v / YMAX) * iH;
+  $: yOf = (/** @type {number} */ v) => iH - (v / YMAX) * iH;
   const bw = 34, gap = 10;
   $: groupW = iW / K;
   const cats = ['A', 'B', 'C', 'D'];

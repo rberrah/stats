@@ -46,8 +46,8 @@ try {
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await overflow();
   await open('game/');
-  assert.equal(await page.locator('.journey-choice').count(),5);
-  assert.equal(await page.locator('.journey-choice a').count(),10);
+  assert.equal(await page.locator('.journey-choice').count(),4);
+  assert.equal(await page.locator('.journey-choice a').count(),8);assert.equal(await page.locator('#planning-resource a').count(),2);
   await page.getByRole('radio',{name:/Randomized trial/}).check();
   await page.getByRole('radio',{name:/All patients in their randomized groups/}).check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
@@ -195,7 +195,7 @@ try {
     await direct.goto(origin+'game/?lang='+locale);
     await direct.waitForFunction(l=>document.documentElement.lang===l,locale);
     await changeTheme(direct,mode);
-    const links=await direct.locator('.journey-choice a:not(.btn)').evaluateAll(as=>as.map(a=>a.href));assert.equal(links.length,5);
+    const links=await direct.locator('.journey-choice a:not(.btn), #planning-resource [data-interpretation-link]').evaluateAll(as=>as.map(a=>a.href));assert.equal(links.length,5);
     for(const url of links){
       const before=new URL(direct.url()),target=new URL(url);
       const sameDocument=before.pathname===target.pathname&&before.search===target.search;
@@ -408,7 +408,7 @@ try {
   await review.locator('input[name="ci-review"][value="includes"]').check();
   assert.equal(await review.locator('progress').getAttribute('value'),'3');
   await page.reload();
-  await review.getByRole('combobox').waitFor();
+  await page.waitForFunction(()=>document.querySelector('#interpret-results select')?.value==='99');
   assert.equal(await review.getByRole('combobox').inputValue(),'99');
   assert.equal(await review.locator('progress').getAttribute('value'),'3');
   await setLang('fr');
@@ -458,6 +458,7 @@ try {
   await open('game/');
   const mission=page.locator('section.journey').first();
   await mission.getByRole('button',{name:'Reset',exact:true}).click();
+  assert.equal(await mission.getByRole('button',{name:'Next',exact:true}).isEnabled(),false);
   await mission.locator('input[name="design"][value="rct"]').check();
   await mission.locator('input[name="population"][value="itt"]').check();
   await mission.getByRole('combobox',{name:/Absolute benefit threshold/}).selectOption('6');
@@ -468,6 +469,7 @@ try {
   await mission.getByLabel('Usual care (%)',{exact:true}).fill('25.7');
   await mission.getByRole('button',{name:'Check',exact:true}).click();
   assert.equal(await mission.locator('progress').getAttribute('value'),'1');
+  await mission.getByRole('status').filter({hasText:'Event times and censoring are missing'}).waitFor();
   await mission.locator('input[name="qc"][value="observed"]').check();
   await mission.getByRole('button',{name:'Check',exact:true}).click();
   assert.equal(await mission.locator('progress').getAttribute('value'),'2');
@@ -485,9 +487,30 @@ try {
   assert.equal(await mission.getByRole('button',{name:'Download analysis report'}).isEnabled(),true);
   await mission.getByRole('button',{name:'3. Test',exact:true}).click();
   await mission.locator('input[name="method"][value="chi"]').check();
+  assert.equal(await mission.getByRole('button',{name:'5. Report',exact:true}).isEnabled(),false);
   await mission.getByRole('button',{name:'Check',exact:true}).click();
   await mission.getByRole('button',{name:'5. Report',exact:true}).click();
   assert.match(await mission.getByRole('status').filter({hasText:'Selected crude analysis'}).innerText(),/Pearson.*0\.0154/);
+  await open('chapitres/');
+  assert.equal(await page.locator('#catalogue-fr a[lang="en"]').count(),45);
+  assert.equal(await page.locator('#reference-chapters a[lang="en"]').count(),16);
+  await page.locator('#reference-chapters summary').click();
+  assert.equal(await page.locator('#reference-chapters').getAttribute('open'),'');
+  await page.getByRole('heading',{name:'From clinical question to statistical report'}).waitFor();
+  await open('practice/');
+  const exercise=page.locator('#recovery-reasoning');
+  await exercise.getByRole('textbox',{name:'1. Design, contrast and method choice'}).fill('Independent randomized groups');
+  await exercise.getByRole('textbox',{name:'2. Calculations, units and uncertainty'}).fill('RR and risk difference');
+  await exercise.getByRole('textbox',{name:'3. Interpretation and limitations'}).fill('Aggregate data cannot reproduce time-to-event analysis');
+  await setLang('fr');
+  assert.equal(await exercise.getByRole('textbox',{name:'1. Plan, contraste et choix de méthode'}).inputValue(),'Independent randomized groups');
+  await page.reload();
+  await page.waitForFunction(()=>document.querySelectorAll('#recovery-reasoning textarea')[1]?.value==='RR and risk difference');
+  assert.equal(await exercise.getByRole('textbox',{name:'2. Calculs, unités et incertitude'}).inputValue(),'RR and risk difference');
+  await exercise.getByRole('button',{name:'Effacer mes réponses'}).click();
+  assert.equal(await exercise.getByRole('textbox',{name:'1. Plan, contraste et choix de méthode'}).inputValue(),'');
+  await open('chapitres/a-6-chi2-independance/');
+  assert.ok((await page.locator('#recovery-next a.btn-primary').getAttribute('href')).includes('a-8-test-exact-fisher'));
   // Explicit system dark/light, not only the runner's default.
   await open('', 'en');await setTheme('system');
   for(const scheme of ['dark','light']){

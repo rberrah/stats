@@ -9,6 +9,7 @@
   import { page } from '$app/stores';
   import chapters,{localizeChapter} from '$lib/content/loadChapters';
   import { localizedTrack } from '$lib/content/tracks';
+  import { recoverySequence } from '$lib/content/curriculum.js';
   import {glossaryLabel} from '$lib/content/glossary.js';
   import Quiz from '$lib/components/ui/Quiz.svelte';
   import ExerciseBlock from '$lib/components/ui/ExerciseBlock.svelte';
@@ -24,12 +25,14 @@
   $: slug = $page.params.slug;
   $: chapter = localizeChapter(chapters.find((c) => c.slug === slug),$language);
   $: idx = chapters.findIndex((c) => c.slug === slug);
+  $: recoveryIndex=recoverySequence.findIndex(item=>item.slug===slug);
+  $: recoveryNext=recoveryIndex>=0?recoverySequence[recoveryIndex+1]:undefined;
   $: track = chapter ? localizedTrack(chapter.track,$language) : null;
   $: prev = idx > 0 ? localizeChapter(chapters[idx - 1],$language) : null;
   $: next = idx >= 0 && idx < chapters.length - 1 ? localizeChapter(chapters[idx + 1],$language) : null;
   $: chapterExercises = chapter ? localizedExercisesForChapter(chapter.slug,$language) : [];
   // Synthèse « À retenir » du chapitre (utilisée comme mémo visuel quand pas de schéma).
-  $: synthese = chapter?.steps?.find((s) => /retenir|key points/i.test(s.title))?.html ?? '';
+  $: synthese = chapter?.steps?.find((/** @type {{title:string,html:string}} */ s) => /retenir|key points/i.test(s.title))?.html ?? '';
 
   // Rappels : prérequis (liens) + termes du glossaire.
   $: prereqs = (chapter?.prerequisites ?? [])
@@ -81,6 +84,7 @@
     for (const s of chapter.steps) if (s.viz && vizMap[s.viz]) return s.viz;
     return null;
   })();
+  $: hasVisualization=Boolean(chapter?.steps?.some((/** @type {{viz?:string}} */ s)=>s.viz && vizMap[s.viz]));
   $: requestedViz = (() => {
     if (!chapter) return null;
     for (let i = activeIndex; i >= 0; i--) {
@@ -196,8 +200,13 @@
         </section>
       {/each}
 
-      {#if chapter.slug==='g-2-risque-relatif-odds-ratio'}
-        <section class="card"><h2>{t('Mettre la méthode en pratique','Apply the method')}</h2><p>{t('Avant le QCM complémentaire, confrontez votre raisonnement aux effectifs publiés de RECOVERY.','Before the complementary quiz, apply your reasoning to published RECOVERY counts.')}</p><p><a href={base+'/exercices/?lang='+$language+'#recovery-reasoning'}>{t('Exercice avec correction détaillée','Exercise with worked answer')}</a> · <a href={base+'/game/?lang='+$language+'#recovery-study'}>Game RECOVERY</a> · <a href={base+'/tools/contingency/?lang='+$language}>{t('Analyse 2 × 2','2×2 analysis')}</a></p></section>
+      {#if recoveryIndex>=0}
+        <section class="card" id="recovery-next"><p class="eyebrow">{t('Parcours RECOVERY','RECOVERY learning path')} · {recoveryIndex+1}/{recoverySequence.length}</p>
+          <h2>{t('Poursuivre le raisonnement','Continue the reasoning')}</h2>
+          {#if recoveryNext}<p><a class="btn btn-primary" href={base+'/chapitres/'+recoveryNext.slug+'/?lang='+$language}>{$language==='en'?recoveryNext.en:recoveryNext.fr} →</a></p>
+          {:else}<p><a class="btn btn-primary" href={base+'/game/?lang='+$language+'#recovery-study'}>{t('Analyser l’étude RECOVERY','Analyze RECOVERY')} →</a></p>{/if}
+          <p><a href={base+'/learn/?lang='+$language+'#recovery-path-title'}>{t('Revoir le parcours','Review the learning path')}</a> · <a href={base+'/exercices/?lang='+$language+'#recovery-reasoning'}>{t('Exercice avec correction','Worked reasoning exercise')}</a> · <a href={base+'/tools/contingency/?lang='+$language}>{t('Analyse 2 × 2','2×2 analysis')}</a></p>
+        </section>
       {/if}
       {#if chapter.quiz?.length}
         <section class="step quiz-step" lang={chapter.contentLanguage}>
@@ -225,8 +234,8 @@
       </nav>
     </div>
 
-    {#if !narrow || !chapter.steps.some(s=>s.viz && vizMap[s.viz])}
-    <aside class="viz-panel">
+    {#if !narrow || !hasVisualization}
+    <aside class="viz-panel" tabindex="0" aria-label={t('Illustration interactive du cours','Interactive course illustration')}>
       <div class="viz-inner">
         {#if activeViz && vizMap[activeViz]}
           {#key activeViz}
@@ -307,7 +316,7 @@
   .chip-term:hover { border-color: var(--accent-ai); color: var(--accent-ai); }
 
   .viz-panel { position: relative; }
-  @media (min-width: 920px) { .viz-panel { position: sticky; top: 80px; height: calc(100vh - 110px); display: flex; align-items: center; } }
+  @media (min-width: 920px) { .viz-panel { position: sticky; top: 80px; max-height: calc(100vh - 110px); overflow-y: auto; overscroll-behavior: contain; min-width: 0; } }
   .viz-inner { width: 100%; background: var(--bg-tertiary); border: 1px solid var(--border-subtle); border-radius: 12px; padding: var(--space-6); box-shadow: 0 14px 40px rgba(22, 32, 31, 0.07); }
   .viz-swap { width: 100%; }
   .viz-empty { color: var(--text-muted); text-align: center; padding: var(--space-12) var(--space-4); }

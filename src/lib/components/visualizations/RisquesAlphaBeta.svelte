@@ -3,7 +3,7 @@
   /** @param {'fr'|'en'|undefined} locale */
   function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
   $: t=translator($language==='en'?'en':'fr');
-  $: fmt=(n,d=1)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  $: fmt=(/** @type {number} */ n,d=1)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 
   // @ts-nocheck
   // Risques α et β : deux distributions se recouvrent — celle sous H0 (pas de
@@ -17,12 +17,16 @@
   $: iW = W - m.left - m.right;
   $: iH = H - m.top - m.bottom;
   const XMIN = -3.6, XMAX = 7;
-  $: xOf = (z) => ((z - XMIN) / (XMAX - XMIN)) * iW;
-  const phi = (z) => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+  $: xOf = (/** @type {number} */ z) => ((z - XMIN) / (XMAX - XMIN)) * iW;
+  const phi = (/** @type {number} */ z) => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
   const peak = phi(0);
-  $: yOf = (d) => iH - (d / (peak * 1.12)) * iH;
+  $: yOf = (/** @type {number} */ d) => iH - (d / (peak * 1.12)) * iH;
   const N = 260;
 
+  /** @param {number} center
+ * @param {number} fromZ
+ * @param {number} toZ
+ * @param {boolean} close */
   function pathFor(center, fromZ, toZ, close) {
     const pts = [];
     for (let i = 0; i <= N; i++) {
@@ -40,7 +44,7 @@
   $: alphaArea = pathFor(0, seuil, XMAX, true);   // H0 à droite du seuil
   $: betaArea = pathFor(sep, XMIN, seuil, true);  // H1 à gauche du seuil
 
-  const normCdf = (z) => { // approximation
+  const normCdf = (/** @type {number} */ z) => { // approximation
     const t = 1 / (1 + 0.2316419 * Math.abs(z));
     const d = 0.3989423 * Math.exp(-z * z / 2);
     let p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));

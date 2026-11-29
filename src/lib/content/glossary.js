@@ -409,7 +409,13 @@ const entries=[
   }
 ];
 export const glossary=entries.map(({term,def,tags})=>({term,def,tags}));
+/** @param {unknown} value */
 export const normalizeTerm=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+/** @param {string} lang */
 export function localizedGlossary(lang){return entries.map(e=>({key:e.term,term:lang==='en'?e.en:e.term,def:lang==='en'?e.definitionEn:e.def,aliases:[e.term,e.en],tags:e.tags}));}
+/** @param {string} term
+ * @param {string} lang */
 export function glossaryLabel(term,lang){return localizedGlossary(lang).find(e=>e.aliases.some(a=>normalizeTerm(a)===normalizeTerm(term)))?.term??term;}
+/** @param {string} query
+ * @param {string} lang */
 export function searchGlossary(query,lang){const q=normalizeTerm(query);return localizedGlossary(lang).filter(e=>!q||[e.term,e.def,...e.aliases].some(v=>normalizeTerm(v).includes(q))).sort((a,b)=>a.term.localeCompare(b.term,lang==='en'?'en':'fr'));}

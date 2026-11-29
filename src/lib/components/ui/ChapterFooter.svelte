@@ -25,12 +25,15 @@
       `Chapitre : ${chapter?.title ?? ''} (\`${chapter?.slug ?? ''}\`)\n\nDécrivez l'erreur ou l'imprécision :\n\n`
     );
 
+  /** @type {Record<string,{label:string,cls:string}>} */
   const STATUS = {
     brouillon: { label: 'Brouillon', cls: 'draft' },
     relu: { label: 'Relu', cls: 'read' },
     valide: { label: 'Validé', cls: 'ok' }
   };
-  $: st = STATUS[chapter?.status] ?? null;
+  /** @type {Record<string,string>} */
+  const STATUS_EN={brouillon:'Draft',relu:'Reviewed',valide:'Validated'};
+  $: st = STATUS[String(chapter?.status??'')] ?? null;
 </script>
 
 <footer class="chfoot">
@@ -54,7 +57,7 @@
   <CiteBlock {chapter} url={canonical} />
 
   <div class="meta">
-    {#if st}<span class="badge {st.cls}">{t(st.label,({brouillon:'Draft',relu:'Reviewed',valide:'Validated'})[chapter.status]??st.label)}</span>{/if}
+    {#if st}<span class="badge {st.cls}">{t(st.label,STATUS_EN[String(chapter.status)]??st.label)}</span>{/if}
     {#if chapter?.reviewed_on}<span class="rev">{t('Dernière révision scientifique :','Last scientific review:')} {chapter.reviewed_on}</span>{/if}
     <a class="report" href={issueUrl} target="_blank" rel="noopener noreferrer">{t('Signaler une erreur','Report an issue')}</a>
   </div>

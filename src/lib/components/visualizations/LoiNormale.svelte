@@ -1,7 +1,11 @@
 <script>
   import {language} from '$lib/preferences.js';
-  $: t=(fr,en)=>$language==='en'?en:fr;
-  $: fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  /** @param {string} locale */
+ function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+ $: t=translator($language==='en'?'en':'fr');
+  /** @param {string} locale */
+ function formatter(locale){return (/** @type {number} */ n,d=2)=>n.toLocaleString(locale, {minimumFractionDigits:d,maximumFractionDigits:d});}
+ $: fmt=formatter($language==='en'?'en-US':'fr-FR');
   // @ts-nocheck
   // Loi normale : courbe en cloche, avec moyenne (μ) et écart-type (σ) réglables,
   // et aire hachurée entre deux bornes (en nombre d'écarts-types).
@@ -15,10 +19,10 @@
   $: iH = H - m.top - m.bottom;
 
   const XMIN = -4.2, XMAX = 4.2; // en écarts-types autour de μ
-  $: xOf = (z) => ((z - XMIN) / (XMAX - XMIN)) * iW;
-  const phi = (z) => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+  $: xOf = (/** @type {number} */ z) => ((z - XMIN) / (XMAX - XMIN)) * iW;
+  const phi = (/** @type {number} */ z) => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
   const peak = phi(0);
-  $: yOf = (d) => iH - (d / (peak * 1.08)) * iH;
+  $: yOf = (/** @type {number} */ d) => iH - (d / (peak * 1.08)) * iH;
 
   const N = 240;
   $: pts = Array.from({ length: N + 1 }, (_, i) => {
@@ -45,7 +49,7 @@
     for (let i = 0; i < 200; i++) s += phi(lo + (i + 0.5) * step) * step;
     return s;
   })();
-  $: fmtV = ((mean,sd,format)=>(z)=>format(mean+z*sd))(mu,sigma,fmt);
+  $: fmtV = ((mean,sd,format)=>(/** @type {number} */ z)=>format(mean+z*sd))(mu,sigma,fmt);
 </script>
 
 <div class="viz">

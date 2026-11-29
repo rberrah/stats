@@ -2,7 +2,9 @@
  import {base} from '$app/paths';
  import {language} from '$lib/preferences.js';
  import {AUTHOR_URL,ORCID_URL,LICENSE_LABEL,LICENSE_URL} from '$lib/site';
- $: t=(fr,en)=>$language==='en'?en:fr;
+ /** @param {string} locale */
+ function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+ $: t=translator($language==='en'?'en':'fr');
 </script>
 <svelte:head><title>Stats Explain · {t('À propos','About')}</title></svelte:head>
 <article class="about">

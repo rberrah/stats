@@ -1,5 +1,6 @@
 // Fictional teaching scenarios. Assumes independent subjects.
 export const recoveryCounts=Object.freeze([482,1622,1110,3211]);
+/** @param {number[]} infections */
 export function hospitalTable(infections){
  if(!Array.isArray(infections)||infections.length!==3||!infections.every(x=>Number.isInteger(x)&&x>=0&&x<=200))throw Error('counts');
  const events=infections.reduce((s,x)=>s+x,0),N=600;
@@ -13,11 +14,15 @@ export function hospitalTable(infections){
  return {rows,chi2,df:2,p:Math.exp(-chi2/2),sparse:expected.some(x=>x<5),events};
 }
 // Exact bounded pilot distribution: fixed margins (6,6), (7,5).
+/** @param {number} n
+ * @param {number} k */
 function choose(n,k){if(k<0||k>n)return 0;let v=1;for(let i=1;i<=k;i++)v=v*(n-i+1)/i;return v;}
+/** @param {number} a
+ * @param {string} alternative */
 export function pilotFisher(a,alternative='two'){
  if(!Number.isInteger(a)||a<1||a>6||!['two','greater','less'].includes(alternative))throw Error('input');
  const denominator=choose(12,6);
- const weight=x=>choose(7,x)*choose(5,6-x);
+ const weight=(/** @type {number} */ x)=>choose(7,x)*choose(5,6-x);
  const observedWeight=weight(a);
  const tables=Array.from({length:6},(_,i)=>{
    const x=i+1,w=weight(x);

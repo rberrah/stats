@@ -5,7 +5,9 @@
  import {searchGlossary,normalizeTerm} from '$lib/content/glossary.js';
  let query='',initial='';
  onMount(()=>{initial=$page.url.searchParams.get('q')??'';query=initial;});
- $: t=(fr,en)=>$language==='en'?en:fr;
+ /** @param {string} locale */
+ function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+ $: t=translator($language==='en'?'en':'fr');
  $: filtered=searchGlossary(query,$language);
 </script>
 <svelte:head><title>Stats Explain · {t('Glossaire','Glossary')}</title></svelte:head>

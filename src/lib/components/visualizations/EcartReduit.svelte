@@ -24,10 +24,10 @@
   // et voit disparaître le trait qui illustre justement la leçon.
   $: xmin = Math.max(0, Math.min(p - 4 * sigma, f - 0.02));
   $: xmax = Math.min(1, Math.max(p + 4 * sigma, f + 0.02));
-  $: xOf = (v) => ((v - xmin) / (xmax - xmin || 1)) * iW;
-  const phi = (t) => Math.exp(-0.5 * t * t) / Math.sqrt(2 * Math.PI);
+  $: xOf = (/** @type {number} */ v) => ((v - xmin) / (xmax - xmin || 1)) * iW;
+  const phi = (/** @type {number} */ t) => Math.exp(-0.5 * t * t) / Math.sqrt(2 * Math.PI);
   $: peak = phi(0);
-  $: yOf = (d) => iH - (d / (peak * 1.1)) * iH;
+  $: yOf = (/** @type {number} */ d) => iH - (d / (peak * 1.1)) * iH;
   const N = 200;
   $: pts = Array.from({ length: N + 1 }, (_, i) => {
     const v = xmin + (i / N) * (xmax - xmin);

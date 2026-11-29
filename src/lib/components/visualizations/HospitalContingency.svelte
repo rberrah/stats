@@ -1,9 +1,13 @@
 <script>
  // @ts-nocheck
  import {language} from '$lib/preferences.js';
- $: t=(fr,en)=>$language==='en'?en:fr;
- $: fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{maximumFractionDigits:d});
- $: pf=n=>n<.0001?n.toExponential(2):fmt(n,4);
+ /** @param {string} locale */
+ function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+ $: t=translator($language==='en'?'en':'fr');
+ /** @param {string} locale */
+ function formatter(locale){return (/** @type {number} */ n,d=2)=>n.toLocaleString(locale, {maximumFractionDigits:d});}
+ $: fmt=formatter($language==='en'?'en-US':'fr-FR');
+ $: pf=((/** @type {(n:number,d?:number)=>string} */ format)=>(/** @type {number} */ n)=>n<.0001?n.toExponential(2):format(n,4))(fmt);
  import {hospitalTable} from '$lib/content/binaryLessons.js';
  let a=20,b=30,c=40;
  $: r=hospitalTable([a,b,c]);
@@ -28,5 +32,5 @@
  {:else}<p class="feedback" role="status">{t('Une colonne est vide : aucun χ² défini pour cette table.','One column is empty: no chi-square defined for this table.')}</p>{/if}
  <button class="btn btn-outline" onclick={()=>{a=20;b=30;c=40}}>{t('Revenir à l’exemple','Reset example')}</button>
 </div><style>
-.viz{min-width:0}label{display:flex;flex-direction:column;gap:4px;margin:.45rem 0;font-size:var(--text-sm)}input,select{min-height:44px;width:100%;accent-color:var(--accent-pk);font:inherit}select{color:var(--text-primary);background:var(--bg-primary);border:1px solid var(--border-strong)}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--text-sm)}caption{text-align:left;font-weight:600}th,td{text-align:left;border-bottom:1px solid var(--border-strong);padding:.35rem;overflow-wrap:anywhere}svg{width:100%;height:auto;display:block}text{fill:var(--text-primary);font:11px var(--font-mono)}.track{fill:var(--bg-secondary);stroke:var(--border-strong)}.bar{fill:var(--accent-pk)}.reference{fill:var(--text-secondary)}.included{fill:var(--accent-pk);stroke:var(--text-primary)}.common{stroke:var(--text-primary);stroke-width:2;stroke-dasharray:4 3}dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}dl div{padding:8px;background:var(--bg-secondary)}dt{font-size:var(--text-xs)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}small{display:block;color:var(--text-secondary)}p{font-size:var(--text-sm)}.feedback{border-left:3px solid var(--accent-pk);padding:.5rem}
+.viz{min-width:0}label{display:flex;flex-direction:column;gap:4px;margin:.45rem 0;font-size:var(--text-sm)}input{min-height:44px;width:100%;accent-color:var(--accent-pk);font:inherit}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--text-sm)}caption{text-align:left;font-weight:600}th,td{text-align:left;border-bottom:1px solid var(--border-strong);padding:.35rem;overflow-wrap:anywhere}svg{width:100%;height:auto;display:block}text{fill:var(--text-primary);font:11px var(--font-mono)}.track{fill:var(--bg-secondary);stroke:var(--border-strong)}.bar{fill:var(--accent-pk)}.common{stroke:var(--text-primary);stroke-width:2;stroke-dasharray:4 3}small{display:block;color:var(--text-secondary)}p{font-size:var(--text-sm)}.feedback{border-left:3px solid var(--accent-pk);padding:.5rem}
 </style>
