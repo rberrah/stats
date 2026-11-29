@@ -37,6 +37,7 @@ export const NAV_LINKS = [
   { href: '/practice', key: 'practice', label: 'Exercices interactifs' },
   { href: '/tools', key: 'tools', label: 'Outils' },
   { href: '/tools/contingency', key: 'contingency', label: 'Tableau 2 × 2' },
+  { href: '/tools/paired-binary', key: 'paired-binary', label: 'Proportions appariées' },
   { href: '/explore', key: 'explore', label: 'Illustrations' },
   { href: '/chapitres', key: 'course', label: 'Le cours' },
   { href: '/resume', key: 'resume', label: 'Résumé' },
