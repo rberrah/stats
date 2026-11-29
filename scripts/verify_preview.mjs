@@ -21,6 +21,7 @@ const browser=await chromium.launch();
 try {
  for(const width of [320,390,1440]){
   const context=await browser.newContext({viewport:{width,height:900}});
+  console.log('Qualifying viewport',width);
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const open=async(route,language='en')=>{const target=new URL(origin+route);target.searchParams.set('lang',language);const r=await page.goto(target.href);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);await page.locator('[data-mirror-ready=true]').waitFor();};
   const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow at '+page.url());
@@ -286,14 +287,17 @@ try {
   await page.getByRole('heading',{name:'Comparing a proportion with a theoretical value: principles of hypothesis testing',exact:true}).waitFor();
   assert.equal(await page.locator('.step[data-index]').count(),6);
   await page.getByText('one-sided',{exact:false}).first().waitFor();
+  console.log('Qualifying all',translations.length,'translated chapters at',width);
   for(const chapter of translations){
     await open('chapitres/'+chapter.slug+'/');
-    await page.getByRole('heading',{name:chapter.title,exact:true}).waitFor();
+    await page.getByRole('heading',{level:1,name:chapter.title,exact:true}).waitFor();
+    assert.equal(await page.locator('main h1').count(),1,'one page title: '+chapter.slug);
     assert.equal(await page.locator('main').getAttribute('lang'),'en');
     assert.equal(await page.locator('.step[data-index]').count(),chapter.steps.length);
     assert.equal(await page.locator('.translation-note').count(),0);
     await overflow();
   }
+  console.log('Chapter titles and mobile overflow passed at',width);
   await open('chapitres/b-1-loi-normale-moyenne/');
   await page.getByRole('img',{name:'Normal distribution curve',exact:true}).waitFor();
   await setLang('fr');
@@ -396,6 +400,7 @@ try {
     assert.equal(await page.locator('.translation-note').count(),1);
   }
 
+  console.log('Course visualizations and reference pages passed at',width);
   await open('game/#interpret-results');
   const review=page.locator('#interpret-results');
   await review.getByRole('button',{name:'Reset interpretation'}).click();
@@ -454,6 +459,7 @@ try {
   await page.getByRole('combobox',{name:/Alternative/}).selectOption('greater');
   assert.match(await page.getByTestId('fisher-lesson-p').innerText(),/0\.1212/);
   await setLang('fr');assert.match(await page.getByTestId('fisher-lesson-p').innerText(),/0,1212/);await setLang('en');
+  console.log('Interactive binary illustrations passed at',width);
   // Full RECOVERY path, including recovery from an incompatible design decision.
   await open('game/');
   const mission=page.locator('section.journey').first();
