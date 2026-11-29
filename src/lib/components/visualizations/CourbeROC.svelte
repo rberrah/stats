@@ -1,5 +1,8 @@
 <script>
   // @ts-nocheck
+  import {language} from '$lib/preferences.js';
+  $: t=(fr,en)=>$language==='en'?en:fr;
+  $: fmt=(x,d=1)=>x.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   // Courbe ROC : un marqueur continu sépare imparfaitement malades et sains (deux
   // distributions normales qui se recouvrent). En déplaçant le SEUIL, on lit un
   // couple (sensibilité, spécificité). La courbe ROC trace la sensibilité contre
@@ -9,6 +12,7 @@
   let seuil = 1;     // seuil de décision
 
   const normCdf = (z) => {
+    if(z===0)return .5;
     const t = 1 / (1 + 0.2316419 * Math.abs(z));
     const d = 0.3989423 * Math.exp(-z * z / 2);
     let p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
@@ -26,26 +30,27 @@
   $: yOf = (v) => iH - v * iH;       // v = Se     (0..1)
   // courbe ROC : balayage du seuil de +4 à −4
   $: roc = (() => {
-    const pts = [];
-    for (let i = 0; i <= 80; i++) {
-      const t = 4 - (i / 80) * 8;
+    const pts = [[xOf(0),yOf(0)]];
+    for (let i = 0; i <= 240; i++) {
+      const t = 8+sep - (i / 240) * (16+sep);
       const s = 1 - normCdf(t - sep);
       const fp = 1 - normCdf(t);
       pts.push([xOf(fp), yOf(s)]);
     }
+    pts.push([xOf(1),yOf(1)]);
     return pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
   })();
 </script>
 
 <div class="viz">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Courbe ROC">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Courbe ROC","ROC curve")}>
     <g transform={`translate(${m.left},${m.top})`}>
       <rect x="0" y="0" width={iW} height={iH} class="frame" />
       <line x1="0" y1={iH} x2={iW} y2="0" class="diag" />
       <path d={roc} class="roc" />
       <circle cx={xOf(1 - sp)} cy={yOf(se)} r="5" class="cur" />
-      <text x={iW/2} y={iH+24} class="axlbl">1 − spécificité (faux positifs)</text>
-      <text transform={`translate(-26,${iH/2}) rotate(-90)`} class="axlbl">sensibilité</text>
+      <text x={iW/2} y={iH+24} class="axlbl">{t('1 − spécificité (faux positifs)','1 − specificity (false positives)')}</text>
+      <text transform={`translate(-26,${iH/2}) rotate(-90)`} class="axlbl">{t('sensibilité','sensitivity')}</text>
       {#each [0,0.5,1] as t}
         <text x={xOf(t)} y={iH+12} class="tk">{t}</text>
         <text x="-6" y={yOf(t)+3} class="tk r">{t}</text>
@@ -54,18 +59,18 @@
   </svg>
 
   <div class="stats">
-    <span class="pill">Se = {(se*100).toFixed(0)} %</span>
-    <span class="pill">Sp = {(sp*100).toFixed(0)} %</span>
-    <span class="pill auc">AUC = {auc.toFixed(2)}</span>
+    <span class="pill">Se = {fmt(se*100)} %</span>
+    <span class="pill">Sp = {fmt(sp*100)} %</span>
+    <span class="pill auc">AUC = {fmt(auc,3)}</span>
   </div>
 
   <div class="controls">
-    <label>Pouvoir discriminant (séparation) <span>{sep.toFixed(1)}</span>
+    <label>{t('Séparation standardisée','Standardized separation')} <span>{fmt(sep)}</span>
       <input type="range" min="0" max="4" step="0.1" bind:value={sep} /></label>
-    <label>Seuil de décision <span>{seuil.toFixed(1)}</span>
+    <label>{t('Seuil de décision','Decision threshold')} <span>{fmt(seuil)}</span>
       <input type="range" min="-3" max="5" step="0.1" bind:value={seuil} /></label>
   </div>
-  <p class="hint">Le seuil déplace le point le long de la courbe : baisser le seuil monte la sensibilité mais fait chuter la spécificité. La <strong>forme</strong> de la courbe (AUC) ne dépend que du pouvoir discriminant : AUC = 0,5 = pile ou face (diagonale), AUC = 1 = test parfait (coin en haut à gauche).</p>
+  <p class="hint">{t('Modèle simulé : non-malades N(0,1), malades N(δ,1), score élevé positif. Le seuil déplace le point de fonctionnement ; la séparation modifie la courbe. À δ=0, AUC=0,5 (diagonale). Une AUC élevée ne démontre ni calibration ni utilité clinique.','Simulated model: non-diseased N(0,1), diseased N(δ,1), higher scores positive. The threshold moves the operating point; separation changes the curve. At δ=0, AUC=0.5 (diagonal). A high AUC does not establish calibration or clinical utility.')}</p>
 </div>
 
 <style>

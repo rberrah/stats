@@ -339,6 +339,23 @@ try {
   const frRisk=page.locator('.viz').filter({has:page.getByRole('img',{name:'Distributions sous H0 et H1 avec risques alpha et bêta',exact:true})});
   assert.equal(await frRisk.locator('input[type=range]').first().inputValue(),'4');
   await setLang('en');
+  await open('chapitres/g-3-test-diagnostique/');
+  const diagnostic=page.locator('.viz').filter({has:page.getByRole('table',{name:'Expected counts per 1,000 simulated people (not observed data)'})});
+  await diagnostic.getByRole('slider',{name:/Prevalence/}).fill('0.01');
+  assert.match(await diagnostic.locator('.pill.vpp').innerText(),/PPV = 15.4 %/);
+  await setLang('fr');
+  const diagnosticFr=page.locator('.viz').filter({has:page.getByRole('table',{name:'Effectifs attendus sur 1 000 personnes simulées (pas des observations)'})});
+  assert.match(await diagnosticFr.locator('.pill.vpp').innerText(),/VPP = 15,4 %/);
+  await setLang('en');
+  await open('chapitres/g-4-courbe-roc/');
+  const rocViz=page.locator('.viz').filter({has:page.getByRole('img',{name:'ROC curve',exact:true})});
+  const aucBefore=await rocViz.locator('.pill.auc').innerText();
+  await rocViz.getByRole('slider',{name:/Decision threshold/}).fill('2');
+  assert.equal(await rocViz.locator('.pill.auc').innerText(),aucBefore);
+  await setLang('fr');
+  const rocFr=page.locator('.viz').filter({has:page.getByRole('img',{name:'Courbe ROC',exact:true})});
+  assert.equal(await rocFr.getByRole('slider',{name:/Seuil de décision/}).inputValue(),'2');
+  await setLang('en');
   const untranslated=originalSlugs.find(slug=>!translations.some(c=>c.slug===slug));
   if(untranslated){
     await open('chapitres/'+untranslated+'/');
