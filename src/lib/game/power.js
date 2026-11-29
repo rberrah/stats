@@ -10,11 +10,11 @@ function cdf(x){
  return x>0?1-tail:tail;
 }
 function validate(p0,p1,alpha){
- if(!Number.isFinite(p0)||!Number.isFinite(p1)||p0<=0||p0>=1||p1<=0||p1>=1||!(alpha in alphaZ))throw Error('Invalid proportions or alpha');
+ if(!Number.isFinite(p0)||!Number.isFinite(p1)||p0<=0||p0>=1||p1<=0||p1>=1||!(typeof alpha==='number'&&Object.hasOwn(alphaZ,alpha)))throw Error('Invalid proportions or alpha');
 }
 export function sampleSize(p0,p1,alpha=.05,power=.9,loss=.05){
  validate(p0,p1,alpha);
- if(p0===p1||!(power in powerZ)||!Number.isFinite(loss)||loss<0||loss>=1)throw Error('Invalid target power, effect or loss');
+ if(p0===p1||!(typeof power==='number'&&Object.hasOwn(powerZ,power))||!Number.isFinite(loss)||loss<0||loss>=1)throw Error('Invalid target power, effect or loss');
  const p=(p0+p1)/2,v0=2*p*(1-p),v1=p0*(1-p0)+p1*(1-p1);
  const raw=((alphaZ[alpha]*Math.sqrt(v0)+powerZ[power]*Math.sqrt(v1))/Math.abs(p0-p1))**2;
  const evaluable=Math.ceil(raw),recruited=Math.ceil(evaluable/(1-loss));

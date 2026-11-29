@@ -4,6 +4,7 @@
   // Chaque chapitre affiche SES sources en pied de page ; cette page les rassemble toutes.
   import { referenceGroups, refIdentifier } from '$lib/content/references';
   import chapters from '$lib/content/loadChapters';
+  import {base} from '$app/paths';
 
   const stable = referenceGroups.flatMap((g) => g.items).filter((r) => r.doi || r.pmid || r.isbn).length;
 
@@ -46,6 +47,7 @@
     un ISBN : elles résolvent vers un document unique, et pour toujours.
   </p>
 </header>
+<section class="grp"><h2>Ressources complémentaires</h2><p><a href={base+'/tools/?lang=fr#external-resources'}>AnaStats et BiostaTGV : ressources de choix et de vérification des tests</a>. Voir la comparaison reproductible sur RECOVERY. Ces ressources ne font pas partie du pool de références des chapitres.</p></section>
 
 {#each referenceGroups as g}
   <section class="grp">

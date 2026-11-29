@@ -187,6 +187,7 @@ try {
     }
     await independent.close();
   }
+  await open('tools/');assert.equal(await page.locator('#external-resources a[href="https://www.anastats.fr/telechargements/"]').count(),1);assert.equal(await page.locator('#external-resources a[href="https://biostatgv.sentiweb.fr/?module=tests"]').count(),1);
   // Explicit system dark/light, not only the runner's default.
   await open('', 'en');await setTheme('system');
   for(const scheme of ['dark','light']){
