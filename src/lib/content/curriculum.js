@@ -6,6 +6,7 @@ const groups={
  MOVE:['A5','B6','G1']
 };
 export const editorialStatus=Object.freeze(Object.fromEntries(Object.entries(groups).flatMap(([status,ids])=>ids.map(id=>[id,status]))));
+/** @param {string|undefined|null} item */
 export const statusFor=item=>editorialStatus[String(item??'').replace('-','')]??'REWORK';
 export const recoverySequence=Object.freeze([
  {id:'design',slug:'g-5-schemas-etude',fr:'Définir le plan et la question',en:'Define the design and question'},
@@ -14,6 +15,8 @@ export const recoverySequence=Object.freeze([
  {id:'independence',slug:'a-6-chi2-independance',fr:'Construire les effectifs attendus',en:'Construct expected counts'},
  {id:'exact',slug:'a-8-test-exact-fisher',fr:'Comprendre une probabilité exacte',en:'Understand an exact probability'}
 ]);
+/** @template {{programItem?:string}} T
+ * @param {T[]} chapters */
 export function partitionChapters(chapters){
  const core=[],reference=[];
  for(const chapter of chapters)(['MERGE','MOVE'].includes(statusFor(chapter.programItem))?reference:core).push(chapter);

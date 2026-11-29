@@ -32,7 +32,7 @@
   $: next = idx >= 0 && idx < chapters.length - 1 ? localizeChapter(chapters[idx + 1],$language) : null;
   $: chapterExercises = chapter ? localizedExercisesForChapter(chapter.slug,$language) : [];
   // Synthèse « À retenir » du chapitre (utilisée comme mémo visuel quand pas de schéma).
-  $: synthese = chapter?.steps?.find((s) => /retenir|key points/i.test(s.title))?.html ?? '';
+  $: synthese = chapter?.steps?.find((/** @type {{title:string,html:string}} */ s) => /retenir|key points/i.test(s.title))?.html ?? '';
 
   // Rappels : prérequis (liens) + termes du glossaire.
   $: prereqs = (chapter?.prerequisites ?? [])
@@ -84,6 +84,7 @@
     for (const s of chapter.steps) if (s.viz && vizMap[s.viz]) return s.viz;
     return null;
   })();
+  $: hasVisualization=Boolean(chapter?.steps?.some((/** @type {{viz?:string}} */ s)=>s.viz && vizMap[s.viz]));
   $: requestedViz = (() => {
     if (!chapter) return null;
     for (let i = activeIndex; i >= 0; i--) {
@@ -233,7 +234,7 @@
       </nav>
     </div>
 
-    {#if !narrow || !chapter.steps.some(s=>s.viz && vizMap[s.viz])}
+    {#if !narrow || !hasVisualization}
     <aside class="viz-panel" tabindex="0" aria-label={t('Illustration interactive du cours','Interactive course illustration')}>
       <div class="viz-inner">
         {#if activeViz && vizMap[activeViz]}

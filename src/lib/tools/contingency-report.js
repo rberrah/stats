@@ -1,4 +1,7 @@
 // Deliberately limited to validated independent binary tables; no individual data.
+/** @param {number[]} cells
+ * @param {string} method
+ * @param {boolean} zero */
 export function rCode(cells,method,zero){
   if(!Array.isArray(cells)||cells.length!==4||!cells.every(Number.isSafeInteger)||cells.some(v=>v<0)||!['pearson','fisher'].includes(method))throw Error('invalid export');
   const [a,b,c,d]=cells;
@@ -22,6 +25,9 @@ export function rCode(cells,method,zero){
     '# Fisher test conditional OR differs from the crude cross-product OR above.'
   ].join('\n')+'\n';
 }
+/** @param {number[]} cells
+ * @param {ReturnType<typeof import('./contingency.js').contingency>} result
+ * @param {string} method */
 export function csvReport(cells,result,method){
   if(!['pearson','fisher'].includes(method))throw Error('method');
   const rows=[['item','estimate','lower_95','upper_95'],['group1_event',cells[0]],['group1_nonevent',cells[1]],['group2_event',cells[2]],['group2_nonevent',cells[3]],

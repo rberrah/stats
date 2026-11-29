@@ -5,7 +5,7 @@
  import {searchGlossary,normalizeTerm} from '$lib/content/glossary.js';
  let query='',initial='';
  onMount(()=>{initial=$page.url.searchParams.get('q')??'';query=initial;});
- $: t=(fr,en)=>$language==='en'?en:fr;
+ $: t=(/** @type {string} */ fr,/** @type {string} */ en)=>$language==='en'?en:fr;
  $: filtered=searchGlossary(query,$language);
 </script>
 <svelte:head><title>Stats Explain · {t('Glossaire','Glossary')}</title></svelte:head>

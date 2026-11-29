@@ -1,8 +1,9 @@
 <script>
   import {language} from '$lib/preferences.js';
-  function translator(locale){return (fr,en)=>locale==='en'?en:fr;}
+  /** @param {string} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
   $: t=translator($language==='en'?'en':'fr');
-  $: fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  $: fmt=(/** @type {number} */ n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 
   // @ts-nocheck
   // Intervalle de confiance à 95 %. On simule de nombreux échantillons ; pour chacun
@@ -13,6 +14,7 @@
   let seed = 7;
   const K = 25; // nombre d'échantillons affichés
 
+  /** @param {number} s */
   function makeRng(s) {
     let a = s >>> 0;
     return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -37,8 +39,8 @@
   $: iH = H - m.top - m.bottom;
   $: XMIN = Math.min(0,...samples.map(s=>s.lo));
   $: XMAX = Math.max(1,...samples.map(s=>s.hi));
-  $: xOf = ((lo,hi,w)=>(v)=>((v-lo)/(hi-lo))*w)(XMIN,XMAX,iW);
-  $: rowY = (k) => (k + 0.5) * (iH / K);
+  $: xOf = ((lo,hi,w)=>(/** @type {number} */ v)=>((v-lo)/(hi-lo))*w)(XMIN,XMAX,iW);
+  $: rowY = (/** @type {number} */ k) => (k + 0.5) * (iH / K);
 </script>
 
 <div class="viz">

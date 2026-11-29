@@ -23,6 +23,8 @@ export function effects(z=1.959963984540054) {
 }
 
 // Hypothetical pedagogical margin, not the RECOVERY protocol.
+/** @param {{rd:number,rdCI:number[]}} interval
+ * @param {number} thresholdPP */
 export function benefitThreshold(interval,thresholdPP){
  if(![0.5,3,6].includes(thresholdPP)||!Array.isArray(interval.rdCI)||interval.rdCI.length!==2)throw Error('threshold');
  const [lo,hi]=[-100*interval.rdCI[1],-100*interval.rdCI[0]];
