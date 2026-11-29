@@ -150,9 +150,9 @@
   <header class="chap-head">
     <a class="back" href={`${base}/chapitres`}>{t('← Cours','← Courses')}</a>
     <p class="eyebrow">{chapter.track==="section-A"?t("Pourcentages","Proportions"):track?.title ?? ''}</p>
-    <h1>{chapter.title}</h1>
+    <h1 lang={chapter.contentLanguage}>{chapter.title}</h1>
     <ChapterByline {chapter} />
-    <p class="desc">{chapter.description}</p>
+    <p class="desc" lang={chapter.contentLanguage}>{chapter.description}</p>
 
     {#if hasRecall}
       <aside class="recall">
@@ -189,7 +189,7 @@
       {#if chapter.quiz?.length}
         <section class="step quiz-step" lang={chapter.contentLanguage}>
           <p class="step-kicker">{t('QCM · épreuve 1','Quiz')}</p>
-          <Quiz title={t("QCM","Quiz")} questions={chapter.quiz} />
+          <Quiz title={t("QCM","Quiz")} questions={chapter.quiz} questionKeys={chapters[idx]?.quiz?.map(q=>q.prompt)??[]} />
         </section>
       {/if}
 
@@ -204,10 +204,10 @@
 
       <nav class="chap-nav">
         {#if prev}
-          <a class="nav-card" href={`${base}/chapitres/${prev.slug}`}><span>{t('Précédent','Previous')}</span><strong>{prev.title}</strong></a>
+          <a class="nav-card" href={`${base}/chapitres/${prev.slug}`}><span>{t('Précédent','Previous')}</span><strong lang={prev.contentLanguage}>{prev.title}</strong>{#if $language==="en"&&prev.contentLanguage==="fr"}<small>French only</small>{/if}</a>
         {:else}<span></span>{/if}
         {#if next}
-          <a class="nav-card right" href={`${base}/chapitres/${next.slug}`}><span>{t('Suivant','Next')}</span><strong>{next.title}</strong></a>
+          <a class="nav-card right" href={`${base}/chapitres/${next.slug}`}><span>{t('Suivant','Next')}</span><strong lang={next.contentLanguage}>{next.title}</strong>{#if $language==="en"&&next.contentLanguage==="fr"}<small>French only</small>{/if}</a>
         {/if}
       </nav>
     </div>

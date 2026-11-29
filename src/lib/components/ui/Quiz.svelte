@@ -7,6 +7,8 @@
   export let title = 'Quiz';
   /** @type {{prompt:string, options:string[], correct:number}[]} */
   export let questions = [];
+  /** Stable source key list, optional for existing callers. @type {string[]} */
+  export let questionKeys = [];
   /** @type {Record<number, number>} */
   let answers = {};
 
@@ -26,7 +28,7 @@
     for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
     return idx;
   }
-  $: orders = questions.map((q) => shuffleOrder(q.prompt, q.options.length));
+  $: orders = questions.map((q,i) => shuffleOrder(questionKeys[i] ?? q.prompt, q.options.length));
 
   function choose(/** @type {number} */ qi, /** @type {number} */ oi) {
     answers = { ...answers, [qi]: oi };

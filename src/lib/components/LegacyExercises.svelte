@@ -47,7 +47,7 @@
   {#each qcmByTrack as [track, list]}
     <section class="grp">
       <h2>{t(trackById(track)?.title ?? track,'Section '+track.replace('section-',''))}</h2>
-      {#each list as c (c.slug)}{@const localized=localizeChapter(c,$language)}<div lang={localized.contentLanguage}>{#if $language==='en'&&!hasEnglish(c.slug)}<p lang="en" class="muted">Quiz not yet translated (French)</p>{/if}<Quiz title={localized.title} questions={localized.quiz}/></div>{/each}
+      {#each list as c (c.slug)}{@const localized=localizeChapter(c,$language)}<div lang={localized.contentLanguage}>{#if $language==='en'&&!hasEnglish(c.slug)}<p lang="en" class="muted">Quiz not yet translated (French)</p>{/if}<Quiz title={localized.title} questions={localized.quiz} questionKeys={c.quiz.map((/** @type {any} */ q)=>q.prompt)}/></div>{/each}
     </section>
   {/each}
 {:else}

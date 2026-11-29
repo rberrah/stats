@@ -54,7 +54,7 @@
 
   <div class="meta">
     {#if st}<span class="badge {st.cls}">{t(st.label,({brouillon:'Draft',relu:'Reviewed',valide:'Validated'})[chapter.status]??st.label)}</span>{/if}
-    {#if chapter?.reviewed_on}<span class="rev">{t('Dernière révision :','Last reviewed:')} {chapter.reviewed_on}</span>{/if}
+    {#if chapter?.reviewed_on}<span class="rev">{t('Dernière révision scientifique :','Last scientific review:')} {chapter.reviewed_on}</span>{/if}
     <a class="report" href={issueUrl} target="_blank" rel="noopener noreferrer">{t('Signaler une erreur','Report an issue')}</a>
   </div>
 </footer>
