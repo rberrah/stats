@@ -8,7 +8,7 @@
   // Pied de chapitre : sources vérifiables (pool fermé), date de dernière révision,
   // statut de relecture, bloc de citation, et signalement d'erreur pré-rempli avec
   // l'id du chapitre.
-  import { resolveSources, refIdentifier } from '$lib/content/references';
+  import { localizedSources, refIdentifier } from '$lib/content/references';
   import CiteBlock from '$lib/components/ui/CiteBlock.svelte';
 
   /** @type {any} */
@@ -16,7 +16,7 @@
   /** URL canonique complète de la page, calculée par la route. */
   export let canonical = '';
 
-  $: sources = resolveSources(chapter?.sources);
+  $: sources = localizedSources(chapter?.sources,$language);
   $: issueUrl =
     'https://github.com/rberrah/stats/issues/new?title=' +
     encodeURIComponent(`[${chapter?.slug ?? ''}] erreur ou imprécision`) +
@@ -42,6 +42,7 @@
           <li>
             <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
             {#if s.authors}<span class="au">— {s.authors}</span>{/if}
+            {#if s.note}<span class="wh"> · {s.note}</span>{/if}
             {#if s.where}<span class="wh">, {s.where}</span>{/if}
             {#if refIdentifier(s)}<span class="id">{refIdentifier(s)}</span>{/if}
           </li>

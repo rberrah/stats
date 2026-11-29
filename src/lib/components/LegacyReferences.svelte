@@ -2,9 +2,12 @@
   // @ts-nocheck
   // Bibliographie du site : le pool FERMÉ de références auquel chaque chapitre se rattache.
   // Chaque chapitre affiche SES sources en pied de page ; cette page les rassemble toutes.
-  import { referenceGroups, refIdentifier } from '$lib/content/references';
+  import { referenceGroups, localizedReferenceGroups, refIdentifier } from '$lib/content/references';
   import chapters from '$lib/content/loadChapters';
   import {base} from '$app/paths';
+  import {language} from '$lib/preferences.js';
+  $: t=(fr,en)=>$language==='en'?en:fr;
+  $: groups=localizedReferenceGroups($language);
 
   const stable = referenceGroups.flatMap((g) => g.items).filter((r) => r.doi || r.pmid || r.isbn).length;
 
@@ -21,35 +24,22 @@
   // exactement le travers qu'on veut éviter. On affiche donc le compte réel.
   const cited = Object.keys(usage).length;
 
-  const KIND = {
-    book: 'Ouvrage',
+  $: KIND = {
+    book: t('Ouvrage','Book'),
     article: 'Article',
-    guideline: 'Recommandation',
-    site: 'Ressource'
+    guideline: t('Recommandation','Guideline'),
+    site: t('Ressource','Resource')
   };
 </script>
 
 <header class="head">
-  <p class="eyebrow">Bibliographie</p>
-  <h2>Références</h2>
-  <p class="lede">
-    Les <strong>{total} sources</strong> sur lesquelles s'appuie ce cours. Ce n'est pas une liste
-    décorative : chaque chapitre <strong>cite les siennes</strong> en pied de page, et
-    <strong>{sourced}/{chapters.length}</strong> chapitres sont sourcés. <strong>{cited}</strong> de
-    ces {total} références sont effectivement citées par au moins un chapitre ; les
-    {total - cited} autres sont des ressources d'institution, données pour aller plus loin. La
-    mention à droite de chaque entrée indique combien de chapitres s'y appuient.
-  </p>
-  <p class="note">
-    Ce pool est <strong>fermé</strong> : un chapitre ne peut citer qu'une référence de cette liste —
-    un identifiant inconnu fait échouer la vérification automatique du site. C'est ce qui garantit
-    qu'aucune source n'est inventée. <strong>{stable} des {total}</strong> portent un DOI, un PMID ou
-    un ISBN : elles résolvent vers un document unique, et pour toujours.
-  </p>
+ <p class="eyebrow">{t('Bibliographie','Bibliography')}</p>
+ <h2>{t('Sources des chapitres','Chapter sources')}</h2>
+ <p class="lede">{total} {t('références ;','references;')} {sourced}/{chapters.length} {t('chapitres sourcés.','chapters with sources.')} {cited} {t('références citées par au moins un chapitre.','references cited by at least one chapter.')} {total-cited} {t('références complémentaires.','additional references.')}</p>
+ <p class="note">{stable}/{total} {t('références possèdent un DOI, PMID ou ISBN. Le contrôle automatique vérifie les identifiants utilisés dans les chapitres ; il ne garantit pas la pertinence de chaque citation ni la disponibilité permanente des liens. Les titres bibliographiques restent dans leur langue originale.','references have a DOI, PMID or ISBN. Automated checks verify identifiers used in chapters; they do not guarantee the relevance of each citation or permanent link availability. Bibliographic titles retain their original language.')}</p>
 </header>
-<section class="grp"><h2>Ressources complémentaires</h2><p><a href={base+'/tools/?lang=fr#external-resources'}>AnaStats et BiostaTGV : ressources de choix et de vérification des tests</a>. Voir la comparaison reproductible sur RECOVERY. Ces ressources ne font pas partie du pool de références des chapitres.</p></section>
-
-{#each referenceGroups as g}
+<section class="grp"><h2>{t('Ressources complémentaires','Additional resources')}</h2><p><a href={base+'/outils/?lang='+$language+'#external-resources'}>{t('AnaStats et BiostaTGV : ressources de choix et de vérification des tests','AnaStats and BiostaTGV: test selection and verification resources')}</a>. {t('Voir la comparaison reproductible sur RECOVERY.','See the reproducible comparison using RECOVERY.')}</p></section>
+{#each groups as g (g.id)}
   <section class="grp">
     <h2>{g.title}</h2>
     <ul>
@@ -58,7 +48,8 @@
           <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a>
           <span class="kind">{KIND[r.kind] ?? r.kind}</span>
           {#if refIdentifier(r)}<span class="id">{refIdentifier(r)}</span>{/if}
-          {#if usage[r.id]}<span class="used">{usage[r.id]} chapitre{usage[r.id] > 1 ? 's' : ''}</span>{/if}
+          {#if usage[r.id]}<span class="used">{usage[r.id]} {usage[r.id]>1?t('chapitres','chapters'):t('chapitre','chapter')}</span>{/if}
+          {#if r.note}<span class="meta">{r.note}</span>{/if}
           <span class="meta">
             {#if r.authors}{r.authors}{/if}{#if r.where} — {r.where}{/if}
           </span>

@@ -9,7 +9,7 @@ for(const [file,sha] of [['mirror.mjs','66cdf8a1813002141e1e22ce695289f7293f365d
 }
 const topics=JSON.parse(read('src/lib/content/bilingual-basics.json')),registry=JSON.parse(read('src/lib/ecosystem.json')),manifest=JSON.parse(read('src/lib/platform.json'));
 const registryBytes=read('src/lib/ecosystem.json');
-assert.equal(createHash('sha1').update('blob '+registryBytes.length+'\0').update(registryBytes).digest('hex'),'47619546aa1fb35a0d3961b375ccb6ca97df23a2');
+assert.equal(createHash('sha1').update('blob '+registryBytes.length+'\0').update(registryBytes).digest('hex'),'cfe98d34bbb615309354e068ae270b039a592402');
 const tracks=[{label:['Fondations','Foundations'],title:['Méthodes','Methods'],items:topics.map(x=>({id:x.id,title:[x.fr[0],x.en[0]],description:[x.fr[1],x.en[1]]}))}];
 const pair=['Texte français','English text'];
 for(const lang of ['fr','en'])for(const theme of ['system','light','dark']){

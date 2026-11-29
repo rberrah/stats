@@ -8,7 +8,8 @@
   import { onMount, onDestroy, tick } from 'svelte';
   import { page } from '$app/stores';
   import chapters,{localizeChapter} from '$lib/content/loadChapters';
-  import { trackById } from '$lib/content/tracks';
+  import { localizedTrack } from '$lib/content/tracks';
+  import {glossaryLabel} from '$lib/content/glossary.js';
   import Quiz from '$lib/components/ui/Quiz.svelte';
   import ExerciseBlock from '$lib/components/ui/ExerciseBlock.svelte';
   import MemoPanel from '$lib/components/ui/MemoPanel.svelte';
@@ -23,7 +24,7 @@
   $: slug = $page.params.slug;
   $: chapter = localizeChapter(chapters.find((c) => c.slug === slug),$language);
   $: idx = chapters.findIndex((c) => c.slug === slug);
-  $: track = chapter ? trackById(chapter.track) : null;
+  $: track = chapter ? localizedTrack(chapter.track,$language) : null;
   $: prev = idx > 0 ? localizeChapter(chapters[idx - 1],$language) : null;
   $: next = idx >= 0 && idx < chapters.length - 1 ? localizeChapter(chapters[idx + 1],$language) : null;
   $: chapterExercises = chapter ? localizedExercisesForChapter(chapter.slug,$language) : [];
@@ -169,7 +170,7 @@
           <div class="recall-row">
             <span class="recall-label">{t('Glossaire','Glossary')}</span>
             <span class="recall-items">
-              {#each glossaryTerms as t}<a class="chip chip-term" href={`${base}/glossaire?q=${encodeURIComponent(t)}`}>{t}</a>{/each}
+              {#each glossaryTerms as term}<a class="chip chip-term" href={base+'/glossaire/?q='+encodeURIComponent(term)+'&lang='+$language}>{glossaryLabel(term,$language)}</a>{/each}
             </span>
           </div>
         {/if}

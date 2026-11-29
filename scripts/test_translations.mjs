@@ -43,3 +43,11 @@ const frLeaves=chooserLeaves('fr'),enLeaves=chooserLeaves('en');
 assert.ok(frLeaves.length>=20);assert.equal(new Set(frLeaves.map(x=>x.id)).size,frLeaves.length);assert.deepEqual(frLeaves.map(x=>[x.id,x.liens.map(l=>l.slug)]),enLeaves.map(x=>[x.id,x.liens.map(l=>l.slug)]));
 function checkTree(fr,en){if(fr.result){assert.ok(fr.result&&en.result&&fr.detail&&en.detail);assert.equal(fr.id,en.id);return;}assert.ok(fr.q&&en.q);assert.equal(fr.options.length,en.options.length);for(let i=0;i<fr.options.length;i++){assert.ok(fr.options[i].label&&en.options[i].label);checkTree(fr.options[i].node,en.options[i].node);}}
 checkTree(localizedChooser('fr'),localizedChooser('en'));
+
+const {glossary,localizedGlossary,searchGlossary,glossaryLabel}=await import('../src/lib/content/glossary.js');
+const {referenceGroups,localizedReferenceGroups}=await import('../src/lib/content/references.js');
+const {tracks,localizedTracks}=await import('../src/lib/content/tracks.js');
+assert.equal(glossary.length,45);
+assert.equal(new Set(glossary.map(x=>x.term)).size,45);
+for(const [i,e] of localizedGlossary('en').entries()){assert.equal(e.key,glossary[i].term);assert.ok(e.term.trim()&&e.def.trim());assert.equal(glossaryLabel(e.key,'en'),e.term);assert.ok(searchGlossary(e.key,'en').some(x=>x.key===e.key));}
+for(const lang of ['fr','en']){const groups=localizedReferenceGroups(lang);assert.deepEqual(groups.map(g=>g.id),referenceGroups.map(g=>g.id));for(let i=0;i<groups.length;i++)assert.deepEqual(groups[i].items.map(r=>[r.id,r.url,r.doi,r.pmid,r.isbn]),referenceGroups[i].items.map(r=>[r.id,r.url,r.doi,r.pmid,r.isbn]));assert.deepEqual(localizedTracks(lang).map(t=>t.id),tracks.map(t=>t.id));}

@@ -17,7 +17,7 @@
 </script>
 
 <p class="byline">
-  <a class="who" href={AUTHOR_URL}>{AUTHOR_NAME}</a>, {AUTHOR_TITLE}
+  <a class="who" href={AUTHOR_URL}>{AUTHOR_NAME}</a>, {t(AUTHOR_TITLE,'PharmD, PhD candidate in pharmacology')}
   <a class="orcid" href={ORCID_URL} target="_blank" rel="noopener noreferrer me">ORCID</a>
   <span class="sep">·</span>{COURSE_NAME}
   {#if reviewedOn}<span class="sep">·</span>{t('Dernière révision :','Last reviewed:')} {reviewedOn}{/if}

@@ -367,6 +367,22 @@ try {
   assert.equal(await kmFr.locator('path.curve.c1').getAttribute('d'),kmPath);
   await setLang('en');
   assert.equal(translations.length,45);assert.equal(originalSlugs.length,45);
+  await open('fiches/');
+  assert.equal(await page.locator('article.fiche[lang="en"]').count(),45);
+  await page.getByLabel('Search reference sheets').fill('logistic');
+  assert.ok(await page.locator('article.fiche').count()>0);
+  await page.getByLabel('Search reference sheets').fill('');
+  await setLang('fr');
+  assert.equal(await page.locator('article.fiche[lang="fr"]').count(),45);
+  await setLang('en');
+  await open('glossaire/?q=Intervalle%20de%20confiance');
+  await page.getByRole('heading',{name:'Confidence interval',exact:true}).waitFor();
+  await page.getByLabel('Search for a term').fill('');
+  assert.equal(await page.locator('article.entry').count(),45);
+  await open('references/');
+  await page.getByRole('heading',{name:'Chapter sources',exact:true}).waitFor();
+  await open('a-propos/');
+  await page.getByRole('heading',{name:'License and reuse',exact:true}).waitFor();
   const untranslated=originalSlugs.find(slug=>!translations.some(c=>c.slug===slug));
   if(untranslated){
     await open('chapitres/'+untranslated+'/');

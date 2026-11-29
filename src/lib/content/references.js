@@ -137,3 +137,36 @@ export function resolveSources(ids) {
   if (!Array.isArray(ids)) return [];
   return ids.map((id) => refById[id]).filter(Boolean);
 }
+
+const groupEn={livres:'Reference books',fondateurs:'Foundational articles',diagnostic:'Diagnostic tests and risk measures',mesure:'Measurement, distributions and good practice (BMJ Statistics Notes)',biais:'Bias and clinical epidemiology',interpretation:'Interpretation and test pitfalls',liens:'Institutions and resources'};
+const enNotes={
+ 'cochran-sampling':'Sampling theory, margin of error and sample size',
+ 'student-1908':'Origins of the t-test','pearson-1900':'Origins of chi-square',
+ 'fisher-1922':'Estimation, degrees of freedom and likelihood','fisher-1925':'Historical significance threshold',
+ 'fisher-1935-exact':'Exact inference, hypergeometric distribution conditional on margins',
+ 'neyman-pearson-1933':'Type I and II errors and power','wilson-1927':'Confidence interval for a proportion',
+ 'yates-1934':'Continuity correction','welch-1947':'Welch t-test',
+ 'brown-forsythe-1974':'Variance tests and nonnormality','shapiro-wilk-1965':'Shapiro–Wilk normality test',
+ 'galton-1886':'Origins of regression','hodges-lehmann-1956':'Asymptotic relative efficiency of rank tests',
+ 'kaplan-meier-1958':'Kaplan–Meier estimator','mantel-1966':'Log-rank test','cox-1972':'Cox model',
+ 'youden-1950':"Youden's index, J = Se + Sp − 1",'deeks-altman-lr':'Likelihood ratios',
+ 'bland-altman-transform':'Log transformation','bland-altman-measurement-error':'Accuracy and precision',
+ 'suissa-immortal':'Immortal time bias','sackett-bias':'Catalogue of biases','hill-criteria':'Bradford Hill considerations',
+ 'has':'Methodological guidance','spf':'Epidemiological methods and surveillance','equator':'Reporting guidelines (STROBE, CONSORT, STARD)'
+};
+const notesFr={'hodges-lehmann-1956':'Efficacité asymptotique relative des tests de rangs'};
+export function localizedReference(r,lang){
+ if(!r)return r;
+ let title=r.title,note='';
+ if(Object.hasOwn(enNotes,r.id)){
+   const m=title.match(/^(.*?)\s*\(([^()]*)\)$/);
+   if(m){title=m[1];note=lang==='en'?enNotes[r.id]:(notesFr[r.id]??m[2]);}
+   else if(r.id==='spf'){title='Santé publique France';note=lang==='en'?enNotes[r.id]:'Méthodes et surveillance épidémiologique';}
+   else note=lang==='en'?enNotes[r.id]:(notesFr[r.id]??'');
+ }
+ const where=lang==='en'?({'schwartz':'Médecine-Sciences Flammarion','cochran-sampling':'3rd ed., Wiley 1977','fisher-1925':'Oliver & Boyd — 1st ed. 1925; ISBN of the 14th ed. (1970)'}[r.id]??r.where):r.where;
+ const authors=lang==='en'&&r.id==='cochrane'?r.authors?.replace('(dir.)','(eds.)'):r.authors;
+ return {...r,title,note,where,authors};
+}
+export function localizedReferenceGroups(lang){return referenceGroups.map(g=>({...g,title:lang==='en'?groupEn[g.id]??g.title:g.title,items:g.items.map(r=>localizedReference(r,lang))}));}
+export function localizedSources(ids,lang){return resolveSources(ids).map(r=>localizedReference(r,lang));}
