@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Independent binary outcomes; probabilities and counts, not paired data.
 // Numerical Recipes erfc approximation (relative error about 1.2e-7).
-function erfc(x){
+export function erfc(x){
  if(x===0)return 1;
  const t=1/(1+.5*x);
  return t*Math.exp(-x*x-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));
