@@ -74,7 +74,7 @@ try {
       await open(route,locale);await overflow();
       assert.equal(await page.locator('main').getAttribute('lang'),locale);
       assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),mode);
-      await page.evaluate(()=>document.fonts.ready);
+      await page.evaluate(async()=>{for(const family of ['Source Serif 4 Variable','Inter Variable','JetBrains Mono Variable']){const faces=await document.fonts.load('16px "'+family+'"');if(!faces.length)throw Error('Missing local font '+family);}await document.fonts.ready;});
       const style=await page.evaluate(()=>({bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color,body:getComputedStyle(document.body).fontFamily,heading:getComputedStyle(document.querySelector('h1')).fontFamily,accent:getComputedStyle(document.documentElement).getPropertyValue('--accent-pk').trim(),radius:getComputedStyle(document.documentElement).getPropertyValue('--radius').trim(),header:getComputedStyle(document.querySelector('header')).position,fonts:['Source Serif 4 Variable','Inter Variable','JetBrains Mono Variable'].map(x=>document.fonts.check('16px "'+x+'"'))}));
       const dark=mode==='dark'||(mode==='system'&&await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches));
       assert.equal(style.bg,dark?'rgb(20, 22, 26)':'rgb(251, 250, 248)');
@@ -86,6 +86,12 @@ try {
     }
     await page.reload();
     await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
+  }
+  // Explicit system dark/light, not only the runner's default.
+  await open('', 'en');await setTheme('system');
+  for(const scheme of ['dark','light']){
+    await page.emulateMedia({colorScheme:scheme});
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),scheme==='dark'?'rgb(20, 22, 26)':'rgb(251, 250, 248)');
   }
   assert.deepEqual(errors,[],'browser page errors');
   await context.close();

@@ -27,4 +27,4 @@
   </section>
 {/each}
 <button class="btn btn-outline" onclick={()=>{answers={};revealed={};}}>{t('Recommencer','Reset exercises')}</button>
-<style>.card{max-width:900px;margin:1rem 0;scroll-margin:1rem}fieldset{border:0;padding:0;margin:1rem 0}legend{font-weight:600}label{display:block;padding:.5rem 0}input{accent-color:var(--accent-pk);width:20px;height:20px;vertical-align:middle}.feedback{margin-top:1rem;padding:1rem;background:var(--bg-secondary);border-left:4px solid var(--accent-pk)}</style>
+<style>.card{max-width:900px;margin:1rem 0;scroll-margin:1rem}fieldset{border:0;padding:0;margin:1rem 0}legend{font-weight:600}label{display:block;padding:.5rem 0}input{accent-color:var(--accent-pk);width:20px;height:20px;vertical-align:middle}.feedback{margin-top:1rem;padding:1rem;background:var(--bg-secondary);border-left:3px solid var(--accent-pk);border-radius:var(--radius)}</style>
