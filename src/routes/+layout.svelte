@@ -18,7 +18,7 @@
   let { children }=$props();
   let canonical=$derived(canonicalUrl($page.url.pathname));
   let local=$derived($page.url.pathname.replace(/^\/stats(?=\/|$)/,'').replace(/\/$/,'')||'/');
-  let translated=$derived(['/','/game','/tools','/explore','/learn','/practice','/game/survival','/game/cox','/game/roc','/game/power'].includes(local));
+  let translated=$derived(['/','/game','/tools','/explore','/learn','/practice','/game/survival','/game/cox','/game/roc','/game/power','/tools/contingency'].includes(local));
   const t=(fr,en)=>$language==='en'?en:fr;
   const spaces=SPACES.map(id=>({...manifest.spaces.find(s=>s.id===id),label:LABELS[id]}));
   const space=id=>spaces.find(s=>s.id===id);
