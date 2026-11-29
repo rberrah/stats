@@ -1,0 +1,59 @@
+{
+  "title": "Precision of a proportion: the confidence interval",
+  "description": "Estimate the uncertainty of a true proportion from an observed proportion and determine the required sample size.",
+  "quiz": [
+    {
+      "prompt": "The approximate 95% confidence interval for a proportion f observed in n subjects is:",
+      "options": [
+        "f ± 1.96 × √(f(1−f)/n)",
+        "f ± 1.96 × f(1−f)/n",
+        "f ± 1.96 × √(f(1−f))"
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "A 95% confidence interval of [11%; 19%] means that:",
+      "options": [
+        "the true proportion has exactly a 95% probability of lying between 11% and 19%",
+        "there is a 95% probability that the next patient lies within this interval",
+        "the procedure produces intervals containing the true proportion in approximately 95% of repeated studies, under its assumptions"
+      ],
+      "correct": 2
+    },
+    {
+      "prompt": "To halve the width of a confidence interval, approximately:",
+      "options": [
+        "multiply the sample size by four",
+        "multiply the sample size by two",
+        "halve the sample size"
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "Reversing the testing question",
+      "body": "The preceding chapters assumed a known true proportion ($p$ or $p_0$) and predicted the variation of $f$. In practice, the reverse is often true: we **observe** $f$ and do not know $p$.\n\nConsider a department evaluating the tolerability of a new drug. Among **300 patients**, **45 report an adverse event**, giving $f = 0.15$, or 15%.\n\nReporting just 15% would hide sampling uncertainty: a different sample of 300 patients would probably give a slightly different result. Rather than asking for an exact value, ask **what range of values is compatible with the observed data?** This is the *confidence interval*. The example is illustrative."
+    },
+    {
+      "title": "Constructing the 95% interval",
+      "body": "The reasoning follows the z-score. Under the normal approximation, $f$ lies within 1.96 standard deviations of $p$ in about 95% of samples. Rearranging this relationship suggests an interval for $p$ around $f$. Because $p$ is unknown, estimate the standard error using the observed proportion:\n\n$$\\text{CI}_{95\\%} = f \\pm 1.96 \\sqrt{\\dfrac{f(1-f)}{n}}$$\n\nThe quantity $\\sqrt{f(1-f)/n}$ is the estimated standard error. The factor 1.96 sets the nominal confidence level to 95%. This is the approximate Wald interval.\n\n:::recall\n**The number 1.96 again.** At 95% confidence it leaves 2.5% in each tail of the standard normal distribution (5% in total). For a 99% interval, replace 1.96 with **2.58**; the interval becomes wider. At 90%, use about **1.64**. Chapter A-1 explains where these values come from.\n:::\n\nFor our 300 patients:\n\n$$\\sqrt{\\dfrac{0.15 \\times 0.85}{300}} = \\sqrt{0.000425} \\approx 0.0206$$\n\n$$1.96 \\times 0.0206 \\approx 0.040$$\n\n$$\\text{CI}_{95\\%} = 0.15 \\pm 0.040 = [\\,0.11\\ ;\\ 0.19\\,]$$\n\nThe approximate interval for the adverse-event proportion is **11% to 19%**. The half-width, four percentage points, describes the precision of the estimate. For small samples or proportions near zero or one, the Wald interval may have poor coverage; a Wilson interval is generally preferable."
+    },
+    {
+      "title": "What the interval does (and does not) mean",
+      "body": ":::howto\n**Reading the plot.** Each horizontal line is the confidence interval from a different sample drawn from the same population. The vertical line represents the true proportion $p$. Resample to obtain new intervals. Under conditions in which the approximation works well, roughly **19 out of 20** intervals contain the true proportion; the remaining intervals miss it. Increase $n$ to see intervals generally become narrower. Actual Wald coverage may differ from 95%.\n:::\n\nThe correct interpretation concerns the **procedure**, not a particular realized interval: if the study were repeated many times, about 95% of the intervals constructed by a well-calibrated 95% procedure would contain the true proportion $p$.\n\n:::pitfall\nA 95% CI does **not** mean that 95% of patients lie in the interval (it concerns a proportion, not individuals). Nor does it mean that $p$ has a 95% probability of lying in this particular interval: once computed, the interval either contains $p$ or does not. The probability describes the procedure.\n:::"
+    },
+    {
+      "title": "Connection with hypothesis testing and the role of width",
+      "body": "Confidence intervals and hypothesis tests address **nearly** the same question from different angles. In general, if a theoretical value $p_0$ is **outside** the 95% CI, the two-sided test of $p=p_0$ rejects at 5%, and conversely. However, the equivalence is **not exact** here: the Wald interval estimates the standard error using $f$, whereas the score test uses $p_0$ under $H_0$. The conclusions can differ near a boundary.\n\nFor example, our interval $[11\\%\\,;\\,19\\%]$ excludes 8%; comparing the observed 15% with 8% gives a significant result. It includes 13%; that reference value is compatible with the data.\n\nInterval width reflects precision and depends on $n$ through a square root. To **halve the width**, approximately **quadruple the sample size**: improved precision requires substantially more observations."
+    },
+    {
+      "title": "How many subjects are needed for the desired precision?",
+      "body": "Rearrange the approximate formula *before* the study to plan the sample size. For a target half-width $i$ around an anticipated proportion $f$:\n\n$$n = \\dfrac{1.96^2 \\; f\\,(1-f)}{i^2}$$\n\nSuppose we want to estimate the adverse-event rate (anticipated around 15%) with a precision of **±3 percentage points** ($i = 0.03$):\n\n$$n = \\dfrac{1.96^2 \\times 0.15 \\times 0.85}{0.03^2} = \\dfrac{3.84 \\times 0.1275}{0.0009} \\approx 544$$\n\nRound up to **545 patients**. If the anticipated proportion is unknown, use the conservative value $f = 0.5$, which maximizes $f(1-f)$ and increases the required sample size.\n\n:::key\nPlan precision *before* the study: specify the desired half-width $i$ and use $n = 1.96^2 f(1-f)/i^2$ for the approximate required sample size.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Report an observed proportion with its **confidence interval**. The approximate Wald interval is $f \\pm 1.96\\sqrt{f(1-f)/n}$.\n- A 95% CI targets the **true proportion**. Its interpretation concerns repeated sampling: a well-calibrated procedure covers $p$ in 95% of repeated studies.\n- It describes neither individual variability nor a probability attached to a realized interval.\n- $p_0$ outside the CI approximately corresponds to a significant two-sided test at 5%; this correspondence is not exact for the Wald interval and score test.\n- Halving the width requires approximately **quadrupling $n$**. Plan using $n = 1.96^2 f(1-f)/i^2$."
+    }
+  ]
+}

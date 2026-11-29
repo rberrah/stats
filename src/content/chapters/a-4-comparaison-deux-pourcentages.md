@@ -63,7 +63,7 @@ $$\sqrt{0{,}24 \times 0{,}76 \times \left(\tfrac{1}{200} + \tfrac{1}{200}\right)
 
 $$z = \dfrac{0{,}30 - 0{,}18}{0{,}0427} \approx 2{,}81$$
 
-Comme $2{,}81 > 1{,}96$, la différence est **significative au seuil de 5 %** (degré de signification $p \approx 0{,}005$). La supériorité du traitement ne s'explique pas commodément par le seul hasard.
+Comme $2{,}81 > 1{,}96$, la différence est **significative au seuil de 5 %** (degré de signification $p \approx 0{,}005$). Le résultat apporte des éléments contre l'égalité des proportions sous le modèle.
 
 :::key
 Pour comparer deux pourcentages, on estime une proportion **commune** $p_c$ sous $H_0$, puis $z = (f_1 - f_2)/\sqrt{p_c(1-p_c)(1/n_1 + 1/n_2)}$. On rejette $H_0$ si $|z| > 1{,}96$.
@@ -72,14 +72,14 @@ Pour comparer deux pourcentages, on estime une proportion **commune** $p_c$ sous
 
 <!-- step:title="Différence significative n'est pas différence importante" -->
 :::pitfall
-Un résultat significatif dit que l'écart est *réel*, pas qu'il est *grand* ni *cliniquement utile*. Avec de très grands effectifs, une différence dérisoire de 30,0 % contre 30,5 % peut devenir « significative ». À l'inverse, une différence cliniquement majeure peut rester non significative faute de sujets. Regardez toujours **l'ampleur** de la différence (et son intervalle de confiance), pas seulement l'étiquette « significatif ».
+Un résultat significatif apporte des éléments contre l'hypothèse nulle ; il ne démontre ni un effet *grand*, ni une utilité *clinique*, ni un lien causal. Avec de très grands effectifs, une différence dérisoire de 30,0 % contre 30,5 % peut devenir « significative ». À l'inverse, une différence cliniquement majeure peut rester non significative faute de sujets. Regardez toujours **l'ampleur** de la différence (et son intervalle de confiance), pas seulement l'étiquette « significatif ».
 :::
 
 Il est d'ailleurs utile de donner l'intervalle de confiance de la **différence** elle-même. Ici, la différence vaut 12 points ; son erreur-standard (estimée sans $H_0$, à partir de chaque $f$) permet de l'encadrer, par exemple autour de $[4\%\,;\,20\%]$. Cet intervalle exclut 0, ce qui rejoint la conclusion du test.
 <!-- /step -->
 
 <!-- step:title="Conditions d'emploi" -->
-La méthode par l'écart-réduit repose, comme au chapitre A-1, sur l'approximation normale. Elle exige des **effectifs attendus suffisants** : en pratique, chacune des cases (guéris et non-guéris, dans chaque groupe) doit correspondre à un effectif attendu supérieur à 5.
+La méthode par l'écart-réduit suppose des observations indépendantes et repose, comme au chapitre A-1, sur l'approximation normale. Elle exige des **effectifs attendus suffisants** : en pratique, chacune des cases (guéris et non-guéris, dans chaque groupe) doit correspondre à un effectif attendu supérieur à 5.
 
 Quand ce n'est pas le cas — petits essais, événements rares — cet écart-réduit devient trompeur, et l'on se tournera vers le **test exact de Fisher** (A-8). Nous verrons aussi (A-7) que comparer deux pourcentages par cet écart-réduit revient *exactement* au test du χ² sur un tableau 2 × 2 : $z^2 = \chi^2$.
 <!-- /step -->
@@ -88,6 +88,6 @@ Quand ce n'est pas le cas — petits essais, événements rares — cet écart-r
 - Comparer deux pourcentages observés, c'est tester $H_0 : p_1 = p_2$ à partir de la différence $f_1 - f_2$.
 - Sous $H_0$, on estime une proportion **commune** $p_c = (x_1 + x_2)/(n_1 + n_2)$.
 - L'écart-réduit vaut $z = (f_1 - f_2)/\sqrt{p_c(1-p_c)(1/n_1 + 1/n_2)}$ ; le terme $1/n_1 + 1/n_2$ montre que le petit groupe commande la précision.
-- On rejette $H_0$ si $|z| > 1{,}96$ ; « significatif » qualifie la réalité de l'écart, pas son importance clinique.
+- On rejette $H_0$ si $|z| > 1{,}96$ ; « significatif » apporte des éléments contre $H_0$, sans quantifier l'importance clinique.
 - Conditions : effectifs attendus > 5 dans chaque case ; sinon, test exact de Fisher.
 <!-- /step -->

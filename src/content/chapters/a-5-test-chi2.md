@@ -55,7 +55,7 @@ L'hypothèse nulle affirme que la population étudiée suit la répartition de r
 
 <!-- step:title="La statistique du χ²" viz="KhiDeux" -->
 :::howto
-**Comment lire le schéma.** Chaque barre compare l'effectif observé (plein) à l'effectif attendu (repère). La contribution d'une catégorie au χ² grandit comme le **carré** de l'écart, rapporté à l'effectif attendu : un petit écart sur une grande case pèse peu, un gros écart sur une petite case pèse lourd. La courbe de droite est la loi du χ² ; la zone colorée au-delà du seuil vaut 5 %.
+**Comment lire le schéma.** Chaque barre compare l'effectif observé (plein) à l'effectif attendu (repère). La contribution d'une catégorie au χ² grandit comme le **carré** de l'écart, rapporté à l'effectif attendu : un petit écart sur une grande case pèse peu, un gros écart sur une petite case pèse lourd. Déplacez le curseur d'écart et comparez la statistique affichée au seuil de 5 % pour trois degrés de liberté.
 :::
 
 On additionne, catégorie par catégorie, le carré de l'écart divisé par l'effectif attendu :
@@ -86,7 +86,7 @@ La table du χ² donne, pour chaque ddl, la valeur seuil au risque de 5 %. Quelq
 | 4 | 9,49 |
 
 :::note
-**D'où sort le 7,81 ?** Le χ² est une **somme de carrés** d'écarts qui suivent chacun ~une loi normale. Plus il y a de catégories (donc de degrés de liberté), plus cette somme est naturellement grande, *même sous $H_0$* — le seuil doit donc monter avec les ddl. Chaque valeur de la table (3,84 ; 5,99 ; 7,81…) est simplement le point qui laisse **5 % de l'aire dans la queue droite** de la loi du χ² correspondante : exactement la même logique de « 5 % au-delà » que le 1,96 de la loi normale, mais pour une distribution non symétrique qui s'étale à droite quand les ddl augmentent.
+**D'où sort le 7,81 ?** Une loi du χ² est une **somme de carrés** de variables normales centrées réduites indépendantes. La statistique d'ajustement converge vers cette loi avec $k-1$ degrés de liberté si les probabilités sont fixées à l'avance. Plus il y a de catégories (donc de degrés de liberté), plus cette somme est naturellement grande, *même sous $H_0$* — le seuil doit donc monter avec les ddl. Chaque valeur de la table (3,84 ; 5,99 ; 7,81…) est simplement le point qui laisse **5 % de l'aire dans la queue droite** de la loi du χ² correspondante : exactement la même logique de « 5 % au-delà » que le 1,96 de la loi normale, mais pour une distribution non symétrique qui s'étale à droite quand les ddl augmentent.
 :::
 
 Notre $\chi^2 = 2{,}00$ est **très inférieur** au seuil de 7,81. On **ne rejette pas** $H_0$ : la répartition des groupes sanguins observée est **compatible** avec la référence. L'écart global est de l'ordre de ce que le hasard produit couramment.
@@ -94,7 +94,7 @@ Notre $\chi^2 = 2{,}00$ est **très inférieur** au seuil de 7,81. On **ne rejet
 
 <!-- step:title="Pièges du χ²" -->
 :::pitfall
-Le χ² se calcule sur des **effectifs**, pas sur des pourcentages : appliquer la formule à des « 45, 40, 10, 5 » (les %) au lieu des vrais comptages donne n'importe quoi. De plus, l'approximation n'est fiable que si **tous les effectifs attendus dépassent 5** ; en dessous, le χ² surestime la signification et il faut regrouper des catégories ou passer à un calcul exact.
+Le χ² se calcule sur des **effectifs**, pas sur des pourcentages : appliquer la formule à des « 45, 40, 10, 5 » (les %) au lieu des vrais comptages donne n'importe quoi. De plus, l'approximation n'est fiable que si **tous les effectifs attendus dépassent 5** ; en dessous, la valeur p asymptotique peut être inexacte dans les deux sens. Vérifiez aussi l'indépendance des observations et envisagez une méthode exacte ou simulée, ou un regroupement scientifiquement justifié et prévu à l'avance.
 :::
 
 :::note
