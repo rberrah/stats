@@ -9,12 +9,14 @@ for(const [file,sha] of [['mirror.mjs','66cdf8a1813002141e1e22ce695289f7293f365d
 }
 const topics=JSON.parse(read('src/lib/content/bilingual-basics.json')),registry=JSON.parse(read('src/lib/ecosystem.json')),manifest=JSON.parse(read('src/lib/platform.json'));
 const registryBytes=read('src/lib/ecosystem.json');
-assert.equal(createHash('sha1').update('blob '+registryBytes.length+'\0').update(registryBytes).digest('hex'),'47619546aa1fb35a0d3961b375ccb6ca97df23a2');
+assert.equal(createHash('sha1').update('blob '+registryBytes.length+'\0').update(registryBytes).digest('hex'),'cfe98d34bbb615309354e068ae270b039a592402');
 const tracks=[{label:['Fondations','Foundations'],title:['Méthodes','Methods'],items:topics.map(x=>({id:x.id,title:[x.fr[0],x.en[0]],description:[x.fr[1],x.en[1]]}))}];
 const pair=['Texte français','English text'];
 for(const lang of ['fr','en'])for(const theme of ['system','light','dark']){
  const header=mirrorHeader({base:'/stats/',brand:'Stats',mark:'St',lang,theme,ecosystem:registry});
  const home=mirrorHome({base:'/stats/',lang,brand:'Stats',eyebrow:pair,title:pair,highlight:pair,suffix:pair,description:pair,disclaimer:pair,news:{date:'2026-11-29',title:pair},game:{title:pair,description:pair},tracks});
+ const connections=header.split('data-mirror-group="connections"')[1].split('</details>')[0];
+ assert.deepEqual([...connections.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),registry.map(x=>x.url+(x.localized?'?lang='+lang:'')));
  assert.equal((header.match(/data-mirror-group=/g)||[]).length,5);
  assert.equal((home.match(/class="mirror-track"/g)||[]).length,9);
  assert.ok(header.includes('data-mirror-language="'+lang+'" aria-pressed="true"'));
