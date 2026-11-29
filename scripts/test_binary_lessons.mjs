@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {hospitalTable,pilotFisher,recoveryCounts} from '../src/lib/content/binaryLessons.js';
+import {effects,benefitThreshold} from '../src/lib/game/recovery.js';
 import {contingency} from '../src/lib/tools/contingency.js';
 const h=hospitalTable([20,30,40]);
 assert.ok(Math.abs(h.chi2-7.843137254901961)<1e-12);
@@ -19,3 +20,11 @@ const base=contingency([60,140,36,164]),large=contingency([300,700,180,820]);
 assert.equal(base.rd,large.rd);assert.ok(large.pearsonP<base.pearsonP);
 assert.ok(Math.abs(contingency(recoveryCounts).pearsonP-.015434480517966339)<2e-8);
 console.log('Binary lesson teaching scenarios passed');
+
+const effect95=effects();
+const b=benefitThreshold(effect95,3);
+assert.ok(Math.abs(b.benefit-2.7797527857144733)<1e-10);
+assert.ok(b.lo<b.thresholdPP&&b.hi>b.thresholdPP);
+assert.equal(b.decision,'uncertain');
+assert.equal(benefitThreshold({rd:-.04,rdCI:[-.05,-.03]},1).decision,'supports');
+assert.equal(benefitThreshold({rd:-.02,rdCI:[-.03,-.01]},5).decision,'below');

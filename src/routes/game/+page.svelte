@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import { base } from '$app/paths';
   import { language } from '$lib/preferences.js';
-  import { recovery, effects, published } from '$lib/game/recovery.js';
+  import { recovery, effects, published, benefitThreshold } from '$lib/game/recovery.js';
   import {contingency} from '$lib/tools/contingency.js';
   const key='stats-recovery-v1';
   const t=(fr,en)=>$language==='en'?en:fr;
@@ -12,9 +12,10 @@
   let step=$state(0), design=$state(''), method=$state(''), p1=$state(''), p0=$state(''), rr=$state(''), rd=$state(''), checked=$state(false), hint=$state(false);
   let interpretation=$state(''), level=$state('95'), ready=$state(false), validated=$state([]);
   let hypothesis=$state(''), population=$state(''), qc=$state('');
-  let report=$state('');
+  let report=$state(''), threshold=$state(3);
   const levels={'90':1.644853626951,'95':1.959963984540054,'99':2.575829303549};
   let interval=$derived(effects(levels[level]));
+  let benefit=$derived(benefitThreshold(interval,threshold));
   let chosenP=$derived(method==='chi'?tests.pearsonP:method==='fisher'?tests.fisherP:null);
   let designValid=$derived(design==='rct'&&population==='itt');
   let interpretLevel=$state('95'),estimandJudgment=$state(''),intervalJudgment=$state(''),subgroupJudgment=$state(''),interpretDraft=$state(''),interpretReady=$state(false);
@@ -30,11 +31,30 @@
   let validSteps=$derived([designValid, qc==='observed'&&close(p1,e.p*100,.1)&&close(p0,e.q*100,.1), chosenP!==null&&hypothesis==='equal', close(rr,e.rr,.015)&&close(rd,e.rd*100,.12)]);
   let correct=$derived(step===4||validSteps[step]);
   let currentValidated=$derived(validated.filter(i=>validSteps[i]));
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&Number.isInteger(d.step)&&d.step>=0&&d.step<=4){step=d.step;design=d.design||'';method=d.method||'';p1=d.p1||'';p0=d.p0||'';rr=d.rr||'';rd=d.rd||'';interpretation=d.interpretation||'';population=d.population||'';hypothesis=d.hypothesis||'';qc=d.qc==='observed'||d.qc==='complete'||d.qc==='reconstruct'?d.qc:'';report=d.report||'';level=['90','95','99'].includes(d.level)?d.level:'95';validated=Array.isArray(d.validated)?d.validated.filter(x=>Number.isInteger(x)&&x>=0&&x<4):[];}}catch{}ready=true;});
-  $effect(()=>{const snapshot={step,design,method,p1,p0,rr,rd,interpretation,population,hypothesis,qc,report,validated,level};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&Number.isInteger(d.step)&&d.step>=0&&d.step<=4){step=d.step;design=d.design||'';method=d.method||'';p1=d.p1||'';p0=d.p0||'';rr=d.rr||'';rd=d.rd||'';interpretation=d.interpretation||'';population=d.population||'';hypothesis=d.hypothesis||'';qc=d.qc==='observed'||d.qc==='complete'||d.qc==='reconstruct'?d.qc:'';report=d.report||'';threshold=[1,3,5].includes(d.threshold)?d.threshold:3;level=['90','95','99'].includes(d.level)?d.level:'95';validated=Array.isArray(d.validated)?d.validated.filter(x=>Number.isInteger(x)&&x>=0&&x<4):[];}}catch{}ready=true;});
+  $effect(()=>{const snapshot={step,design,method,p1,p0,rr,rd,interpretation,population,hypothesis,qc,report,validated,level,threshold};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
   function move(n){step=n;checked=false;hint=false;}
-  function reset(){design=method=p1=p0=rr=rd=interpretation=population=hypothesis=qc=report='';validated=[];level='95';move(0);}
+  function reset(){design=method=p1=p0=rr=rd=interpretation=population=hypothesis=qc=report='';validated=[];level='95';threshold=3;move(0);}
   function verify(){checked=true;if(correct&&!validated.includes(step))validated=[...validated,step];}
+  let reportReady=$derived(currentValidated.length===4 && designValid && qc==='observed' && hypothesis==='equal' && chosenP!==null);
+  function thresholdText(){
+    return benefit.decision==='supports'?t('L’IC soutient un bénéfice absolu au moins aussi grand que le seuil hypothétique.','The CI supports absolute benefit at least as large as the hypothetical threshold.'):benefit.decision==='below'?t('L’IC est entièrement sous le seuil hypothétique de bénéfice.','The CI lies entirely below the hypothetical benefit threshold.'):t('L’IC ne permet pas de trancher par rapport au seuil hypothétique.','The CI does not resolve whether benefit reaches the hypothetical threshold.');
+  }
+  function reportText(){
+    return [t('RECOVERY — compte rendu pédagogique','RECOVERY — educational analysis report'),
+    'NEJM 2021; DOI 10.1056/NEJMoa2021436; PMID 32678530',
+    t('Plan : comparaison brute selon l’affectation randomisée, deux groupes indépendants, décès observés à 28 jours.','Design: crude comparison by randomized assignment, two independent groups, observed deaths by day 28.'),
+    '482/2104 vs 1110/4321',
+    t('Hypothèse nulle : égalité des probabilités d’événement.','Null: equality of event probabilities.'),
+    (method==='chi'?'Pearson χ²':'Fisher exact')+' · p = '+fmt(chosenP,6),
+    'RR = '+fmt(interval.rr,3)+' · '+t('IC','CI')+' '+level+'% ['+interval.rrCI.map(v=>fmt(v,3)).join(' ; ')+']',
+    t('Différence traitement − contrôle (points)','Treatment minus control difference (pp)')+' = '+fmt(interval.rd*100,2)+' ['+interval.rdCI.map(v=>fmt(v*100,2)).join(' ; ')+']',
+    t('Seuil absolu hypothétique (points) : ','Hypothetical absolute benefit threshold (pp): ')+threshold+'. '+thresholdText(),
+    t('IC approximatifs de Wald/log-Wald. Niveau de confiance exploré à des fins pédagogiques.','Approximate Wald/log-Wald CIs. Confidence level explored for teaching.'),
+    t('Limites : effectifs agrégés, suivi incomplet possible, pas de reconstruction de la censure ni de l’ajustement sur l’âge. Rapport de taux ajusté publié : 0,83 [0,75–0,93], estimand distinct. Pas de recommandation thérapeutique.','Limitations: aggregate counts, possible incomplete follow-up, no reconstruction of censoring or age adjustment. Published adjusted rate ratio: 0.83 [0.75–0.93], different estimand. Not treatment advice.'),
+    t('Conclusion personnelle (non évaluée automatiquement) : ','Learner conclusion (not automatically graded): ')+report].join('\n\n');
+  }
+  function exportReport(){if(!reportReady)return;const url=URL.createObjectURL(new Blob([reportText()],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='RECOVERY-analysis-'+$language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 </script>
 <svelte:head><title>{t('Stats Game · Cinq parcours','Stats Game · Five journeys')}</title></svelte:head>
 <div lang={$language}>
@@ -82,6 +102,8 @@
           <label><input type="radio" name="population" value={v} bind:group={population} onchange={()=>checked=false}/> {label}</label>
         {/each}
       </fieldset>
+      <label>{t('Seuil de bénéfice absolu pour l’expérience pédagogique (points de pourcentage)','Absolute benefit threshold for the teaching experiment (percentage points)')} <select bind:value={threshold}><option value={1}>1</option><option value={3}>3</option><option value={5}>5</option></select></label>
+      <p class="muted">{t('Ce seuil est fictif, non issu du protocole RECOVERY. Il sert à distinguer un test d’égalité d’une question de pertinence clinique.','This is a fictional threshold, not from the RECOVERY protocol. It distinguishes a test of equality from a question of clinical relevance.')}</p>
     {:else if step===1}
       <h2>{t('Construire les proportions','Calculate the proportions')}</h2>
       <table><caption>{t('Effectifs publiés : décès et patients randomisés','Published counts: deaths and randomized patients')}</caption><thead><tr><th>{t('Groupe','Group')}</th><th>{t('Décès','Deaths')}</th><th>N</th></tr></thead><tbody><tr><th>{t('Dexaméthasone','Dexamethasone')}</th><td>{recovery.treated}</td><td>{recovery.nt}</td></tr><tr><th>{t('Soins usuels','Usual care')}</th><td>{recovery.control}</td><td>{recovery.nc}</td></tr></tbody></table>
@@ -129,8 +151,13 @@
       <label>{t('Niveau de confiance du rapport','Report confidence level')} <select bind:value={level}><option value="90">90 %</option><option value="95">95 %</option><option value="99">99 %</option></select></label>
       {#if designValid && qc==='observed' && hypothesis==='equal' && chosenP!==null}<p role="status">{t('Analyse brute choisie','Selected crude analysis')} : {method==='chi'?t('χ² de Pearson','Pearson χ²'):t('Fisher exact','Fisher exact')} · p = {fmt(chosenP,4)} · RR = {fmt(interval.rr,3)} · {t('IC','CI')} {level}% [{interval.rrCI.map(v=>fmt(v,3)).join(' ; ')}] · {t('Différence (points)','Difference (pp)')} {fmt(interval.rd*100,2)} [{interval.rdCI.map(v=>fmt(v*100,2)).join(' ; ')}].</p>
       {:else}<p class="feedback" role="status">{t('Rapport non validable : définissez les groupes indépendants selon la randomisation, le périmètre des données, H₀ d’égalité des proportions et un test compatible. Les résultats de référence ci-dessous restent consultables.','Report not ready: define independent randomized groups, data scope, the equal-proportions null and a compatible test. Reference results below remain accessible.')}</p>{/if}
+      {#if designValid && qc==='observed' && hypothesis==='equal' && chosenP!==null}
+        <p data-testid="benefit-threshold"><strong>{t('Bénéfice absolu (contrôle − traitement)','Absolute benefit (control − treatment)')} : {fmt(benefit.benefit)} {t('points','pp')}</strong> [{fmt(benefit.lo)} ; {fmt(benefit.hi)}]. {t('Seuil pédagogique choisi','Selected teaching threshold')} : {threshold} {t('points','pp')}. {thresholdText()}</p>
+        <p class="muted">{t('Ce seuil fictif ne définit pas la pertinence clinique réelle. Les risques, autres issues et préférences comptent.','This fictional threshold does not establish real clinical relevance. Harms, other outcomes and preferences matter.')}</p>
+      {/if}
       {#if currentValidated.length!==4}<p class="muted">{t('Des missions restent à vérifier : ce compte rendu est provisoire.','Some missions still need checking: this report is provisional.')}</p>{/if}
       <label>{t('Rédigez votre conclusion : effet, incertitude et limites','Draft your conclusion: effect, uncertainty and limitations')}<textarea rows="3" bind:value={report}></textarea></label>
+      <button class="btn btn-outline" disabled={!reportReady} onclick={exportReport}>{t('Télécharger le compte rendu','Download analysis report')}</button>
       <details><summary>{t('Comparer avec une correction','Compare with a worked answer')}</summary>
       <p>{t('Analyse brute : RR','Crude analysis: RR')} {fmt(e.rr)} ({t('IC95 %','95% CI')} {e.rrCI.map(v=>fmt(v)).join('–')}); {t('différence de risque','risk difference')} {fmt(e.rd*100)} {t('points','percentage points')} ({e.rdCI.map(v=>fmt(v*100)).join('–')}).</p>
       <p>{t('Les auteurs rapportent un rapport de taux ajusté sur l’âge de 0,83 [0,75–0,93]. Ce n’est pas le même estimand que notre RR brut ; le tableau ne permet pas de reproduire leur analyse temporelle.','The authors report an age-adjusted rate ratio of 0.83 [0.75–0.93]. This is not the same estimand as our crude RR; aggregate counts cannot reproduce their time-to-event analysis.')}</p>

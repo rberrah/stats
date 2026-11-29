@@ -21,3 +21,10 @@ export function effects(z=1.959963984540054) {
   return {p,q,rr,rd,rrCI:[Math.exp(Math.log(rr)-z*seLog),Math.exp(Math.log(rr)+z*seLog)],
     rdCI:[rd-z*seRD,rd+z*seRD],chi2,expected,nnt:Math.ceil(-1/rd)};
 }
+
+// Hypothetical pedagogical margin, not the RECOVERY protocol.
+export function benefitThreshold(interval,thresholdPP){
+ if(![1,3,5].includes(thresholdPP)||!Array.isArray(interval.rdCI)||interval.rdCI.length!==2)throw Error('threshold');
+ const [lo,hi]=[-100*interval.rdCI[1],-100*interval.rdCI[0]];
+ return {benefit:-100*interval.rd,lo,hi,thresholdPP,decision:lo>=thresholdPP?'supports':hi<thresholdPP?'below':'uncertain'};
+}
