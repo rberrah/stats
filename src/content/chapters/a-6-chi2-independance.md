@@ -35,7 +35,7 @@ quiz:
 <!-- step:title="Croiser deux caractères qualitatifs" -->
 Le χ² d'ajustement comparait une répartition à une théorie **connue d'avance**. Mais la question la plus courante en biologie est autre : **deux caractères qualitatifs sont-ils liés ?**
 
-Exemple. On soupçonne que le taux d'**infection nosocomiale** dépend du **centre hospitalier**. On dispose de trois centres, chacun avec 200 patients suivis :
+**Question scientifique :** les proportions d'infections nosocomiales diffèrent-elles entre centres ? Peut-on localiser les écarts à l'indépendance sans confondre association et qualité des soins ? Dans cet exemple fictif, trois centres suivent chacun 200 patients sur une période définie :
 
 | Centre | Infection : oui | Infection : non | Total |
 |---|---|---|---|
@@ -65,9 +65,9 @@ Par exemple, pour la case « Centre 1 / oui » : $C = (200 \times 90)/600 = 30$.
 L'écart entre observé et attendu saute aux yeux : le centre 1 compte 20 infections là où l'indépendance en prévoit 30 ; le centre 3 en compte 40.
 <!-- /step -->
 
-<!-- step:title="Calcul du χ² et degrés de liberté" viz="KhiDeux" -->
+<!-- step:title="Calcul du χ² et degrés de liberté" viz="HospitalContingency" -->
 :::howto
-**Comment lire le schéma.** Le graphique interactif illustre le principe de $(O-C)^2/C$ avec un exemple distinct de quatre catégories, pas avec le tableau hospitalier. Dans le tableau de l'exemple, les centres 1 et 3 contribuent le plus ; le centre 2 ne contribue pas. Le seuil dépend des $(l-1)(c-1)$ degrés de liberté du tableau étudié.
+**Comment lire le schéma.** Le tableau interactif reprend exactement les trois centres fictifs. Chaque cellule montre l'observé, l'attendu et sa contribution au χ². Faites passer le centre 3 de 40 à 30 infections : les marges, les attendus des trois centres et la statistique changent ensemble. Ramenez ensuite les trois centres à 30 infections : le χ² devient nul. Les résidus de Pearson signés montrent le sens des écarts, sans constituer des tests post-hoc.
 :::
 
 On applique la même formule qu'au chapitre précédent, sur les six cases :
@@ -86,7 +86,7 @@ $$\text{ddl} = (l-1)(c-1) = (3-1)(2-1) = 2$$
 <!-- step:title="Conclusion" -->
 Pour 2 degrés de liberté, le seuil de la table à 5 % est **5,99**. Notre $\chi^2 = 7{,}84$ le dépasse : on **rejette l'indépendance** (degré de signification $p \approx 0{,}02$).
 
-Sous les hypothèses du test, le résultat apporte des éléments en faveur d'une association entre centre et infection, sans identifier sa cause.
+Sous les hypothèses du test, le résultat apporte des éléments en faveur d'une association entre centre et infection, sans identifier sa cause. L'indépendance des patients est une hypothèse du modèle ; des infections regroupées dans les services, des durées de suivi différentes ou des événements répétés peuvent nécessiter une autre analyse. La règle des attendus suffisants est un repère, pas une preuve de validité.
 
 :::pitfall
 Rejeter l'indépendance apporte des éléments en faveur d'une **association**, pas d'une **cause**. Le centre 3 n'a pas forcément « plus mauvaises pratiques » : il recrute peut-être des patients plus graves, plus âgés, plus longtemps hospitalisés. Le χ² dit qu'il existe une association ; il ne dit ni son sens ni son mécanisme. Un facteur de confusion peut tout expliquer.
