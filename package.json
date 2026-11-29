@@ -11,7 +11,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
 		"validate": "node scripts/validate_content.mjs",
 		"smoke": "node scripts/smoke_test.mjs",
-		"test": "node scripts/validate_content.mjs && node scripts/smoke_test.mjs && node scripts/test_recovery.mjs && node scripts/test_common_shell.mjs && node scripts/test_survival.mjs && node scripts/test_cox.mjs && node scripts/test_roc.mjs && node scripts/test_cox_diagnostics.mjs && node scripts/test_power.mjs && node scripts/test_journey_locales.mjs && node scripts/test_contingency.mjs && node scripts/test_paired_binary.mjs",
+		"test": "node scripts/validate_content.mjs && node scripts/smoke_test.mjs && node scripts/test_recovery.mjs && node scripts/test_common_shell.mjs && node scripts/test_survival.mjs && node scripts/test_cox.mjs && node scripts/test_roc.mjs && node scripts/test_cox_diagnostics.mjs && node scripts/test_power.mjs && node scripts/test_journey_locales.mjs && node scripts/test_contingency.mjs && node scripts/test_paired_binary.mjs && node scripts/test_means.mjs",
 		"postbuild": "node scripts/copy_font_licenses.mjs"
 	},
 	"devDependencies": {
