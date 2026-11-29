@@ -398,6 +398,7 @@ try {
 
   await open('game/#interpret-results');
   const review=page.locator('#interpret-results');
+  await review.getByRole('button',{name:'Reset interpretation'}).click();
   await review.locator('input[name="estimand-review"][value="distinct"]').check();
   await review.locator('input[name="ci-review"][value="excludes"]').check();
   await review.locator('input[name="interpretation"][value="limited"]').check();
@@ -405,6 +406,10 @@ try {
   await review.getByRole('combobox').selectOption('99');
   assert.equal(await review.locator('progress').getAttribute('value'),'2');
   await review.locator('input[name="ci-review"][value="includes"]').check();
+  assert.equal(await review.locator('progress').getAttribute('value'),'3');
+  await page.reload();
+  await review.getByRole('combobox').waitFor();
+  assert.equal(await review.getByRole('combobox').inputValue(),'99');
   assert.equal(await review.locator('progress').getAttribute('value'),'3');
   await setLang('fr');
   assert.equal(await review.getByRole('combobox').inputValue(),'99');
