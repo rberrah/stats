@@ -9,6 +9,7 @@
   import { page } from '$app/stores';
   import chapters,{localizeChapter} from '$lib/content/loadChapters';
   import { localizedTrack } from '$lib/content/tracks';
+  import { recoverySequence } from '$lib/content/curriculum.js';
   import {glossaryLabel} from '$lib/content/glossary.js';
   import Quiz from '$lib/components/ui/Quiz.svelte';
   import ExerciseBlock from '$lib/components/ui/ExerciseBlock.svelte';
@@ -24,6 +25,8 @@
   $: slug = $page.params.slug;
   $: chapter = localizeChapter(chapters.find((c) => c.slug === slug),$language);
   $: idx = chapters.findIndex((c) => c.slug === slug);
+  $: recoveryIndex=recoverySequence.findIndex(item=>item.slug===slug);
+  $: recoveryNext=recoveryIndex>=0?recoverySequence[recoveryIndex+1]:undefined;
   $: track = chapter ? localizedTrack(chapter.track,$language) : null;
   $: prev = idx > 0 ? localizeChapter(chapters[idx - 1],$language) : null;
   $: next = idx >= 0 && idx < chapters.length - 1 ? localizeChapter(chapters[idx + 1],$language) : null;
@@ -196,8 +199,13 @@
         </section>
       {/each}
 
-      {#if chapter.slug==='g-2-risque-relatif-odds-ratio'}
-        <section class="card"><h2>{t('Mettre la méthode en pratique','Apply the method')}</h2><p>{t('Avant le QCM complémentaire, confrontez votre raisonnement aux effectifs publiés de RECOVERY.','Before the complementary quiz, apply your reasoning to published RECOVERY counts.')}</p><p><a href={base+'/exercices/?lang='+$language+'#recovery-reasoning'}>{t('Exercice avec correction détaillée','Exercise with worked answer')}</a> · <a href={base+'/game/?lang='+$language+'#recovery-study'}>Game RECOVERY</a> · <a href={base+'/tools/contingency/?lang='+$language}>{t('Analyse 2 × 2','2×2 analysis')}</a></p></section>
+      {#if recoveryIndex>=0}
+        <section class="card" id="recovery-next"><p class="eyebrow">{t('Parcours RECOVERY','RECOVERY learning path')} · {recoveryIndex+1}/{recoverySequence.length}</p>
+          <h2>{t('Poursuivre le raisonnement','Continue the reasoning')}</h2>
+          {#if recoveryNext}<p><a class="btn btn-primary" href={base+'/chapitres/'+recoveryNext.slug+'/?lang='+$language}>{$language==='en'?recoveryNext.en:recoveryNext.fr} →</a></p>
+          {:else}<p><a class="btn btn-primary" href={base+'/game/?lang='+$language+'#recovery-study'}>{t('Analyser l’étude RECOVERY','Analyze RECOVERY')} →</a></p>{/if}
+          <p><a href={base+'/learn/?lang='+$language+'#recovery-path-title'}>{t('Revoir le parcours','Review the learning path')}</a> · <a href={base+'/exercices/?lang='+$language+'#recovery-reasoning'}>{t('Exercice avec correction','Worked reasoning exercise')}</a> · <a href={base+'/tools/contingency/?lang='+$language}>{t('Analyse 2 × 2','2×2 analysis')}</a></p>
+        </section>
       {/if}
       {#if chapter.quiz?.length}
         <section class="step quiz-step" lang={chapter.contentLanguage}>

@@ -17,7 +17,7 @@
 <div class="topics">
 {#each topics as topic}
   <section class="card" id={topic.id}><h2>{topic[$language==='en'?'en':'fr'][0]}</h2><p>{topic[$language==='en'?'en':'fr'][1]}</p>
-    <p><a href={base+'/chapitres/methode/'+topic.id+'/?lang='+lang}>{t('Lire la fiche','Read primer')}</a> · <a href={base+'/practice/?lang='+lang+'#'+topic.id}>{t('Exercice associé','Related exercise')}</a>{#if topic.id==='power'} · <a href={base+'/game/power/?lang='+lang}>{t('Cas publié','Published case')}</a>{:else if topic.id==='diagnostic'} · <a href={base+'/game/roc/?lang='+lang}>{t('Cas publié','Published case')}</a>{:else if topic.id==='regression'} · <a href={base+'/game/cox/?lang='+lang}>{t('Cas publié','Published case')}</a>{:else if topic.id==='survival'} · <a href={base+'/game/survival/?lang='+lang}>{t('Cas publié','Published case')}</a>{/if}</p>
+    <p><a href={base+'/chapitres/methode/'+topic.id+'/?lang='+lang}>{t('Lire la fiche','Read primer')}</a> · <a href={base+'/practice/?lang='+lang+'#'+topic.id}>{t('Exercice associé','Related exercise')}</a>{#if topic.id==='power'} · <a href={base+'/game/power/?lang='+lang}>{t('Simulateur de planification','Planning simulator')}</a>{:else if topic.id==='diagnostic'} · <a href={base+'/game/roc/?lang='+lang}>{t('Cas publié','Published case')}</a>{:else if topic.id==='regression'} · <a href={base+'/game/cox/?lang='+lang}>{t('Cas publié','Published case')}</a>{:else if topic.id==='survival'} · <a href={base+'/game/survival/?lang='+lang}>{t('Cas publié','Published case')}</a>{/if}</p>
   </section>
 {/each}
 </div>
