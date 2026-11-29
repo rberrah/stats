@@ -1,0 +1,63 @@
+{
+  "title": "Study designs: cohort, case-control and randomized trials",
+  "description": "Choose a design for the question, distinguish sampling from calendar direction, and identify the assumptions behind causal contrasts.",
+  "quiz": [
+    {
+      "prompt": "In a conventional case-control study, selection is based on:",
+      "options": [
+        "Exposure status, then subsequent disease.",
+        "Outcome status, with exposure assessed in the source population.",
+        "Random allocation to treatment."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "In a cohort with adequate complete fixed-horizon follow-up, which contrast is directly estimable?",
+      "options": [
+        "Only an odds ratio.",
+        "Risk ratio between exposed and unexposed groups.",
+        "Incidence only."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "What distinguishes a randomized trial?",
+      "options": [
+        "Adjustment for every confounder.",
+        "Random assignment of the intervention, supporting exchangeability at baseline.",
+        "Blinding that removes all confounding."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "The question determines the design",
+      "body": "Define eligibility, exposure or intervention, comparator, outcome, time zero and follow-up. For causal questions, specify the intervention contrast and population.\n\nTwo distinct dimensions matter: **how participants are sampled** (by eligibility/exposure or outcome) and **when the information is collected** (prospective or historical). A cohort may be retrospective; a case-control study can use prospectively collected records. Observational studies record exposures; experimental studies assign interventions, not necessarily randomly."
+    },
+    {
+      "title": "Cohort studies",
+      "body": "A cohort follows eligible individuals over time, comparing for example smokers and nonsmokers. Follow-up may be reconstructed from records. With complete follow-up and a common horizon, estimate the risk in each group:\n\n$$RR=\\dfrac{\\text{risk in exposed}}{\\text{risk in unexposed}}$$\n\nWith censoring, use appropriate survival or competing-risk methods. Person-time rates are distinct from risks. Cohorts support multiple outcomes and can be efficient for rare exposures; rare outcomes may require large samples or long follow-up. Existing health records can make historical cohorts feasible."
+    },
+    {
+      "title": "Case-control studies",
+      "body": "Select cases with the outcome and controls representing the appropriate source population or risk sets. Ascertain relevant prior exposure. For an ordinary unmatched 2×2 table:\n\n$$OR=\\dfrac{ad}{bc}$$\n\nThe sampled case fraction does not generally estimate population risk. Under conventional case-control sampling the OR can estimate the disease odds ratio and approximate RR when disease is rare; incidence-density sampling targets a rate ratio without requiring rarity. Matched designs need appropriate analysis. Case-control designs can be efficient for rare outcomes, but control selection and differential recall require care."
+    },
+    {
+      "title": "Confounding in observational studies",
+      "body": "Observed treatment groups can differ in prognostic factors before treatment. A common cause of exposure and outcome may open a noncausal path.\n\n:::pitfall\nIn a hypothetical coffee–lung cancer example, smoking may create a positive association even if coffee has no causal effect. This is an illustration, not evidence that smoking explains every observed coffee association. Confounding is defined by the causal structure, not merely two correlations.\n:::\n\nA justified adjustment set, adequate measurement, exchangeability conditional on that set, positivity and consistency can support causal identification. Residual confounding, selection and measurement error remain possible. Do not adjust automatically for mediators or colliders."
+    },
+    {
+      "title": "Randomized controlled trials",
+      "body": "Random allocation makes assignment independent of baseline prognostic factors in expectation, including unmeasured ones. It does not guarantee exact balance in each finite sample.\n\n:::key\nAn appropriately conducted randomized trial supports causal inference for an assignment contrast under explicit assumptions. Allocation concealment protects recruitment; adherence, missing outcomes, interference and analysis choices can still affect interpretation. Intention-to-treat targets assignment, not necessarily receipt.\n:::\n\nBlinding where feasible can reduce differential care or assessment. Randomization may be ethically or practically impossible for some exposures. Well-designed observational studies remain important."
+    },
+    {
+      "title": "Evidence depends on the question",
+      "body": "For intervention efficacy, a well-conducted randomized trial and a rigorous synthesis of relevant trials often provide strong evidence. For prognosis, diagnosis, rare harms or nonrandomizable exposures, other designs may be better suited. A systematic review inherits limitations of its studies and methods.\n\n:::note\nDo not use a fixed hierarchy as a substitute for assessing risk of bias, precision, consistency, directness and applicability. A poor trial can be less informative than a carefully designed observational analysis for a particular question.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Cohorts follow eligible individuals; they may be prospective or historical.\n- Case-control sampling is based on outcome or risk sets; OR interpretation depends on design.\n- Randomization supports baseline exchangeability in expectation, not freedom from all bias.\n- Observational causal inference requires justified identification assumptions.\n- Select and appraise the design for the question."
+    }
+  ]
+}

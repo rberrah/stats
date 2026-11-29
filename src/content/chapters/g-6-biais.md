@@ -12,95 +12,76 @@ level: "intermediate"
 sources: ["sackett-bias", "rothman", "bouyer"]
 reviewed_on: "2026-07-09"
 quiz:
-  - prompt: "Quelle est la différence fondamentale entre un biais et un manque de puissance ?"
+  - prompt: "Quelle différence entre biais et faible puissance ?"
     options:
-      - "Le biais est systématique et persiste sur un grand échantillon ; le manque de puissance est aléatoire et disparaît en augmentant l'effectif."
-      - "Le manque de puissance est systématique et persiste sur un grand échantillon ; le biais est aléatoire et disparaît en augmentant l'effectif."
-      - "Le biais élargit l'intervalle de confiance sans le décaler ; le manque de puissance le décale autour d'une valeur fausse."
+      - "Le biais est un écart systématique à la cible ; la puissance concerne la probabilité de rejet à une alternative spécifiée."
+      - "La faible puissance est une erreur systématique et le biais une fluctuation."
+      - "Le biais élargit seulement les IC."
     correct: 0
-  - prompt: "Dans l'exemple « café et cancer du poumon », le tabac agit comme :"
+  - prompt: "Dans l'exemple fictif café–cancer du poumon où le tabac confond la comparaison, le tabac est :"
     options:
-      - "un biais de classement"
-      - "un facteur de confusion"
-      - "un biais de sélection"
+      - "Un biais de classement."
+      - "Un facteur de confusion."
+      - "Un biais de sélection."
     correct: 1
-  - prompt: "Quel dispositif permet, en moyenne, de neutraliser aussi les facteurs de confusion inconnus ?"
+  - prompt: "Quel dispositif favorise l'indépendance en espérance entre assignation et facteurs pronostiques initiaux mesurés ou non ?"
     options:
-      - "l'appariement"
-      - "l'ajustement statistique"
-      - "la randomisation"
+      - "L'appariement seul."
+      - "L'ajustement seul."
+      - "La randomisation."
     correct: 2
 ---
 
-<!-- step:title="Erreur systématique ou hasard ?" -->
-Quand une étude se trompe, il y a deux façons très différentes de se tromper.
-
-La première est le **hasard** : votre échantillon, par malchance, ne ressemble pas tout à fait à la population. Cette erreur est **aléatoire**, imprévisible dans son sens, et surtout elle **diminue quand l'effectif augmente**. C'est le domaine des intervalles de confiance et des tests.
-
-La seconde est le **biais** : une faille dans la manière de recruter, de mesurer ou d'analyser, qui pousse le résultat **toujours dans le même sens**. Un biais est une **erreur systématique**. Doubler l'échantillon ne le corrige pas — cela ne fait qu'estimer plus précisément un chiffre faux.
+<!-- step:title="Erreur systématique ou fluctuation ?" -->
+La fluctuation d'échantillonnage est la variation entre échantillons répétés. Le biais est un écart systématique de l'estimateur à sa cible sous un plan ou modèle spécifié. Les deux peuvent coexister.
 
 :::key
-Le hasard disperse les résultats autour de la vérité ; le biais **décale** la vérité elle-même. Un grand échantillon combat le hasard, jamais le biais.
+Davantage d'information indépendante améliore généralement la précision, mais ne supprime pas automatiquement une erreur systématique. Le biais ne déplace pas le vrai paramètre : il décale l'estimation en espérance. Un IC sous modèle incorrect peut mal couvrir sa cible.
 :::
 <!-- /step -->
 
 <!-- step:title="Le biais de sélection" -->
-Il naît de la façon dont les sujets **entrent** dans l'étude (ou en **sortent**). Si les personnes analysées ne représentent pas la population visée, la comparaison est faussée avant même la première mesure.
+L'entrée dans l'analyse ou le maintien dans le suivi peuvent déformer le contraste cible. Le mécanisme importe : conditionner sur un effet commun de l'exposition et de facteurs liés à l'issue peut créer une association.
 
-Exemple original. On veut estimer la gravité d'une grippe saisonnière et l'on ne recrute que des patients **hospitalisés**. On conclut à une létalité de 8 %. Mais les formes bénignes, restées chez elles, ne sont jamais entrées dans l'étude : la sélection sur l'hospitalisation a mécaniquement **gonflé** la gravité apparente.
-
-Autre visage fréquent : le **biais de survie**. On analyse les dossiers de patients « toujours suivis » à 5 ans dans un service ; ceux qui sont décédés ou perdus de vue ont disparu des données, ce qui embellit artificiellement le pronostic.
+Exemple : une létalité fictive de 8 % parmi les patients hospitalisés pour grippe ne représente pas automatiquement la létalité parmi tous les infectés. Les cas hospitalisés peuvent être plus graves. Analyser uniquement les patients encore suivis à cinq ans peut aussi déformer le pronostic si le décès ou la perte de vue détermine l'inclusion. Définir la population et examiner sélection et données manquantes.
 <!-- /step -->
 
-<!-- step:title="Le biais de classement (information)" -->
-Ici les sujets sont bien choisis, mais **mal mesurés** : l'exposition ou la maladie est classée avec erreur. On l'appelle aussi biais d'**information**.
+<!-- step:title="Le biais de classement" -->
+Exposition, issue et covariables peuvent être mal mesurées ou classées. Un exemple est la mémorisation différentielle : la déclaration d'un médicament antérieur peut dépendre de l'état de santé de l'enfant.
 
-Cas typique en étude cas-témoins, le **biais de mémorisation** : une mère dont l'enfant est malade se remémore plus intensément ses prises de médicaments pendant la grossesse qu'une mère dont l'enfant va bien. L'exposition passée est donc mieux « déclarée » chez les cas que chez les témoins — un écart artificiel apparaît.
-
-On distingue deux régimes :
-
-- Erreur de classement **non différentielle** (identique dans les deux groupes) : elle tend à **diluer** l'association, à rapprocher la mesure de « pas d'effet ».
-- Erreur de classement **différentielle** (inégale selon le groupe) : elle peut fabriquer une association qui n'existe pas, ou en masquer une réelle.
+Une erreur non différentielle se définit relativement aux variables et au processus de mesure. Dans certaines situations simples d'exposition binaire avec erreurs non différentielles indépendantes, l'association est souvent atténuée. Ce n'est pas une règle générale : catégories multiples, confusion, erreurs corrélées et estimand peuvent modifier le sens. Une erreur différentielle peut également biaiser dans les deux sens.
 <!-- /step -->
 
-<!-- step:title="Le facteur de confusion" -->
-C'est le plus subtil. Un **facteur de confusion** est une variable liée **à la fois** à l'exposition étudiée et à la maladie, sans être sur le chemin causal entre les deux. Il crée une association **trompeuse**.
-
-L'exemple d'école : le **café** semble associé au **cancer du poumon**. Faut-il incriminer le café ? Non : les gros buveurs de café **fument** davantage, et c'est le **tabac** qui cause le cancer. Le tabac est lié au café (habitudes communes) et à la maladie (cause réelle) : il **confond** la relation.
-
-Un chiffre pour fixer les idées. Imaginons un risque de cancer de 20 pour 1 000 chez les buveurs de café contre 5 pour 1 000 chez les non-buveurs, soit un risque relatif brut de **4**. Si l'on regarde **à tabagisme égal** — fumeurs entre eux, non-fumeurs entre eux — l'écart s'effondre à un risque relatif proche de **1** : l'association café–cancer n'était qu'une ombre projetée par le tabac.
+<!-- step:title="La confusion" -->
+Une cause commune à l'exposition et à l'issue peut ouvrir un chemin non causal. Supposons des risques illustratifs de cancer du poumon de 20 pour 1 000 chez les buveurs de café et 5 pour 1 000 sinon (RR brut=4). Dans un modèle causal fictif, le tabac explique le contraste et les comparaisons par strate de tabagisme donnent un RR proche de 1.
 
 :::pitfall
-Un facteur de confusion n'est pas une erreur de mesure ni de recrutement : les données sont **exactes**. C'est leur **interprétation causale** qui est piégée. D'où l'adage : corrélation n'est pas causalité.
+Ces nombres illustrent un mécanisme, sans établir l'effet causal du café. Un estimateur ajusté plus proche de 1 ne prouve pas la suppression de la confusion ; sélection, confusion résiduelle et propriétés du modèle peuvent intervenir. Ne pas ajuster sur un médiateur ou collider simplement parce qu'il est corrélé aux deux variables.
 :::
 <!-- /step -->
 
-<!-- step:title="Comment on contrôle les biais" -->
-Chaque famille appelle des parades, à deux moments : la **conception** de l'étude et l'**analyse**.
+<!-- step:title="Contrôler les biais" -->
+- Assignation aléatoire et dissimulation de l'allocation protègent en espérance de la confusion initiale dans les essais.
+- Un appariement sur des variables initiales justifiées peut améliorer la comparabilité ; adapter l'analyse et éviter le surappariement.
+- Standardisation, stratification, régression ou pondération nécessitent un ensemble d'ajustement justifié, la positivité, la cohérence et l'échangeabilité conditionnelle pour une interprétation causale.
+- Mesures standardisées, validation et évaluation en aveugle peuvent réduire les biais d'information.
+- Définir éligibilité et suivi, documenter la sélection, étudier les données manquantes et envisager des pondérations ou analyses de sensibilité adaptées.
 
-- **Randomisation** (à la conception). Tirer au sort l'attribution du traitement équilibre les groupes sur **tous** les facteurs de confusion — y compris ceux qu'on ne connaît pas. C'est l'arme décisive de l'essai contrôlé, et la seule qui neutralise l'**inconnu**.
-- **Appariement** (à la conception). On associe à chaque cas un témoin de même âge, même sexe, même statut tabagique. On neutralise ainsi les facteurs choisis, mais **seulement ceux-là**.
-- **Ajustement statistique** (à l'analyse). On mesure le facteur de confusion et on le neutralise par une analyse **stratifiée** ou un **modèle multivarié** (régression logistique en G-10, modèle de Cox en G-9). On ne peut ajuster que sur ce que l'on a **mesuré**.
-- Contre le biais de classement : mesures **standardisées**, définitions objectives, évaluation en **aveugle**.
-- Contre le biais de sélection : critères d'inclusion clairs, recrutement **exhaustif**, chasse aux perdus de vue.
+Aucune méthode ne supprime automatiquement tous les biais.
 <!-- /step -->
 
-<!-- step:title="Biais et puissance : ne pas confondre les deux maux" -->
-Une étude peut échouer de deux manières indépendantes, et le remède n'est pas le même.
-
-Une étude **manquant de puissance** (effectif trop faible, chapitre F-4) risque de **ne pas détecter** un effet réel : son intervalle de confiance est large, mais **centré au bon endroit**. Ajouter des patients règle le problème.
-
-Une étude **biaisée** vise **à côté de la cible** : son intervalle de confiance peut être étroit et rassurant, tout en entourant une **valeur fausse**. Ajouter des patients ne fait qu'aggraver l'illusion de précision.
+<!-- step:title="Biais et puissance" -->
+Une faible puissance signifie une faible probabilité de rejet à une alternative spécifiée. Elle dépend de l'effet, de la variance, du plan et du seuil, pas seulement de l'effectif. Un estimateur non biaisé mais imprécis varie largement ; un estimateur biaisé peut être très précis autour d'une mauvaise cible.
 
 :::note
-On résume souvent par une image : la puissance concerne la **taille** de la cible touchée, le biais concerne son **emplacement**. Un tireur biaisé groupe ses tirs — loin du centre.
+L'image d'une cible distingue dispersion et décalage : des tirs groupés peuvent manquer le centre. Augmenter l'information améliore la précision sous hypothèses adaptées, mais ne corrige pas à lui seul un décalage systématique.
 :::
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- Un **biais** est une erreur **systématique** ; il persiste et se renforce quand l'échantillon grandit, contrairement au **hasard**.
-- **Sélection** : erreur d'entrée/sortie des sujets. **Classement (information)** : erreur de mesure de l'exposition ou de la maladie.
-- **Confusion** : une tierce variable liée à l'exposition et à la maladie (café–cancer confondu par le **tabac**) fabrique une association trompeuse.
-- Contrôle : **randomisation** (neutralise même l'inconnu), **appariement** et **ajustement** (seulement le connu et mesuré), mesures en aveugle, recrutement exhaustif.
-- **Biais ≠ manque de puissance** : le premier décale la vérité, le second l'estime imprécisément. Plus de patients corrige le second, jamais le premier.
+- Le biais est un écart systématique à une cible ; la fluctuation est distincte.
+- Sélection et information peuvent déformer les estimations dans les deux sens.
+- La confusion dépend de la structure causale ; ajuster ne rend pas automatiquement causal.
+- Adapter le plan et l'analyse au mécanisme de biais.
+- Rapporter incertitude et sensibilité aux hypothèses, pas seulement la précision.
 <!-- /step -->
