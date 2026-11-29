@@ -324,6 +324,21 @@ try {
   await page.locator('.chooser').getByRole('heading',{name:'Welch / Student si variance commune justifiée',exact:true}).waitFor();
   await setLang('en');
   await page.locator('.chooser').getByRole('heading',{name:'Welch / pooled Student if common variance is justified',exact:true}).waitFor();
+  await open('chapitres/f-4-risques-alpha-beta/');
+  await page.getByRole('img',{name:'Distributions under H0 and H1 with type I and II errors',exact:true}).waitFor();
+  const risk=page.locator('.viz').filter({has:page.getByRole('img',{name:'Distributions under H0 and H1 with type I and II errors',exact:true})});
+  const alphaBefore=await risk.locator('.pill.a').innerText();
+  const sepBefore=await risk.locator('input[type=range]').first().inputValue();
+  const betaBefore=await risk.locator('.pill.b').innerText();
+  await risk.locator('input[type=range]').first().fill('4');
+  assert.equal(await risk.locator('.pill.a').innerText(),alphaBefore);
+  assert.notEqual(await risk.locator('.pill.b').innerText(),betaBefore);
+  assert.notEqual(await risk.locator('input[type=range]').first().inputValue(),sepBefore);
+  await setLang('fr');
+  await page.getByRole('img',{name:'Distributions sous H0 et H1 avec risques alpha et bêta',exact:true}).waitFor();
+  const frRisk=page.locator('.viz').filter({has:page.getByRole('img',{name:'Distributions sous H0 et H1 avec risques alpha et bêta',exact:true})});
+  assert.equal(await frRisk.locator('input[type=range]').first().inputValue(),'4');
+  await setLang('en');
   const untranslated=originalSlugs.find(slug=>!translations.some(c=>c.slug===slug));
   if(untranslated){
     await open('chapitres/'+untranslated+'/');

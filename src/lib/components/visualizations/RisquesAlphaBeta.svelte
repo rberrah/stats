@@ -3,6 +3,7 @@
   /** @param {'fr'|'en'|undefined} locale */
   function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
   $: t=translator($language==='en'?'en':'fr');
+  $: fmt=(n,d=1)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 
   // @ts-nocheck
   // Risques α et β : deux distributions se recouvrent — celle sous H0 (pas de
@@ -66,18 +67,18 @@
   </svg>
 
   <div class="stats">
-    <span class="pill a">α = {(alpha*100).toFixed(1)} %</span>
-    <span class="pill b">β = {(beta*100).toFixed(1)} %</span>
-    <span class="pill p">{t('puissance','power')} = {(power*100).toFixed(1)} %</span>
+    <span class="pill a">α = {fmt(alpha*100)} %</span>
+    <span class="pill b">β = {fmt(beta*100)} %</span>
+    <span class="pill p">{t('puissance','power')} = {fmt(power*100)} %</span>
   </div>
 
   <div class="controls">
-    <label>{t('Taille de l’effet (écart H0↔H1)','Effect size (H0–H1 separation)')} <span>{sep.toFixed(1)} σ</span>
+    <label>{t('Séparation standardisée H0↔H1','Standardized H0–H1 separation')} <span>{fmt(sep)} σ</span>
       <input type="range" min="0.5" max="5" step="0.1" bind:value={sep} /></label>
-    <label>{t('Seuil de décision','Decision cutoff')} <span>{seuil.toFixed(2)} σ</span>
+    <label>{t('Seuil de décision','Decision cutoff')} <span>{fmt(seuil,2)} σ</span>
       <input type="range" min="0" max="5" step="0.01" bind:value={seuil} /></label>
   </div>
-  <p class="hint">{t('Illustration unilatérale : déplacer le seuil change α et β en sens opposés. Pour réduire les deux, écarter les courbes (effet plus grand ou effectif plus élevé).','One-sided illustration: moving the cutoff changes α and β in opposite directions. To reduce both, increase the separation (larger effect or sample size).')}</p>
+  <p class="hint">{t('Illustration unilatérale : déplacer le seuil change α et β en sens opposés. À seuil fixé, augmenter la séparation laisse α inchangé et diminue β. Un nouveau seuil peut ensuite réduire les deux.','One-sided illustration: moving the cutoff changes α and β in opposite directions. At a fixed cutoff, increasing separation leaves α unchanged and reduces β. A new cutoff can then reduce both.')}</p>
 </div>
 
 <style>
@@ -95,10 +96,10 @@
   .clbl.h1 { fill: var(--accent-pk); }
   .stats { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; margin: var(--space-3) 0 var(--space-2); }
   .pill { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; padding: 3px 10px; border-radius: 999px; }
-  .pill.a { background: color-mix(in srgb, #c0392b 18%, var(--bg-primary)); color: #c0392b; }
-  .pill.b { background: color-mix(in srgb, var(--accent-pd) 18%, var(--bg-primary)); color: var(--accent-pd); }
-  .pill.p { background: color-mix(in srgb, var(--accent-pk) 16%, var(--bg-primary)); color: var(--accent-pk); }
-  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
+  .pill.a { background: color-mix(in srgb, #c0392b 18%, var(--bg-primary)); color: var(--text-primary); }
+  .pill.b { background: color-mix(in srgb, var(--accent-pd) 18%, var(--bg-primary)); color: var(--text-primary); }
+  .pill.p { background: color-mix(in srgb, var(--accent-pk) 16%, var(--bg-primary)); color: var(--text-primary); }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,200px), 1fr)); gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
   label { font-size: var(--text-xs); color: var(--text-secondary); display: flex; flex-direction: column; gap: 2px; font-family: var(--font-mono); }
   label span { color: var(--accent-pk); font-weight: 700; }
   input[type=range] { width: 100%; accent-color: var(--accent-pk); }
