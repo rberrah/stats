@@ -46,8 +46,8 @@ try {
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await overflow();
   await open('game/');
-  assert.equal(await page.locator('.journey-choice').count(),5);
-  assert.equal(await page.locator('.journey-choice a').count(),10);
+  assert.equal(await page.locator('.journey-choice').count(),4);
+  assert.equal(await page.locator('.journey-choice a').count(),8);assert.equal(await page.locator('#planning-resource a').count(),2);
   await page.getByRole('radio',{name:/Randomized trial/}).check();
   await page.getByRole('radio',{name:/All patients in their randomized groups/}).check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
@@ -195,7 +195,7 @@ try {
     await direct.goto(origin+'game/?lang='+locale);
     await direct.waitForFunction(l=>document.documentElement.lang===l,locale);
     await changeTheme(direct,mode);
-    const links=await direct.locator('.journey-choice a:not(.btn)').evaluateAll(as=>as.map(a=>a.href));assert.equal(links.length,5);
+    const links=await direct.locator('.journey-choice a:not(.btn), #planning-resource [data-interpretation-link]').evaluateAll(as=>as.map(a=>a.href));assert.equal(links.length,5);
     for(const url of links){
       const before=new URL(direct.url()),target=new URL(url);
       const sameDocument=before.pathname===target.pathname&&before.search===target.search;

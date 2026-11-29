@@ -65,7 +65,7 @@
   }
   function exportReport(){if(!reportReady)return;const url=URL.createObjectURL(new Blob([reportText()],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='RECOVERY-analysis-'+$language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 </script>
-<svelte:head><title>{t('Stats Game · Cinq parcours','Stats Game · Five journeys')}</title></svelte:head>
+<svelte:head><title>{t('Stats Game · Études scientifiques','Stats Game · Scientific studies')}</title></svelte:head>
 <div lang={$language}>
   <p class="eyebrow">Stats Game · {t('Études publiées','Published studies')}</p>
   <h1>{t('Vous êtes le biostatisticien','You are the biostatistician')}</h1>
@@ -75,8 +75,7 @@
       ['', '#recovery-study', t('Essai randomisé','Randomized trial'), 'RECOVERY · NEJM 2021', t('Risques, tests, RR, NNT','Risks, tests, RR, NNT'), '#interpret-results'],
       ['/survival/', '', t('Analyse de survie','Survival analysis'), 'NCCTG · JCO 1994', t('Censure, Kaplan–Meier, log-rank','Censoring, Kaplan–Meier, log-rank'), '#interpret-results'],
       ['/cox/', '', t('Régression multivariable','Multivariable regression'), 'NCCTG · JCO 1994', t('HR, ajustement, AIC, diagnostics','HR, adjustment, AIC, diagnostics'), '#interpret-results'],
-      ['/roc/', '', t('Test diagnostique','Diagnostic test'), 'Wisconsin · Arch Surg 1995', t('ROC, seuil, sensibilité, VPP','ROC, cutoff, sensitivity, PPV'), '#interpret-results'],
-      ['/power/', '', t('Dimensionner une étude','Plan a study'), 'Phelps · JAMA 2018', t('Puissance, effet cible, pertes','Power, target effect, attrition'), '#interpret-results']
+      ['/roc/', '', t('Test diagnostique','Diagnostic test'), 'Wisconsin · Arch Surg 1995', t('ROC, seuil, sensibilité, VPP','ROC, cutoff, sensitivity, PPV'), '#interpret-results']
     ] as [path,anchor,title,source,description,interpret],i}
       <article class="card journey-choice">
         <p class="muted">{t('Parcours','Journey')} {i+1} · {source}</p>
@@ -86,6 +85,7 @@
       </article>
     {/each}
   </section>
+  <section class="card" id="planning-resource"><p class="eyebrow">{t('Exploration complémentaire','Complementary exploration')}</p><h2>{t('Dimensionner une étude','Plan a study')}</h2><p>{t('Le simulateur inspiré de Phelps (JAMA 2018) explore le dimensionnement, avant l’observation des résultats. Il reste accessible à son adresse historique, mais n’est pas présenté comme une analyse complète de données cliniques.','The simulator based on Phelps (JAMA 2018) explores planning before outcomes are observed. Its original URL remains accessible, but it is not presented as a complete clinical data analysis.')}</p><p><a class="btn btn-outline" href={base+'/game/power/?lang='+$language}>{t('Simuler le dimensionnement','Explore sample size')}</a> · <a data-interpretation-link href={base+'/game/power/?lang='+$language+'#interpret-results'}>{t('Interpréter le dimensionnement','Interpret sample size')}</a></p></section>
   <h2 id="recovery-study">{t('Parcours 1 — Essai RECOVERY','Journey 1 — RECOVERY trial')}</h2>
   <p class="eyebrow">{t('Données agrégées publiées','Published aggregate data')}</p>
   <p>{t('Votre mission : évaluer la mortalité à 28 jours dans l’essai randomisé RECOVERY. Construisez votre analyse avant de consulter les résultats des auteurs.','Your mission: assess 28-day mortality in the randomized RECOVERY trial. Build your analysis before consulting the authors’ results.')}</p>
