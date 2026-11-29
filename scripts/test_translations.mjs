@@ -5,7 +5,8 @@ import {exercises,localizedExercises} from '../src/lib/content/exercises.js';
 import {markedTerms} from '../src/lib/content/marks.js';
 const root=new URL('../src/content/',import.meta.url);
 const translated=fs.readdirSync(new URL('translations/en/',root)).filter(x=>x.endsWith('.json'));
-assert.ok(translated.length>=27);
+assert.ok(translated.length>=31);
+for(const prefix of ['e-1-','e-2-','e-3-','e-4-'])assert.equal(translated.filter(x=>x.startsWith(prefix)).length,1,'Missing or duplicate translated lesson '+prefix);
 for(const prefix of ['d-1-','d-2-','d-3-','d-4-','d-5-'])assert.equal(translated.filter(x=>x.startsWith(prefix)).length,1,'Missing or duplicate translated lesson '+prefix);
 for(const prefix of ['c-1-','c-2-','c-3-','c-4-','c-5-'])assert.equal(translated.filter(x=>x.startsWith(prefix)).length,1,'Missing or duplicate translated lesson '+prefix);
 for(const prefix of ['b-1-','b-2-','b-3-','b-4-','b-5-','b-6-','b-7-','b-8-','b-9-'])assert.equal(translated.filter(x=>x.startsWith(prefix)).length,1,'Missing or duplicate translated lesson '+prefix);
@@ -31,3 +32,9 @@ for(const file of translated){
 }
 for(const [i,e] of localizedExercises('en').entries()){assert.equal(e.answer,exercises[i].answer);assert.equal(e.tol,exercises[i].tol);assert.equal(e.chapter,exercises[i].chapter);assert.equal(e.unit,exercises[i].unit);assert.deepEqual(markedTerms(e.q),e.indices.map(x=>x.mot));assert.ok(e.explain.trim());}
 console.log('Chapter translation structural parity, original answer keys and localized exercises passed: '+translated.length+' full English chapter files');
+
+const {chooserLeaves,localizedChooser}=await import('../src/lib/content/choixTest.js');
+const frLeaves=chooserLeaves('fr'),enLeaves=chooserLeaves('en');
+assert.ok(frLeaves.length>=20);assert.equal(new Set(frLeaves.map(x=>x.id)).size,frLeaves.length);assert.deepEqual(frLeaves.map(x=>[x.id,x.liens.map(l=>l.slug)]),enLeaves.map(x=>[x.id,x.liens.map(l=>l.slug)]));
+function checkTree(fr,en){if(fr.result){assert.ok(fr.result&&en.result&&fr.detail&&en.detail);assert.equal(fr.id,en.id);return;}assert.ok(fr.q&&en.q);assert.equal(fr.options.length,en.options.length);for(let i=0;i<fr.options.length;i++){assert.ok(fr.options[i].label&&en.options[i].label);checkTree(fr.options[i].node,en.options[i].node);}}
+checkTree(localizedChooser('fr'),localizedChooser('en'));

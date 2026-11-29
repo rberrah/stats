@@ -314,6 +314,16 @@ try {
   await corrFr.waitFor();
   assert.deepEqual(await corrFr.locator('circle').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('cx'),n.getAttribute('cy')])),corrBefore);
   await setLang('en');
+  await open('resume/');
+  assert.equal(await page.locator('main').getAttribute('lang'),'en');
+  await page.getByRole('button',{name:'Compare numerical or ordinal measurements',exact:false}).click();
+  await page.getByRole('button',{name:'Mean or mean difference',exact:false}).click();
+  await page.getByRole('button',{name:'Two independent groups',exact:false}).click();
+  await page.locator('.chooser').getByRole('heading',{name:'Welch / pooled Student if common variance is justified',exact:true}).waitFor();
+  await setLang('fr');
+  await page.locator('.chooser').getByRole('heading',{name:'Welch / Student si variance commune justifiée',exact:true}).waitFor();
+  await setLang('en');
+  await page.locator('.chooser').getByRole('heading',{name:'Welch / pooled Student if common variance is justified',exact:true}).waitFor();
   const untranslated=originalSlugs.find(slug=>!translations.some(c=>c.slug===slug));
   if(untranslated){
     await open('chapitres/'+untranslated+'/');
