@@ -1,0 +1,54 @@
+{
+  "title": "Experimental designs with several factors",
+  "description": "Study several factors simultaneously: factorial designs, interactions and their advantages over one-factor-at-a-time experiments.",
+  "quiz": [
+    {
+      "prompt": "What is an interaction between two factors?",
+      "options": [
+        "Both factors are measured in the same subjects.",
+        "The effect of one factor depends on the level of the other.",
+        "Each factor has the same effect on the response."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "What is an advantage of a full factorial design over varying one factor at a time?",
+      "options": [
+        "It varies each factor alone while all other factors remain fixed.",
+        "It always reduces the total number of experimental combinations.",
+        "It allows estimation of factor effects and interactions using the same experiment."
+      ],
+      "correct": 2
+    }
+  ],
+  "steps": [
+    {
+      "title": "Several factors in real experiments",
+      "body": "So far, a single factor varied (dose or treatment). Biological outcomes often depend on **several factors simultaneously**. Antibiotic efficacy may depend on **dose** and whether the drug is taken fasting or with food. Enzyme yield may depend on **temperature** and **pH**.\n\nExperimental design concerns how to organize comparisons to distinguish these influences. An efficient design can estimate several effects from the same observations and reveal patterns missed by simpler experiments."
+    },
+    {
+      "title": "Basic terminology",
+      "body": "Three definitions:\n\n- **Factor:** an explanatory variable in the design, such as dose, temperature or recorded sex. Some factors can be experimentally assigned; others are observed.\n- **Level:** a value or category of a factor (low/high dose, fasting/fed).\n- **Effect:** a contrast in the response between levels, defined on a specified scale and for a specified population or combination of other factors.\n\nTwo factors with two levels each form a **2 × 2 factorial design**, with four possible combinations. Three binary factors form a 2 × 2 × 2 design, with eight combinations."
+    },
+    {
+      "title": "The key concept: interaction",
+      "body": ":::key\nAn **interaction** occurs when the effect of one factor **depends on the level of another**, on the chosen outcome scale. Additivity on one scale does not imply additivity on every scale.\n:::\n\nFor example, doubling the antibiotic dose might increase an efficacy score by 5 points in fasting patients but only 1 point in fed patients. The dose contrast differs by feeding status: dose and food interact on this additive scale.\n\nWithout interaction on this scale, the dose difference is the same at each food level. With interaction, a single marginal average can obscure relevant context-specific effects. Report the individual contrasts and their uncertainty rather than relying solely on one average."
+    },
+    {
+      "title": "Why cross factors?",
+      "body": "Two strategies can be used to study two factors.\n\n**One factor at a time:** vary dose at a fixed food level, then vary food at a fixed dose. This does not cover every combination, and generally cannot identify the interaction without extra assumptions.\n\n**Full factorial design:** study **all combinations** of factor levels (all four cells of the 2 × 2 design). It can:\n\n1. Estimate the effects of each factor.\n2. Estimate their interaction when the model is identifiable.\n3. Use observations jointly to estimate several contrasts. Under suitable balance, replication and variance assumptions, it can improve efficiency relative to separate experiments.\n\nThe gain is not automatic: it depends on the estimands, interaction size, allocation, design and error variance."
+    },
+    {
+      "title": "A small 2 × 2 example",
+      "body": "Illustrative mean antibiotic efficacy scores:\n\n| | Fasting | Fed |\n|---|---|---|\n| **Low dose** | 20 | 19 |\n| **High dose** | 30 | 24 |\n\nThe dose contrasts are:\n\n- Fasting: $30-20=10$.\n- Fed: $24-19=5$.\n\nThe difference in these two contrasts is 5 points: an observed interaction on the additive scale. The mean dose contrast across equally weighted food levels is 7.5 points, but it does not describe both food-specific contrasts. With only these four means, the uncertainty and significance of the interaction cannot be established.\n\nA two-factor ANOVA or equivalent regression with an interaction term can test factor contrasts and the interaction when sufficient replication or an appropriate error estimate is available. The interpretation of main-effect tests depends on model coding, balance and the chosen contrasts."
+    },
+    {
+      "title": "A common pitfall",
+      "body": ":::pitfall\nDo not interpret a main effect without considering meaningful interactions. An average dose effect can hide effect modification, although in this example both food-specific contrasts are positive. Report estimates and intervals for relevant conditional contrasts; an interaction test that is nonsignificant does not establish absence of effect modification. Also consider the number of combinations: five factors with three levels give $3^5=243$. Fractional factorial designs reduce runs at the cost of aliasing some effects, so their design and assumptions must be explicit.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- A **factor** is an explanatory variable in the design, its values are its **levels**, and an effect is a specified response contrast.\n- **Interaction** means that a contrast depends on another factor's level, on the chosen scale.\n- A full **factorial design** studies all combinations, allowing estimation of factor effects and interactions when identifiable.\n- Multifactor ANOVA or regression can test prespecified contrasts and interactions with suitable replication and assumptions.\n- Avoid masking interactions with an average and recognize the trade-offs of fractional designs."
+    }
+  ]
+}
