@@ -7,11 +7,11 @@ const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-ba
 assert.equal(topics.length,9);
 assert.equal(new Set(topics.map(t=>t.id)).size,9);
 for (const topic of topics) for(const lang of ['fr','en']) assert.ok(topic[lang].length===6&&topic[lang].every(s=>typeof s==='string'&&s.trim()));
-for (const path of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','tools/contingency/','explore/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
+for (const path of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','tools/contingency/','tools/paired-binary/','explore/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
   assert.ok(fs.existsSync('build/'+path+'index.html'),path+' must be prerendered');
 }
 const sitemap=fs.readFileSync('build/sitemap.xml','utf8');
-for(const route of ['game','game/survival','game/cox','game/roc','game/power','learn','practice','tools','tools/contingency','explore','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
+for(const route of ['game','game/survival','game/cox','game/roc','game/power','learn','practice','tools','tools/contingency','tools/paired-binary','explore','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
 const browser=await chromium.launch();
 try {
  for(const width of [320,390,1440]){
@@ -142,7 +142,7 @@ try {
     await open('',locale);
     await setTheme(mode);
     await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
-    for(const route of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','tools/contingency/','explore/']){
+    for(const route of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','tools/contingency/','tools/paired-binary/','explore/']){
       await open(route,locale);await overflow();
       assert.equal(await page.locator('main').getAttribute('lang'),locale);
       assert.equal(await page.locator('.translation-note').count(),0);
@@ -161,7 +161,7 @@ try {
       for(const b of primary){assert.equal(b.background,dark?'rgb(232, 230, 225)':'rgb(20, 23, 26)');assert.equal(b.color,dark?'rgb(20, 22, 26)':'rgb(251, 250, 248)');assert.equal(b.transition,'none');}
       if(width===320)assert.ok(await page.locator('header').evaluate(e=>e.getBoundingClientRect().height<=65),'compact 320px header');
       for(const control of await page.locator('header .language-toggle button,header .theme-toggle,header .burger:visible').all())assert.ok(await control.evaluate(e=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44));
-      if(mode!=='system'&&['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','tools/','tools/contingency/','explore/'].includes(route)){fs.mkdirSync('visual-evidence',{recursive:true});await page.screenshot({path:'visual-evidence/'+width+'-'+locale+'-'+mode+'-'+(route.replaceAll('/','')||'home')+'.png',fullPage:false});}
+      if(mode!=='system'&&['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','tools/','tools/contingency/','tools/paired-binary/','explore/'].includes(route)){fs.mkdirSync('visual-evidence',{recursive:true});await page.screenshot({path:'visual-evidence/'+width+'-'+locale+'-'+mode+'-'+(route.replaceAll('/','')||'home')+'.png',fullPage:false});}
     }
     await page.reload();
     await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
@@ -203,6 +203,25 @@ try {
   await page.getByRole('heading',{name:'Comparer deux proportions',exact:true}).waitFor();
   assert.equal(await page.getByTestId('pearson-p').textContent(),'0,015434');
   assert.equal(await page.getByLabel('Groupe 1 : événement',{exact:true}).inputValue(),'482');
+  await overflow();
+  await open('tools/paired-binary/');
+  await page.getByRole('heading',{name:'Compare paired proportions',exact:true}).waitFor();
+  assert.equal(await page.getByTestId('exact-p').textContent(),'0.016674');
+  assert.equal(await page.getByTestId('discordant-count').textContent(),'35');
+  assert.equal(await page.getByTestId('paired-difference').textContent(),'15 percentage points');
+  await page.getByRole('button',{name:'Few discordances'}).click();
+  assert.equal(await page.getByTestId('exact-p').textContent(),'0.125');
+  await page.getByTestId('discordant-note').filter({hasText:'Few discordant pairs'}).waitFor();
+  await page.getByRole('button',{name:'No change'}).click();
+  assert.equal(await page.getByTestId('exact-p').textContent(),'1');
+  assert.equal(await page.getByTestId('asymptotic-p').textContent(),'—');
+  await page.getByLabel('Before negative, after negative',{exact:true}).fill('');
+  assert.equal(await page.locator('#interpret-results').count(),0);
+  await page.getByRole('button',{name:'Initial example'}).click();
+  await setLang('fr');
+  await page.getByRole('heading',{name:'Comparer deux proportions appariées',exact:true}).waitFor();
+  assert.equal(await page.getByTestId('exact-p').textContent(),'0,016674');
+  assert.equal(await page.getByLabel('Avant négatif, après positif',{exact:true}).inputValue(),'25');
   await overflow();
   // Explicit system dark/light, not only the runner's default.
   await open('', 'en');await setTheme('system');
