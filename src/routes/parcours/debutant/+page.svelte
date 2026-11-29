@@ -2,7 +2,7 @@
  import {base} from '$app/paths';
  import {language} from '$lib/preferences.js';
  import topics from '$lib/content/bilingual-basics.json';
- const steps=['design','description','tests'].map(id=>topics.find(t=>t.id===id));
+ const steps=['design','description','tests'].map(id=>topics.find(t=>t.id===id)).filter(t=>t!==undefined);
 </script>
 <svelte:head><title>Stats Explain · {$language==='en'?'Beginner track':'Parcours débutant'}</title></svelte:head>
 <p class="eyebrow">{$language==='en'?'GUIDED TRACK':'PARCOURS GUIDÉ'}</p>

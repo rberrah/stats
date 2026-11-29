@@ -60,7 +60,8 @@ export const layers=[
     ]
   }
 ];
-export const tracks=layers.map(({label,title,ids})=>({label,title,items:ids.map(id=>{const x=topics.find(t=>t.id===id);return {id,title:[x.fr[0],x.en[0]],description:[x.fr[1],x.en[1]]};})}));
+const summaries={"design":["Population, critère et contraste.","Population, endpoint and contrast."],"description":["Centre, dispersion et valeurs extrêmes.","Center, spread and outliers."],"tests":["Choix du test selon le plan et le critère.","Test selection by design and outcome."],"uncertainty":["Taille d’effet, intervalle de confiance et valeur p.","Effect size, confidence interval and p-value."],"regression":["Ajustement et facteurs de confusion.","Adjustment and confounding."],"survival":["Temps jusqu’à l’événement et censure.","Time to event and censoring."],"diagnostic":["Seuil, ROC et valeurs prédictives.","Cutoff, ROC and predictive values."],"power":["Effectif, puissance et taille d’effet.","Sample size, power and effect size."],"multiple":["Multiplicité et lecture des sous-groupes.","Multiplicity and subgroup interpretation."]};
+export const tracks=layers.map(({label,title,ids})=>({label,title,items:ids.map(id=>{const x=topics.find(t=>t.id===id);return {id,title:[x.fr[0],x.en[0]],description:summaries[id]};})}));
 export const news=[
  {date:'2026-11-29',title:['Comparaisons de moyennes et tests appariés','Mean comparisons and paired tests'],body:['Student, Welch et test t apparié complètent les outils de proportions indépendantes et de McNemar.','Student, Welch and paired t-tests complement independent-proportion and McNemar tools.'],route:'tools/means/'},
  {date:'2026-11-29',title:['Cinq parcours sur des études publiées','Five journeys using published studies'],body:['RECOVERY, survie, Cox, ROC et puissance : interprétation accessible indépendamment.','RECOVERY, survival, Cox, ROC and power: interpretation is independently accessible.'],route:'game/'}

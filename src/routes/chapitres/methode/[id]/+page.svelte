@@ -1,8 +1,9 @@
 <script>
  import {base} from '$app/paths';
  import {language} from '$lib/preferences.js';
- export let data;
- $: text=data.topic[$language==='en'?'en':'fr'];
+ /** @type {{data: import('./$types').PageData}} */
+ let {data}=$props();
+ let text=$derived(data.topic[$language==='en'?'en':'fr']);
 </script>
 <svelte:head><title>Stats Explain · {text[0]}</title></svelte:head>
 <p><a href={base+'/chapitres/?lang='+$language+'#'+data.topic.id}>{$language==='en'?'Back to courses':'Retour aux cours'}</a></p>

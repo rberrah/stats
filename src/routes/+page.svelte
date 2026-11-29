@@ -27,6 +27,7 @@
 </script>
 <svelte:head>{@html courseJsonLd}</svelte:head>
 {@html blocks.intro}
+<p class="mirror-feature-details"><a href={base+'/game/?lang='+$language+'#interpret-results'}>{t('Interpréter directement les résultats de RECOVERY','Go directly to RECOVERY results')} →</a></p>
 <section class="mirror-feature" aria-labelledby="beginner-title" data-mirror="beginner">
   <div><p class="mirror-eyebrow">{t('COMMENCER ICI · PARCOURS DÉBUTANT','START HERE · BEGINNER TRACK')}</p>
     <h2 id="beginner-title">{t('De la question au choix du test','From question to test selection')}</h2>

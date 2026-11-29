@@ -47,13 +47,14 @@
         onLanguage:value=>{if(value===$language)return;remember('[data-mirror-language="'+value+'"]');changeLanguage(value);},
         onTheme:value=>{remember('[data-mirror-action="theme"]');theme.set(value);}
       });
+      root.dataset.mirrorReady='true';
       if(restore){
         const {menu,selector}=restore;restore=null;
         if(menu){root.querySelector('#mirror-nav')?.classList.add('open');root.querySelector('.mirror-burger')?.setAttribute('aria-expanded','true');}
         root.querySelector(selector)?.focus({preventScroll:true});
       }
     });
-    return()=>{cancelled=true;dispose?.();};
+    return()=>{cancelled=true;delete root.dataset.mirrorReady;dispose?.();};
   });
   $effect(()=>{
     if(!headerHost)return;

@@ -19,12 +19,12 @@ try {
  for(const width of [320,390,1440]){
   const context=await browser.newContext({viewport:{width,height:900}});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const open=async(route,language='en')=>{const r=await page.goto(origin+route+'?lang='+language);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);};
+  const open=async(route,language='en')=>{const r=await page.goto(origin+route+'?lang='+language);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);await page.locator('[data-mirror-ready=true]').waitFor();};
   const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow at '+page.url());
-  const revealPreferences=async target=>{const burger=target.locator('.mirror-burger');if(await burger.isVisible()&&await burger.getAttribute('aria-expanded')!=='true')await burger.click();await target.locator('.mirror-theme').waitFor({state:'visible'});};
+  const revealPreferences=async target=>{await target.locator('[data-mirror-ready=true]').waitFor();const burger=target.locator('.mirror-burger');if(await burger.isVisible()&&await burger.getAttribute('aria-expanded')!=='true')await burger.click();await target.locator('.mirror-theme').waitFor({state:'visible'});};
   const hidePreferences=async target=>{const burger=target.locator('.mirror-burger');if(await burger.isVisible()&&await burger.getAttribute('aria-expanded')==='true')await burger.click();};
-  const setLang=async l=>{await revealPreferences(page);await page.locator('.mirror-language').getByRole('button',{name:l.toUpperCase(),exact:true}).click();await page.waitForFunction(v=>document.documentElement.lang===v,l);await page.locator('[data-mirror-language="'+l+'"][aria-pressed=true]').waitFor();await hidePreferences(page);};
-  const changeTheme=async(target,m)=>{for(let i=0;i<3;i++){await revealPreferences(target);const button=target.locator('.mirror-theme'),before=await button.getAttribute('data-theme-mode');if(before===m)break;await button.click();await target.waitForFunction(v=>document.querySelector('.mirror-theme')?.dataset.themeMode!==v,before);}await target.waitForFunction(v=>document.documentElement.dataset.theme===v,m);await hidePreferences(target);};
+  const setLang=async l=>{await revealPreferences(page);await page.locator('.mirror-language').getByRole('button',{name:l.toUpperCase(),exact:true}).click();await page.waitForFunction(v=>document.documentElement.lang===v,l);await page.locator('[data-mirror-language="'+l+'"][aria-pressed=true]').waitFor({state:'attached'});await page.locator('[data-mirror-ready=true]').waitFor();await hidePreferences(page);};
+  const changeTheme=async(target,m)=>{for(let i=0;i<3;i++){await revealPreferences(target);const button=target.locator('.mirror-theme'),before=await button.getAttribute('data-theme-mode');if(before===m)break;await button.click();await target.waitForFunction(v=>document.querySelector('.mirror-theme')?.dataset.themeMode!==v,before);await target.locator('[data-mirror-ready=true]').waitFor();}await target.waitForFunction(v=>document.documentElement.dataset.theme===v,m);await hidePreferences(target);};
   const setTheme=m=>changeTheme(page,m);
   await open('');
   const toggle=page.locator('.mirror-header .mirror-burger');
@@ -175,7 +175,7 @@ try {
       await page.mouse.move(0,899);
       const primary=await page.locator('main a.btn-primary:visible,main a.mirror-primary:visible').evaluateAll(es=>es.map(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,color:s.color,transition:s.transitionProperty};}));
       for(const b of primary){assert.equal(b.background,dark?'rgb(232, 230, 225)':'rgb(20, 23, 26)');assert.equal(b.color,dark?'rgb(20, 22, 26)':'rgb(251, 250, 248)');assert.equal(b.transition,'none');}
-      if(width===320)assert.ok(await page.locator('header').evaluate(e=>e.getBoundingClientRect().height<=65),'compact 320px header');
+      if(width===320)assert.ok(await page.locator('header.mirror-header').evaluate(e=>e.getBoundingClientRect().height<=65),'compact 320px header');
       await revealPreferences(page);
       for(const control of await page.locator('header .mirror-language button,header .mirror-theme,header .mirror-burger:visible').all())assert.ok(await control.evaluate(e=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44));
       await hidePreferences(page);
