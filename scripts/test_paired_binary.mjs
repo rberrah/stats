@@ -219,3 +219,13 @@ for(const [v,...ref] of fixtures){
 for(const v of [[0,0,0,0],[1,-1,2,3],[1,1.5,2,3],['1',2,3,4],[100001,0,0,0]])assert.throws(()=>pairedBinary(v));
 const ex=pairedBinary([0,100000,0,0]);assert.ok(ex.logExactP<-69000&&ex.exactP===0);assert.equal(pairedBinary([40,25,10,25]).exactP,pairedBinary([4000,25,10,4000]).exactP);
 console.log('Paired binary calculator: 12 independent reference tables, symmetry and boundary checks passed');
+
+// Exhaustive small binomial reference from direct probability recursion, independent of log weights.
+for(let m=1;m<=64;m++){
+ const weights=[2**(-m)];for(let i=1;i<=m;i++)weights.push(weights[i-1]*(m-i+1)/i);
+ for(let b=0;b<=m;b++){
+  const p=Math.min(1,2*weights.slice(0,Math.min(b,m-b)+1).reduce((a,v)=>a+v,0));
+  assert.ok(Math.abs(pairedBinary([0,b,m-b,0]).exactP-p)<1e-12);
+ }
+}
+console.log('Exhaustive binomial checks: 2144 small discordant-count cases');

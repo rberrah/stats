@@ -23,7 +23,7 @@ export function pairedBinary(cells){
   logP=Math.min(0,Math.log(2)+observed+Math.log(tail)-Math.log(normalizer));
  }
  const chi2=m?(b-c)**2/m:null;
- // Conventional R/statsmodels continuity correction, not truncated at zero.
+ // statsmodels continuity correction, not truncated at zero (R skips it when b=c).
  const corrected=m?(Math.abs(b-c)-1)**2/m:null;
  const before=(c+d)/N,after=(b+d)/N,difference=(b-c)/N;
  // Paired Wald CI from variance of D in {-1,0,1}; suppress if either
