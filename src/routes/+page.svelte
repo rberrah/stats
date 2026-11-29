@@ -5,10 +5,10 @@
   /** @param {string} fr @param {string} en */
   const t=(fr,en)=>$language==='en'?en:fr;
   const spaces=[
-    ['/game/','Game','Game','Analyser un véritable essai clinique, de la question aux résultats.','Analyze a real clinical trial, from question to results.'],
-    ['/learn/','Apprendre','Learn','Les fondations, les tests, la régression et la survie.','Foundations, tests, regression and survival.'],
+    ['/game/','Game','Game','Cinq parcours sur des études publiées : essais, survie, régression, diagnostic et puissance.','Five journeys using published studies: trials, survival, regression, diagnosis and power.'],
+    ['/learn/','Apprendre','Learn','Les fondations, les tests, la régression, la survie, le diagnostic et la puissance.','Foundations, tests, regression, survival, diagnosis and power.'],
     ['/practice/','Exercices','Practice','Exercices et corrections pour appliquer les méthodes.','Practice problems and worked answers.'],
-    ['/tools/','Outils','Tools','Arbre de décision et ressources de calcul.','Test-selection tree and analysis resources.'],
+    ['/tools/','Outils','Tools','Choix du test, risque, ROC, puissance et ressources de calcul.','Test selection, risk, ROC, power and analysis resources.'],
     ['/explore/','Illustrations','Explore','Observer comment les hypothèses et l’incertitude changent les résultats.','Explore assumptions and uncertainty.']
   ];
   // Données structurées du cours — déclarées UNE SEULE FOIS, sur cette page d'accueil.
@@ -34,7 +34,7 @@
 <h1>{t('Comprendre les','Understand')} <span class="hl">{t('statistiques','statistics')}</span>{t(', puis les appliquer',', then apply them')}</h1>
 <p class="lede">{t('Un parcours interactif pour choisir une méthode, comprendre ses conditions et interpréter les résultats. Explorez chaque espace indépendamment.','An interactive resource to choose methods, understand assumptions and interpret results. Explore each space independently.')}</p>
 <div class="cta"><a class="btn btn-primary" href={base+'/game/?lang='+$language}>{t('Jouer à Stats Game','Play Stats Game')}</a><a class="btn btn-outline" href={base+'/learn/?lang='+$language}>{t('Commencer les cours','Start learning')}</a></div>
-<p class="scope">{t('Première édition · 5 espaces, 7 fiches bilingues et une étude clinique. Les 45 chapitres détaillés restent disponibles en français.','First edition · 5 spaces, 7 bilingual primers and one clinical study. The 45 detailed chapters remain available in French.')}</p></section>
+<p class="scope">{t('Première édition · 5 espaces, 9 fiches bilingues et 5 parcours. Les 45 chapitres détaillés restent disponibles en français.','First edition · 5 spaces, 9 bilingual primers and 5 journeys. The 45 detailed chapters remain available in French.')}</p></section>
 <section class="spaces"><p class="eyebrow">{t('Choisir son objectif','Choose your objective')}</p><h2>{t('Cinq espaces pour apprendre','Five learning spaces')}</h2><div class="grid">
   {#each spaces as [path,fr,en,descFr,descEn]}
     <a class="card card-hover" href={base+path+'?lang='+$language}><h2>{t(fr,en)}</h2><p>{t(descFr,descEn)}</p><span>{t('Explorer','Open')} →</span></a>

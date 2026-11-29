@@ -22,10 +22,29 @@
   function reset(){design=method=p1=p0=rr=rd=interpretation=population=hypothesis=report='';validated=[];level='95';move(0);}
   function verify(){checked=true;if(correct&&!validated.includes(step))validated=[...validated,step];}
 </script>
-<svelte:head><title>Stats Game · RECOVERY</title></svelte:head>
+<svelte:head><title>{t('Stats Game · Cinq parcours','Stats Game · Five journeys')}</title></svelte:head>
 <div lang={$language}>
-  <p class="eyebrow">Stats Game · {t('Données agrégées publiées','Published aggregate data')}</p>
+  <p class="eyebrow">Stats Game · {t('Études publiées','Published studies')}</p>
   <h1>{t('Vous êtes le biostatisticien','You are the biostatistician')}</h1>
+  <p>{t('Choisissez votre mission. Chaque parcours est indépendant : travaillez sur les données, puis interprétez les résultats. Les indices sont facultatifs.','Choose your mission. Every journey is independent: work with the data, then interpret the results. Hints are optional.')}</p>
+  <section class="game-catalog" aria-label={t('Choisir un parcours','Choose a journey')}>
+    {#each [
+      ['', '#recovery-study', t('Essai randomisé','Randomized trial'), 'RECOVERY · NEJM 2021', t('Risques, tests, RR, NNT','Risks, tests, RR, NNT'), '#interpret-results'],
+      ['/survival/', '', t('Analyse de survie','Survival analysis'), 'NCCTG · JCO 1994', t('Censure, Kaplan–Meier, log-rank','Censoring, Kaplan–Meier, log-rank'), '#interpret-results'],
+      ['/cox/', '', t('Régression multivariable','Multivariable regression'), 'NCCTG · JCO 1994', t('HR, ajustement, AIC, diagnostics','HR, adjustment, AIC, diagnostics'), '#interpret-results'],
+      ['/roc/', '', t('Test diagnostique','Diagnostic test'), 'Wisconsin · Arch Surg 1995', t('ROC, seuil, sensibilité, VPP','ROC, cutoff, sensitivity, PPV'), '#interpret-results'],
+      ['/power/', '', t('Dimensionner une étude','Plan a study'), 'Phelps · JAMA 2018', t('Puissance, effet cible, pertes','Power, target effect, attrition'), '#interpret-results']
+    ] as [path,anchor,title,source,description,interpret],i}
+      <article class="card journey-choice">
+        <p class="muted">{t('Parcours','Journey')} {i+1} · {source}</p>
+        <h2>{title}</h2><p>{description}</p>
+        <div class="catalog-actions"><a class="btn btn-primary" href={path?base+'/game'+path+'?lang='+$language:anchor} aria-label={t('Commencer','Start')+' — '+title}>{t('Commencer','Start')}</a>
+        <a href={path?base+'/game'+path+'?lang='+$language+interpret:interpret} aria-label={t('Interpréter les résultats','Interpret results')+' — '+title}>{t('Interpréter les résultats','Interpret results')}</a></div>
+      </article>
+    {/each}
+  </section>
+  <h2 id="recovery-study">{t('Parcours 1 — Essai RECOVERY','Journey 1 — RECOVERY trial')}</h2>
+  <p class="eyebrow">{t('Données agrégées publiées','Published aggregate data')}</p>
   <p>{t('Votre mission : évaluer la mortalité à 28 jours dans l’essai randomisé RECOVERY. Construisez votre analyse avant de consulter les résultats des auteurs.','Your mission: assess 28-day mortality in the randomized RECOVERY trial. Build your analysis before consulting the authors’ results.')}</p>
   <p><a href="https://pubmed.ncbi.nlm.nih.gov/32678530/">RECOVERY Collaborative Group. NEJM 2021;384:693–704. PMID 32678530</a> · <a href="#interpret-results">{t('Interpréter les résultats directement','Go directly to interpreting results')}</a></p>
   <p class="muted">{t('Effectifs publiés, sans données individuelles. Les calculs bruts sont pédagogiques et ne reproduisent pas l’analyse de survie ajustée. Les formulaires de suivi étaient complets pour 98,8 % et 99,0 % des groupes : les risques calculés décrivent les décès observés, sans reconstruire la censure. Pas de recommandation thérapeutique.','Published counts, no individual data. Crude calculations are educational and do not reproduce the adjusted survival analysis. Follow-up forms were complete for 98.8% and 99.0% of the groups: calculated risks describe observed deaths, without reconstructing censoring. Not treatment advice.')}</p>
@@ -127,6 +146,7 @@
   </section>
 </div>
 <style>
+  .game-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1rem;margin:1.5rem 0 2rem}.journey-choice{display:flex;flex-direction:column;gap:.45rem}.journey-choice h2,.journey-choice p{margin:0}.journey-choice h2{font-size:1.25rem}.catalog-actions{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:auto;padding-top:.7rem}.catalog-actions a{min-height:44px;display:inline-flex;align-items:center}#recovery-study{scroll-margin:1rem}
   .journey{margin:1.5rem 0;scroll-margin-top:2rem;max-width:950px}
   .topline,.actions,.steps,.forestrow{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
   .topline progress{flex:1;min-width:80px;accent-color:var(--accent-pk)}

@@ -4,14 +4,14 @@ import {chromium} from 'playwright';
 const origin='http://127.0.0.1:4173/stats/';
 const registry=JSON.parse(fs.readFileSync(new URL('../src/lib/ecosystem.json',import.meta.url),'utf8'));
 const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-basics.json',import.meta.url),'utf8'));
-assert.equal(topics.length,7);
-assert.equal(new Set(topics.map(t=>t.id)).size,7);
+assert.equal(topics.length,9);
+assert.equal(new Set(topics.map(t=>t.id)).size,9);
 for (const topic of topics) for(const lang of ['fr','en']) assert.ok(topic[lang].length===6&&topic[lang].every(s=>typeof s==='string'&&s.trim()));
-for (const path of ['','game/','learn/','practice/','tools/','explore/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
+for (const path of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','explore/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
   assert.ok(fs.existsSync('build/'+path+'index.html'),path+' must be prerendered');
 }
 const sitemap=fs.readFileSync('build/sitemap.xml','utf8');
-for(const route of ['game','learn','practice','tools','explore','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
+for(const route of ['game','game/survival','game/cox','game/roc','game/power','learn','practice','tools','explore','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
 const browser=await chromium.launch();
 try {
  for(const width of [320,390,1440]){
@@ -38,6 +38,8 @@ try {
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await overflow();
   await open('game/');
+  assert.equal(await page.locator('.journey-choice').count(),5);
+  assert.equal(await page.locator('.journey-choice a').count(),10);
   await page.getByRole('radio',{name:/Randomized trial/}).check();
   await page.getByRole('radio',{name:/All patients in their randomized groups/}).check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
@@ -65,14 +67,86 @@ try {
   }
   await open('practice/');
   const section=page.locator('#design');await section.getByRole('radio').first().check();await section.getByRole('button',{name:'Check'}).click();await section.getByRole('status').filter({hasText:'Correct.'}).waitFor();
+  await open('game/survival/');
+  await page.getByRole('heading',{name:'Understand censoring'}).waitFor();
+  await page.getByRole('radio',{name:'Follow-up ends without an observed death'}).check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await page.getByRole('button',{name:'2. Calculate'}).click();
+  await page.getByRole('heading',{name:'Build Kaplan–Meier'}).waitFor();
+  await page.getByLabel('S(t) (%)',{exact:true}).fill('99.432');
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await overflow();
+  await page.getByLabel('Follow-up day',{exact:false}).fill('180');
+  await page.getByText('S(180) =',{exact:false}).first().waitFor();
+  await open('game/cox/');
+  await page.getByRole('heading',{name:'Build a multivariable model'}).waitFor();
+  await page.getByRole('checkbox',{name:'Age (+10 years)',exact:true}).check();
+  await page.getByRole('checkbox',{name:'Recorded sex',exact:true}).check();
+  await page.getByText('n = 227',{exact:false}).waitFor();
+  await page.getByText('Age (+10 years)',{exact:true}).last().waitFor();
+  await page.locator('#diagnostics').getByText('Global test: χ²(3) = 7.074 · p = 0.070',{exact:true}).waitFor();
+  await page.getByRole('radio',{name:'Insufficient evidence against the null for this alternative; continue diagnostics.'}).check();
+  await page.getByRole('button',{name:'Check diagnostics'}).click();
+  await page.locator('#diagnostics').getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await setLang('fr');
+  await page.getByRole('heading',{name:'Construire un modèle multivariable'}).waitFor();
+  assert.ok(await page.getByRole('checkbox',{name:'Âge (+10 ans)',exact:true}).isChecked());
+  await page.reload();
+  await page.getByRole('heading',{name:'Construire un modèle multivariable'}).waitFor();
+  assert.ok(await page.getByRole('checkbox',{name:'Sexe enregistré',exact:true}).isChecked());
+  await overflow();
+  await open('game/roc/');
+  await page.getByRole('heading',{name:'Define the reference outcome'}).waitFor();
+  await page.getByRole('radio',{name:'The malignant/benign diagnosis supplied in the dataset'}).check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await page.getByRole('button',{name:'2. Calculate'}).click();
+  await page.getByLabel('Sensitivity (%)',{exact:true}).fill('75.94');
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await page.getByRole('button',{name:'3. Choose cutoff'}).click();
+  const exact=page.getByLabel('Exact cutoff',{exact:true});
+  await exact.selectOption({label:'13.61'});
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await page.getByLabel('Prevalence',{exact:true}).fill('25');
+  await setLang('fr');
+  await page.getByRole('heading',{name:'Évaluer un test diagnostique'}).waitFor();
+  assert.equal(await page.getByLabel('Prévalence',{exact:true}).inputValue(),'25');
+  await page.reload();
+  await page.getByRole('heading',{name:'Évaluer un test diagnostique'}).waitFor();
+  assert.equal(await page.getByLabel('Prévalence',{exact:true}).inputValue(),'25');
+  await overflow();
+  await open('game/power/');
+  await page.getByRole('heading',{name:'Plan the size of a clinical trial'}).waitFor();
+  await page.getByRole('radio',{name:'Probability of rejecting H₀ if the target effect and assumptions are true.'}).check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await page.getByRole('button',{name:'2. Calculate'}).click();
+  await page.getByLabel('Evaluable group size',{exact:true}).fill('834');
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  await page.getByLabel('Target reduction',{exact:true}).fill('5');
+  await page.getByText('3,526',{exact:true}).waitFor();
+  await setLang('fr');
+  await page.getByRole('heading',{name:'Dimensionner un essai clinique'}).waitFor();
+  assert.equal(await page.getByLabel('Réduction cible',{exact:true}).inputValue(),'5');
+  await page.reload();
+  await page.getByRole('heading',{name:'Dimensionner un essai clinique'}).waitFor();
+  assert.equal(await page.getByLabel('Réduction cible',{exact:true}).inputValue(),'5');
+  await overflow();
   await open('chapitres/');await page.getByText('This existing course or exercise is currently available in French only.',{exact:false}).waitFor();
   for(const locale of ['fr','en'])for(const mode of ['light','dark','system']){
     await open('',locale);
     await setTheme(mode);
     await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
-    for(const route of ['','game/','learn/','practice/','tools/','explore/']){
+    for(const route of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','explore/']){
       await open(route,locale);await overflow();
       assert.equal(await page.locator('main').getAttribute('lang'),locale);
+      assert.equal(await page.locator('.translation-note').count(),0);
+      if(route.startsWith('game/')){assert.equal(await page.locator('#interpret-results').count(),1);assert.ok(await page.locator('#interpret-results').isVisible());}
       assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),mode);
       await page.evaluate(async()=>{for(const family of ['Source Serif 4 Variable','Inter Variable','JetBrains Mono Variable']){const faces=await document.fonts.load('16px "'+family+'"');if(!faces.length)throw Error('Missing local font '+family);}await document.fonts.ready;});
       const style=await page.evaluate(()=>({bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color,body:getComputedStyle(document.body).fontFamily,heading:getComputedStyle(document.querySelector('h1')).fontFamily,accent:getComputedStyle(document.documentElement).getPropertyValue('--accent-pk').trim(),radius:getComputedStyle(document.documentElement).getPropertyValue('--radius').trim(),header:getComputedStyle(document.querySelector('header')).position,fonts:['Source Serif 4 Variable','Inter Variable','JetBrains Mono Variable'].map(x=>document.fonts.check('16px "'+x+'"'))}));
@@ -87,11 +161,33 @@ try {
       for(const b of primary){assert.equal(b.background,dark?'rgb(232, 230, 225)':'rgb(20, 23, 26)');assert.equal(b.color,dark?'rgb(20, 22, 26)':'rgb(251, 250, 248)');assert.equal(b.transition,'none');}
       if(width===320)assert.ok(await page.locator('header').evaluate(e=>e.getBoundingClientRect().height<=65),'compact 320px header');
       for(const control of await page.locator('header .language-toggle button,header .theme-toggle,header .burger:visible').all())assert.ok(await control.evaluate(e=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44));
-      if(mode!=='system'&&['','game/','learn/','tools/','explore/'].includes(route)){fs.mkdirSync('visual-evidence',{recursive:true});await page.screenshot({path:'visual-evidence/'+width+'-'+locale+'-'+mode+'-'+(route.replaceAll('/','')||'home')+'.png',fullPage:false});}
+      if(mode!=='system'&&['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','tools/','explore/'].includes(route)){fs.mkdirSync('visual-evidence',{recursive:true});await page.screenshot({path:'visual-evidence/'+width+'-'+locale+'-'+mode+'-'+(route.replaceAll('/','')||'home')+'.png',fullPage:false});}
     }
     await page.reload();
     await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
   }
+  // Independent interpretation links with fresh state, not completion-gated.
+  for(const locale of ['en','fr'])for(const mode of ['light','dark']){
+    const independent=await browser.newContext({viewport:{width,height:900}});
+    const direct=await independent.newPage();
+    await direct.goto(origin+'game/?lang='+locale);
+    await direct.waitForFunction(l=>document.documentElement.lang===l,locale);
+    for(let i=0;i<3;i++){if(await direct.locator('.theme-toggle').getAttribute('data-theme-mode')===mode)break;await direct.locator('.theme-toggle').click();}
+    const links=await direct.locator('.journey-choice a:not(.btn)').evaluateAll(as=>as.map(a=>a.href));assert.equal(links.length,5);
+    for(const url of links){
+      const before=new URL(direct.url()),target=new URL(url);
+      const sameDocument=before.pathname===target.pathname&&before.search===target.search;
+      const response=await direct.goto(url);assert.ok(response?response.ok():sameDocument,url);
+      await direct.waitForFunction(l=>document.documentElement.lang===l,locale);
+      await direct.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
+      assert.equal(new URL(direct.url()).hash,'#interpret-results');assert.ok(await direct.locator('#interpret-results').isVisible());
+      assert.equal(await direct.locator('main').getAttribute('lang'),locale);
+      assert.equal(await direct.locator('.translation-note').count(),0);
+      assert.ok(await direct.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'overflow '+url);
+    }
+    await independent.close();
+  }
+  await open('tools/');assert.equal(await page.locator('#external-resources a[href="https://www.anastats.fr/telechargements/"]').count(),1);assert.equal(await page.locator('#external-resources a[href="https://biostatgv.sentiweb.fr/?module=tests"]').count(),1);
   // Explicit system dark/light, not only the runner's default.
   await open('', 'en');await setTheme('system');
   for(const scheme of ['dark','light']){
