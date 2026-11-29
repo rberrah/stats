@@ -1,0 +1,59 @@
+{
+  "title": "The chi-square test: goodness of fit to a theoretical distribution",
+  "description": "Compare observed and expected counts, calculate chi-square, determine degrees of freedom and read the reference distribution.",
+  "quiz": [
+    {
+      "prompt": "The chi-square goodness-of-fit statistic is:",
+      "options": [
+        "the sum of squared (observed − expected) differences divided by expected counts, across categories",
+        "the sum of (observed − expected) differences divided by expected counts, across categories",
+        "the sum of squared (observed − expected) differences divided by observed counts, across categories"
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "For k categories with theoretical probabilities specified in advance, the degrees of freedom are:",
+      "options": [
+        "k",
+        "k − 1",
+        "k + 1"
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "The calculated chi-square is below the critical value. Conclude:",
+      "options": [
+        "the observed counts differ significantly from the theoretical distribution",
+        "the observed distribution is compatible with the theoretical distribution",
+        "the observed distribution exactly reproduces the theoretical distribution"
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Beyond two categories",
+      "body": "The z-score compares *one* proportion with a reference, or *two* proportions with each other. Many situations involve **several categories** simultaneously.\n\nFor an illustrative example, take a reference distribution of ABO blood groups: **O 45%, A 40%, B 10%, AB 5%**. We study **400 donors** from another region and want to know whether their distribution differs from this reference.\n\nRather than test each group separately, use a test of the **overall** discrepancy between the observations and the specified probabilities. This is the **chi-square goodness-of-fit test**."
+    },
+    {
+      "title": "Observed counts and expected counts",
+      "body": "The chi-square test uses **counts**, not percentages directly. First convert the theoretical proportions into **expected counts** under $H_0$ for the total of 400 observations.\n\n| Group | Theoretical proportion | Expected count $C$ | Observed count $O$ |\n|---|---|---|---|\n| O | 45% | 180 | 168 |\n| A | 40% | 160 | 172 |\n| B | 10% | 40 | 38 |\n| AB | 5% | 20 | 22 |\n\nThe null hypothesis states that the population under study follows the reference distribution. The discrepancies between $O$ and $C$ would then reflect sampling variation."
+    },
+    {
+      "title": "The chi-square statistic",
+      "body": ":::howto\n**Reading the plot.** For each category, the bars compare observed and expected counts. The contribution to chi-square increases with the **square** of the discrepancy, divided by the expected count: a small difference in a large cell contributes little, whereas a large difference in a small cell contributes more. Move the discrepancy slider and compare the displayed statistic with the 5% critical value for three degrees of freedom.\n:::\n\nSum the squared difference divided by the expected count, across categories:\n\n$$\\chi^2 = \\sum \\dfrac{(O - C)^2}{C}$$\n\nSquaring prevents positive and negative discrepancies from cancelling out; dividing by $C$ scales each discrepancy relative to the expected count. Calculation:\n\n$$\\chi^2 = \\dfrac{(168-180)^2}{180} + \\dfrac{(172-160)^2}{160} + \\dfrac{(38-40)^2}{40} + \\dfrac{(22-20)^2}{20}$$\n\n$$\\chi^2 = 0.80 + 0.90 + 0.10 + 0.20 = 2.00$$\n\nA chi-square near zero indicates that observed counts are close to expected counts. As the statistic increases, the discrepancy from the specified distribution increases."
+    },
+    {
+      "title": "Degrees of freedom and the reference table",
+      "body": "To judge whether $\\chi^2=2.00$ is large, determine how many categories can vary freely. With $k$ categories and a fixed total, knowing $k-1$ counts determines the last one. If the probabilities are specified in advance, the **degrees of freedom** are:\n\n$$\\text{df} = k - 1 = 4 - 1 = 3$$\n\nThe chi-square table gives the critical value at the 5% level for each number of degrees of freedom:\n\n| df | 5% critical value |\n|---|---|\n| 1 | 3.84 |\n| 2 | 5.99 |\n| 3 | 7.81 |\n| 4 | 9.49 |\n\n:::note\n**Where does 7.81 come from?** A chi-square distribution is the sum of squares of independent standard normal variables. For the goodness-of-fit statistic, the asymptotic distribution accounts for the fixed total and thus has $k-1$ degrees of freedom when all probabilities are fixed. As the degrees of freedom increase, the statistic tends to be larger even under $H_0$. The table's values are the points leaving **5% of the area in the upper tail** of their respective chi-square distributions. This is analogous to the normal critical value, except the chi-square distribution is asymmetric and has a single upper rejection tail.\n:::\n\nOur $\\chi^2=2.00$ is well below 7.81. We **do not reject** $H_0$: the observed blood-group distribution is compatible with the reference. The discrepancy is within the range commonly produced by sampling variation under the null model."
+    },
+    {
+      "title": "Pitfalls of chi-square tests",
+      "body": ":::pitfall\nUse **counts**, not percentages. Applying the formula directly to percentages (45, 40, 10, 5) ignores the actual sample size. Check independent observations and adequate expected counts; all expected counts greater than 5 is a conservative teaching rule. With small expected counts, the asymptotic p-value may be inaccurate in either direction. Consider a suitable exact or simulation-based test, or a scientifically justified prespecified grouping of categories.\n:::\n\n:::note\nThe 5% critical value of 3.84 for one degree of freedom is **approximately $1.96^2$**. A chi-square random variable with one degree of freedom is the square of a standard normal random variable. Chapter A-7 makes this connection for uncorrected Pearson tests of 2 × 2 tables.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- The goodness-of-fit chi-square compares an **observed** distribution with a **specified** theoretical distribution over several categories.\n- Use **counts**: $\\chi^2=\\sum(O-C)^2/C$, where $C$ is expected under $H_0$.\n- Squaring prevents cancellation; dividing by $C$ scales each discrepancy.\n- With fixed theoretical probabilities, degrees of freedom are $\\text{df}=k-1$. Compare the statistic with the chi-square critical value (3.84 for 1 df, 5.99 for 2, 7.81 for 3, etc.).\n- Check independent observations and adequate **expected** counts. A nonsignificant test means compatibility with the model, not proof of an exact fit."
+    }
+  ]
+}

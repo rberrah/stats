@@ -32,3 +32,15 @@ export function chaptersByTrack(chapters) {
   }
   return grouped;
 }
+
+const englishTracks={
+ 'section-F':['Foundations','Variability, sampling and inference.'],
+ 'section-A':['Proportions','Proportions and categorical comparisons.'],
+ 'section-B':['Means and variances','Mean contrasts, dispersion and study designs.'],
+ 'section-C':['Correlation and regression','Association, prediction and adjustment.'],
+ 'section-D':['Nonparametric methods','Rank-based estimands and assumptions.'],
+ 'section-E':['Test selection and assumptions','Design, estimands, diagnostics and power.'],
+ 'section-G':['Clinical epidemiology','Risk, diagnosis, bias, survival and regression.']
+};
+export function localizedTracks(lang){return tracks.map(t=>lang==='en'?{...t,label:'Part '+t.id.slice(-1),title:englishTracks[t.id]?.[0]??t.title,tagline:englishTracks[t.id]?.[1]??t.tagline}:t);}
+export function localizedTrack(id,lang){return localizedTracks(lang).find(t=>t.id===id);}

@@ -1,0 +1,50 @@
+{
+  "title": "Biological variability: why statistics matters",
+  "description": "Distinguish biological, measurement and sampling variability, and quantify uncertainty.",
+  "quiz": [
+    {
+      "prompt": "Two consecutive measurements of the same serum tube are 4.9 and 5.1 mmol/L. What is the principal source of this discrepancy?",
+      "options": [
+        "Measurement variability under the assay conditions.",
+        "Biological differences between subjects.",
+        "Sampling variability from selecting different people."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "Which statement best describes the role of statistics in biology?",
+      "options": [
+        "Quantify uncertainty and support decisions under explicit assumptions.",
+        "Remove variability to make all measurements identical.",
+        "Prove a scientific hypothesis with absolute certainty."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "Biological measurements vary",
+      "body": "Ten healthy students have their fasting glucose measured on Monday morning. Illustrative results might be 4.6, 5.2, 4.9, 5.5 and 4.8 mmol/L. Values vary around a central level; some may coincide because measurements are rounded.\n\nVariation is part of biology, not necessarily a failure of measurement. The scientific question is how much variability is present and what processes contribute to it. An observed difference alone does not establish a population difference."
+    },
+    {
+      "title": "Three sources of variability",
+      "body": "**Biological variability:** individuals differ in age, diet, physiology and other characteristics; a single individual's state may also change over time.\n\n**Measurement variability:** repeat the assay on the same tube and obtain 4.9 and 5.1 mmol/L. The instrument, reagents and operator may contribute to variation. Sample handling and instability may also matter. Systematic measurement bias is a separate concern.\n\n**Sampling variability:** another sample of ten students may give a different mean even under the same sampling scheme.\n\n:::pitfall\nDo not attribute every observed difference to biology. Consider measurement conditions, sampling design and the relevant sources of variation before interpreting an effect.\n:::"
+    },
+    {
+      "title": "A numerical example",
+      "body": "A laboratory compares two cholesterol reagents using repeated measurements of the same reference serum pool (illustrative data).\n\n- Old reagent: 2.00, 2.04, 1.97, 2.03, 1.96 g/L.\n- New reagent: 1.88, 2.15, 1.95, 2.10, 1.92 g/L.\n\nBoth sample means are exactly 2.00 g/L. The new reagent has more dispersed results in this run.\n\nThe **sample standard deviation** summarizes spread around the sample mean:\n\n$$s=\\sqrt{\\dfrac{1}{n-1}\\sum_{i=1}^{n}(x_i-\\bar x)^2}$$\n\nThe old reagent gives s≈0.0354 g/L; the new one s≈0.1181 g/L. The observed SD ratio is about 3.34. This suggests lower repeatability in these conditions, but five replicates per reagent provide limited evidence. Equal sample means do not establish equal trueness or method agreement."
+    },
+    {
+      "title": "Statistics: decisions under uncertainty",
+      "body": "Biological experiments do not establish scientific hypotheses with mathematical certainty. Statistical models can quantify sampling uncertainty, estimate effects and provide decision rules under explicit assumptions.\n\n:::key\nStatistics does not erase variability. It models it to support inference and decisions. Nominal error rates or confidence levels characterize procedures under assumptions; they are not posterior probabilities that individual conclusions are wrong.\n:::\n\nThe next chapters introduce population and sample, hypothesis testing and the two types of decision errors."
+    },
+    {
+      "title": "Precision, trueness and accuracy",
+      "body": "**Trueness** describes closeness of the average of repeated measurements to a reference value, and relates to systematic bias. **Precision** describes agreement among repeated measurements under specified conditions.\n\nA device repeatedly reporting 4.5 when the reference is 5.0 may be precise but biased. Values 5.0, 5.0 and 5.1 suggest close agreement in this small series, not proof of good precision under every condition.\n\n:::note\nMeasurement accuracy encompasses both trueness and precision. Repeatability is precision under specified repeatability conditions; reproducibility involves changed conditions. Do not equate small SD with accuracy.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Biological, measurement and sampling variability are distinct.\n- Repeated or rounded measurements can be equal.\n- Sample SD describes dispersion, not systematic bias or the standard error of a mean.\n- Distinguish trueness (systematic error) from precision (agreement of replicates); accuracy involves both.\n- Statistical inference quantifies uncertainty under assumptions, not certainty about individual conclusions."
+    }
+  ]
+}

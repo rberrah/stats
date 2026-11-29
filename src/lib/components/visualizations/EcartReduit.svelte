@@ -1,4 +1,9 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   // @ts-nocheck
   // Fluctuations d'échantillonnage d'un pourcentage. Sous H0, la fréquence f d'un
   // échantillon de taille n se répartit ~normalement autour de p, avec un écart-type
@@ -48,7 +53,7 @@
 </script>
 
 <div class="viz">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Distribution d'échantillonnage d'un pourcentage">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Distribution d’échantillonnage d’un pourcentage","Sampling distribution of a proportion")}>
     <g transform={`translate(${m.left},${m.top})`}>
       <line x1="0" x2={iW} y1={yOf(0)} y2={yOf(0)} class="axis" />
       <path d={band} class="band" />
@@ -68,18 +73,18 @@
   <div class="stats">
     <span class="pill">σ = √(p(1−p)/n) = {sigma.toFixed(3)}</span>
     <span class="pill z" class:out={outside}>z = {z.toFixed(2)}</span>
-    <span class="verdict" class:out={outside}>{outside ? 'hors bande 95 % → écart significatif' : 'dans la bande 95 % → compatible avec p'}</span>
+    <span class="verdict" class:out={outside}>{n*p<=5||n*(1-p)<=5?t('Approximation normale fragile','Normal approximation unreliable'):outside?t('hors bande 95 % → écart significatif','outside 95% band → statistically significant'):t('dans la bande 95 % → compatible avec p','inside 95% band → compatible with p')}</span>
   </div>
 
   <div class="controls">
-    <label>p (théorique) <span>{p.toFixed(2)}</span>
+    <label>{t('p (théorique)','p (theoretical)')} <span>{p.toFixed(2)}</span>
       <input type="range" min="0.05" max="0.95" step="0.01" bind:value={p} /></label>
-    <label>n (effectif) <span>{n}</span>
+    <label>{t('n (effectif)','n (sample size)')} <span>{n}</span>
       <input type="range" min="10" max="1000" step="10" bind:value={n} /></label>
-    <label>f (observé) <span>{f.toFixed(2)}</span>
+    <label>{t('f (observé)','f (observed)')} <span>{f.toFixed(2)}</span>
       <input type="range" min="0" max="1" step="0.01" bind:value={f} /></label>
   </div>
-  <p class="hint">Augmentez <strong>n</strong> : la cloche se resserre (σ ↓ en 1/√n), donc une même fréquence f devient « plus surprenante ». C'est pourquoi les grands échantillons détectent de petits écarts.</p>
+  <p class="hint">{t('Augmentez n : la cloche se resserre (σ ↓ en 1/√n), donc une même fréquence f devient plus surprenante. Les grands échantillons détectent de petits écarts.','Increase n: the curve narrows (σ decreases as 1/√n), so the same observed proportion f becomes more unusual. Large samples detect small differences.')}</p>
 </div>
 
 <style>

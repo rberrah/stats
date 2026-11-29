@@ -1,0 +1,59 @@
+{
+  "title": "Sampling variability of a proportion: the z-score",
+  "description": "Why an observed proportion varies around its true value, and how the z-score measures that variation.",
+  "quiz": [
+    {
+      "prompt": "For a true proportion p and sample size n, the standard deviation of the observed proportion f is:",
+      "options": [
+        "√(p(1−p)/n)",
+        "p(1−p)/n",
+        "√(p(1−p))"
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "A z-score of 2.6 is obtained. Using the usual cutoff of 1.96, the conclusion is:",
+      "options": [
+        "the difference remains compatible with ordinary sampling variation",
+        "the difference is unusually large for ordinary sampling variation",
+        "the difference reflects measurement error rather than chance"
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "If the sample size is multiplied by four, the standard deviation of f is:",
+      "options": [
+        "doubled",
+        "unchanged",
+        "halved"
+      ],
+      "correct": 2
+    }
+  ],
+  "steps": [
+    {
+      "title": "One population, varying samples",
+      "body": "Imagine a large population of bacteria in which **exactly 20%** are resistant to an antibiotic. This is a fixed population value, denoted by $p$.\n\nYou cannot examine every bacterium. Instead, you sample 400 colonies and count the resistant ones. You might find 78 resistant colonies (19.5%). A colleague repeats the experiment and finds 85 (21.25%). A third finds 76 (19%).\n\nNone necessarily made a mistake. Each drew **one** of infinitely many possible samples. The observed proportion $f$ changes between samples: it **fluctuates** around the true value $p$. This is *sampling variability*.\n\nThe question of this chapter is simple: **how far can $f$ depart from $p$ through chance alone?**"
+    },
+    {
+      "title": "Standard deviation of a sample proportion",
+      "body": "Theory gives a clear answer. If sampling were repeated very many times, the observed proportions would be distributed around $p$ with standard deviation:\n\n$$\\sigma_f = \\sqrt{\\dfrac{p\\,(1-p)}{n}}$$\n\nThis has two implications.\n\nFirst, the larger the sample, the closer $f$ tends to be to $p$: $n$ appears **in the denominator, under the square root**. Quadrupling $n$ halves the standard deviation — four times as many subjects are needed for twice the precision.\n\nSecond, variability depends on $p$ itself: it is greatest around $p = 0.5$ and decreases near the extremes.\n\nReturn to our bacteria: $p = 0.20$ and $n = 400$.\n\n$$\\sigma_f = \\sqrt{\\dfrac{0.20 \\times 0.80}{400}} = \\sqrt{0.0004} = 0.02$$\n\nThe standard deviation is therefore **2 percentage points**. Observed proportions cluster around 20%, mostly between 16% and 24%.\n\n:::key\nThe standard deviation of an observed proportion, $\\sqrt{p(1-p)/n}$, quantifies its sampling variability. It is also called the *standard error* of the proportion.\n:::"
+    },
+    {
+      "title": "The z-score: measuring differences in standard deviations",
+      "body": "Is a difference of three percentage points large? Not in isolation: it depends on the standard deviation. The idea is to **measure the difference in units of standard deviation**. This is the *z-score*, denoted by $z$:\n\n$$z = \\dfrac{f - p}{\\sqrt{\\dfrac{p(1-p)}{n}}}$$\n\nThe numerator is the raw difference $f - p$; the denominator is its natural unit of measurement. The result is dimensionless: $f$ lies $z$ standard deviations from $p$.\n\nSuppose a laboratory observes $f = 0.25$ (100 resistant colonies out of 400):\n\n$$z = \\dfrac{0.25 - 0.20}{0.02} = 2.5$$\n\nThe observed proportion is **2.5 standard deviations** above the expected value. The plot displays this z-score on the sampling distribution."
+    },
+    {
+      "title": "Where does 1.96 come from?",
+      "body": ":::howto\n**Reading the plot.** The bell curve represents the proportions that sampling variation can produce around $p$. Change $n$: the curve narrows as sample size increases. Change $f$: the vertical marker moves and the displayed z-score changes. The two tails outside the central band represent the most extreme 5% of the normal distribution.\n:::\n\nWhen $n$ is sufficiently large, $z$ follows **approximately a standard normal distribution** with mean 0 and standard deviation 1. The number **1.96** is not arbitrary: we can derive it step by step.\n\n**1. The area under the curve equals 1**, representing 100% of possible outcomes. Each area corresponds to a probability.\n\n**2. We want to retain the central 95% of outcomes.** We leave the most extreme **5%** outside. By symmetry, each tail contains **2.5%**.\n\n**3. In a standard normal table**, the value with **2.5% above it** is **1.96**. By symmetry, 2.5% also lies below $-1.96$. The central area is $100 - 2.5 - 2.5 = 95\\ \\%$.\n\nThis connects the **95% central probability** with the **5% two-sided rejection probability** under the null model. The number 1.96 is the cutoff for that level. Choose a different level and the cutoff changes:\n\n| Confidence level | Two-sided error level | Critical value |\n|---|---|---|\n| 90% | 10% | 1.64 |\n| 95% | 5% | **1.96** |\n| 99% | 1% | 2.58 |\n\nA higher confidence level requires a **wider** interval. You can verify this in chapter B-1 (normal distribution) by placing the bounds at $\\pm 1.96$: the shaded area is 95%.\n\nIf $f$ simply varies around $p$, its absolute z-score exceeds 1.96 approximately **once in twenty** samples. Our $z = 2.5$ exceeds this cutoff: the difference between 25% and 20% is difficult to attribute to sampling variation alone under this model. The next chapter turns this reasoning into a **statistical test**."
+    },
+    {
+      "title": "The small-sample pitfall",
+      "body": ":::pitfall\nThe normal approximation is reliable only when the sample is sufficiently large and $p$ is not too close to 0 or 1. A common rule of thumb is that $n\\,p$ **and** $n(1-p)$ both exceed 5. For 12 subjects with $p = 0.05$, fewer than one case is expected: the normal cutoff of 1.96 is unreliable, and an exact calculation is preferable (see A-8).\n:::\n\nAnother frequent confusion is between the standard deviation of the proportion, $\\sqrt{p(1-p)/n}$, and individual-level variability. Each bacterium has only two possible states (resistant or not); here we are interested in the variability of the **sample proportion**, not of a continuous measurement."
+    },
+    {
+      "title": "Key points",
+      "body": "- An observed proportion $f$ **fluctuates** around the true proportion $p$; this is sampling variability, not necessarily error.\n- The standard deviation of $f$ is $\\sqrt{p(1-p)/n}$: precision increases with $\\sqrt{n}$ (four times as many subjects for twice the precision).\n- The **z-score** $z = (f - p)/\\sqrt{p(1-p)/n}$ expresses the difference in standard deviation units.\n- $z$ is approximately **standard normal**; **95%** of outcomes lie between −1.96 and +1.96.\n- A value $|z| > 1.96$ is unusually large under the null model, provided $np$ and $n(1-p)$ are sufficiently large."
+    }
+  ]
+}

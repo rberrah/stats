@@ -1,0 +1,54 @@
+{
+  "title": "Two independent groups: Mann–Whitney and Wilcoxon rank-sum",
+  "description": "Pool observations, sum ranks and calculate U; test equality of distributions and interpret rank-based effects.",
+  "quiz": [
+    {
+      "prompt": "Which observations are ranked for the Mann–Whitney test?",
+      "options": [
+        "Each group separately.",
+        "Both groups together in a single ordered series.",
+        "Only the larger group."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "Using a two-sided lower-tail table for the minimum U, reject the null when:",
+      "options": [
+        "Observed minimum U is at or below the critical value.",
+        "Observed minimum U is at or above the critical value.",
+        "Any difference from the expected value is observed."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "The question and intuition",
+      "body": "Compare two **independent** groups: treatment versus control, different populations or bacterial strains. Mann–Whitney, also called the Wilcoxon rank-sum test, compares ranks without assuming normality. It is not automatically a test of equal means or medians.\n\nPool both groups and order observations. Under identical distributions and independent sampling, group labels are exchangeable. If one group tends to have larger values, it will tend to occupy larger ranks. The statistic quantifies this imbalance."
+    },
+    {
+      "title": "Three calculation steps",
+      "body": "1. Pool and rank the $n_A+n_B$ observations, using midranks for ties.\n2. Sum the ranks of group A to obtain $R_A$.\n3. Calculate\n\n$$U_A=R_A-\\frac{n_A(n_A+1)}2$$\n\nThe subtracted term is the smallest possible rank sum. Equivalently, $U_A$ counts pairwise comparisons where A exceeds B, with half credit for ties. Thus $U_A/(n_A n_B)$ estimates the probability of superiority with half-weighted ties.\n\nFor group B,\n\n$$U_A+U_B=n_A n_B$$\n\nFor the traditional two-sided lower-tail table use $U=\\min(U_A,U_B)$. Software may return the directed statistic instead."
+    },
+    {
+      "title": "A complete numerical example",
+      "body": "Illustrative wound-healing times (days) in six independent mice per group, test ointment versus control:\n\n- A: 4, 6, 7, 9, 10, 12.\n- B: 8, 11, 13, 14, 16, 18.\n\n**Pooled ranking**\n\n| Value | 4 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 16 | 18 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| Group | A | A | A | B | A | A | B | A | B | B | B | B |\n| Rank | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |\n\n**Rank sums**\n\n$$R_A=1+2+3+5+6+8=25\\qquad R_B=4+7+9+10+11+12=53$$\n\nTheir sum is 78, equal to 12×13/2.\n\n**U statistics**\n\n$$U_A=25-\\frac{6\\times7}{2}=4\\qquad U_B=53-21=32$$\n\nThe sum is 36=6×6, and the minimum is 4. In the 36 cross-group comparisons, A exceeds B in four; A has shorter times in 32 of 36."
+    },
+    {
+      "title": "Decision using an exact table",
+      "body": "A small minimum U indicates pronounced rank separation. A value near 18 here indicates similar mean ranks, not proof of identical distributions.\n\n:::key\nFor independent observations under the identical-distribution null, use the lower-tail critical value of the two-sided minimum-U table with no ties. Reject when the observed minimum U is at or below the tabulated cutoff. Use the appropriate exact or tie-aware method otherwise.\n:::\n\nWith six observations per group, the two-sided 5% critical value is 5. Here U=4, and the exact two-sided p-value is approximately **0.02597**. The ranks provide evidence against equal distributions, with shorter times observed in A. Causal interpretation requires a suitable experimental design. Only under additional common-shape location-shift assumptions can this be interpreted as a median/location difference."
+    },
+    {
+      "title": "Larger samples: normal approximation",
+      "body": "For the directed $U_A$ and no ties, the null mean and standard deviation are\n\n$$Z=\\frac{U_A-\\mu_U}{\\sigma_U},\\qquad\\mu_U=\\frac{n_A n_B}{2},\\qquad\\sigma_U=\\sqrt{\\frac{n_A n_B(n_A+n_B+1)}{12}}$$\n\nWith adequate sample sizes use a normal approximation, accounting for ties and any specified continuity correction. The standard two-sided normal cutoff is approximately 1.96. Exact/permutation methods may also be feasible at larger sizes.\n\n:::note\nWilcoxon rank-sum (1945) and Mann–Whitney U (1947) are equivalent rank statistics up to the rank-sum transformation. They give matching decisions when the same alternative and reference distribution/conventions are used.\n:::"
+    },
+    {
+      "title": "Pitfall: distinguish the paired Wilcoxon test",
+      "body": "- Wilcoxon rank-sum / Mann–Whitney is for independent groups.\n- Wilcoxon signed-rank (next chapter) uses within-pair differences.\n\n:::pitfall\nBefore/after observations on the same people are not independent. An independent-group test can have miscalibrated inference if pairing is ignored. Do not select a test solely on the normality of the raw observations; identify the design, estimand and assumptions first.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Mann–Whitney compares independent groups through pooled ranks; its classical null is identical distributions, not simply equal medians.\n- Rank together, sum ranks and compute $U_A=R_A-n_A(n_A+1)/2$. The traditional two-sided statistic is the smaller U.\n- In the example $R_A=25$, U=4, exact p≈0.02597.\n- Use the correct exact or approximate reference distribution, including ties.\n- Distinguish rank-sum from signed-rank for paired data."
+    }
+  ]
+}

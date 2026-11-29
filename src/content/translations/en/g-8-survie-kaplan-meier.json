@@ -1,0 +1,63 @@
+{
+  "title": "Survival analysis: Kaplan–Meier and log-rank",
+  "description": "Use observed follow-up and right censoring to estimate survival, interpret medians and compare groups with the log-rank test.",
+  "quiz": [
+    {
+      "prompt": "What is right censoring?",
+      "options": [
+        "Excluding a participant who leaves before the event.",
+        "Knowing that the event time exceeds the last observed event-free time.",
+        "Counting a participant lost to follow-up as an event."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "Why may a crude proportion of survivors be inadequate?",
+      "options": [
+        "Follow-up may end before the target horizon for some participants.",
+        "A proportion necessarily ignores all event dates even with complete fixed-horizon follow-up.",
+        "It cannot distinguish causes of death."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "What does the log-rank test assess?",
+      "options": [
+        "Survival at only one fixed instant.",
+        "A global difference in event hazards over observed risk sets under its assumptions.",
+        "Only the estimated survival medians."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Why a crude proportion may not suffice",
+      "body": "To estimate five-year survival, participants need not all have five years of observed follow-up. Some enter late or are lost to follow-up; others are alive when observation ends. Counting everyone still alive at last contact as a five-year survivor is incorrect, as is simply excluding all incomplete observations.\n\nSurvival methods use the observed event times and partial follow-up. Define the time origin, event and censoring rules. A crude proportion can be appropriate for a fixed horizon with complete ascertainment. Competing events may require cumulative incidence methods rather than treating competing events as ordinary censoring."
+    },
+    {
+      "title": "Right censoring",
+      "body": "A participant followed for 18 months without the event at study closure is right-censored at 18 months. We know the event time exceeds that observation time, but not its eventual value.\n\n:::key\nCensoring preserves partial information; it is not an event or a missing observation to discard. Kaplan–Meier requires appropriate independent censoring within the analyzed population or group, with sufficient follow-up support. If censoring depends on prognosis, conditional adjustment or other methods may be needed; ordinary KM is not automatically unbiased.\n:::\n\nAdministrative closure may support the assumption; loss to follow-up requires particular scrutiny."
+    },
+    {
+      "title": "The survival function",
+      "body": "For event time T,\n\n$$S(t)=P(T>t)$$\n\nSurvival is nonincreasing and, for positive event times, starts at one. It need not approach zero in the observed period or in a population with a cured fraction. The curve describes a distribution, not an individual prediction. Interpret it only over follow-up supported by the data."
+    },
+    {
+      "title": "The Kaplan–Meier estimator",
+      "body": "At each distinct event time t_i, let d_i be the event count and n_i the number at risk just before the time:\n\n$$\\hat S(t)=\\prod_{t_i\\le t}\\left(1-\\dfrac{d_i}{n_i}\\right)$$\n\nWith the usual event-before-censor convention for tied recorded times, censored individuals leave the risk set after contributing their observed follow-up. Censoring alone does not lower the estimate.\n\nIllustrative example: ten patients at baseline; one death at month 4 gives S=0.90. One subsequent censoring leaves eight at risk; one death at month 9 gives 0.90×7/8=0.7875.\n\n:::howto\nThe adjacent explorer uses simulated survival data, not a reconstruction of this ten-person example. A drop represents one or more events; censoring marks do not produce drops. The size of each drop depends on event count, risk set and preceding survival. Interpret late estimates with numbers at risk and confidence intervals.\n:::"
+    },
+    {
+      "title": "Median survival and other summaries",
+      "body": "The median is the first time at which estimated survival reaches or falls below 0.5. It estimates the population 50th percentile, not necessarily the time of the observed death of half the enrolled sample.\n\n:::pitfall\nIf survival never reaches 0.5 within supported follow-up, the median is not reached, not infinite. Fixed-time survival and restricted mean survival time (area under S up to a prespecified supported horizon) may be estimable. Unrestricted mean survival generally requires sufficient tail information or extrapolation assumptions.\n:::"
+    },
+    {
+      "title": "Comparing groups: log-rank",
+      "body": "At each event time, compare observed events in group 1 with expected events under equal hazards, proportional to its share of the risk set. Sum over event times and use the appropriate variance, including tied events:\n\n$$\\chi^2_{\\text{log-rank}}=\\dfrac{(O_1-E_1)^2}{V}$$\n\nFor two groups, the usual large-sample reference is chi-square with one degree of freedom, under the null and censoring assumptions. In a fictional summary, O=12, E=18.5 and V=7 give statistic 6.036 and approximate p=0.0140. This supports a global difference, not a causal or fixed-time effect.\n\n:::note\nLog-rank is particularly efficient under proportional hazards; proportionality is not required for its null calibration when hazards are equal. Crossing or delayed effects may reduce power. Prespecify relevant effect summaries (fixed-time survival difference, restricted mean contrast or hazard ratio) and report uncertainty.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Define time zero, event, censoring and horizon.\n- Right censoring provides partial information and requires appropriate assumptions.\n- KM is a product over event times, not a simple proportion with incomplete follow-up.\n- Median is the first time S≤0.5; it may not be reached. Consider other summaries.\n- Log-rank assesses a global difference, not its magnitude or causal meaning."
+    }
+  ]
+}

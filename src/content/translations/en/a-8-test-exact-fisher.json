@@ -1,0 +1,59 @@
+{
+  "title": "Small samples: Fisher's exact test",
+  "description": "When expected counts are too small for a reliable chi-square approximation, calculate exact table probabilities conditional on the margins.",
+  "quiz": [
+    {
+      "prompt": "When is Fisher's exact test often preferable to the chi-square test for a 2 × 2 table?",
+      "options": [
+        "when one or more expected counts are below 5",
+        "when one or more observed counts are below 5 regardless of expected counts",
+        "when all expected counts are comfortably above 5"
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "What is the basis of Fisher's exact test?",
+      "options": [
+        "a normal approximation to the chi-square distribution",
+        "the exact probability of each possible table conditional on its margins",
+        "a separate binomial distribution for each cell"
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "To obtain the p-value, Fisher's exact test sums:",
+      "options": [
+        "only the probability of the observed table",
+        "the probability of the observed table and tables at least as extreme according to the chosen alternative and convention",
+        "the probability of every table compatible with the margins"
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "When the chi-square approximation is unreliable",
+      "body": "**Scientific question:** what can a large recovery difference establish in a small pilot trial? The preceding z and chi-square tests use large-sample approximations. Low **expected** counts suggest potentially poor calibration; 5 is a rule of thumb, not a universal boundary.\n\nConsider a fictional trial with two independent groups of six patients and complete follow-up:\n\n| | Recovered | Not recovered | Total |\n|---|---|---|---|\n| Treatment A | 5 | 1 | 6 |\n| Treatment B | 2 | 4 | 6 |\n| **Total** | **7** | **5** | **12** |\n\nObserved recovery rates are striking: **83% versus 33%**. But the expected count for A/not recovered is $6\\times5/12=2.5$, well below 5. The chi-square approximation may be unreliable. An exact conditional calculation is preferable."
+    },
+    {
+      "title": "The idea: conditioning on the margins",
+      "body": "Fisher's exact test conditions on the **margins**. The totals remain fixed: six patients per treatment, seven recoveries and five non-recoveries in total. The question is:\n\n> Among all ways of allocating seven recoveries and five non-recoveries without changing the margins, how probable are tables at least as extreme as the one observed?\n\nOne cell determines the table (one degree of freedom). Varying the A/recovered count from 1 to 6 generates **all** possible tables. The bounds are $\\max(0,\\ \\text{row total}+\\text{column total}-N)$ and $\\min(\\text{row total},\\ \\text{column total})$, here $\\max(0,6+7-12)=1$ and $\\min(6,7)=6$. Under $H_0$ (equal treatment proportions), each table has an exactly computable conditional probability."
+    },
+    {
+      "title": "The probability of one table",
+      "body": "For a 2 × 2 table with cells $a,b,c,d$ and total $N$, the exact conditional probability under $H_0$ is given by the **hypergeometric distribution**:\n\n$$P=\\dfrac{(a+b)!\\,(c+d)!\\,(a+c)!\\,(b+d)!}{N!\\;a!\\,b!\\,c!\\,d!}$$\n\nThe numerator contains the factorials of the four margins; the denominator contains the factorials of the total and four cells. For the observed table ($a=5,\\ b=1,\\ c=2,\\ d=4$):\n\n$$P_{\\text{obs}}=\\dfrac{6!\\;6!\\;7!\\;5!}{12!\\;5!\\;1!\\;2!\\;4!}\\approx0.114$$\n\nUnder the null hypothesis and fixed margins, this particular table has probability about **11%**. This is not yet the p-value."
+    },
+    {
+      "title": "Summing extreme tables",
+      "body": "A p-value includes results **at least as extreme** as the observed result according to the chosen alternative. For the alternative A better than B, the only table with a larger A recovery count is:\n\n| | Recovered | Not recovered |\n|---|---|---|\n| Treatment A | 6 | 0 |\n| Treatment B | 1 | 5 |\n\nIts probability is:\n\n$$P=\\dfrac{6!\\;6!\\;7!\\;5!}{12!\\;6!\\;0!\\;1!\\;5!}\\approx0.008$$\n\nThe **one-sided** p-value adds the two probabilities:\n\n$$p_{\\text{one-sided}}=P_{\\text{obs}}+P_{\\text{extreme}}\\approx0.114+0.008=0.122$$\n\nUsing unrounded probabilities gives $p\\approx0.1212$. For the common **two-sided probability-ordering** convention (as in R and SciPy), include every table with conditional probability no greater than the observed table's. In this symmetric example the opposite tail has the same probability: the two-sided value is about **0.2424**. In general it is not necessarily twice the smaller one-sided p-value. In the illustration, select a = 5, then a = 6. Margins stay fixed; the selected bars depend on the observed table and alternative. All table probabilities sum to one. Prespecify the alternative before seeing the data, never to obtain the smallest p-value.\n\n:::key\nFisher's exact test calculates table probabilities conditional on fixed margins, then sums those at least as extreme under the chosen alternative and convention. No large-sample approximation or minimum expected count is required, but the study design and independence assumptions still matter. Prespecify the direction, convention and significance level. Compare the chosen p-value with the prespecified α; a one-sided α is not automatically half a two-sided α.\n:::"
+    },
+    {
+      "title": "The lesson of small numbers",
+      "body": "Despite rates of 83% and 33%, $p\\approx0.24>0.05$: the two-sided exact test **does not reject** equal proportions.\n\nWith only six patients per group, results at least this extreme have conditional probability about one in four under the null model. The uncorrected Pearson statistic would be about 3.09 and lead to the same decision, but its asymptotic calibration is uncertain with expected counts of 2.5. The exact conditional test avoids that approximation.\n\n:::pitfall\nNever interpret a striking percentage without its denominator. An 83% recovery rate among six patients has substantial uncertainty. A nonsignificant test is not evidence that the treatments are equivalent. Examine the effect estimate and an appropriate confidence interval.\n:::\n\nThe independent-proportion calculator in Tools can reproduce all three p-values using these four counts."
+    },
+    {
+      "title": "Key points",
+      "body": "- **Fisher's exact test** is useful when expected counts in an independent 2 × 2 table are small.\n- It conditions on the margins and uses hypergeometric table probabilities: $P=\\dfrac{(a+b)!(c+d)!(a+c)!(b+d)!}{N!\\,a!\\,b!\\,c!\\,d!}$.\n- The p-value sums probabilities of the observed table and all tables at least as extreme under the chosen alternative and convention.\n- No large-sample approximation is needed; assumptions about the data still apply.\n- A large observed difference in a small sample can be **nonsignificant** and imprecise."
+    }
+  ]
+}

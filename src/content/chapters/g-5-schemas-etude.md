@@ -2,7 +2,7 @@
 id: "g-5-schemas-etude"
 slug: "g-5-schemas-etude"
 title: "Schémas d'étude : cohorte, cas-témoins, essai randomisé"
-description: "Prospectif ou rétrospectif, quelle mesure de risque chaque schéma autorise, et pourquoi la randomisation seule casse la confusion."
+description: "Choisir un plan adapté à la question, distinguer sélection et temporalité, et expliciter les hypothèses causales."
 track: "section-G"
 order: 65
 duration: "14 min"
@@ -12,104 +12,80 @@ level: "intermediate"
 sources: ["rothman", "bouyer", "consort", "strobe", "cochrane"]
 reviewed_on: "2026-07-09"
 quiz:
-  - prompt: "Dans une étude cas-témoins, on part :"
+  - prompt: "Dans une étude cas-témoins classique, le recrutement est fondé sur :"
     options:
-      - "de l'exposition, pour observer qui développe la maladie"
-      - "de la maladie, pour rechercher l'exposition dans le passé"
-      - "d'un tirage au sort du traitement attribué aux sujets"
+      - "L'exposition puis la maladie ultérieure."
+      - "Le statut de maladie, avec mesure de l'exposition dans la population source."
+      - "Le tirage au sort du traitement."
     correct: 1
-  - prompt: "La mesure de risque directement accessible dans une étude de cohorte est :"
+  - prompt: "Dans une cohorte avec suivi complet à horizon défini, quelle mesure est directement estimable ?"
     options:
-      - "l'odds ratio seul, le risque relatif étant inaccessible"
-      - "le risque relatif entre exposés et non-exposés"
-      - "l'incidence seule, sans calcul possible du risque relatif"
+      - "L'odds ratio seul."
+      - "Le risque relatif entre exposés et non-exposés."
+      - "L'incidence seule."
     correct: 1
-  - prompt: "Ce qui distingue fondamentalement l'essai randomisé des études observationnelles est :"
+  - prompt: "Qu'est-ce qui distingue un essai randomisé ?"
     options:
-      - "l'ajustement statistique de tous les facteurs de confusion"
-      - "le tirage au sort de l'exposition, qui neutralise la confusion"
-      - "le double aveugle, qui supprime tout biais de confusion"
+      - "L'ajustement de tous les facteurs de confusion."
+      - "L'assignation aléatoire de l'intervention, favorisant l'échangeabilité initiale."
+      - "L'aveugle qui supprime toute confusion."
     correct: 1
 ---
 
 <!-- step:title="La question dicte le schéma" -->
-Toute étude épidémiologique relie une **exposition** (facteur de risque, traitement) à un **événement** (maladie, guérison, décès). Ce qui change d'un schéma à l'autre, c'est le **sens** dans lequel on parcourt cette relation et la façon dont on constitue les groupes.
+Définir l'éligibilité, l'exposition ou l'intervention, le comparateur, l'issue, le temps zéro et le suivi. Pour une question causale, préciser le contraste d'intervention et la population.
 
-Deux axes structurent tout :
-
-- **Prospectif** (on part de l'exposition et l'on attend l'événement) contre **rétrospectif** (on part de l'événement et l'on remonte l'exposition passée).
-- **Observationnel** (on constate l'exposition telle qu'elle est) contre **expérimental** (on l'attribue par tirage au sort).
-
-Trois grands schémas en découlent : la cohorte, le cas-témoins et l'essai randomisé. Chacun s'impose dans un contexte, et chacun ne donne pas la même mesure de risque.
+Distinguer **le mode de sélection** (selon l'éligibilité/l'exposition ou l'issue) et **la temporalité du recueil** (prospectif ou historique). Une cohorte peut être rétrospective ; une étude cas-témoins peut utiliser des données recueillies prospectivement. Une étude observationnelle constate les expositions ; une étude expérimentale assigne des interventions, pas nécessairement au hasard.
 <!-- /step -->
 
-<!-- step:title="La cohorte : du facteur vers la maladie" -->
-Dans une **étude de cohorte**, on sélectionne des sujets selon leur **exposition** (fumeurs vs non-fumeurs), puis on les **suit dans le temps** pour compter qui développe la maladie. Elle est le plus souvent **prospective**.
+<!-- step:title="La cohorte" -->
+Une cohorte suit des individus éligibles dans le temps, par exemple fumeurs et non-fumeurs. Le suivi peut être reconstitué à partir de dossiers. Avec un suivi complet à horizon commun, on estime les risques :
 
-Comme on connaît la taille de chaque groupe exposé et la survenue des événements, on peut calculer le **risque** dans chaque groupe, donc directement le **risque relatif** (RR) et l'incidence.
+$$RR=\dfrac{\text{risque chez les exposés}}{\text{risque chez les non-exposés}}$$
 
-$$\text{RR} = \dfrac{\text{risque chez les exposés}}{\text{risque chez les non-exposés}}$$
-
-Ses limites : elle est **longue et coûteuse**, et devient impraticable pour une maladie **rare** (il faudrait suivre des dizaines de milliers de sujets pendant des années pour observer assez de cas). Elle brille au contraire pour une exposition rare ou pour étudier plusieurs maladies à la fois.
+En présence de censure, utiliser des méthodes de survie ou de risques concurrents adaptées. Les taux par personne-temps diffèrent des risques. Une cohorte permet plusieurs issues et peut être efficace pour une exposition rare ; une maladie rare peut nécessiter un grand effectif ou un long suivi. Les bases existantes rendent certaines cohortes historiques réalisables.
 <!-- /step -->
 
-<!-- step:title="Le cas-témoins : de la maladie vers le passé" -->
-L'**étude cas-témoins** inverse la logique : on recrute des sujets **déjà malades** (les cas) et des sujets sains comparables (les témoins), puis on recherche **rétrospectivement** leur exposition passée.
+<!-- step:title="Le cas-témoins" -->
+Sélectionner des cas présentant l'issue et des témoins représentant la population source ou les ensembles à risque appropriés. Mesurer l'exposition antérieure pertinente. Pour un tableau 2×2 non apparié classique :
 
-Comme c'est l'investigateur qui fixe *combien* de cas et de témoins il recrute, la proportion de malades est artificielle : on **ne peut pas** calculer de risque ni de RR. En revanche, le **produit en croix** du tableau reste valide : on calcule un **odds ratio** (OR), qui approche le RR quand la maladie est rare (chapitre G-2).
+$$OR=\dfrac{ad}{bc}$$
 
-$$\text{OR} = \dfrac{a \times d}{b \times c}$$
-
-Son grand avantage : c'est le schéma de choix pour les maladies **rares** et il est **rapide et peu coûteux** (pas de suivi). Sa faiblesse : le recueil rétrospectif de l'exposition expose au **biais de mémoire** (un malade se souvient mieux de ses expositions) et au choix délicat des témoins.
+La fraction de cas recrutés n'est généralement pas le risque de population. Sous échantillonnage cas-témoins classique, l'OR peut estimer le rapport de cotes de maladie et approcher le RR si elle est rare ; l'échantillonnage par densité d'incidence vise un rapport de taux sans hypothèse de rareté. Adapter l'analyse à l'appariement. Ce plan peut être efficace pour les issues rares ; surveiller la sélection des témoins et les erreurs différentielles de mémoire.
 <!-- /step -->
 
-<!-- step:title="Le facteur de confusion, ennemi de l'observation" -->
-Cohorte et cas-témoins sont **observationnelles** : elles constatent les expositions telles qu'elles se présentent. D'où leur faille commune, le **facteur de confusion** — une variable liée à la fois à l'exposition et à la maladie, qui crée une fausse association.
+<!-- step:title="La confusion dans les études observationnelles" -->
+Les groupes observés peuvent différer par leurs facteurs pronostiques avant traitement. Une cause commune de l'exposition et de l'issue peut ouvrir un chemin non causal.
 
 :::pitfall
-Une étude observe que les gros buveurs de café ont plus de cancers du poumon. Le café est-il en cause ? Non : les buveurs de café fument aussi davantage, et c'est le **tabac** — associé au café *et* au cancer — qui explique tout. Le tabac est ici le facteur de confusion. Sans précaution, l'association « café–cancer » n'est qu'un mirage.
+Dans un exemple fictif café–cancer du poumon, le tabac peut créer une association positive même sans effet causal du café. Cette illustration ne prouve pas qu'il explique toute association observée. La confusion dépend de la structure causale, pas de deux corrélations seules.
 :::
 
-On peut tenter de corriger les facteurs de confusion **connus** (appariement, ajustement statistique), mais jamais ceux qu'on **ignore**. C'est la limite de fond de toute étude observationnelle : elle établit des **associations**, difficilement des **causes**.
+Un ensemble d'ajustement justifié, des mesures adéquates, l'échangeabilité conditionnelle, la positivité et la cohérence peuvent permettre une identification causale. Confusion résiduelle, sélection et erreurs de mesure restent possibles. Ne pas ajuster automatiquement sur médiateurs ou colliders.
 <!-- /step -->
 
-<!-- step:title="L'essai randomisé : casser la confusion par le hasard" -->
-L'**essai randomisé contrôlé** (ECR) est **expérimental** : l'investigateur **attribue le traitement par tirage au sort**. C'est ce détail qui change tout.
-
-En répartissant les sujets au hasard entre le groupe traité et le groupe témoin, la randomisation équilibre en moyenne **tous** les facteurs de confusion entre les groupes — non seulement ceux qu'on connaît (âge, sévérité), mais aussi **ceux qu'on ignore**. Aucune autre méthode ne le permet. Les deux groupes ne diffèrent alors que par le traitement, si bien qu'une différence d'événements peut lui être **attribuée causalement**.
+<!-- step:title="L'essai randomisé contrôlé" -->
+L'allocation aléatoire rend l'assignation indépendante des facteurs pronostiques initiaux en espérance, y compris non mesurés. Elle ne garantit pas un équilibre exact dans chaque échantillon.
 
 :::key
-La randomisation est le seul outil qui neutralise les facteurs de confusion **inconnus**. C'est pourquoi l'essai randomisé est la référence pour démontrer qu'un traitement *cause* un bénéfice, là où une cohorte ne montre qu'une association.
+Un essai randomisé bien conduit soutient l'inférence causale d'un contraste d'assignation sous hypothèses explicites. La dissimulation de l'allocation protège le recrutement ; adhésion, données manquantes, interférence et choix d'analyse influencent encore l'interprétation. L'intention de traiter vise l'assignation, non nécessairement le traitement reçu.
 :::
 
-On y ajoute souvent le **double aveugle** (ni le patient ni le médecin ne savent qui reçoit quoi) pour écarter l'effet placebo et les biais d'évaluation. Ses limites : coût, durée, et surtout l'**éthique** — on ne peut pas tirer au sort une exposition nocive (on ne randomise pas des gens à fumer).
+L'aveugle, si possible, limite certaines différences de prise en charge ou d'évaluation. La randomisation peut être impossible pour des raisons éthiques ou pratiques. Les études observationnelles rigoureuses restent importantes.
 <!-- /step -->
 
-<!-- step:title="Niveaux de preuve : à chacun sa place" -->
-Ces schémas se hiérarchisent en **niveaux de preuve** selon leur résistance aux biais, des plus solides aux plus fragiles :
-
-1. Méta-analyses et revues systématiques d'essais randomisés
-2. Essai randomisé contrôlé de bonne qualité
-3. Étude de cohorte
-4. Étude cas-témoins
-5. Séries de cas, études descriptives
-6. Avis d'expert, raisonnement physiopathologique
-
-Mais « niveau de preuve » n'est pas « à utiliser toujours ». Le bon schéma est celui qu'impose la question :
-
-- Maladie **rare** ou exposition ancienne : le **cas-témoins** s'impose (un ECR serait impossible).
-- Évaluer l'**efficacité d'un traitement** : l'**ECR** est la référence.
-- Exposition **non éthiquement randomisable** (tabac, polluant) : on se rabat sur la **cohorte**, faute de mieux.
+<!-- step:title="La preuve dépend de la question" -->
+Pour l'efficacité d'une intervention, un essai randomisé bien conduit et une synthèse rigoureuse d'essais pertinents fournissent souvent des preuves solides. Pour le pronostic, le diagnostic, les effets indésirables rares ou les expositions non randomisables, d'autres plans peuvent être préférables. Une revue systématique hérite des limites des études et de ses méthodes.
 
 :::note
-Un ECR mal conduit peut valoir moins qu'une grande cohorte rigoureuse : la hiérarchie classe les *schémas*, pas la qualité d'exécution de chaque étude. On juge toujours les deux.
+Ne pas remplacer l'évaluation du risque de biais, de la précision, de la cohérence, du caractère direct et de l'applicabilité par une hiérarchie fixe. Un mauvais essai peut être moins informatif qu'une étude observationnelle rigoureuse pour une question donnée.
 :::
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- **Cohorte** : on part de l'**exposition** et l'on suit dans le temps → risque et **risque relatif** ; coûteuse, inadaptée aux maladies rares.
-- **Cas-témoins** : on part de la **maladie** et l'on remonte l'exposition → **odds ratio** seulement ; rapide, idéale pour les maladies rares, mais sujette au biais de mémoire.
-- Les deux sont **observationnelles** et exposées au **facteur de confusion** (association ≠ causalité).
-- L'**essai randomisé** attribue le traitement au hasard : la randomisation équilibre les facteurs de confusion **connus et inconnus** → preuve **causale**.
-- Les **niveaux de preuve** (méta-analyse d'ECR > ECR > cohorte > cas-témoins > série de cas > avis d'expert) hiérarchisent les schémas, mais le bon schéma reste celui qu'impose la question.
+- Une cohorte suit des sujets éligibles, prospectivement ou historiquement.
+- Le cas-témoins sélectionne selon l'issue ou les ensembles à risque ; l'OR dépend du plan.
+- La randomisation favorise l'échangeabilité initiale en espérance, sans supprimer tous les biais.
+- L'inférence causale observationnelle requiert des hypothèses d'identification justifiées.
+- Choisir et évaluer le plan selon la question.
 <!-- /step -->

@@ -50,3 +50,64 @@ export const exerciseCats = [...new Set(exercises.map((e) => e.cat))];
 export function exercisesForChapter(slug) {
   return exercises.filter((e) => e.chapter === slug);
 }
+
+const englishExercises=[
+  {
+    "cat": "Proportions",
+    "q": "In a population, the true prevalence of a characteristic is [[p = 0.20]]. In a sample of [[n = 100]] subjects, what is the standard deviation of the observed proportion?",
+    "indices": [
+      {
+        "mot": "p = 0.20",
+        "pourquoi": "The variance of a sample proportion under independent Bernoulli sampling is p(1−p)/n."
+      },
+      {
+        "mot": "n = 100",
+        "pourquoi": "The standard deviation decreases as 1/√n: a larger sample gives a more precise estimate."
+      }
+    ],
+    "explain": "σ = √(p(1−p)/n) = √(0.20 × 0.80 / 100) = √0.0016 = 0.04, or about 4 percentage points."
+  },
+  {
+    "cat": "Proportions",
+    "q": "We observe [[f = 0.30]] in [[n = 100]] subjects, whereas the theoretical proportion is p = 0.20. Calculate the z-score.",
+    "indices": [
+      {
+        "mot": "f = 0.30",
+        "pourquoi": "The z-score compares the observed difference f − p with its expected sampling variation."
+      },
+      {
+        "mot": "n = 100",
+        "pourquoi": "Under H0, the standard deviation of f is √(p(1−p)/n), using the theoretical p."
+      }
+    ],
+    "explain": "z = (f − p) / √(p(1−p)/n) = (0.30 − 0.20) / 0.04 = 2.5. Since 2.5 > 1.96, reject H0 at the two-sided 5% level."
+  },
+  {
+    "cat": "Means",
+    "q": "Two groups of [[n = 25]] subjects. The difference in means is 4; its estimated standard error is [[2]]. What is the observed t statistic?",
+    "indices": [
+      {
+        "mot": "n = 25",
+        "pourquoi": "For the pooled-variance Student test, the degrees of freedom (2n−2 = 48 here) determine the critical value."
+      },
+      {
+        "mot": "2",
+        "pourquoi": "The t statistic is the observed difference divided by its estimated standard error."
+      }
+    ],
+    "explain": "t = difference / standard error = 4 / 2 = 2. With 48 degrees of freedom, the two-sided 5% critical value is about 2.01: t = 2 is just below it."
+  },
+  {
+    "cat": "Correlation",
+    "q": "A correlation coefficient is [[r = 0.70]]. What fraction (as a percentage) of the variance of one variable is explained by simple linear regression on the other?",
+    "indices": [
+      {
+        "mot": "r = 0.70",
+        "pourquoi": "The coefficient of determination in simple linear regression with an intercept is the squared correlation, r²."
+      }
+    ],
+    "explain": "r² = 0.70² = 0.49, or 49%. A correlation of 0.70 leaves more than half of the variance unexplained by this linear model."
+  }
+];
+export function localizedExercises(lang){return exercises.map((e,i)=>lang==='en'?{...e,...englishExercises[i]}:e);}
+export function localizedExercisesForChapter(slug,lang){return localizedExercises(lang).filter(e=>e.chapter===slug);}

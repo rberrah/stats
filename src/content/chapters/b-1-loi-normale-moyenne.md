@@ -21,7 +21,7 @@ quiz:
   - prompt: "Que dit, en substance, le théorème central limite ?"
     options:
       - "Si les individus suivent une loi normale, alors leur moyenne aussi ; sinon aucune des deux ne peut l'être."
-      - "La moyenne d'un échantillon suit approximativement une loi normale dès que n est assez grand, même si les individus ne le sont pas."
+      - "Pour des observations indépendantes de même loi, de variance finie non nulle, la moyenne standardisée tend vers une loi normale quand n augmente."
       - "Plus l'échantillon est grand, plus la distribution des individus eux-mêmes se rapproche d'une loi normale, quelle que soit sa forme de départ."
     correct: 1
 ---
@@ -37,7 +37,7 @@ C'est le fait central de tout ce chapitre : **une moyenne bouge beaucoup moins q
 <!-- step:title="Pourquoi la moyenne se stabilise" -->
 L'intuition tient en une phrase : dans une moyenne, les écarts se **compensent**. Sur un groupe de 25 sujets, il y a de fortes chances que quelques valeurs élevées soient tempérées par quelques valeurs basses. Les extrêmes ne peuvent plus tirer le résultat tout seuls ; ils se neutralisent partiellement.
 
-Plus le groupe est grand, plus cette compensation est efficace. Une moyenne sur 4 sujets reste sensible à un seul cas atypique ; une moyenne sur 400 l'ignore presque totalement.
+Plus le groupe est grand, plus cette compensation est efficace. Une moyenne sur 4 sujets reste sensible à un seul cas atypique ; sur 400 sujets, l'influence d'une valeur atypique fixée diminue, mais la moyenne reste sensible aux valeurs suffisamment extrêmes.
 
 :::key
 La dispersion des individus est une donnée de la nature (la biologie est variable). La dispersion des **moyennes**, elle, se maîtrise : elle rétrécit à mesure que l'on augmente le nombre de sujets.
@@ -47,10 +47,10 @@ La dispersion des individus est une donnée de la nature (la biologie est variab
 <!-- step:title="La distribution des moyennes" viz="LoiNormale" -->
 Supposons une population dont la pression artérielle systolique a pour moyenne $\mu = 125$ mmHg et pour écart-type $\sigma = 16$ mmHg. Les individus, pris un à un, s'étalent largement : de 95 à 155 mmHg sans surprise.
 
-Si vous tirez des échantillons de taille $n$ et que vous notez chaque fois la moyenne obtenue, ces moyennes dessinent à leur tour une distribution — **centrée sur la même valeur $\mu = 125$**, mais bien plus étroite. Et cette distribution des moyennes prend une forme régulière en cloche : la **loi normale**.
+Si vous tirez des échantillons de taille $n$ et que vous notez chaque fois la moyenne obtenue, ces moyennes dessinent à leur tour une distribution — **centrée sur la même valeur $\mu = 125$**, mais bien plus étroite. Cette distribution est exactement normale si la population est normale, et approximativement normale sous les conditions du théorème central limite pour n suffisamment grand.
 
 :::howto
-**Comment lire le schéma.** Faites varier la taille $n$ de l'échantillon. La cloche des individus (large) reste fixe ; observez comme la cloche des moyennes se resserre autour du centre quand $n$ augmente. Le centre, lui, ne bouge jamais.
+**Comment lire le schéma.** L'explorateur affiche une seule loi normale en unités standardisées. Déplacez les bornes : ±1,96 écart-type encadrent environ 95 % de la distribution. Pour comparer les individus aux moyennes de 64 sujets, leurs écarts-types sont respectivement 16 et 2 mmHg. L'axe du graphique est remis à l'échelle ; les deux courbes ne sont pas superposées.
 :::
 <!-- /step -->
 
@@ -59,7 +59,7 @@ On mesure la largeur de la distribution des moyennes par son écart-type, appel�
 
 $$\sigma_{\bar{x}} = \frac{\sigma}{\sqrt{n}}$$
 
-où $\sigma$ est l'écart-type des individus et $n$ la taille de l'échantillon.
+où $\sigma$ est l'écart-type des individus et $n$ la taille de l'échantillon, pour des observations indépendantes de variance commune.
 
 Reprenons la pression artérielle ($\sigma = 16$ mmHg). Pour $n = 64$ sujets :
 
@@ -75,9 +75,9 @@ Le $\sqrt{n}$ est décisif : pour **diviser par deux** l'erreur-standard, il ne 
 <!-- step:title="Le théorème central limite" -->
 Un détail magnifique se cache dans l'exemple : nous n'avons jamais eu besoin de supposer que la pression artérielle des individus suivait, elle, une loi normale.
 
-C'est le **théorème central limite** : quelle que soit la forme de la distribution des individus — symétrique, asymétrique, à deux bosses —, la distribution des **moyennes** tend vers une loi normale dès que $n$ est suffisamment grand (en pratique, souvent $n \geq 30$ suffit).
+C'est le **théorème central limite** classique : pour des observations indépendantes de même loi, de variance finie non nulle, la moyenne standardisée tend vers une loi normale quand n augmente, même si la distribution initiale est asymétrique ou bimodale.
 
-Autrement dit, la loi normale n'est pas une hypothèse à vérifier sur vos données brutes : c'est un cadeau que la moyenne fabrique elle-même. C'est ce qui rend les méthodes de ce chapitre si universelles.
+Il n'existe pas de seuil universel de 30 sujets. Une forte asymétrie ou des queues lourdes peuvent nécessiter un effectif bien supérieur ; dépendance et variance infinie demandent un autre raisonnement. Aux petits effectifs, la forme de la distribution reste importante. Le théorème concerne la moyenne, pas les données brutes.
 <!-- /step -->
 
 <!-- step:title="Piège classique" -->

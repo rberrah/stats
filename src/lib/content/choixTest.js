@@ -1,230 +1,48 @@
 // @ts-nocheck
-// Arbre de décision GÉNÉRAL « Quel test choisir ? ». L'utilisateur répond à
-// quelques questions ; on aboutit à une feuille qui recommande un test et renvoie
-// vers le(s) chapitre(s) du cours. Les `slug` doivent correspondre à des chapitres
-// existants (vérifié par smoke_test).
-//
-// Nœud question : { q, options: [{ label, node }] }
-// Feuille        : { result, detail, liens: [{ label, slug }] }
-
-/** @typedef {{result:string, detail:string, liens:{label:string,slug:string}[]}} Feuille */
-
-const leaf = (result, detail, liens) => ({ result, detail, liens });
-
-export const arbre = {
-  q: "Que voulez-vous faire ?",
-  options: [
-    {
-      label: "Comparer des groupes (mettre en évidence une différence)",
-      node: {
-        q: "Quelle est la nature du critère de jugement (la variable mesurée) ?",
-        options: [
-          {
-            label: "Qualitative — une proportion, un pourcentage, oui/non, des catégories",
-            node: {
-              q: "Que compare-t-on exactement ?",
-              options: [
-                { label: "Un pourcentage observé à une valeur théorique attendue",
-                  node: leaf("Écart-réduit (test d'un pourcentage)",
-                    "On rapporte l'écart f − p à sa fluctuation attendue : z = (f − p) / √(p(1−p)/n), comparé à 1,96.",
-                    [{ label: "Principe des tests", slug: "a-2-principe-des-tests" }, { label: "L'écart-réduit", slug: "a-1-ecart-reduit" }]) },
-                { label: "Deux pourcentages (deux groupes)",
-                  node: {
-                    q: "Les deux mesures portent-elles sur les MÊMES sujets (avant/après) ou sur deux groupes indépendants ?",
-                    options: [
-                      { label: "Deux groupes indépendants",
-                        node: {
-                          q: "Tous les effectifs ATTENDUS dépassent-ils 5 ?",
-                          options: [
-                            { label: "Oui → le χ² est valide",
-                              node: leaf("Comparaison de deux pourcentages (écart-réduit ou χ² 2×2)",
-                                "Écart-réduit de la différence des deux fréquences, ou χ² équivalent sur le tableau 2×2.",
-                                [{ label: "Comparaison de deux pourcentages", slug: "a-4-comparaison-deux-pourcentages" }, { label: "Le tableau 2×2", slug: "a-7-tableau-2x2" }]) },
-                            { label: "Non (un effectif attendu < 5)",
-                              node: leaf("Test exact de Fisher",
-                                "Sous 5 attendus, le χ² n'est plus valide : on calcule la probabilité exacte à marges fixées.",
-                                [{ label: "Test exact de Fisher", slug: "a-8-test-exact-fisher" }]) }
-                          ]
-                        } },
-                      { label: "Mêmes sujets (données appariées : avant/après)",
-                        node: leaf("Test de McNemar",
-                          "Un pourcentage mesuré deux fois sur les mêmes sujets est apparié : le χ² d'indépendance est faux ici. McNemar ne s'intéresse qu'aux sujets qui CHANGENT (les paires discordantes).",
-                          [{ label: "Le tableau 2×2 (et l'appariement)", slug: "a-7-tableau-2x2" }]) }
-                    ]
-                  } },
-                { label: "Plusieurs groupes ou plusieurs catégories (tableau de contingence)",
-                  node: {
-                    q: "Tous les effectifs ATTENDUS dépassent-ils 5 ?",
-                    options: [
-                      { label: "Oui → le χ² est valide",
-                        node: leaf("Test du χ² d'indépendance",
-                          "Compare les effectifs observés aux effectifs attendus sous indépendance ; ddl = (lignes−1)(colonnes−1).",
-                          [{ label: "χ² d'indépendance", slug: "a-6-chi2-independance" }]) },
-                      { label: "Non (un effectif attendu < 5)",
-                        node: leaf("Test exact de Fisher",
-                          "Quand un effectif attendu passe sous 5, l'approximation du χ² n'est plus fiable : on calcule la probabilité exacte.",
-                          [{ label: "Test exact de Fisher", slug: "a-8-test-exact-fisher" }]) }
-                    ]
-                  } }
-              ]
-            }
-          },
-          {
-            label: "Quantitative — une mesure numérique (glycémie, taille, pression…)",
-            node: {
-              q: "La distribution est-elle à peu près normale (ou l'effectif est-il grand) ?",
-              options: [
-                {
-                  label: "Oui → tests paramétriques",
-                  node: {
-                    q: "Combien de groupes, et quel dispositif ?",
-                    options: [
-                      { label: "Une moyenne comparée à une valeur théorique",
-                        node: leaf("Test t à un échantillon",
-                          "Compare la moyenne observée à une valeur de référence via t = (x̄ − μ₀) / (s/√n).",
-                          [{ label: "Précision et comparaison d'une moyenne", slug: "b-3-precision-moyenne" }]) },
-                      { label: "Deux groupes indépendants",
-                        node: leaf("Test t de Student (deux échantillons)",
-                          "Compare deux moyennes indépendantes ; suppose la normalité et (classiquement) l'égalité des variances.",
-                          [{ label: "Test t de Student", slug: "b-4-test-t-student" }]) },
-                      { label: "Deux mesures appariées (avant/après, mêmes sujets)",
-                        node: leaf("Test t apparié (méthode des couples)",
-                          "On analyse les différences intra-paires, ce qui élimine la variabilité entre sujets.",
-                          [{ label: "Séries appariées", slug: "b-5-series-appariees" }]) },
-                      { label: "Trois groupes ou plus",
-                        node: leaf("Analyse de la variance (ANOVA)",
-                          "Compare plusieurs moyennes d'un coup (évite l'inflation d'α des t multiples) via le rapport F.",
-                          [{ label: "Analyse de la variance", slug: "b-7-analyse-variance" }]) },
-                      { label: "Comparer deux variances (dispersions)",
-                        node: leaf("Test F",
-                          "Rapport des deux variances, comparé à la table de F.",
-                          [{ label: "Comparaison de deux variances", slug: "b-6-test-f-variances" }]) }
-                    ]
-                  }
-                },
-                {
-                  label: "Non / variable ordinale / petit effectif → tests non paramétriques",
-                  node: {
-                    q: "Combien de groupes, et quel dispositif ?",
-                    options: [
-                      { label: "Deux groupes indépendants",
-                        node: leaf("Test de Mann-Whitney (Wilcoxon rang-somme)",
-                          "Raisonne sur les rangs des valeurs ; robuste aux valeurs extrêmes et à la non-normalité.",
-                          [{ label: "Mann-Whitney / Wilcoxon", slug: "d-2-mann-whitney-wilcoxon" }]) },
-                      { label: "Deux mesures appariées",
-                        node: leaf("Test T de Wilcoxon (apparié)",
-                          "Équivalent non paramétrique du t apparié : rangs des différences signées.",
-                          [{ label: "Wilcoxon apparié", slug: "d-3-wilcoxon-apparie" }]) },
-                      { label: "Trois groupes ou plus",
-                        node: leaf("Test de Kruskal-Wallis",
-                          "Extension de Mann-Whitney à plusieurs groupes ; équivalent non paramétrique de l'ANOVA.",
-                          [{ label: "Kruskal-Wallis", slug: "d-4-kruskal-wallis" }]) }
-                    ]
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      label: "Étudier la liaison entre deux variables",
-      node: {
-        q: "Quelle est la nature des DEUX variables ?",
-        options: [
-          { label: "Deux qualitatives",
-            node: leaf("Test du χ² d'indépendance",
-              "Teste si la répartition d'un caractère dépend de l'autre dans le tableau de contingence.",
-              [{ label: "χ² d'indépendance", slug: "a-6-chi2-independance" }]) },
-          { label: "Une qualitative (groupe) × une quantitative",
-            node: leaf("C'est une comparaison de moyennes",
-              "La liaison groupe → mesure se teste par un test t (2 groupes) ou une ANOVA (≥ 3 groupes).",
-              [{ label: "Test t de Student", slug: "b-4-test-t-student" }, { label: "Analyse de la variance", slug: "b-7-analyse-variance" }]) },
-          { label: "Deux quantitatives",
-            node: {
-              q: "Relation linéaire et variables approximativement normales ?",
-              options: [
-                { label: "Oui",
-                  node: leaf("Corrélation de Pearson (r) et régression linéaire",
-                    "r mesure l'intensité de la liaison linéaire ; la régression prédit une variable par l'autre.",
-                    [{ label: "Le coefficient r", slug: "c-2-coefficient-correlation" }, { label: "La droite de régression", slug: "c-3-droite-regression" }]) },
-                { label: "Non / ordinale / relation monotone",
-                  node: leaf("Corrélation des rangs de Spearman",
-                    "Corrélation calculée sur les rangs : capte une liaison monotone sans supposer la linéarité.",
-                    [{ label: "Spearman", slug: "d-5-spearman" }]) }
-              ]
-            }
-          },
-          { label: "Prédire une variable binaire (malade/sain) à partir de plusieurs facteurs",
-            node: leaf("Régression logistique",
-              "Modélise la probabilité d'un événement ; les coefficients s'interprètent en odds ratios ajustés.",
-              [{ label: "Régression logistique", slug: "g-10-regression-logistique" }]) }
-        ]
-      }
-    },
-    {
-      label: "Estimer une grandeur avec sa précision (intervalle de confiance)",
-      node: {
-        q: "Quelle grandeur estimez-vous ?",
-        options: [
-          { label: "Un pourcentage (sondage)",
-            node: leaf("Intervalle de confiance d'un pourcentage",
-              "f ± 1,96·√(f(1−f)/n) ; la marge d'erreur diminue en 1/√n.",
-              [{ label: "IC d'un pourcentage", slug: "a-3-intervalle-confiance-pourcentage" }, { label: "Interpréter un sondage", slug: "g-1-interpreter-sondage" }]) },
-          { label: "Une moyenne",
-            node: leaf("Intervalle de confiance d'une moyenne",
-              "x̄ ± t·(s/√n) ; utilise la loi de Student quand l'effectif est modéré.",
-              [{ label: "Précision d'une moyenne", slug: "b-3-precision-moyenne" }]) }
-        ]
-      }
-    },
-    {
-      label: "Analyser un délai de survenue d'un événement (survie)",
-      node: {
-        q: "Que voulez-vous faire de ces délais ?",
-        options: [
-          { label: "Décrire et comparer la survie de groupes",
-            node: leaf("Courbes de Kaplan-Meier + test du log-rank",
-              "Kaplan-Meier gère la censure (suivi incomplet) ; le log-rank compare deux courbes.",
-              [{ label: "Kaplan-Meier & log-rank", slug: "g-8-survie-kaplan-meier" }]) },
-          { label: "Mesurer l'effet de facteurs sur le risque (résultat ajusté)",
-            node: leaf("Modèle de Cox (hazard ratio)",
-              "Estime un hazard ratio ajusté sur des covariables, sous l'hypothèse des risques proportionnels.",
-              [{ label: "Le modèle de Cox", slug: "g-9-modele-cox" }]) }
-        ]
-      }
-    },
-    {
-      label: "Mesurer un risque ou évaluer un test diagnostique",
-      node: {
-        q: "Quel est votre objectif précis ?",
-        options: [
-          { label: "Mesurer l'association entre une exposition et une maladie",
-            node: leaf("Risque relatif (cohorte) ou odds ratio (cas-témoins)",
-              "Le schéma d'étude dicte la mesure : RR en cohorte, OR en cas-témoins.",
-              [{ label: "Risque relatif & odds ratio", slug: "g-2-risque-relatif-odds-ratio" }, { label: "Schémas d'étude", slug: "g-5-schemas-etude" }]) },
-          { label: "Évaluer les performances d'un test diagnostique",
-            node: leaf("Sensibilité, spécificité, VPP / VPN",
-              "Se et Sp sont intrinsèques ; VPP et VPN dépendent de la prévalence.",
-              [{ label: "Test diagnostique", slug: "g-3-test-diagnostique" }]) },
-          { label: "Choisir le meilleur seuil d'un marqueur continu",
-            node: leaf("Courbe ROC (et aire sous la courbe, AUC)",
-              "La ROC visualise l'arbitrage sensibilité / spécificité selon le seuil ; l'AUC résume la performance.",
-              [{ label: "La courbe ROC", slug: "g-4-courbe-roc" }]) }
-        ]
-      }
-    }
-  ]
-};
-
-/** Tous les slugs référencés par l'arbre (pour validation). */
-export function chooserSlugs() {
-  const out = [];
-  (function walk(n) {
-    if (!n) return;
-    if (n.liens) out.push(...n.liens.map((l) => l.slug));
-    if (n.options) for (const o of n.options) walk(o.node);
-  })(arbre);
-  return out;
-}
+// One bilingual decision tree. Choice indices are independent of locale.
+const pair=(fr,en)=>({fr,en});
+const leaf=(id,fr,en,df,de,...slugs)=>({id,result:pair(fr,en),detail:pair(df,de),slugs});
+const option=(fr,en,node)=>({label:pair(fr,en),node});
+const branch=(fr,en,...options)=>({q:pair(fr,en),options});
+const tree=branch("Quelle est votre question scientifique ?","What is your scientific question?",
+ option("Comparer des proportions ou des catégories","Compare proportions or categories",branch("Quel est le plan ?","What is the design?",
+  option("Une proportion vs référence","One proportion versus a reference",leaf("one-prop","Test de score / binomial exact","Score / exact binomial test","Pour des observations indépendantes, vérifier les effectifs attendus sous H₀. Si l'approximation normale est fragile, envisager le binomial exact.","For independent observations, assess expected counts under H₀. Consider an exact binomial test if the normal approximation is unreliable.","a-2-principe-des-tests","a-1-ecart-reduit")),
+  option("Deux groupes indépendants","Two independent groups",branch("Les effectifs attendus du tableau 2×2 sont-ils suffisants ?","Are the expected counts in the 2×2 table adequate?",
+   option("Oui, approximation raisonnable","Yes, approximation reasonable",leaf("two-prop","Comparaison de deux proportions / Pearson","Two-proportion test / Pearson chi-square","Sous indépendance et avec une approximation adéquate, le z bilatéral avec proportion commune et Pearson non corrigé sont équivalents.","With independence and an adequate approximation, the pooled two-sided z-test and uncorrected Pearson test are equivalent.","a-4-comparaison-deux-pourcentages","a-7-tableau-2x2")),
+   option("Faibles effectifs ou doute","Sparse counts or uncertain approximation",leaf("fisher","Test exact de Fisher","Fisher's exact test","Calcul conditionnel à marges fixées ; préciser l'alternative et la convention bilatérale. Ce n'est pas un test apparié.","Conditional on margins; specify the alternative and two-sided convention. Not a paired test.","a-8-test-exact-fisher")))),
+  option("Deux mesures binaires appariées","Two paired binary measurements",leaf("mcnemar","Test de McNemar","McNemar's test","Analyse des paires discordantes ; envisager le binomial exact lorsque leur nombre est faible.","Analyze discordant pairs; consider the exact binomial version when they are few.","a-7-tableau-2x2")),
+  option("Tableau de contingence indépendant","Independent contingency table",leaf("chi2","Pearson χ² / méthode exacte adaptée","Pearson chi-square / suitable exact method","Vérifier indépendance et effectifs attendus. Pour les tableaux clairsemés, envisager une méthode exacte ou simulée adaptée à leurs dimensions.","Check independence and expected counts. For sparse tables, consider an exact or simulation-based method appropriate to their dimensions.","a-6-chi2-independance","a-5-test-chi2")))),
+ option("Comparer des mesures numériques ou ordinales","Compare numerical or ordinal measurements",branch("Quel contraste souhaitez-vous estimer ou tester ?","Which contrast do you want to estimate or test?",
+  option("Moyenne ou différence de moyennes","Mean or mean difference",branch("Quel est le plan ?","What is the design?",
+   option("Une moyenne vs référence","One mean versus a reference",leaf("one-mean","Test t à un échantillon","One-sample t-test","Comparer la moyenne à une référence. Inférence exacte sous échantillonnage indépendant normal ; approximation à justifier autrement.","Compare the mean with a reference. Exact under independent normal sampling; justify approximations otherwise.","b-3-precision-moyenne")),
+   option("Deux groupes indépendants","Two independent groups",leaf("welch","Welch / Student si variance commune justifiée","Welch / pooled Student if common variance is justified","Welch ne suppose pas de variance commune. Ne pas choisir automatiquement la méthode à partir d'un prétest F ou de normalité. Vérifier plan et hypothèses.","Welch does not require common variance. Do not select the method automatically using a preliminary F or normality test. Check design and assumptions.","b-4-test-t-student","b-9-petits-echantillons")),
+   option("Deux mesures appariées","Two paired measurements",leaf("paired-t","Test t apparié","Paired t-test","Analyser la moyenne des différences. Paires indépendantes ; normalité des différences pour une inférence exacte.","Analyze the mean difference. Independent pairs; normal differences for exact inference.","b-5-series-appariees")),
+   option("Au moins trois groupes indépendants","At least three independent groups",leaf("anova","ANOVA / Welch ANOVA","ANOVA / Welch ANOVA","Test global de moyennes. L'ANOVA classique suppose une variance commune ; Welch est une alternative. Prévoir les contrastes et la multiplicité.","Global mean test. Classical ANOVA assumes common variance; Welch is an alternative. Prespecify contrasts and multiplicity.","b-7-analyse-variance","b-8-plans-experience")),
+   option("Mesures répétées multiples ou grappes","Multiple repeated measurements or clusters",leaf("dependent","Modèle tenant compte de la dépendance","Dependence-aware model","Un test pour groupes indépendants ne convient pas automatiquement. Choisir le modèle selon le plan, par exemple un modèle mixte, et préciser l'estimand.","An independent-group test is not automatically valid. Choose a design-appropriate model, for example a mixed model, and define the estimand.","b-8-plans-experience","b-5-series-appariees")))),
+  option("Comparaison de rangs ou distributions","Rank or distribution comparison",branch("Quel est le plan ?","What is the design?",
+   option("Deux groupes indépendants","Two independent groups",leaf("mw","Mann–Whitney / Wilcoxon rang-somme","Mann–Whitney / Wilcoxon rank-sum","Sous H₀ de distributions identiques, les observations sont échangeables. Pas automatiquement un test de médianes. Tenir compte des ex æquo.","Under identical distributions, observations are exchangeable. Not automatically a median test. Account for ties.","d-2-mann-whitney-wilcoxon")),
+   option("Deux mesures appariées","Two paired measurements",leaf("signed","Wilcoxon signé / test des signes","Wilcoxon signed-rank / sign test","Wilcoxon signé utilise les amplitudes ordonnées et suppose une symétrie appropriée des différences indépendantes. Préciser zéros et ex æquo ; le test des signes vise une autre question.","Signed-rank uses ranked magnitudes and appropriate symmetry of independent differences. Specify zeros and ties; the sign test targets a different question.","d-3-wilcoxon-apparie")),
+   option("Au moins trois groupes indépendants","At least three independent groups",leaf("kw","Kruskal–Wallis","Kruskal–Wallis","Test global de rangs sous H₀ d'identité des distributions. Correction des ex æquo et référence adaptée aux effectifs ; contrôler les comparaisons multiples.","Global rank test under identical distributions. Tie correction and appropriate reference distribution; control multiplicity.","d-4-kruskal-wallis")))),
+  option("Dispersion de deux groupes","Dispersion of two groups",leaf("variance","Test F / méthode robuste","F test / robust method","Le test F classique de deux variances suppose des observations indépendantes normales. Envisager Brown–Forsythe si pertinent ; ne pas en faire un prétest obligatoire de Student.","The classical variance F test assumes independent normal observations. Consider Brown–Forsythe if appropriate; do not make this a mandatory Student pretest.","b-6-test-f-variances")))),
+ option("Décrire une association ou prédire","Describe association or predict",branch("Quel est l'objectif ?","What is the goal?",
+  option("Association linéaire symétrique","Symmetric linear association",leaf("pearson","Corrélation de Pearson","Pearson correlation","Décrit la liaison linéaire. Le calcul n'exige pas la normalité ; le test exact classique suppose une loi normale bivariée et des observations indépendantes.","Describes linear association. Calculation does not require normality; the classical exact test assumes independent bivariate-normal observations.","c-2-coefficient-correlation")),
+  option("Association de rangs / monotone","Rank / monotone association",leaf("spearman","Corrélation de Spearman","Spearman correlation","Pearson sur rangs moyens. Une valeur nulle n'implique pas l'indépendance ; le test de permutation exact suppose l'échangeabilité sous H₀.","Pearson on midranks. Zero does not imply independence; exact permutation inference assumes exchangeability under H₀.","d-5-spearman")),
+  option("Association entre catégories","Association between categories",leaf("cat-assoc","Tableau de contingence","Contingency table","Pour des observations indépendantes, considérer Pearson χ² ou une méthode exacte appropriée ; en cas d'appariement, utiliser une méthode dédiée.","For independent observations consider Pearson chi-square or a suitable exact method; paired data require a dedicated method.","a-6-chi2-independance")),
+  option("Modéliser une réponse numérique","Model a numerical response",leaf("regression","Régression","Regression","Choisir une fonction de réponse et évaluer les résidus, l'incertitude et la validation externe. Les prédicteurs peuvent être observés ou assignés ; association ≠ causalité.","Choose a response function and assess residuals, uncertainty and external validation. Predictors may be observed or assigned; association is not causation.","c-3-droite-regression","c-5-correlations-partielles")),
+  option("Modéliser une réponse binaire","Model a binary response",leaf("logistic","Régression logistique","Logistic regression","Modélise une probabilité conditionnelle. Les coefficients exponentiés donnent des odds ratios conditionnels dans le modèle sans interaction approprié, pas des risques relatifs.","Models a conditional probability. Exponentiated coefficients give conditional odds ratios in an appropriate no-interaction model, not risk ratios.","g-10-regression-logistique")))),
+ option("Estimer une quantité et son incertitude","Estimate a quantity and its uncertainty",branch("Quelle quantité ?","Which quantity?",
+  option("Proportion","Proportion",leaf("ci-prop","IC de proportion (Wilson notamment)","Proportion CI (e.g. Wilson)","L'IC de Wald peut avoir une mauvaise couverture près de 0 ou 1 ou à petit effectif. Choisir un intervalle adapté au plan.","Wald coverage can be poor near 0 or 1 or in small samples. Choose a design-appropriate interval.","a-3-intervalle-confiance-pourcentage","g-1-interpreter-sondage")),
+  option("Moyenne","Mean",leaf("ci-mean","IC de moyenne","Mean confidence interval","Sous échantillonnage indépendant normal, x̄ ± t·s/√n donne l'IC de Student ; ne pas le confondre avec un intervalle individuel.","Under independent normal sampling, x̄ ± t·s/√n gives the Student CI; distinguish from an individual prediction interval.","b-3-precision-moyenne")))),
+ option("Analyser un délai avec censure","Analyze time to event with censoring",branch("Quel est l'objectif ?","What is the goal?",
+  option("Décrire et comparer la survie","Describe and compare survival",leaf("survival","Kaplan–Meier / log-rank","Kaplan–Meier / log-rank","Prendre en compte la censure ; vérifier ses hypothèses. Le log-rank est un test global, pas une mesure d'effet.","Account for censoring and its assumptions. Log-rank is a global test, not an effect measure.","g-8-survie-kaplan-meier")),
+  option("Modéliser le risque instantané","Model the hazard",leaf("cox","Modèle de Cox","Cox model","Estimer des rapports de risques instantanés conditionnels ; examiner la proportionnalité, la censure et la spécification. Pas automatiquement causal.","Estimate conditional hazard ratios; assess proportional hazards, censoring and specification. Not automatically causal.","g-9-modele-cox")))),
+ option("Mesurer un risque ou une performance diagnostique","Measure risk or diagnostic performance",branch("Quel est l'objectif ?","What is the goal?",
+  option("Exposition et maladie","Exposure and disease",leaf("risk","Différence de risques / RR / OR","Risk difference / RR / OR","Le plan et l'estimand déterminent la mesure ; un OR n'est pas un RR. Une étude cas-témoins classique ne permet pas directement d'estimer les risques.","Design and estimand determine the measure; OR is not RR. Ordinary case-control sampling does not directly estimate risks.","g-2-risque-relatif-odds-ratio","g-5-schemas-etude")),
+  option("Test diagnostique binaire","Binary diagnostic test",leaf("diagnostic","Sensibilité, spécificité, VPP/VPN","Sensitivity, specificity, PPV/NPV","Les valeurs prédictives dépendent de la prévalence. Sensibilité et spécificité peuvent varier avec le spectre clinique, le seuil et le plan de validation.","Predictive values depend on prevalence. Sensitivity and specificity may vary with clinical spectrum, threshold and validation design.","g-3-test-diagnostique")),
+  option("Marqueur continu et seuil","Continuous marker and threshold",leaf("roc","ROC / AUC et choix du seuil","ROC / AUC and threshold selection","La ROC décrit le compromis sensibilité-spécificité ; choisir le seuil selon l'usage, les conséquences et la validation, pas seulement l'AUC.","ROC describes the sensitivity-specificity trade-off; choose a threshold according to use, consequences and validation, not AUC alone.","g-4-courbe-roc"))))
+);
+const localized=(n,lang)=>n.result?{id:n.id,result:n.result[lang],detail:n.detail[lang],liens:n.slugs.map(slug=>({slug,label:n.result[lang]}))}:{q:n.q[lang],options:n.options.map(o=>({label:o.label[lang],node:localized(o.node,lang)}))};
+export const localizedChooser=lang=>localized(tree,lang==='en'?'en':'fr');
+export const arbre=localizedChooser('fr');
+export function chooserLeaves(lang){const out=[];function walk(n){if(n.result)out.push(n);else n.options.forEach(o=>walk(o.node));}walk(localizedChooser(lang));return out;}
+export function chooserSlugs(){return chooserLeaves('fr').flatMap(n=>n.liens.map(l=>l.slug));}

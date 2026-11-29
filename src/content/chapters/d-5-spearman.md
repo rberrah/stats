@@ -15,7 +15,7 @@ quiz:
   - prompt: "Quel type de liaison le coefficient de Spearman rₛ est-il capable de détecter ?"
     options:
       - "Seulement une liaison strictement linéaire, jamais courbe"
-      - "Toute liaison monotone, même courbe (non linéaire)"
+      - "Une liaison monotone, même courbe (non linéaire)"
       - "N'importe quelle liaison, même non monotone en U"
     correct: 1
   - prompt: "Comment calcule-t-on le coefficient de Spearman ?"
@@ -27,9 +27,9 @@ quiz:
 ---
 
 <!-- step:title="Quand la liaison n'est pas une droite" -->
-Le coefficient de corrélation de **Pearson**, noté $r$, mesure à quel point deux variables s'alignent sur une **droite**. C'est un excellent outil… tant que la relation est effectivement linéaire et les données à peu près normales.
+Le coefficient de corrélation de **Pearson**, noté $r$, mesure à quel point deux variables s'alignent sur une **droite**. C'est un excellent outil… pour décrire une liaison linéaire. La normalité n'est pas nécessaire au calcul, mais le test classique a ses hypothèses.
 
-Mais la biologie regorge de relations **courbes**. La concentration d'un polluant dans l'eau et son accumulation dans le foie d'un poisson croissent ensemble, mais de façon exponentielle. La dose d'un médicament et son effet suivent souvent une courbe qui s'infléchit. Dans ces cas, les deux variables « montent ensemble » sans jamais former une droite : Pearson, qui ne sait mesurer que l'alignement linéaire, **sous-estime** alors la force de la liaison.
+Mais la biologie regorge de relations **courbes**. La concentration d'un polluant dans l'eau et son accumulation dans le foie d'un poisson croissent ensemble, mais de façon exponentielle. La dose d'un médicament et son effet suivent souvent une courbe qui s'infléchit. Dans ces cas, les deux variables « montent ensemble » sans jamais former une droite : Pearson, qui ne sait mesurer que l'alignement linéaire, décrit alors une autre propriété de la liaison : son alignement linéaire.
 
 Il nous faut un coefficient qui reconnaisse une relation dès lors qu'elle est **monotone** — c'est-à-dire toujours croissante, ou toujours décroissante — sans exiger qu'elle soit droite. C'est exactement ce que fournit la corrélation des rangs de **Spearman**, notée $r_s$.
 <!-- /step -->
@@ -40,13 +40,13 @@ La recette est d'une élégance remarquable. On ne change pas de formule : on ch
 - On **range** séparément les valeurs de $X$ (rang de 1 à $n$) et les valeurs de $Y$.
 - On applique ensuite la **formule de Pearson**, mais aux **rangs** au lieu des valeurs brutes.
 
-Pourquoi cela résout notre problème ? Parce qu'une relation courbe mais monotone devient **parfaitement linéaire une fois exprimée en rangs** : si $Y$ augmente toujours quand $X$ augmente, alors le rang de $Y$ augmente exactement en même temps que le rang de $X$, quelle que soit la courbure. Les rangs redressent la courbe.
+Pourquoi cela résout notre problème ? Parce qu'une relation courbe mais monotone devient **parfaitement linéaire une fois exprimée en rangs** : si $Y$ augmente strictement quand $X$ augmente, sans ex æquo, alors le rang de $Y$ augmente exactement en même temps que le rang de $X$, quelle que soit la courbure. Les rangs redressent la courbe.
 
 Dans le cas commode où il n'y a **aucun ex æquo**, la formule de Pearson sur les rangs se simplifie en une expression très maniable, fondée sur les différences de rangs $d = \text{rang}(X) - \text{rang}(Y)$ de chaque paire :
 
 $$r_s = 1 - \frac{6\sum d^{\,2}}{n\,(n^2 - 1)}$$
 
-Comme $r$, le coefficient $r_s$ varie entre $-1$ (liaison monotone décroissante parfaite) et $+1$ (croissante parfaite), $0$ signalant l'absence de tendance monotone.
+Comme $r$, le coefficient $r_s$ varie entre $-1$ (liaison monotone décroissante parfaite) et $+1$ (croissante parfaite), 0 indiquant une corrélation des rangs nulle, non l'indépendance. Avec ex æquo, calculer Pearson sur les rangs moyens.
 <!-- /step -->
 
 <!-- step:title="Un exemple chiffré complet" viz="Correlation" -->
@@ -71,43 +71,43 @@ $$r_s = 1 - \frac{6 \times 2}{7\,(7^2 - 1)} = 1 - \frac{12}{7 \times 48} = 1 - \
 Un $r_s \approx 0{,}96$ : la liaison monotone est presque parfaite.
 
 :::howto
-**Comment lire le nuage.** Déplacez les points : tant qu'ils *montent* toujours (sans jamais redescendre), $r_s$ reste proche de $+1$, même si le nuage dessine une courbe et non une droite. Pearson, lui, chuterait dès que la courbure s'accentue.
+**Comment lire le nuage.** L'explorateur adjacent utilise des données simulées linéaires et affiche Pearson r, pas Spearman ni les sept sites. Pour reproduire cet exemple, suivre le tableau de rangs. Une transformation strictement croissante conserve les rangs mais peut modifier Pearson r.
 :::
 <!-- /step -->
 
 <!-- step:title="Spearman contre Pearson : la comparaison décisive" -->
-Sur ces mêmes données, la corrélation de **Pearson** appliquée aux valeurs brutes vaut environ $0{,}91$ : déjà plus basse que $r_s$, et elle s'effondrerait bien davantage sur une courbure plus prononcée ou en présence d'un point franchement aberrant. Pourquoi cet écart ?
+Sur ces mêmes données, la corrélation de **Pearson** appliquée aux valeurs brutes vaut environ $0{,}91$ : déjà plus basse que $r_s$, ; les deux statistiques décrivent des propriétés distinctes. Une courbure ou un point influent peut modifier Pearson dans les deux sens. Pourquoi cet écart ?
 
-Parce que Pearson est tiré vers le bas par la **courbure** : les points ne s'alignent pas sur une droite, et l'unique valeur géante ($Y = 150$) déforme tout le calcul. Spearman, en travaillant sur les rangs, ignore et la courbure et l'ampleur des écarts : il ne voit que l'ordre, qui, lui, est quasi parfait.
+Pearson décrit l'alignement linéaire, Spearman celui des rangs. Une observation extrême peut influencer l'un ou l'autre si elle modifie l'ordre. Spearman, en travaillant sur les rangs, ignore et la courbure et l'ampleur des écarts : il ne voit que l'ordre, qui, lui, est quasi parfait.
 
 | | Pearson $r$ | Spearman $r_s$ |
 |---|---|---|
 | Mesure | liaison **linéaire** | liaison **monotone** |
 | Calcul sur | les **valeurs** | les **rangs** |
-| Sensible aux valeurs extrêmes | oui, beaucoup | non, très peu |
-| Suppose la normalité | oui (pour tester $r$) | non |
+| Sensible aux valeurs extrêmes | potentiellement | invariant si l'ordre est conservé |
+| Normalité | non pour le calcul ; hypothèses du test classique | non pour le calcul ; hypothèses du test |
 
 :::key
-Retenez le partage des rôles : **Pearson mesure l'alignement sur une droite**, **Spearman mesure la tendance à monter ou descendre ensemble**. Face à une relation courbe, asymétrique ou parasitée par une valeur extrême, Spearman est le choix robuste.
+Retenez le partage des rôles : **Pearson mesure l'alignement sur une droite**, **Spearman mesure la tendance à monter ou descendre ensemble**. Choisir la mesure selon la question scientifique ; les rangs sont insensibles aux changements d'amplitude conservant l'ordre, sans garantie universelle de robustesse.
 :::
 <!-- /step -->
 
 <!-- step:title="Tester la significativité de rₛ" -->
-Un coefficient calculé sur sept sites pourrait n'être qu'un caprice du hasard. On teste donc l'hypothèse nulle « $X$ et $Y$ ne sont liées par aucune tendance monotone » ($r_s = 0$ dans la population).
+Un coefficient calculé sur sept sites pourrait n'être qu'un caprice du hasard. Sous observations appariées indépendantes de même loi, le test exact par permutation des rangs teste l'indépendance de X et Y, hypothèse plus forte qu'une corrélation de Spearman nulle.
 
-Pour les petits effectifs, on compare $r_s$ à une **valeur critique** tabulée : on conclut à une liaison significative si $|r_s|$ **dépasse** ce seuil. Pour $n = 7$ au risque bilatéral de 5 %, la table donne un seuil d'environ $0{,}79$ ; notre $r_s \approx 0{,}96$ le franchit largement : la corrélation est **significative**.
+Pour les petits effectifs, on compare $r_s$ à une **valeur critique** tabulée : on conclut à une liaison significative si $|r_s|$ atteint ou dépasse le seuil critique discret approprié. Pour $n = 7$ au risque bilatéral de 5 %, la table donne un seuil d'environ $0{,}79$ ; notre $r_s \approx 0{,}96$ le franchit largement : la corrélation est significative sous H₀ d'indépendance. Sur les 5040 permutations possibles de sept rangs distincts, 14 sont au moins aussi extrêmes en valeur absolue : p exacte bilatérale = 14/5040 ≈ 0,002778.
 
-Pour de plus grands effectifs, on peut recourir à une approximation (par une loi de Student à $n-2$ degrés de liberté), comme pour Pearson.
+Pour de plus grands effectifs, on peut recourir à une approximation (par une loi de Student à $n-2$ degrés de liberté), mais cette approximation n'est pas exacte ici ; prendre en compte ex æquo et dépendance.
 
 :::note
-Attention à ne pas confondre **force** et **significativité**. Un $r_s = 0{,}96$ décrit une liaison *forte* ; le test dit seulement si elle est *trop marquée pour être due au hasard*. Sur de très grands échantillons, un $r_s$ modeste peut être significatif ; sur de très petits, un $r_s$ élevé peut ne pas l'être.
+Attention à ne pas confondre **force** et **significativité**. Un $r_s = 0{,}96$ décrit une liaison *forte* ; la valeur p quantifie l'extrémalité sous H₀ et les hypothèses du test. Sur de très grands échantillons, un $r_s$ modeste peut être significatif ; sur de très petits, un $r_s$ élevé peut ne pas l'être.
 :::
 <!-- /step -->
 
 <!-- step:title="Piège : monotone ne veut pas dire causal, ni « en cloche »" -->
 Deux confusions guettent.
 
-**Spearman ne voit que le monotone.** Une relation **en U** — $Y$ baisse puis remonte quand $X$ croît (comme la mortalité en fonction d'une dose, minimale à dose moyenne) — n'est pas monotone. Spearman y renverra un $r_s$ proche de 0, alors qu'il existe une liaison bien réelle, mais non monotone. Un coefficient nul ne signifie donc **jamais** « aucune relation », seulement « aucune **tendance monotone** ».
+**Spearman ne voit que le monotone.** Une relation **en U** — $Y$ baisse puis remonte quand $X$ croît (comme la mortalité en fonction d'une dose, minimale à dose moyenne) — n'est pas monotone. une relation en U symétrique peut donner un $r_s$ nul, alors qu'il existe une liaison bien réelle, mais non monotone. Un coefficient nul ne signifie donc **jamais** « aucune relation », seulement une corrélation des rangs nulle.
 
 :::pitfall
 Comme toute corrélation, $r_s \ne$ causalité. Un $r_s$ élevé entre deux variables peut venir d'un **troisième facteur** commun. Et un $r_s \approx 0$ n'exclut pas une liaison forte mais **non monotone** : tracez toujours le nuage de points avant de conclure.
@@ -119,5 +119,5 @@ Comme toute corrélation, $r_s \ne$ causalité. Un $r_s$ élevé entre deux vari
 - Il capte toute **liaison monotone**, même **courbe** (non linéaire), et résiste aux **valeurs extrêmes** ; il ne suppose aucune normalité.
 - Sans ex æquo : $r_s = 1 - \dfrac{6\sum d^{\,2}}{n(n^2-1)}$, où $d$ est la différence de rangs de chaque paire.
 - Sur notre exemple ($n = 7$, relation exponentielle) : $\sum d^2 = 2$, d'où $r_s \approx 0{,}96$, bien au-dessus du seuil critique $\approx 0{,}79$ : liaison **significative**.
-- **Pearson** mesure l'alignement **linéaire** ; **Spearman** la **tendance monotone**. Un $r_s$ nul signifie « pas de tendance monotone », pas « aucune relation ».
+- **Pearson** mesure l'alignement **linéaire** ; **Spearman** la **tendance monotone**. Un $r_s$ nul n'exclut ni dépendance ni relation non monotone.
 <!-- /step -->

@@ -1,0 +1,50 @@
+{
+  "title": "Multiple associations and partial correlations",
+  "description": "How another variable may change an association, what partial correlation adjusts for, and why adjustment alone does not establish causality.",
+  "quiz": [
+    {
+      "prompt": "In a fictional study, coffee and cardiovascular risk correlate at r = 0.50; partial correlation adjusting linearly for smoking is 0.02. What can we conclude?",
+      "options": [
+        "The residual linear association is smaller; this is compatible with confounding by smoking but does not establish it.",
+        "Coffee has a proven small causal effect at fixed smoking.",
+        "The partial correlation is wrong; the true correlation must remain 0.50."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "What does partial correlation between x and y adjusting for z measure?",
+      "options": [
+        "The correlation of residuals from separate linear regressions of x and y on z.",
+        "The average of the correlations of x and y with z.",
+        "Proof that x directly causes y after removing z."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "A third variable can change an association",
+      "body": "Suppose an illustrative study reports more cardiovascular events among heavy coffee drinkers, with $r=0.50$ between a coffee measure and a quantitative risk measure. Does this implicate coffee?\n\nSuppose heavy coffee drinkers also smoke more, and smoking affects cardiovascular risk. An association could arise through shared determinants or smoking-related confounding even without a causal coffee effect.\n\nA **confounder** depends on the causal structure, not merely correlation with exposure and outcome. A common cause can open a noncausal path; adjustment for a mediator or collider may instead remove part of an effect or introduce bias."
+    },
+    {
+      "title": "Partial correlation: linear residualization",
+      "body": "Partial correlation $r_{xy\\cdot z}$ is Pearson correlation between the residuals obtained by separately regressing $x$ and $y$ on $z$ with intercepts. The formula uses pairwise correlations calculated on the same observations:\n\n$$r_{xy\\cdot z}=\\dfrac{r_{xy}-r_{xz}r_{yz}}{\\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}}$$\n\nIf the linear residual covariance is zero, partial correlation is zero provided both residual variances are positive. Perfect collinearity can make it undefined.\n\n:::key\nPartial correlation measures association remaining after **linear adjustment** for z. It does not literally hold every observation at the same z, remove all nonlinear dependence, or identify a causal effect. Under special models such as joint multivariate normality it equals the conditional correlation.\n:::"
+    },
+    {
+      "title": "A numerical coffee–smoking example",
+      "body": "Let x represent coffee, y cardiovascular risk and z smoking, with fictional correlations:\n\n$$r_{xy}=0.50\\quad(\\text{coffee–risk}),\\qquad r_{xz}=0.70\\quad(\\text{coffee–smoking}),\\qquad r_{yz}=0.70\\quad(\\text{smoking–risk})$$\n\nThen\n\n$$r_{xy\\cdot z}=\\dfrac{0.50-0.70\\times0.70}{\\sqrt{(1-0.49)(1-0.49)}}=\\dfrac{0.01}{0.51}\\approx0.02$$\n\nThe residual linear association is much smaller than the marginal association (0.50). This is compatible with confounding by smoking in an appropriate causal model; it does not demonstrate that all confounding has been eliminated or that coffee has no causal effect. Sampling uncertainty also matters."
+    },
+    {
+      "title": "Towards multiple regression",
+      "body": "Multiple regression models a response using several predictors, for example\n\n$$E[Y\\mid X]=b_0+b_1x_1+b_2x_2+\\dots+b_kx_k$$\n\nIn an additive linear model, a coefficient $b_j$ describes the fitted mean difference per unit increase in $x_j$ at fixed values of other predictors. It is a conditional model contrast, not automatically a causal effect; interactions change its interpretation.\n\n:::note\nClinical studies often report estimates adjusted for age, sex or smoking. Appropriate adjustment can reduce confounding under causal identification assumptions. Inappropriate adjustment, measurement error, residual confounding or selection can distort estimates. Persistence after adjustment is not proof of causality.\n:::"
+    },
+    {
+      "title": "Pitfall: correlation is not causation",
+      "body": ":::pitfall\nAn association may reflect a causal effect from x to y, reverse causation, common causes, selection mechanisms (including conditioning on a collider), or chance. Pearson r alone cannot distinguish these explanations. Adjusting for every available variable is not a solution.\n:::\n\nCausal inference requires a well-defined question, appropriate design and defensible identification assumptions. Randomization can support causal identification under its assumptions. Observational analyses need justified adjustment sets and attention to unmeasured confounding, measurement and selection. Temporality, biological plausibility and replication help evaluate the interpretation."
+    },
+    {
+      "title": "Key points",
+      "body": "- Confounding depends on the causal structure, not merely pairwise associations.\n- Partial correlation is Pearson correlation between residuals after linear adjustment; the fictional example changes from 0.50 to approximately 0.02.\n- Multiple linear regression coefficients are conditional model contrasts, not automatically causal effects.\n- Correlation does not distinguish causal direction, common causes, selection or chance.\n- Causal conclusions require appropriate design and explicit assumptions; neither a correlation nor its adjusted counterpart proves causation."
+    }
+  ]
+}

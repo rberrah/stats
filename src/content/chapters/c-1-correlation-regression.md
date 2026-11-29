@@ -38,12 +38,12 @@ Dès qu'on observe deux caractères quantitatifs sur les mêmes individus — â
 <!-- step:title="La corrélation : une liaison symétrique" viz="Correlation" -->
 La corrélation répond à une question d'**intensité** : quand l'un augmente, l'autre suit-il fidèlement, ou de façon lâche ?
 
-Le point capital est que cette question est **symétrique**. Demander « l'âge et la PAS varient-ils ensemble ? » revient exactement à demander « la PAS et l'âge varient-ils ensemble ? ». Il n'y a ni cause ni effet, ni variable à expliquer ni variable explicative : juste deux caractères qui dansent plus ou moins en accord. Inverser les rôles ne change rien au résultat.
+Le point capital est que cette question de liaison linéaire est **symétrique**. Demander « l'âge et la PAS varient-ils ensemble ? » revient exactement à demander « la PAS et l'âge varient-ils ensemble ? ». La corrélation ne désigne ni cause ni effet, ni variable à expliquer ni variable explicative : juste deux caractères qui dansent plus ou moins en accord. Inverser les rôles ne change rien au résultat.
 
-La corrélation se résume en **un seul nombre**, le coefficient $r$, compris entre $-1$ et $+1$, que le chapitre suivant détaille.
+La corrélation se résume en **un seul nombre**, le coefficient $r$, compris entre $-1$ et $+1$ si les deux variables ont une variance non nulle, que le chapitre suivant détaille.
 
 :::howto
-**Comment lire le schéma.** Chaque point est un individu (une abscisse, une ordonnée). Faites varier la dispersion du nuage : quand les points se rapprochent d'une ligne, la liaison est forte ; quand ils forment une tache ronde, elle est nulle. Observez qu'échanger les deux axes ne change pas la « forme » de la liaison : c'est la marque de la symétrie.
+**Comment lire le schéma.** Chaque point est un individu (une abscisse, une ordonnée). Faites varier le réglage de corrélation : un nuage étroit ascendant ou descendant illustre une forte liaison linéaire ; un nuage diffus peut avoir r proche de zéro. Le graphique ne permet pas d'échanger les axes, mais mathématiquement cet échange conserve r. Une liaison non linéaire peut avoir r nul.
 :::
 <!-- /step -->
 
@@ -56,7 +56,7 @@ Ce choix brise la symétrie. Prédire la PAS à partir de l'âge n'est pas le m�
 **Corrélation = intensité d'une liaison symétrique** (un nombre, $r$). **Régression = prédiction d'une variable par une autre** (une formule, une droite orientée). La première décrit, la seconde prédit.
 :::
 
-On peut avoir besoin de l'une sans l'autre : la corrélation dit *s'il vaut la peine* de prédire ; la régression dit *comment* prédire.
+On peut avoir besoin de l'une sans l'autre : la corrélation ne suffit pas à établir l'utilité prédictive ; la régression modélise la réponse et la prédiction nécessite une validation. La régression peut aussi être non linéaire.
 <!-- /step -->
 
 <!-- step:title="Un même nuage, deux lectures" -->
@@ -69,17 +69,17 @@ Prenons cinq adultes, âge $x$ (ans) et PAS $y$ (mmHg) :
 Ce même tableau nourrit les deux questions.
 
 - **Lecture corrélation :** les deux colonnes montent globalement de concert. On mesurera plus loin $r \approx 0{,}91$ : une liaison forte, mais pas parfaite (le sujet de 40 ans, à 137 mmHg, dépasse celui de 50 ans à 131).
-- **Lecture régression :** on cherchera la droite qui, à chaque âge, propose la meilleure PAS attendue. On trouvera $y = 0{,}80\,x + 97$, soit environ $+0{,}80$ mmHg par année d'âge.
+- **Lecture régression :** on cherchera la droite qui, à chaque âge, propose la PAS moyenne ajustée par moindres carrés. On trouvera $y = 0{,}80\,x + 97$, soit une moyenne ajustée supérieure de $0{,}80$ mmHg par année d'âge supplémentaire.
 
 Le même nuage de points sert donc à deux fins : le décrire (corrélation) et s'en servir pour prévoir (régression). Ne jamais confondre la description avec la prédiction.
 <!-- /step -->
 
 <!-- step:title="Piège : croire qu'une liaison impose un sens" -->
 :::pitfall
-Une corrélation forte ne dit **ni** dans quel sens va la causalité, **ni** même qu'il y en a une. Que l'âge et la PAS soient corrélés n'autorise pas à dire « la PAS fait vieillir » : le bon sens tranche ici, mais dans bien des cas il ne le peut pas. La corrélation est symétrique et muette sur la cause ; c'est vous qui, par la connaissance du phénomène, décidez quelle variable explique quelle autre.
+Une corrélation forte ne dit **ni** dans quel sens va la causalité, **ni** même qu'il y en a une. Que l'âge et la PAS soient corrélés n'autorise pas à dire « la PAS fait vieillir » : le bon sens tranche ici, mais dans bien des cas il ne le peut pas. La corrélation est symétrique et muette sur la cause ; le choix de la réponse dans une régression relève de la question scientifique et ne démontre pas une causalité.
 :::
 
-Retenez la hiérarchie : d'abord se demander *s'il y a* une liaison et *combien elle est forte* (corrélation), ensuite seulement *comment la modéliser pour prédire* (régression), et jamais en déduire mécaniquement une cause. Le chapitre C-5 reviendra en détail sur ce dernier piège.
+Définissez la question scientifique, examinez le nuage et ajustez un modèle adapté si nécessaire. Une corrélation de Pearson n'est pas un préalable obligatoire à un modèle non linéaire ou multivariable. Le chapitre C-5 reviendra en détail sur ce dernier piège.
 <!-- /step -->
 
 <!-- step:title="À retenir" -->

@@ -1,0 +1,59 @@
+{
+  "title": "Comparing a proportion with a theoretical value: principles of hypothesis testing",
+  "description": "The null hypothesis, z-score under H0, decision threshold α and p-value.",
+  "quiz": [
+    {
+      "prompt": "What does the null hypothesis H0 assume when comparing an observed proportion with a theoretical value p0?",
+      "options": [
+        "the true proportion equals p0; the observed difference is sampling variability",
+        "the true proportion differs from p0; the difference reflects a real effect",
+        "the observed proportion is exactly equal to p0"
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "The p-value of a test represents:",
+      "options": [
+        "the probability that H0 is true given the data",
+        "the probability of observing a difference at least as extreme if H0 is true",
+        "the probability of obtaining exactly the observed difference if H0 is true"
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "We obtain z = 1.4 and p ≈ 0.16, with α = 5%. The correct conclusion is:",
+      "options": [
+        "reject H0: the difference is too large for ordinary sampling variability",
+        "retain H0: equality with the theoretical value is established",
+        "do not reject H0: the difference is compatible with sampling variability"
+      ],
+      "correct": 2
+    }
+  ],
+  "steps": [
+    {
+      "title": "The problem: an observation differs from a reference",
+      "body": "In a region, the historical frequency of a congenital anomaly is well established: **8%**. This year, a maternity unit records **30 cases among 250 births**, or **12%**.\n\nShould we be concerned? Perhaps a new factor has increased the risk. Or perhaps 12% is simply a sampling fluctuation above 8%, just as bacterial resistance in the previous chapter varied around 20%.\n\nWe need a principled decision procedure that does not rely on the impression that 12 is greater than 8. This is the **statistical test**. Its principle applies to all tests in the course, so it is worth understanding thoroughly here."
+    },
+    {
+      "title": "The null hypothesis: the sampling-variation scenario",
+      "body": "Testing begins with a counterintuitive reversal. Rather than trying to prove something has changed, we initially assume **nothing has changed**. This is the *null hypothesis*, denoted by $H_0$:\n\n$$H_0 : p = p_0 = 0.08$$\n\nUnder $H_0$, the true proportion remains 8%; the observed 12% would reflect sampling variation. The competing *alternative hypothesis* is $H_1 : p \\ne p_0$.\n\nThe strategy is to **calculate how surprising the data would be if $H_0$ were true**. If they are sufficiently surprising, reject $H_0$. Otherwise, do not reject it.\n\n:::note\nWe never prove $H_0$ with this procedure. We either reject it or fail to reject it — an important distinction.\n:::"
+    },
+    {
+      "title": "Calculating the z-score under H0",
+      "body": "Under $H_0$, the true proportion is specified ($p_0$). Thus the standard deviation of sampling fluctuations is calculated using $p_0$, not the observed proportion:\n\n$$z = \\dfrac{f - p_0}{\\sqrt{\\dfrac{p_0(1-p_0)}{n}}}$$\n\nFor the maternity unit, with $f = 0.12$, $p_0 = 0.08$, $n = 250$:\n\n$$\\sqrt{\\dfrac{0.08 \\times 0.92}{250}} = \\sqrt{0.0002944} \\approx 0.0172$$\n\n$$z = \\dfrac{0.12 - 0.08}{0.0172} \\approx 2.33$$\n\nThe observed difference is **2.33 standard deviations**. This is a relatively unusual value under $H_0$."
+    },
+    {
+      "title": "Deciding at level α",
+      "body": ":::howto\n**Reading the plot.** The left-hand bell curve represents $H_0$ (no change). The interactive illustration shows a **one-sided** rejection region to the right of a movable threshold, with area α. Moving the threshold changes the false-positive probability and the power under the illustrated alternative. For the **two-sided** test below, divide α equally between the two tails; at 5%, the normal cutoffs are ±1.96.\n:::\n\nBefore examining the data, set a **decision threshold** $\\alpha$, often **5%**. It represents the tolerated probability of incorrectly rejecting $H_0$: the **type I error rate**.\n\n:::note\n**Why 5%?** This is a convention, popularized by statistician R. A. Fisher in the 1920s, rather than a law of nature. Lowering α (to 1% or 0.1%) reduces false alerts but, at fixed sample size and effect, increases the type II error β (see F-4). The appropriate level depends on the consequences of errors and the study design. Set α before examining the data.\n:::\n\nFor a two-sided test at $\\alpha = 5\\%$, the cutoff is **1.96**:\n\n- if $|z| > 1.96$: **reject** $H_0$; the difference is statistically significant;\n- if $|z| \\le 1.96$: **do not reject** $H_0$; the difference is compatible with sampling variability under the model.\n\nHere $z = 2.33 > 1.96$: reject $H_0$. The rise from 8% to 12% is **statistically significant at 5%**; further investigation of potential causes is reasonable."
+    },
+    {
+      "title": "The p-value",
+      "body": "The α threshold gives a binary decision. We can also quantify how extreme the result is using the **p-value**.\n\n$$p = \\text{probability of a z-score at least as extreme as } |z|,\\ \\text{if } H_0 \\text{ is true}$$\n\nFor $z = 2.33$, the two-sided normal approximation gives $p \\approx 0.02$. If the true frequency were 8%, a result at least this extreme would occur approximately twice in 100 samples under the model. This provides evidence against $H_0$.\n\nThe decision rule becomes: reject $H_0$ when $p < \\alpha$.\n\n:::pitfall\n$p$ is **not** the probability that $H_0$ is true, nor the probability that the result is due to chance. It is conditional on the null hypothesis and the statistical model: assuming $H_0$, how extreme are these data? Confusing these probabilities is a common interpretation error.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- A test contrasts $H_0$ (the theoretical value $p_0$ is true; the difference is sampling variability) with $H_1$.\n- Calculate the z-score **under $H_0$** using $p_0$: $z = (f - p_0)/\\sqrt{p_0(1-p_0)/n}$.\n- Decide at level $\\alpha$ (often 5%): $|z| > 1.96$ leads to rejection of $H_0$ for the two-sided normal test.\n- The **p-value** is the probability of a result at least as extreme *if $H_0$ is true*; reject when $p < \\alpha$.\n- Failure to reject $H_0$ does not establish equality with $p_0$. A nonsignificant result is compatible with sampling variability under the model."
+    }
+  ]
+}

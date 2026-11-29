@@ -1,0 +1,54 @@
+{
+  "title": "Sampling variability of a mean: the normal distribution",
+  "description": "Why the sample mean is less variable than individual observations: standard error and the central limit theorem.",
+  "quiz": [
+    {
+      "prompt": "Fasting glucose in a population has a standard deviation of 0.12 g/L. What is the standard error of the mean for a sample of 36 subjects?",
+      "options": [
+        "0.02 g/L",
+        "0.12 g/L",
+        "0.72 g/L"
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "What does the central limit theorem state, in essence?",
+      "options": [
+        "If individual observations are normal, their mean is normal; otherwise neither can be normal.",
+        "For independent identically distributed observations with finite nonzero variance, the standardized sample mean approaches a normal distribution as n increases.",
+        "As the sample size increases, the distribution of individual observations itself becomes normal, whatever its original shape."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "An individual is not a mean",
+      "body": "Imagine measuring ferritin in healthy adults. One subject has 45 µg/L, another 180, and a third 90. Individual values vary substantially: **between-person variability** is large.\n\nNow change perspective. Take a **group of 25 people** and calculate their **mean** ferritin. Repeat with another group of 25, and then another. The resulting means may be much closer together: perhaps 96, 102, 99, 104…\n\nThe key point is that **sample means are less variable than individual observations** under independent sampling. Understanding by how much is central to statistical inference about means. These numbers are illustrative."
+    },
+    {
+      "title": "Why averaging reduces variability",
+      "body": "The intuition is that deviations partially **cancel out** in an average. Among 25 independent observations, high values may be balanced by low ones.\n\nAs the sample grows, the influence of a fixed unusual observation on the mean diminishes: its contribution is weighted by $1/n$. However, the mean remains sensitive to sufficiently extreme values, even in a large sample.\n\n:::key\nIndividual variability is a property of the population. The sampling variability of **means** can be reduced by increasing the number of independent observations.\n:::"
+    },
+    {
+      "title": "The distribution of sample means",
+      "body": "Suppose systolic blood pressure has population mean $\\mu=125$ mmHg and standard deviation $\\sigma=16$ mmHg. Individual measurements may vary widely, for example from 95 to 155 mmHg.\n\nRepeated independent samples of size $n$ yield a distribution of sample means **centered on the same $\\mu=125$**, but narrower than the distribution of individual observations. If the population is normal, the sample mean is exactly normal; under central limit theorem conditions it becomes approximately normal for sufficiently large $n$.\n\n:::howto\n**Reading the plot.** The normal distribution explorer shows a single normal curve in standardized units. Move its lower and upper bounds to see the central probability; ±1.96 standard deviations enclose about 95%. To compare individual blood pressure with means of 64 subjects, use standard deviations 16 and 2 mmHg respectively. The standard error formula below explains the narrowing; the explorer rescales its horizontal axis rather than superimposing the two curves.\n:::"
+    },
+    {
+      "title": "The standard error: σ/√n",
+      "body": "The standard deviation of the sampling distribution of the mean is called the **standard error of the mean** (SE). For independent observations with common variance:\n\n$$\\sigma_{\\bar{x}}=\\frac{\\sigma}{\\sqrt{n}}$$\n\nHere $\\sigma$ is the population standard deviation and $n$ is the sample size.\n\nFor blood pressure ($\\sigma=16$ mmHg), with $n=64$:\n\n$$\\sigma_{\\bar{x}}=\\frac{16}{\\sqrt{64}}=\\frac{16}{8}=2\\text{ mmHg}$$\n\nIndividual measurements have standard deviation 16 mmHg; sample means from 64 subjects have standard error 2 mmHg around 125. The standard error has decreased eightfold.\n\n:::note\nThe $\\sqrt{n}$ matters: to **halve** the standard error, **quadruple** the sample size rather than doubling it.\n:::"
+    },
+    {
+      "title": "The central limit theorem",
+      "body": "The standard error calculation does not require the distribution of individual blood pressures to be normal.\n\nThe classical **central limit theorem** says that for independent identically distributed observations with finite nonzero variance, the standardized sample mean approaches a standard normal distribution as $n$ grows. The original population may be symmetric, skewed or bimodal.\n\nThere is no universal threshold of 30 observations: strong skewness and heavy tails can require much larger samples, and dependence or infinite variance requires other reasoning. For small samples, the shape of the distribution remains important. The theorem concerns the sampling distribution of the mean, not the distribution of the raw observations."
+    },
+    {
+      "title": "A common pitfall",
+      "body": ":::pitfall\nDo not confuse **standard deviation** $\\sigma$ with **standard error** $\\sigma/\\sqrt{n}$. The standard deviation describes the spread of **individuals**, whereas the standard error describes the sampling variability of the **mean**. Reporting mean ± SE as though it described variability among patients makes the data appear artificially homogeneous. With large $n$, the SE becomes small even if patients remain highly variable.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- A **sample mean** is less variable than individual observations under independent sampling.\n- Its **standard error** is $\\sigma_{\\bar{x}}=\\sigma/\\sqrt{n}$.\n- Halving the standard error requires **quadrupling** the sample size.\n- Under central limit theorem conditions, the standardized mean approaches a normal distribution as $n$ increases, even if the original observations are not normal.\n- Distinguish standard deviation (individual variability) from standard error (precision of the mean)."
+    }
+  ]
+}

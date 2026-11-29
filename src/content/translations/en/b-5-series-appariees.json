@@ -1,0 +1,54 @@
+{
+  "title": "Paired observations: the paired t-test",
+  "description": "Analyze within-pair differences when observations are matched or repeated on the same subject.",
+  "quiz": [
+    {
+      "prompt": "What is a potential advantage of a paired before/after design compared with two independent groups?",
+      "options": [
+        "Positive within-pair correlation can reduce the variability of differences and improve power.",
+        "It doubles the effective number of independent observations.",
+        "It removes every normality assumption."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "What quantity does the paired t-test analyze?",
+      "options": [
+        "The two sample means separately, ignoring the pairing.",
+        "The within-pair difference d, testing whether its mean differs from zero.",
+        "The ratio of the two variances."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Each subject as their own reference",
+      "body": "Suppose we want to evaluate a cholesterol-lowering diet. One option is two independent groups (diet versus control), analyzed using B-4. Another is to measure cholesterol **in the same patients before and after** the diet.\n\nEach patient's earlier measurement provides their own reference. Rather than comparing unrelated observations, compare two states within the same person. This is a **paired design**.\n\nPairs may also consist of twins, right and left eyes, or patients matched on age and sex. Pairing must reflect the design, not an arbitrary ordering of observations. A before/after design alone does not establish causality."
+    },
+    {
+      "title": "The idea: reduce between-subject variability",
+      "body": "Baseline biological variability may be substantial. One patient's cholesterol might be 2.8 g/L, another's 1.6 g/L, independently of the intervention.\n\nWithin-person subtraction removes a stable additive baseline component. The outcome of interest is the **individual change**, not the baseline itself. The variability of changes still includes heterogeneous responses, measurement error and other time-varying factors.\n\n:::key\nPairing converts two lists into **one list of within-pair differences**. Positive correlation between measurements can reduce the variance of differences relative to independent observations; it does not eliminate every source of between-subject variability.\n:::"
+    },
+    {
+      "title": "The mechanics of the paired t-test",
+      "body": "For each pair $i$, calculate:\n\n$$d_i=x_i^{\\text{after}}-x_i^{\\text{before}}$$\n\nAnalyze these differences. The null hypothesis is that their population mean is zero, rather than a general hypothesis that an intervention has no causal effect. The test is a one-sample t-test on the differences (B-3):\n\n$$t=\\frac{\\bar{d}}{s_d/\\sqrt{n}}$$\n\nHere $s_d$ is the sample standard deviation of the differences and $n$ is the number of complete pairs. Compare with the Student distribution with $\\nu=n-1$ degrees of freedom.\n\nThe degrees of freedom depend on the number of **pairs**, not the total number of measurements."
+    },
+    {
+      "title": "A numerical example",
+      "body": "Total cholesterol (g/L) in six illustrative patients, before and after the diet:\n\n| Patient | Before | After | $d$ |\n|---|---|---|---|\n| 1 | 2.60 | 2.40 | −0.20 |\n| 2 | 2.10 | 2.05 | −0.05 |\n| 3 | 2.90 | 2.55 | −0.35 |\n| 4 | 1.80 | 1.70 | −0.10 |\n| 5 | 2.40 | 2.10 | −0.30 |\n| 6 | 2.20 | 2.00 | −0.20 |\n\nMean difference: $\\bar{d}=-1.20/6=-0.20$ g/L. The sample standard deviation of $d_i$ is about $s_d=0.1140$ g/L. Thus:\n\n$$\\frac{s_d}{\\sqrt{n}}\\approx\\frac{0.1140}{\\sqrt{6}}\\approx0.04655$$\n\n$$t\\approx\\frac{-0.20}{0.04655}\\approx-4.30$$\n\nWith $\\nu=5$, the two-sided 5% cutoff is 2.57. The test rejects zero mean change ($p\\approx0.0077$). The data provide evidence of a decrease over time, not necessarily a causal diet effect."
+    },
+    {
+      "title": "When pairing improves power",
+      "body": "Baseline cholesterol ranges from 1.80 to 2.90 g/L, while within-pair changes range from −0.35 to −0.05 g/L. The variability of the changes is relatively small.\n\nFor random variables before and after, the variance of their difference equals the sum of their variances minus twice their covariance. Positive within-pair covariance can therefore substantially improve precision and power compared with an independent design with comparable numbers of observations. The gain is not guaranteed: with weak or negative correlation, it may be small or absent. Do not analyze the example as independent groups merely to compare significance."
+    },
+    {
+      "title": "A common pitfall",
+      "body": ":::pitfall\nDo not treat paired measurements as independent. Ignoring pairing changes the standard error and can invalidate inference, not merely reduce power. Conversely, do not manufacture pairs by sorting unrelated lists. Normality for the paired t-test concerns the **differences** $d_i$, and the pairs must be independent of each other. Missing measurements require an appropriate analysis strategy.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- **Paired observations** are repeated or matched measurements.\n- Analyze the **within-pair differences** $d_i$.\n- Test $\\bar{d}$ against zero using $t=\\bar{d}/(s_d/\\sqrt{n})$, with $\\nu=n-1$ ($n$ complete pairs).\n- Positive correlation may reduce variance and improve power; stable baseline variation cancels, but not every source of variability.\n- Normality concerns the **differences**. Independence is required between pairs. A before/after comparison alone is not causal evidence."
+    }
+  ]
+}

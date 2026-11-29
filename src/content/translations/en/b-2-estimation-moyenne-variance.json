@@ -1,0 +1,54 @@
+{
+  "title": "Estimating a population mean and variance",
+  "description": "From sample to population: the sample mean, variance estimated with n−1 in the denominator, and statistical bias.",
+  "quiz": [
+    {
+      "prompt": "Why divide the sum of squared deviations by n−1 rather than n to estimate a population variance?",
+      "options": [
+        "The smaller denominator is a safety margin that prevents underestimation in every sample.",
+        "Deviations are measured from the sample mean, imposing one constraint; division by n underestimates the variance on average.",
+        "Since the true mean is unknown, discard one sample observation before calculating deviations."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "An estimator is unbiased when:",
+      "options": [
+        "its value is exactly the population parameter in every possible sample.",
+        "its expectation over repeated samples equals the parameter, with no systematic error.",
+        "its value approaches the parameter as sample size increases."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "The basic problem",
+      "body": "The true mean $\\mu$ and standard deviation $\\sigma$ of a population are rarely known. Measuring every person with diabetes in France is impractical. We use a **sample** to infer population quantities. This is **estimation**.\n\nTwo quantities matter here: the mean (where is the center?) and variance (how dispersed are the values?). Estimating them correctly underlies many subsequent tests."
+    },
+    {
+      "title": "Estimating the mean",
+      "body": "A natural estimator of the population mean $\\mu$ is the **sample mean**:\n\n$$\\bar{x}=\\frac{1}{n}\\sum_{i=1}^{n} x_i$$\n\nConsider potassium measurements from five patients: 3.8, 4.2, 4.0, 4.5 and 4.0 mmol/L. Their sum is 20.5, so\n\n$$\\bar{x}=\\frac{20.5}{5}=4.1\\text{ mmol/L}$$\n\nUnder representative independent sampling with a finite mean, this is an **unbiased** estimator: over repeated samples, the expected value of $\\bar{x}$ equals $\\mu$."
+    },
+    {
+      "title": "Estimating variance: why n−1?",
+      "body": "Variance measures dispersion through squared deviations from the mean. One might naturally write:\n\n$$\\frac{1}{n}\\sum_{i=1}^{n}(x_i-\\bar{x})^2$$\n\nHowever, for independent identically distributed observations with finite variance, this expression underestimates population variance **on average**. The unbiased sample variance is:\n\n$$s^2=\\frac{1}{n-1}\\sum_{i=1}^{n}(x_i-\\bar{x})^2$$\n\nFor the five potassium values, deviations from 4.1 are −0.3, +0.1, −0.1, +0.4 and −0.1. The sum of squares is:\n\n$$0.09+0.01+0.01+0.16+0.01=0.28$$\n\n$$s^2=\\frac{0.28}{5-1}=0.07\\qquad s=\\sqrt{0.07}\\approx0.26\\text{ mmol/L}$$\n\nDividing by $n=5$ would give 0.056, a smaller variance estimate. The variance has squared measurement units; the standard deviation has the original units."
+    },
+    {
+      "title": "Why n−1? Degrees of freedom",
+      "body": "Deviations are calculated around the **sample** mean $\\bar{x}$ rather than the unknown population mean $\\mu$. By construction, their sum is zero:\n\n$$\\sum(x_i-\\bar{x})=0$$\n\nOnce $n-1$ deviations are known, the last is determined. There are $n-1$ **degrees of freedom** for these residuals.\n\nThe sample mean minimizes the sum of squared deviations from a constant. Consequently, squared deviations about $\\bar{x}$ tend to be smaller in total than those about $\\mu$. Dividing by $n-1$ instead of $n$ compensates for this loss in expectation under the stated sampling assumptions.\n\n:::note\nEstimating one unconstrained mean here consumes one degree of freedom, leaving $n-1$ for residual variance. Related degrees-of-freedom calculations recur in $t$, $F$ and $\\chi^2$ tests; the exact count depends on the model.\n:::"
+    },
+    {
+      "title": "The notion of bias",
+      "body": "An estimator is **unbiased** if its expected value over repeated samples equals the target parameter.\n\n- $\\bar{x}$ is unbiased for $\\mu$.\n- $s^2$ with denominator $n-1$ is unbiased for $\\sigma^2$.\n- The version with denominator $n$ is biased downward.\n\nUnbiased does not mean exact in a particular sample. Moreover, the square root $s$ of an unbiased variance estimator is not generally itself an unbiased estimator of $\\sigma$. Bias and consistency are distinct concepts."
+    },
+    {
+      "title": "A common pitfall",
+      "body": ":::pitfall\nFor large $n$, the difference between dividing by $n$ and $n-1$ is small (e.g. 100 versus 99). In a sample of four, dividing the sum of squares by 3 rather than 4 increases the variance estimate by one third. When estimating population variance from a sample, check that your software uses the sample-variance denominator $n-1$, rather than the descriptive or population denominator $n$.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- The sample mean $\\bar{x}$ is an **unbiased** estimator of $\\mu$ under the stated sampling assumptions.\n- Estimate population variance using $s^2=\\dfrac{1}{n-1}\\sum(x_i-\\bar{x})^2$.\n- The deviations from $\\bar{x}$ sum to zero, leaving $n-1$ **degrees of freedom**.\n- Division by $n$ underestimates population variance on average; the difference matters particularly in small samples.\n- **Unbiased** means correct in expectation over repeated samples, not exact in every sample."
+    }
+  ]
+}

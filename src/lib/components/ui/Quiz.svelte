@@ -1,7 +1,14 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   export let title = 'Quiz';
   /** @type {{prompt:string, options:string[], correct:number}[]} */
   export let questions = [];
+  /** Stable source key list, optional for existing callers. @type {string[]} */
+  export let questionKeys = [];
   /** @type {Record<number, number>} */
   let answers = {};
 
@@ -21,7 +28,7 @@
     for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
     return idx;
   }
-  $: orders = questions.map((q) => shuffleOrder(q.prompt, q.options.length));
+  $: orders = questions.map((q,i) => shuffleOrder(questionKeys[i] ?? q.prompt, q.options.length));
 
   function choose(/** @type {number} */ qi, /** @type {number} */ oi) {
     answers = { ...answers, [qi]: oi };
@@ -49,8 +56,8 @@
             on:click={() => choose(i, j)}
           >
             <span class="dot"></span>{opt}
-            {#if answers[i] !== undefined && isCorrect}<span class="tag ok">Bonne réponse</span>{/if}
-            {#if picked && !isCorrect}<span class="tag no">Incorrect</span>{/if}
+            {#if answers[i] !== undefined && isCorrect}<span class="tag ok">{t('Bonne réponse','Correct answer')}</span>{/if}
+            {#if picked && !isCorrect}<span class="tag no">{t('Incorrect','Incorrect')}</span>{/if}
           </button>
         {/each}
       </div>
@@ -58,7 +65,7 @@
   {/each}
 
   {#if answeredCount === questions.length && questions.length}
-    <p class="score" role="status" aria-live="polite">Score : {score} / {questions.length}</p>
+    <p class="score" role="status" aria-live="polite">{t('Score :','Score:')} {score} / {questions.length}</p>
   {/if}
 </div>
 

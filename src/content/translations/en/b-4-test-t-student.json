@@ -1,0 +1,54 @@
+{
+  "title": "Comparing two means: Student's t-test",
+  "description": "Compare independent group means using the t statistic, degrees of freedom, critical values and assumptions.",
+  "quiz": [
+    {
+      "prompt": "What does the denominator s_d represent in a two-sample t-test?",
+      "options": [
+        "The estimated standard error of the difference between means.",
+        "The standard deviation of individual observations around their group mean.",
+        "The observed difference between the two means."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "Which condition is NOT required by the classical two-sample t-test?",
+      "options": [
+        "Both groups have exactly the same sample size.",
+        "Approximately normal data, or sample sizes sufficient for a reliable approximation.",
+        "Equal population variances."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "A common question in biology",
+      "body": "Does a new antihypertensive drug lower blood pressure more than placebo? Does clotting time differ between two reagents? Many experiments compare **two means**, such as those of a treatment and a control group.\n\nObserved means can differ even when the underlying means are equal. The question is whether the observed difference is unusually large relative to sampling variation under the null hypothesis. Student's $t$-test addresses this question."
+    },
+    {
+      "title": "The idea: compare a difference with its variability",
+      "body": "Recall B-1: two independent samples from populations with the same mean can have different sample means. The test scales the observed difference by its estimated sampling uncertainty:\n\n$$t=\\frac{\\bar{x}_1-\\bar{x}_2}{s_d}$$\n\n- The **numerator** $\\bar{x}_1-\\bar{x}_2$ is the observed difference.\n- The **denominator** $s_d$ is the estimated standard error of that difference.\n\nValues near zero provide little evidence against equality. A large absolute value of $t$ is more unusual under the null hypothesis. Significance depends on the degrees of freedom and the prespecified significance level, not on a universal cutoff of 2."
+    },
+    {
+      "title": "The denominator: standard error of the difference",
+      "body": "For the classical equal-variance test, pool the two sample variances, weighted by their degrees of freedom:\n\n$$s^2=\\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}$$\n\nThe estimated standard error of the difference is:\n\n$$s_d=\\sqrt{s^2\\left(\\frac{1}{n_1}+\\frac{1}{n_2}\\right)}$$\n\nUnder independent normal sampling with equal population variances and equal means, the statistic follows a **Student t distribution** with $\\nu=n_1+n_2-2$ degrees of freedom. This distribution resembles the normal distribution but has heavier tails, especially at small $\\nu$.\n\n:::howto\n**Reading the plot.** The accompanying normal explorer illustrates the central 95% region and the limiting normal cutoffs of ±1.96. It is not a finite-degrees-of-freedom Student distribution. For a finite sample use the Student critical value from the table; the mean-comparison calculator in Tools computes the corresponding t statistics, p-values and intervals.\n:::"
+    },
+    {
+      "title": "A complete numerical example",
+      "body": "Compare the decrease in systolic blood pressure (mmHg) under two treatments, using illustrative summary data:\n\n- Group A: $n_1=10$, $\\bar{x}_1=18.0$, $s_1=5.0$.\n- Group B: $n_2=10$, $\\bar{x}_2=12.0$, $s_2=4.0$.\n\nPooled variance:\n\n$$s^2=\\frac{9\\times25+9\\times16}{10+10-2}=\\frac{225+144}{18}=\\frac{369}{18}=20.5$$\n\nStandard error of the difference:\n\n$$s_d=\\sqrt{20.5\\times\\left(\\tfrac{1}{10}+\\tfrac{1}{10}\\right)}=\\sqrt{20.5\\times0.2}=\\sqrt{4.1}\\approx2.02$$\n\nTest statistic (using unrounded quantities):\n\n$$t=\\frac{18.0-12.0}{\\sqrt{4.1}}\\approx2.96$$\n\nWith $\\nu=18$, the two-sided 5% critical value is **2.10**. Since $2.96>2.10$, reject equal means (two-sided $p\\approx0.0083$). The observed contrast is 6 mmHg; interpretation requires the effect size, uncertainty and study design."
+    },
+    {
+      "title": "Reading the Student table",
+      "body": "For each degrees-of-freedom value $\\nu$ and significance level $\\alpha$, the table gives the critical value for $|t|$. Examples for a two-sided test at 5%:\n\n- $\\nu=10 \\rightarrow 2.23$\n- $\\nu=20 \\rightarrow 2.09$\n- $\\nu=30 \\rightarrow 2.04$\n- $\\nu\\to\\infty\\rightarrow1.96$ (normal limit)\n\nThe critical value decreases as the degrees of freedom increase, approaching the normal critical value.\n\n:::note\n**Why is the cutoff above 1.96?** Unlike a z-test with known population variance, the t-test estimates the scale from the data. Under the normal model, this extra uncertainty produces heavier tails. A larger critical value is needed to maintain a 5% rejection probability under the null hypothesis. With increasing sample size the variance estimate becomes more precise, and the t distribution approaches the standard normal distribution.\n:::"
+    },
+    {
+      "title": "Assumptions",
+      "body": "The classical pooled-variance t-test assumes:\n\n1. **Independence** of observations within and between groups.\n2. **Normality** within each population for exact finite-sample inference; large samples can support an approximation, but there is no universal threshold of 30.\n3. **Equal population variances**, which justifies pooling them.\n\n:::pitfall\nWelch's t-test estimates each group's variance separately and uses adjusted, potentially fractional degrees of freedom. It does not require equal variances and is often a reasonable default for independent means. A nonsignificant preliminary F test does not establish equality of variances. Do not select Student versus Welch solely on that basis; prespecify the method. Paired observations instead require the paired test (B-5).\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- The t statistic scales the **difference in means** by its estimated standard error: $t=(\\bar{x}_1-\\bar{x}_2)/s_d$.\n- In the pooled test, $s_d$ uses a **common variance** estimated with degrees-of-freedom weights.\n- Compare $|t|$ with the critical value for $\\nu=n_1+n_2-2$; the limit is 1.96 at the two-sided 5% level.\n- Check **independence**, distributional assumptions and, for the pooled test, equal variances.\n- Welch does not require equal variances. Paired observations require paired analysis. The calculator in Tools compares these methods."
+    }
+  ]
+}

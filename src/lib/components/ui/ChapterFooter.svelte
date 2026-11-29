@@ -1,9 +1,14 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   // @ts-nocheck
   // Pied de chapitre : sources vérifiables (pool fermé), date de dernière révision,
   // statut de relecture, bloc de citation, et signalement d'erreur pré-rempli avec
   // l'id du chapitre.
-  import { resolveSources, refIdentifier } from '$lib/content/references';
+  import { localizedSources, refIdentifier } from '$lib/content/references';
   import CiteBlock from '$lib/components/ui/CiteBlock.svelte';
 
   /** @type {any} */
@@ -11,7 +16,7 @@
   /** URL canonique complète de la page, calculée par la route. */
   export let canonical = '';
 
-  $: sources = resolveSources(chapter?.sources);
+  $: sources = localizedSources(chapter?.sources,$language);
   $: issueUrl =
     'https://github.com/rberrah/stats/issues/new?title=' +
     encodeURIComponent(`[${chapter?.slug ?? ''}] erreur ou imprécision`) +
@@ -37,6 +42,7 @@
           <li>
             <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
             {#if s.authors}<span class="au">— {s.authors}</span>{/if}
+            {#if s.note}<span class="wh"> · {s.note}</span>{/if}
             {#if s.where}<span class="wh">, {s.where}</span>{/if}
             {#if refIdentifier(s)}<span class="id">{refIdentifier(s)}</span>{/if}
           </li>
@@ -48,9 +54,9 @@
   <CiteBlock {chapter} url={canonical} />
 
   <div class="meta">
-    {#if st}<span class="badge {st.cls}">{st.label}</span>{/if}
-    {#if chapter?.reviewed_on}<span class="rev">Dernière révision : {chapter.reviewed_on}</span>{/if}
-    <a class="report" href={issueUrl} target="_blank" rel="noopener noreferrer">Signaler une erreur</a>
+    {#if st}<span class="badge {st.cls}">{t(st.label,({brouillon:'Draft',relu:'Reviewed',valide:'Validated'})[chapter.status]??st.label)}</span>{/if}
+    {#if chapter?.reviewed_on}<span class="rev">{t('Dernière révision scientifique :','Last scientific review:')} {chapter.reviewed_on}</span>{/if}
+    <a class="report" href={issueUrl} target="_blank" rel="noopener noreferrer">{t('Signaler une erreur','Report an issue')}</a>
   </div>
 </footer>
 

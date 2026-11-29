@@ -1,0 +1,63 @@
+{
+  "title": "Bias: selection, information and confounding",
+  "description": "Distinguish systematic error from sampling uncertainty, diagnose causal and measurement mechanisms, and select appropriate safeguards.",
+  "quiz": [
+    {
+      "prompt": "How do bias and low power differ?",
+      "options": [
+        "Bias is systematic deviation from the target; low power concerns rejection probability at a specified alternative.",
+        "Low power is systematic error and bias is sampling noise.",
+        "Bias only widens confidence intervals."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "In a hypothetical coffee–lung cancer example where smoking confounds the comparison, smoking is:",
+      "options": [
+        "An information bias.",
+        "A confounding variable.",
+        "A selection bias."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "Which design feature supports independence of assignment from measured and unmeasured baseline prognostic factors in expectation?",
+      "options": [
+        "Matching alone.",
+        "Statistical adjustment alone.",
+        "Randomization."
+      ],
+      "correct": 2
+    }
+  ],
+  "steps": [
+    {
+      "title": "Systematic error versus sampling variability",
+      "body": "Sampling variability is variation between repeated samples. Bias is systematic deviation of an estimator from its target under a specified design or model. They may coexist.\n\n:::key\nIncreasing independent information typically improves precision, but does not automatically remove systematic error. Bias does not move the true parameter; it moves the expected estimate relative to that target. Confidence intervals under an incorrect model may have poor coverage.\n:::"
+    },
+    {
+      "title": "Selection bias",
+      "body": "Selection into an analysis, or remaining in follow-up, can distort the target contrast. The mechanism matters: conditioning on a common effect of exposure and outcome-related factors may create an association.\n\nIllustration: a hypothetical 8% influenza fatality among hospitalized patients cannot automatically estimate fatality among all infected people. Hospitalized cases may be more severe. Similarly, analyzing only patients still attending at five years can distort prognosis if death or dropout determines inclusion. Define the population and examine selection and missingness rather than assuming every nonrepresentative sample biases every contrast."
+    },
+    {
+      "title": "Information bias",
+      "body": "Exposure, outcome and covariates may be measured or classified incorrectly. Differential recall is one example: reporting a past medication could depend on a child's disease status.\n\nNondifferential misclassification is defined relative to the relevant variables and measurement process. For certain simple binary exposure settings with independent nondifferential error, estimates often move toward the null. This is not a general theorem: direction can change with multiple categories, confounding, correlated errors and the estimand. Differential error may also bias results in either direction."
+    },
+    {
+      "title": "Confounding",
+      "body": "A common cause of exposure and outcome can open a noncausal path. Consider illustrative lung cancer risks of 20 per 1,000 in coffee drinkers and 5 per 1,000 otherwise (crude RR=4). Suppose smoking explains the contrast in a hypothetical causal model, and comparisons within smoking strata give RR near 1.\n\n:::pitfall\nThese numbers are illustrative, not evidence about the causal effect of coffee. An adjusted estimate closer to 1 does not prove that confounding was removed; selection, residual confounding and model properties may contribute. A mediator or collider should not be adjusted for merely because it correlates with both variables.\n:::"
+    },
+    {
+      "title": "Safeguards at design and analysis",
+      "body": "- Random assignment and concealed allocation protect against baseline confounding in expectation in trials.\n- Matching on justified baseline variables may improve comparability; use design-appropriate analysis and avoid overmatching.\n- Standardization, stratification, regression or weighting require a justified adjustment set, positivity, consistency and conditional exchangeability for causal interpretation.\n- Standardized measures, validation and blinded assessment can reduce information bias.\n- Define eligibility and follow-up, document selection, assess missingness and consider suitable weighting or sensitivity analysis.\n\nNo method automatically removes all biases."
+    },
+    {
+      "title": "Bias and power are different",
+      "body": "Low power means a low probability of rejection at a specified alternative. It depends on effect, variance, design and significance level, not just sample size. An unbiased but imprecise estimator varies widely; a biased estimate may be very precise around the wrong target.\n\n:::note\nA target illustration distinguishes spread from displacement: many closely grouped shots can miss the center. Increasing information improves precision under suitable conditions but does not by itself correct a systematic displacement.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Bias is systematic deviation relative to a target; sampling variability is distinct.\n- Selection and information mechanisms may distort estimates in either direction.\n- Confounding depends on causal structure; adjustment is not automatically causal.\n- Design safeguards and analysis must match the specific mechanism.\n- Report uncertainty and sensitivity to assumptions, not precision alone."
+    }
+  ]
+}

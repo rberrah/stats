@@ -1,0 +1,63 @@
+{
+  "title": "The Cox model and hazard ratio",
+  "description": "Model event hazards, interpret conditional hazard ratios, assess proportional hazards and distinguish adjusted association from causal effects.",
+  "quiz": [
+    {
+      "prompt": "Under a proportional-hazards model, HR=0.70 for a binary exposure means:",
+      "options": [
+        "A 30% lower conditional hazard than the reference at a given time.",
+        "Cumulative survival is 70% of reference survival.",
+        "A 70% lower hazard."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "What is proportional hazards for fixed covariates?",
+      "options": [
+        "The hazard ratio is constant over time.",
+        "The baseline hazard is constant over time.",
+        "Covariate effects add to the baseline hazard."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "What does Cox regression add to a standard unadjusted log-rank comparison?",
+      "options": [
+        "It can handle censoring, whereas log-rank cannot.",
+        "It estimates conditional hazard ratios with covariates.",
+        "It automatically resolves nonproportionality and confounding."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "From testing to effect estimation",
+      "body": "Log-rank supplies a global comparison. To describe covariate associations with event timing, we can model hazards. Cox regression estimates conditional hazard ratios; for clinical interpretation also consider absolute survival at meaningful times and restricted mean survival. A hazard ratio is not a cumulative risk ratio."
+    },
+    {
+      "title": "The hazard",
+      "body": "The hazard is the instantaneous event rate conditional on remaining event-free up to time t:\n\n$$h(t)=\\lim_{\\Delta t\\downarrow0}\\dfrac{P(t\\le T<t+\\Delta t\\mid T\\ge t)}{\\Delta t}$$\n\nFor a continuous event-time distribution this is an intensity per time unit, not a probability; it may exceed one. The cumulative hazard determines survival through S(t)=exp(−H(t)). Comparisons condition on the risk set, whose composition can change over time."
+    },
+    {
+      "title": "The proportional-hazards model",
+      "body": "For fixed predictors x,\n\n$$h(t\\mid x)=h_0(t)\\exp(\\beta_1x_1+\\cdots+\\beta_kx_k)$$\n\nThe baseline hazard is unspecified; coefficients are estimated using partial likelihood with a method for tied events. Baseline cumulative hazard can then be estimated for survival predictions. Continuous covariates need appropriate functional forms.\n\n:::key\nFor two fixed covariate profiles, their hazard ratio is constant over time under this model. Baseline hazard may vary. Time-dependent covariates or coefficients require an extended model and change interpretation.\n:::"
+    },
+    {
+      "title": "Interpreting a hazard ratio",
+      "body": "For binary x and fixed other covariates,\n\n$$HR=\\dfrac{h_0(t)e^{\\beta}}{h_0(t)}=e^\\beta$$\n\nHR=1 denotes equal modeled hazards, HR=0.70 a 30% lower conditional hazard and HR=1.40 a 40% higher one. These are not relative changes in cumulative event probability. Illustrative anticoagulant result HR=0.70 (95% CI 0.55–0.89) excludes one at the corresponding significance level under the fitted model; it does not alone establish clinical importance or causality.\n\n:::howto\nThe adjacent KM explorer simulates two groups; it is not a fitted Cox model or a reproduction of the anticoagulant example. For fixed profiles under PH, S_1(t)=S_0(t) raised to HR. Their vertical difference need not be constant. Sample KM curves can cross by chance; visual separation alone does not establish proportionality.\n:::"
+    },
+    {
+      "title": "Adjustment and interpretation",
+      "body": "A coefficient describes a conditional contrast, at fixed values of other modeled covariates in the absence of relevant interactions. In an illustrative analysis, a treatment has crude HR 0.60 and adjusted HR 0.82 after accounting for age and stage:\n\n$$HR_{\\text{adjusted}}=0.82$$\n\nThe change is not a quantitative measure of removed confounding: hazard ratios are noncollapsible and risk sets change. Causal interpretation requires a defined estimand, design and identification assumptions. Time-varying exposure can correct immortal-time misclassification but not automatically time-dependent confounding. An adjusted HR is not always an appropriate causal measure, even in a randomized trial."
+    },
+    {
+      "title": "Assessing proportional hazards",
+      "body": "Inspect time trends in scaled Schoenfeld residuals and use appropriate tests, considering power and multiple diagnostics. For comparable fixed profiles, log-minus-log survival curves may be approximately parallel under PH; raw KM curves do not need a constant vertical gap. Unadjusted group curves need not reflect conditional PH.\n\n:::pitfall\nNeither noncrossing KM curves nor nonsignificant diagnostic tests prove PH. A single fitted HR can obscure early and late differences when PH fails. Consider prespecified time-varying effects, stratification, fixed-time survival or restricted mean contrasts; assess functional form, censoring and influential observations too.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Hazard is a conditional rate, not cumulative probability.\n- Cox models an unspecified baseline hazard times an exponential predictor.\n- HR=e^β for a one-unit contrast in an additive log-hazard model.\n- Conditional HR, risk ratio, survival difference and causal effect are distinct.\n- Assess proportionality and other assumptions, and report uncertainty and absolute summaries when relevant."
+    }
+  ]
+}

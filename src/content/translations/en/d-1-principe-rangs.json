@@ -1,0 +1,54 @@
+{
+  "title": "Principles of nonparametric tests: reasoning with ranks",
+  "description": "When ordering answers the scientific question, replace raw values by ranks and understand robustness, efficiency and ties.",
+  "quiz": [
+    {
+      "prompt": "When may a rank-based test be particularly appropriate?",
+      "options": [
+        "For ordinal outcomes, or small samples with doubtful distributional assumptions when the rank-based estimand is relevant.",
+        "For a large perfectly normal sample with known variance.",
+        "Whenever maximum power for a normal-model mean contrast is required."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "What can be a cost of rank tests for normal location alternatives?",
+      "options": [
+        "They cannot provide numerical effect estimates.",
+        "They can be slightly less efficient than the corresponding parametric test.",
+        "They require symmetric distributions in every case."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "When a bell-shaped distribution is not guaranteed",
+      "body": "Student's t-test and classical ANOVA have exact finite-sample reference distributions under normal-model assumptions. Large samples can support approximations, but small samples may make those approximations uncertain.\n\nThree situations frequently arise in biology and medicine:\n\n- **Small samples:** with six mice per group, it is difficult to assess distributional shape reliably.\n- **Skewed outcomes:** toxicant concentrations, viral loads and event times may have long right tails. Censored event times require methods that account for censoring.\n- **Ordinal outcomes:** pain scores, tumor stages or low/medium/high categories have a meaningful order, but equal spacing is not necessarily justified.\n\nRank-based tests can address suitable questions without assuming normality. They have their own assumptions and do not generally test equality of arithmetic means."
+    },
+    {
+      "title": "The central idea: replace values by ranks",
+      "body": "Order observations from smallest to largest and assign ranks: 1 to the smallest, 2 to the next, and so on. Equal values receive averaged ranks. The analysis retains ordering and discards the original scale and distances between observations.\n\nNonparametric procedures do not require a fixed finite-dimensional parametric distribution family; they can nevertheless estimate meaningful quantities, including probabilistic comparisons and location contrasts.\n\n:::key\n**Use ranks when ordering answers the scientific question.** Do not assume that a rank test and a mean-based test address the same null hypothesis. The design and conditions of the chosen procedure still matter.\n:::"
+    },
+    {
+      "title": "A small example: values to ranks",
+      "body": "Consider seven liver enzyme measurements (IU/L) in seven subjects:\n\n$$3.2\\quad3.5\\quad3.8\\quad4.1\\quad4.4\\quad4.6\\quad28.0$$\n\nThe final value is unusually large. It might reflect a genuine clinical condition or a measurement error, which should be investigated rather than discarded automatically.\n\n| Value | 3.2 | 3.5 | 3.8 | 4.1 | 4.4 | 4.6 | 28.0 |\n|---|---|---|---|---|---|---|---|\n| Rank | 1 | 2 | 3 | 4 | 5 | 6 | 7 |\n\nThe mean is about 7.4 although six subjects have values around 4. The value 28 has rank 7, just above rank 6: increasing it further would not change the ranks. Ranks retain **order**, not the magnitude of numerical gaps."
+    },
+    {
+      "title": "Robustness and its limits",
+      "body": "Insensitivity to numerical distances makes rank statistics less sensitive to extreme magnitudes once the ordering is fixed.\n\n- An extreme observation contributes its rank, not its raw magnitude.\n- A single observation can still affect ranks, influence conclusions or change a small-sample decision.\n- Ordinal outcomes can be analyzed when the required ordering and assumptions are appropriate.\n\n:::note\n**Robustness** means limited sensitivity to particular departures from a model. Ranks are resistant to changes in magnitude that leave order unchanged, but they do not repair dependence, selection bias, measurement errors or every violation of a test's assumptions.\n:::"
+    },
+    {
+      "title": "The trade-off: statistical efficiency",
+      "body": "Replacing values by ranks discards information about numerical differences. In a normal location-shift model, the Wilcoxon rank-sum test has asymptotic relative efficiency $3/\\pi\\approx0.955$ compared with the t-test. Roughly, it needs about 1/0.955 times as many observations for comparable asymptotic power under this model.\n\nThis is not a universal 95% power ratio. Relative performance depends on sample size, alternatives, distributions, ties and the estimand. Rank methods can be more efficient under some heavy-tailed distributions, but no test is uniformly best.\n\n:::key\nThe often-quoted **95.5% efficiency** concerns particular rank tests under normal location alternatives. It is not a lower bound on power or protection against all nonnormal distributions. Choose the estimand and method before inspecting p-values.\n:::"
+    },
+    {
+      "title": "Pitfall: ties",
+      "body": "Identical values receive the **average of their occupied ranks**. Two observations occupying ranks 4 and 5 each receive 4.5; three occupying ranks 6, 7 and 8 each receive 7.\n\n:::pitfall\nTies occur frequently in ordinal or rounded data. They are not intrinsically invalid, but the no-tie reference distribution or variance formula may no longer be correct. Use a tie-aware approximation or a permutation procedure justified by exchangeability. Even a small number of ties can change an exact p-value.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Rank tests do not require normality but have design and distributional assumptions specific to the procedure.\n- Replace observations by ranks when ordering answers the intended question.\n- Ranks limit sensitivity to extreme numerical magnitudes, not to all influential observations.\n- Relative efficiency depends on the model and alternative; 95.5% is a particular asymptotic normal-location result.\n- Assign average ranks to ties and use an appropriate reference distribution."
+    }
+  ]
+}

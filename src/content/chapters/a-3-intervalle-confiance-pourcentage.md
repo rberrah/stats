@@ -22,7 +22,7 @@ quiz:
     options:
       - "la vraie proportion a exactement 95 % de chances d'être entre 11 % et 19 %"
       - "il y a 95 % de chances que le prochain patient soit dans cet intervalle"
-      - "cet intervalle encadre la vraie proportion dans 95 % des études répétées"
+      - "la méthode produit des intervalles contenant la vraie proportion dans environ 95 % des études répétées, sous ses hypothèses"
     correct: 2
   - prompt: "Pour diviser par deux la largeur d'un intervalle de confiance, il faut environ :"
     options:
@@ -59,15 +59,15 @@ $$1{,}96 \times 0{,}0206 \approx 0{,}040$$
 
 $$\text{IC}_{95\%} = 0{,}15 \pm 0{,}040 = [\,0{,}11\ ;\ 0{,}19\,]$$
 
-La vraie fréquence d'effets indésirables se situe **vraisemblablement entre 11 % et 19 %**. La demi-largeur, 4 points, est la *précision* de l'estimation.
+L'intervalle de confiance approché du taux d'effets indésirables est **[11 % ; 19 %]**. La demi-largeur, 4 points, décrit la *précision* de l'estimation. Cet IC de Wald peut avoir une couverture médiocre aux petits effectifs ou près de 0 et 1 ; un IC de Wilson est alors généralement préférable.
 <!-- /step -->
 
 <!-- step:title="Ce que l'intervalle veut (et ne veut pas) dire" viz="IntervalleConfiance" -->
 :::howto
-**Comment lire le schéma.** Chaque trait horizontal est l'intervalle de confiance d'un échantillon différent, tous tirés de la même population. La ligne verticale est la vraie proportion $p$. Faites défiler les échantillons : environ **19 traits sur 20** touchent la ligne ; les rares qui la manquent illustrent les 5 % où l'intervalle « rate » $p$. Augmentez $n$ : les traits raccourcissent.
+**Comment lire le schéma.** Chaque trait horizontal est l'intervalle de confiance d'un échantillon différent, tous tirés de la même population. La ligne verticale est la vraie proportion $p$. Faites défiler les échantillons : si l'approximation est adéquate, environ **19 traits sur 20** touchent la ligne ; les rares qui la manquent illustrent les 5 % où l'intervalle « rate » $p$. Augmentez $n$ : les traits raccourcissent.
 :::
 
-L'interprétation correcte porte sur la **méthode**, pas sur un intervalle unique : « si l'on répétait l'étude un grand nombre de fois, 95 % des intervalles ainsi construits contiendraient la vraie proportion $p$ ».
+L'interprétation correcte porte sur la **méthode**, pas sur un intervalle unique : « si l'on répétait l'étude un grand nombre de fois, environ 95 % des intervalles ainsi construits contiendraient la vraie proportion $p$ si la méthode est bien calibrée ».
 
 :::pitfall
 Un IC à 95 % ne signifie **pas** que 95 % des patients sont dans l'intervalle (il porte sur *une proportion*, pas sur des individus), ni que $p$ « a 95 % de chances » d'être dans *cet* intervalle-ci : une fois calculé, l'intervalle contient $p$ ou ne le contient pas. La probabilité qualifie le procédé, pas le résultat obtenu.

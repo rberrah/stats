@@ -1,0 +1,59 @@
+{
+  "title": "The chi-square test of independence and contingency tables",
+  "description": "Test the association between two categorical variables using expected counts under independence and the degrees of freedom of a cross-tabulation.",
+  "quiz": [
+    {
+      "prompt": "In a contingency table, the expected count under independence is:",
+      "options": [
+        "(row total × column total) / grand total",
+        "(row total + column total) / grand total",
+        "the grand total divided equally among all cells"
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "For a table with l rows and c columns, the degrees of freedom are:",
+      "options": [
+        "l × c",
+        "(l − 1)(c − 1)",
+        "l + c − 1"
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "A significant chi-square test of independence provides evidence that:",
+      "options": [
+        "the two variables are independent",
+        "the two variables are associated (not independent)",
+        "one variable directly causes the other"
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Cross-tabulating two categorical variables",
+      "body": "The goodness-of-fit test compared a distribution with a reference **specified in advance**. A common question in biology is different: **are two categorical variables associated?**\n\n**Scientific question:** do hospital-acquired infection proportions differ between centers? Can we locate departures from independence without confusing association with quality of care? In this fictional example, three centers each follow 200 patients over a defined period:\n\n| Center | Infection: yes | Infection: no | Total |\n|---|---|---|---|\n| Center 1 | 20 | 180 | 200 |\n| Center 2 | 30 | 170 | 200 |\n| Center 3 | 40 | 160 | 200 |\n| **Total** | **90** | **510** | **600** |\n\nThis cross-tabulation is a **contingency table**. Observed infection rates are 10%, 15% and 20%. Do these differences provide evidence of different underlying rates, or are they compatible with sampling variation? Unlike the previous chapter, no theoretical distribution is given: estimate expected counts from the observed margins."
+    },
+    {
+      "title": "Expected counts under independence",
+      "body": "The null hypothesis is **independence**: the underlying infection rate is the same at each center, and the observed differences reflect sampling variation.\n\nUnder this hypothesis, estimate the common rate using all patients: $90 / 600 = 15\\%$. In each center of 200 patients, expect $200 \\times 15\\% = 30$ infections. Generalize using the product of the margins:\n\n$$C_{ij} = \\dfrac{(\\text{row total } i) \\times (\\text{column total } j)}{N}$$\n\nFor the cell Center 1 / yes, $C=(200 \\times 90)/600=30$. The table of **expected** counts becomes:\n\n| Center | Yes (expected) | No (expected) |\n|---|---|---|\n| Center 1 | 30 | 170 |\n| Center 2 | 30 | 170 |\n| Center 3 | 30 | 170 |\n\nCenter 1 has 20 observed infections rather than the 30 expected under independence; center 3 has 40."
+    },
+    {
+      "title": "Calculating chi-square and degrees of freedom",
+      "body": ":::howto\n**Reading the plot.** The interactive table uses the same three fictional centers. Each cell shows observed and expected counts and its chi-square contribution. Move center 3 from 40 to 30 infections: the margins, expected counts for all three centers and the statistic change together. Then set every center to 30 infections: chi-square becomes zero. Signed Pearson residuals describe the direction of deviations, not post-hoc tests.\n:::\n\nApply the previous formula to all six cells:\n\n$$\\chi^2 = \\sum \\dfrac{(O-C)^2}{C}$$\n\n$$\\chi^2 = \\underbrace{\\dfrac{(20-30)^2}{30} + \\dfrac{(180-170)^2}{170}}_{\\text{center 1}} + \\underbrace{0+0}_{\\text{center 2}} + \\underbrace{\\dfrac{(40-30)^2}{30}+\\dfrac{(160-170)^2}{170}}_{\\text{center 3}}$$\n\n$$\\chi^2 = (3.33+0.59)+0+(3.33+0.59) \\approx 7.84$$\n\nThe degrees of freedom depend on the shape of the table. With fixed margins and positive expected counts, only $(l-1)(c-1)$ cells are free to vary:\n\n$$\\text{df} = (l-1)(c-1) = (3-1)(2-1)=2$$"
+    },
+    {
+      "title": "Conclusion",
+      "body": "For two degrees of freedom, the 5% critical value is **5.99**. Our $\\chi^2=7.84$ exceeds this value: **reject independence** (approximately $p=0.02$), assuming independent observations and an adequate chi-square approximation.\n\nThe result provides evidence of an association between center and infection status. It does not by itself establish the cause of the differences between 10%, 15% and 20%. Patient independence is a model assumption; infections clustered within wards, unequal follow-up or recurrent events may require a different analysis. Adequate expected counts are a diagnostic rule of thumb, not proof of validity.\n\n:::pitfall\nEvidence against independence suggests an **association**, not a **cause**. Center 3 may treat patients who are sicker, older or hospitalized longer, rather than providing poorer care. The chi-square test does not identify a causal mechanism or its direction. Confounding may explain the association.\n:::"
+    },
+    {
+      "title": "The chi-square test of independence is a global test",
+      "body": ":::note\nA significant result in a table with several rows is evidence against the global null hypothesis; it does not identify which particular comparison is significant. Inspect cell contributions $(O-C)^2/C$ descriptively: centers 1 and 3 account for the entire statistic here, while center 2 contributes zero. Formal follow-up comparisons require appropriate multiplicity control.\n:::\n\nThe procedure is the same for any eligible table size: calculate expected counts using the margins, sum $(O-C)^2/C$ and compare with the reference distribution with $(l-1)(c-1)$ degrees of freedom. The next chapter examines the common **2 × 2** table."
+    },
+    {
+      "title": "Key points",
+      "body": "- A **contingency table** cross-tabulates two categorical variables; $H_0$ is their **independence**.\n- Expected count: $C=(\\text{row total}\\times\\text{column total})/N$.\n- Calculate $\\chi^2=\\sum(O-C)^2/C$ over all cells.\n- Degrees of freedom: $\\text{df}=(l-1)(c-1)$; use the corresponding critical value (5.99 for 2 df).\n- A significant test provides evidence of **association**, not causation. It is a **global** test; inspect cell contributions and control multiplicity for formal follow-up tests."
+    }
+  ]
+}

@@ -12,17 +12,17 @@ level: "intermediate"
 sources: ["fisher-1922", "armitage-berry", "schwartz"]
 reviewed_on: "2026-07-09"
 quiz:
-  - prompt: "Dans une régression, la variance totale de y se décompose en :"
+  - prompt: "En moindres carrés avec constante, la somme des carrés centrée de y se décompose en :"
     options:
-      - "Variance liée (expliquée par x) + variance résiduelle"
+      - "Somme des carrés ajustée + somme des carrés résiduelle"
       - "Variance de x + variance de y, simplement additionnées"
       - "Variance de mesure + variance biologique uniquement"
     correct: 0
-  - prompt: "Quelle est la relation entre r² et la décomposition de variance ?"
+  - prompt: "En régression simple avec constante et variables non constantes, quelle est la relation entre r² et les sommes de carrés ?"
     options:
-      - "r² = variance liée / variance totale, la fraction expliquée par x"
-      - "r² = variance résiduelle / variance totale, la fraction inexpliquée"
-      - "r² = variance liée / variance résiduelle, le rapport des deux parts"
+      - "r² = somme des carrés ajustée / somme des carrés totale centrée"
+      - "r² = somme des carrés résiduelle / somme des carrés totale centrée"
+      - "r² = somme des carrés ajustée / somme des carrés résiduelle"
     correct: 0
 ---
 
@@ -38,12 +38,12 @@ Notre $r = 0{,}91$ est donc une *photographie bruitée* de $\rho$. Sur cinq suje
 <!-- /step -->
 
 <!-- step:title="D'où vient la variabilité de y ?" -->
-Repartons de la variabilité de la PAS. Pourquoi les valeurs de $y$ ne sont-elles pas toutes égales ? Deux raisons se superposent.
+Repartons de la variabilité de la PAS. Pourquoi les valeurs de $y$ ne sont-elles pas toutes égales ? Deux composantes d'ajustement se distinguent, sans identifier de causes biologiques.
 
 - Une partie de cette variabilité **suit l'âge** : les patients âgés ont, en tendance, une PAS plus haute. C'est la part que la droite de régression sait reproduire.
 - Une autre partie **échappe à l'âge** : à âge égal, deux patients diffèrent encore (poids, génétique, hasard de mesure). C'est ce que la droite ne capte pas.
 
-L'idée-clé de ce chapitre est que ces deux parts ne se mélangent pas : elles **s'additionnent exactement**. La variabilité totale de $y$ se coupe proprement en deux morceaux.
+L'idée-clé de ce chapitre est que en moindres carrés avec constante, les composantes sont orthogonales et leurs sommes de carrés s'additionnent exactement. La variabilité totale de $y$ se coupe proprement en deux morceaux.
 <!-- /step -->
 
 <!-- step:title="La décomposition de la variance" -->
@@ -55,10 +55,10 @@ $$\underbrace{\sum (y_i - \bar{y})^2}_{\text{SCE}_{\text{tot}}} = \underbrace{\s
 
 soit, en mots :
 
-$$\text{variance totale} = \text{variance liée (expliquée)} + \text{variance résiduelle}$$
+$$\text{SCE totale centrée} = \text{SCE ajustée} + \text{SCE résiduelle}$$
 
 :::key
-Toute la variabilité de $y$ se partage **sans reste** entre ce que $x$ explique et ce qu'il n'explique pas. C'est cette partition, et non $r$ lui-même, qui donne son sens à la notion de « part de variance liée ».
+La partition exacte concerne les **sommes de carrés**. Diviser les termes par un même dénominateur conserve l'identité, mais pas par des degrés de liberté différents. Ce n'est pas une partition causale.
 :::
 <!-- /step -->
 
@@ -67,7 +67,7 @@ Reprenons les cinq adultes. La variabilité totale de la PAS est $\text{SCE}_{\t
 
 $$\text{SCE}_{\text{exp}} = \dfrac{\left[\sum (x_i-\bar{x})(y_i-\bar{y})\right]^2}{\sum (x_i-\bar{x})^2} = \dfrac{800^2}{1000} = 640$$
 
-Il reste donc, par différence, une variance résiduelle :
+Il reste donc, par différence, une somme des carrés résiduelle :
 
 $$\text{SCE}_{\text{res}} = 776 - 640 = 136$$
 
@@ -75,7 +75,7 @@ La partition est limpide : $776 = 640 + 136$. Sur la variabilité totale de la P
 <!-- /step -->
 
 <!-- step:title="r² est exactement ce ratio" -->
-Le rapport de la part expliquée à la part totale n'est autre que $r^2$ :
+En régression simple avec constante et variables non constantes, le rapport ajusté/total vaut $r^2$ :
 
 $$r^2 = \dfrac{\text{SCE}_{\text{exp}}}{\text{SCE}_{\text{tot}}} = \dfrac{640}{776} \approx 0{,}82$$
 
@@ -91,7 +91,7 @@ D'où deux lectures équivalentes : « $r^2 = 0{,}82$ » et « la droite réduit
 Le mot **variance « expliquée »** est un piège de vocabulaire. Il signifie seulement « statistiquement liée à $x$ », **jamais** « causée par $x$ ». Dire que l'âge explique 82 % de la variance de la PAS ne prouve pas que l'âge en soit la cause : un facteur commun (par exemple la rigidification des artères) pourrait agir sur les deux. « Expliquée » est un terme comptable, pas causal.
 :::
 
-Second garde-fou : un $r^2$ élevé sur un **petit** échantillon est facilement gonflé par le hasard. Ajouter des points, ou des variables, augmente presque toujours la part « expliquée » sans que la liaison soit plus réelle. La solidité de $r^2$ se juge avec $n$, jamais dans l'absolu.
+Second garde-fou : un $r^2$ élevé sur un **petit** échantillon est facilement gonflé par le hasard. Ajouter des prédicteurs à des modèles emboîtés sur les mêmes observations ne peut pas diminuer le R² ordinaire, même si les variables sont inutiles. Ajouter des observations peut l'augmenter ou le diminuer. La validation externe répond à une autre question. La solidité de $r^2$ se juge avec $n$, jamais dans l'absolu.
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
