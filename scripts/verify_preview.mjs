@@ -7,11 +7,13 @@ const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-ba
 assert.equal(topics.length,9);
 assert.equal(new Set(topics.map(t=>t.id)).size,9);
 for (const topic of topics) for(const lang of ['fr','en']) assert.ok(topic[lang].length===6&&topic[lang].every(s=>typeof s==='string'&&s.trim()));
-for (const path of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','tools/contingency/','tools/paired-binary/','tools/means/','explore/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
+for (const path of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','tools/contingency/','tools/paired-binary/','tools/means/','explore/','laboratoires/','outils/','actualites/','parcours/debutant/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
   assert.ok(fs.existsSync('build/'+path+'index.html'),path+' must be prerendered');
 }
+for(const topic of topics)assert.ok(fs.existsSync('build/chapitres/methode/'+topic.id+'/index.html'),'primer '+topic.id);
 const sitemap=fs.readFileSync('build/sitemap.xml','utf8');
-for(const route of ['game','game/survival','game/cox','game/roc','game/power','learn','practice','tools','tools/contingency','tools/paired-binary','tools/means','explore','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
+for(const topic of topics)assert.ok(sitemap.includes('https://rberrah.github.io/stats/chapitres/methode/'+topic.id+'/'));
+for(const route of ['game','game/survival','game/cox','game/roc','game/power','learn','practice','tools','tools/contingency','tools/paired-binary','tools/means','explore','laboratoires','outils','actualites','parcours/debutant','chapitres','exercices']) assert.ok(sitemap.includes('https://rberrah.github.io/stats/'+route+'/'),route+' sitemap');
 const browser=await chromium.launch();
 try {
  for(const width of [320,390,1440]){
@@ -19,19 +21,22 @@ try {
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const open=async(route,language='en')=>{const r=await page.goto(origin+route+'?lang='+language);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);};
   const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow at '+page.url());
-  const setLang=async l=>{await page.locator('.language-toggle').getByRole('button',{name:l.toUpperCase(),exact:true}).click();await page.waitForFunction(v=>document.documentElement.lang===v,l);};
-  const setTheme=async m=>{for(let i=0;i<3;i++){if(await page.locator('.theme-toggle').getAttribute('data-theme-mode')===m)break;await page.locator('.theme-toggle').click();}await page.waitForFunction(v=>document.documentElement.dataset.theme===v,m);};
+  const revealPreferences=async target=>{const burger=target.locator('.mirror-burger');if(await burger.isVisible()&&await burger.getAttribute('aria-expanded')!=='true')await burger.click();await target.locator('.mirror-theme').waitFor({state:'visible'});};
+  const hidePreferences=async target=>{const burger=target.locator('.mirror-burger');if(await burger.isVisible()&&await burger.getAttribute('aria-expanded')==='true')await burger.click();};
+  const setLang=async l=>{await revealPreferences(page);await page.locator('.mirror-language').getByRole('button',{name:l.toUpperCase(),exact:true}).click();await page.waitForFunction(v=>document.documentElement.lang===v,l);await page.locator('[data-mirror-language="'+l+'"][aria-pressed=true]').waitFor();await hidePreferences(page);};
+  const changeTheme=async(target,m)=>{for(let i=0;i<3;i++){await revealPreferences(target);const button=target.locator('.mirror-theme'),before=await button.getAttribute('data-theme-mode');if(before===m)break;await button.click();await target.waitForFunction(v=>document.querySelector('.mirror-theme')?.dataset.themeMode!==v,before);}await target.waitForFunction(v=>document.documentElement.dataset.theme===v,m);await hidePreferences(target);};
+  const setTheme=m=>changeTheme(page,m);
   await open('');
-  const toggle=page.locator('.stats-header .burger');
+  const toggle=page.locator('.mirror-header .mirror-burger');
   if(await toggle.isVisible())await toggle.click();
-  await page.getByTestId('goal-ecosystem').locator('summary').click();
-  const actual=await page.getByTestId('goal-ecosystem').locator('a').evaluateAll(a=>a.map(x=>x.href));
+  await page.locator('[data-mirror-group="connections"]').locator('summary').click();
+  const actual=await page.locator('[data-mirror-group="connections"]').locator('a').evaluateAll(a=>a.map(x=>x.href));
   assert.deepEqual(actual,registry.map(r=>r.url+(r.localized?'?lang=en':'')));
   await page.keyboard.press('Escape');
-  assert.equal(await page.getByTestId('goal-ecosystem').getAttribute('open'),null);
-  assert.ok(await page.getByTestId('goal-ecosystem').locator('summary').evaluate(e=>e===document.activeElement));
-  await page.getByTestId('goal-learn').locator('summary').click();
-  assert.equal(await page.getByTestId('goal-learn').locator('a').count(),5);
+  assert.equal(await page.locator('[data-mirror-group="connections"]').getAttribute('open'),null);
+  assert.ok(await page.locator('[data-mirror-group="connections"]').locator('summary').evaluate(e=>e===document.activeElement));
+  await page.locator('[data-mirror-group="learn"]').locator('summary').click();
+  assert.equal(await page.locator('[data-mirror-group="learn"]').locator('a').count(),3);
   await page.keyboard.press('Escape');
   if(await toggle.isVisible()){await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');}
   await setTheme('dark');
@@ -137,12 +142,22 @@ try {
   await page.getByRole('heading',{name:'Dimensionner un essai clinique'}).waitFor();
   assert.equal(await page.getByLabel('Réduction cible',{exact:true}).inputValue(),'5');
   await overflow();
-  await open('chapitres/');await page.getByText('This existing course or exercise is currently available in French only.',{exact:false}).waitFor();
+  await open('chapitres/');await page.getByRole('heading',{name:'Learn biostatistics',exact:true}).waitFor();
+  assert.equal(await page.locator('#catalogue-fr').getAttribute('lang'),'fr');
+  assert.equal(await page.locator('#catalogue-fr a[href*="/chapitres/"]').count()>0,true);
+  await open('exercices/');assert.equal(await page.locator('#banque-fr').getAttribute('lang'),'fr');
+  await open('');assert.deepEqual(await page.locator('main [data-mirror]').evaluateAll(es=>es.map(e=>e.dataset.mirror)),['hero','game-feature','beginner','objectives','teaching-resources','learning-map','featured-chapters']);
+  assert.equal(await page.locator('.mirror-track').count(),9);
+  const links=await page.locator('.mirror-track').evaluateAll(es=>es.map(e=>e.href));
+  for(const url of links){const response=await page.goto(url);assert.ok(response?.ok()||new URL(page.url()).hash===new URL(url).hash,url);await page.waitForFunction(()=>document.documentElement.lang==='en');const id=new URL(url).hash.slice(1);assert.equal(await page.locator('#'+id).count(),1);}
+  for(const topic of topics){await open('chapitres/methode/'+topic.id+'/');await page.getByRole('heading',{name:topic.en[0],exact:true}).waitFor();assert.equal(await page.locator('main').getAttribute('lang'),'en');}
+  await open('');if(await toggle.isVisible())await toggle.click();await page.locator('[data-mirror-group="learn"] summary').click();await page.locator('main').evaluate(e=>e.click());assert.equal(await page.locator('[data-mirror-group="learn"]').getAttribute('open'),null);
+  if(await toggle.isVisible())assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   for(const locale of ['fr','en'])for(const mode of ['light','dark','system']){
     await open('',locale);
     await setTheme(mode);
     await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
-    for(const route of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','tools/contingency/','tools/paired-binary/','tools/means/','explore/']){
+    for(const route of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','tools/contingency/','tools/paired-binary/','tools/means/','explore/','laboratoires/','outils/','actualites/','parcours/debutant/','chapitres/','exercices/','references/','chapitres/methode/tests/']){
       await open(route,locale);await overflow();
       assert.equal(await page.locator('main').getAttribute('lang'),locale);
       assert.equal(await page.locator('.translation-note').count(),0);
@@ -157,11 +172,14 @@ try {
       assert.ok(style.heading.includes('Source Serif 4 Variable')&&style.body.includes('Inter Variable')&&style.fonts.every(Boolean));
       // Check the actual CTA, not just its theme token. A transition from the SSR
       // light background can produce an unreadable intermediate colour on hydration.
-      const primary=await page.locator('main a.btn-primary:visible').evaluateAll(es=>es.map(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,color:s.color,transition:s.transitionProperty};}));
+      await page.mouse.move(0,899);
+      const primary=await page.locator('main a.btn-primary:visible,main a.mirror-primary:visible').evaluateAll(es=>es.map(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,color:s.color,transition:s.transitionProperty};}));
       for(const b of primary){assert.equal(b.background,dark?'rgb(232, 230, 225)':'rgb(20, 23, 26)');assert.equal(b.color,dark?'rgb(20, 22, 26)':'rgb(251, 250, 248)');assert.equal(b.transition,'none');}
       if(width===320)assert.ok(await page.locator('header').evaluate(e=>e.getBoundingClientRect().height<=65),'compact 320px header');
-      for(const control of await page.locator('header .language-toggle button,header .theme-toggle,header .burger:visible').all())assert.ok(await control.evaluate(e=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44));
-      if(mode!=='system'&&['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','tools/','tools/contingency/','tools/paired-binary/','tools/means/','explore/'].includes(route)){fs.mkdirSync('visual-evidence',{recursive:true});await page.screenshot({path:'visual-evidence/'+width+'-'+locale+'-'+mode+'-'+(route.replaceAll('/','')||'home')+'.png',fullPage:false});}
+      await revealPreferences(page);
+      for(const control of await page.locator('header .mirror-language button,header .mirror-theme,header .mirror-burger:visible').all())assert.ok(await control.evaluate(e=>e.getBoundingClientRect().width>=44&&e.getBoundingClientRect().height>=44));
+      await hidePreferences(page);
+      if(mode!=='system'&&['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','tools/','tools/contingency/','tools/paired-binary/','tools/means/','explore/','laboratoires/','outils/','actualites/','parcours/debutant/','chapitres/','exercices/','references/','chapitres/methode/tests/'].includes(route)){fs.mkdirSync('visual-evidence',{recursive:true});await page.screenshot({path:'visual-evidence/'+width+'-'+locale+'-'+mode+'-'+(route.replaceAll('/','')||'home')+'.png',fullPage:false});}
     }
     await page.reload();
     await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode);
@@ -172,7 +190,7 @@ try {
     const direct=await independent.newPage();
     await direct.goto(origin+'game/?lang='+locale);
     await direct.waitForFunction(l=>document.documentElement.lang===l,locale);
-    for(let i=0;i<3;i++){if(await direct.locator('.theme-toggle').getAttribute('data-theme-mode')===mode)break;await direct.locator('.theme-toggle').click();}
+    await changeTheme(direct,mode);
     const links=await direct.locator('.journey-choice a:not(.btn)').evaluateAll(as=>as.map(a=>a.href));assert.equal(links.length,5);
     for(const url of links){
       const before=new URL(direct.url()),target=new URL(url);
