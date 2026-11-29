@@ -1,0 +1,58 @@
+{
+  "title": "Type I and II errors, power and sample size",
+  "description": "Prespecify the significance level and target effect, understand power at specified alternatives, plan recruitment and interpret nonsignificant findings.",
+  "quiz": [
+    {
+      "prompt": "Under independent sampling from an effectively large population with fixed design and model, which factor does not ordinarily enter the power calculation?",
+      "options": [
+        "The true effect targeted by the study.",
+        "The number of observations included.",
+        "The population size when finite-population sampling effects are negligible."
+      ],
+      "correct": 2
+    },
+    {
+      "prompt": "A superiority trial with only 12 patients reports p > 0.05. What follows?",
+      "options": [
+        "The treatments are proven equivalent.",
+        "The test did not reject; meaningful differences may remain compatible with the data.",
+        "Repeat the test at alpha=0.10 to obtain significance."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Two types of statistical error",
+      "body": "A hypothesis test can make two types of decision errors.\n\n- **Type I error:** rejecting a true null hypothesis. Its probability is bounded by the nominal significance level $\\alpha$ for a valid test, under its assumptions.\n- **Type II error:** failing to reject at a specified alternative. Its probability is $\\beta$, which depends on the true parameter value and the design.\n\nThese are probabilities of decisions over repeated studies, conditional on the relevant hypotheses and model. They are not posterior probabilities that a given conclusion is wrong."
+    },
+    {
+      "title": "Alpha: a level chosen in advance",
+      "body": "Prespecify the significance level, often $\\alpha=0.05$. A valid test rejects a true null with probability at most that level; discreteness can make the attained rate smaller.\n\nA p-value is the probability, under the null model, of a statistic at least as extreme as observed according to the test's ordering. It is not the probability that the observed result occurred by pure chance, nor that the null is true. Use the specified rejection rule, generally $p\\leq\\alpha$.\n\nLowering alpha for a fixed test generally reduces false rejections but can increase missed detections at a specified alternative.\n\n:::key\nPrespecify alpha, the alternative and multiplicity strategy. Nominal alpha is controlled only if the procedure and assumptions are valid; optional stopping and data-driven selection can alter the actual rate.\n:::"
+    },
+    {
+      "title": "Beta depends on the alternative and design",
+      "body": "The Type II error rate is a function of the true alternative, not a universal property of a test.\n\n- **Effect size:** for a standard location test, alternatives farther from the null generally yield smaller beta.\n- **Sample size:** more independent information generally improves precision and power for a fixed nonzero alternative.\n- **Alpha and variability:** reducing alpha while holding other aspects of the test fixed generally reduces power; greater residual variation often reduces power for a given contrast.\n\n:::pitfall\nThe alpha–beta trade-off refers to moving the decision threshold within a fixed design and test family. Better measurement, appropriate pairing, improved allocation or more information can improve the trade-off; merely increasing n is not the only possibility.\n:::"
+    },
+    {
+      "title": "Visualizing the two error probabilities",
+      "body": "The illustration shows a one-sided upper-tail test, with a distribution under the null and a particular alternative. The decision threshold separates rejection from failure to reject, not proof of no difference.\n\nThe null area to the right of the threshold is alpha. The alternative area to the left is beta. Power is the alternative area to the right.\n\n:::howto\n**Reading the plot.** Move the threshold to the right: alpha decreases and beta increases. Increase the standardized separation: beta decreases at a fixed null threshold, while alpha remains unchanged. With greater separation one may choose a new threshold giving both smaller alpha and smaller beta. The diagram is a one-sided model, not the two-tailed rejection region of a two-sided test.\n:::"
+    },
+    {
+      "title": "Power at a specified alternative",
+      "body": "The complement of beta is **power**:\n\n$$\\text{power}=1-\\beta$$\n\nPower is the probability of rejecting the null under a specified true alternative. A target of 80% means an 80% rejection probability at that assumed effect and model, not at every possible nonzero effect. Common planning targets are 80% or 90%, chosen according to the consequences of errors.\n\nFor standard mean tests, larger effects, more independent information or lower variance generally increase power. A planning calculation is conditional on its assumptions; it cannot guarantee detection.\n\n:::note\nFailure to reject can arise when the null holds or when an alternative holds. Prospective power planning is useful for study design; after the study, interpret effect estimates and confidence intervals rather than calculating observed power from the estimated effect.\n:::"
+    },
+    {
+      "title": "Planning the required sample size",
+      "body": "Choose the target power in advance and derive the recruitment needed under the planned design.\n\nSpecify at least:\n\n1. The significance level, sidedness and multiplicity strategy.\n2. The target power.\n3. A clinically meaningful effect on the chosen outcome scale.\n4. Expected variability or event probabilities and the design, including allocation, dependence and missingness.\n\nFor a simple fixed-design comparison of means with fixed alpha, power and allocation, sample size is approximately proportional to\n\n$$n\\propto\\frac{\\sigma^2}{\\Delta^2}$$\n\nHalving the target mean difference while keeping variability and the other design inputs fixed approximately quadruples the required sample size. Exact formulas depend on the test and design. Round up and allow for plausible losses or design effects. Sensitivity analyses over uncertain inputs are useful.\n\n:::key\nPlan sample size prospectively, and report the assumptions. A planned power target is not a guarantee of success. Post-hoc power based on the observed effect does not establish whether an inconclusive finding is evidence of equivalence.\n:::"
+    },
+    {
+      "title": "Nonsignificant does not mean no difference",
+      "body": "Failure to reject the null does not establish that it is true. A small superiority study may leave a wide range of effects compatible with the data; sample size alone does not establish its power without specifying a target effect and assumptions.\n\n:::pitfall\nEquivalence requires a prespecified clinically justified margin and a suitable analysis. For a standard two-one-sided-tests procedure at 5%, the corresponding 90% confidence interval must lie within the equivalence margins (under the matching model and assumptions). A nonsignificant superiority p-value is insufficient.\n:::\n\nExamine the estimated contrast and its confidence interval. An interval including clinically important effects indicates imprecision for that question, not equivalence. A sufficiently precise interval may rule out effects of a specified magnitude even if the superiority test does not reject."
+    },
+    {
+      "title": "Key points",
+      "body": "- Type I error concerns a true null; Type II error concerns a specified alternative.\n- Prespecify alpha, sidedness and multiplicity; attained error control requires valid procedures.\n- Beta depends on effect, information, variability, alpha and design.\n- Power is 1−beta at the specified alternative; choose a justified planning target.\n- For a simple fixed-design mean contrast, $n\\propto\\sigma^2/\\Delta^2$ approximately.\n- Failure to reject does not establish equivalence. Interpret effects and uncertainty, not observed power."
+    }
+  ]
+}

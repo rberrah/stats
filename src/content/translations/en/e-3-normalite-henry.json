@@ -1,0 +1,54 @@
+{
+  "title": "Graphical assessment of normality: the normal Q–Q plot",
+  "description": "Compare observed and theoretical normal quantiles, recognize deviations and assess the consequences for the intended analysis.",
+  "quiz": [
+    {
+      "prompt": "Points approximately follow a straight line in a normal Q–Q plot. What can be concluded?",
+      "options": [
+        "The observations are compatible with a normal model.",
+        "The distribution is clearly right-skewed.",
+        "The tails are necessarily too heavy."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "A normal Q–Q plot shows substantial curvature. What is an appropriate next step?",
+      "options": [
+        "Apply the t-test without considering the design or assumptions.",
+        "Assess the model and estimand; consider a justified transformation or alternative method.",
+        "Increase sample size to make the individual observations normally distributed."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Why assess normality?",
+      "body": "Many familiar procedures have exact reference distributions under specific normal-model assumptions. The pooled t-test concerns the within-group distributions; paired t inference concerns differences; ANOVA concerns errors conditional on the design. The classical exact Pearson correlation test assumes bivariate normal sampling. None requires every pooled measurement to look normal in every setting.\n\nAn inappropriate distributional model can affect inference, especially with small samples. A histogram may help but its shape depends on binning. The normal quantile–quantile plot (Q–Q plot), closely related to the Henry probability plot, instead compares observed values with the quantiles of a reference normal distribution. A normal model produces an approximately straight pattern."
+    },
+    {
+      "title": "The idea of a normal probability plot",
+      "body": "Sort the observations $x_{(1)},\\ldots,x_{(n)}$. Assign each order statistic a plotting position, for example $p_i=(i-0.5)/n$, avoiding the endpoints 0 and 1. Compute the theoretical standard-normal quantile $z_i=\\Phi^{-1}(p_i)$.\n\nPlot the observed values against theoretical quantiles (or exchange the axes if explicitly stated). If the population is normal, its quantile function satisfies $x=\\mu+\\sigma z$, so the points should lie approximately along a straight line. Finite samples fluctuate even under exact normality.\n\n:::recall\nThe standardized value $z=(x-\\mu)/\\sigma$ is measured in standard deviations. The standard normal cumulative probability at z=1 is about 84.13%; about 68.27% lies between −1 and +1. A Q–Q plot uses theoretical quantiles rather than assigning a raw empirical cumulative probability of one to the largest observation.\n:::"
+    },
+    {
+      "title": "Reading the graph",
+      "body": "The adjacent normal-distribution explorer illustrates a density and areas between standardized bounds, not a Q–Q plot or a diagnostic on observed data. For an actual diagnostic, compute the ordered observations and reference quantiles described above.\n\nWith theoretical z on the horizontal axis and observations on the vertical axis, the intercept is the location and the slope reflects the scale. The opposite axis convention reverses the slope interpretation.\n\n:::howto\n**Reading the illustration.** Change the mean and standard deviation of the normal density. In a normal Q–Q plot of that population these changes would shift the intercept and change the slope, without introducing curvature. The existing density explorer does not generate a sample or its Q–Q points.\n:::"
+    },
+    {
+      "title": "Recognizing systematic departures",
+      "body": "A finite-sample Q–Q plot rarely gives a perfect straight line. Consider the overall pattern, including both center and tails, and the expected sampling variability.\n\n- **Systematic bending:** may indicate skewness. Positive measurements such as concentrations sometimes show a long right tail.\n- **Opposite departures at the two ends:** can indicate heavier or lighter tails. With theoretical normal quantiles horizontally and observed values vertically, heavy tails tend to put low observations below and high observations above the reference line; light tails tend to do the reverse.\n- **Isolated points:** may identify influential or unusual observations. Investigate measurement errors and plausible biological explanations.\n\n:::pitfall\nThe extreme order statistics vary substantially, especially in small samples. A reference line and, where appropriate, a simulation envelope help judge departures. Do not ignore tail behavior merely because central points align, and do not infer normality from a few apparently aligned observations.\n:::"
+    },
+    {
+      "title": "Practical consequences",
+      "body": "Approximate alignment supports compatibility with a normal model, but does not check independence, variance structure, linearity or missingness. Assess those assumptions separately.\n\nWith marked skewness, consider a transformation such as log for positive values when the resulting estimand is scientifically meaningful. A log-scale mean contrast is not a difference in original-scale arithmetic means. Reassess diagnostics after transformation. Alternative distributional models, robust inference or a rank test may be appropriate, but rank procedures have their own hypotheses and targets. Censored event times require survival methods.\n\nInvestigate unusual values rather than deleting them to obtain a straight plot. Document justified corrections and sensitivity analyses.\n\n:::note\nSmall samples make distributional assessment difficult and exact normal-model inference more sensitive to assumptions. Large independent samples can support approximations for some mean contrasts, subject to finite variance and other regularity conditions. A larger sample does not make raw observations normal or cure design bias.\n:::"
+    },
+    {
+      "title": "Graphical and formal assessment",
+      "body": "Formal tests such as Shapiro–Wilk return a p-value for a normal-model null. The standard Kolmogorov–Smirnov calibration requires a fully specified reference distribution; estimating mean and variance requires an adjusted reference distribution, such as a Lilliefors procedure.\n\nSmall samples may provide little power to detect deviations; large samples can detect departures that have little effect on a particular analysis. A nonsignificant normality test does not establish normality.\n\nA Q–Q plot provides information about the form of a departure. Interpret diagnostics in light of model purpose, sample size and consequences for the target inference. Do not choose the final test by mechanically thresholding a normality p-value.\n\n:::key\nApproximate alignment is evidence of compatibility, not proof of normality. Curvature suggests a departure to investigate. Choose and justify an analysis that answers the original scientific question.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Assess the relevant distributions: within-group errors, paired differences or model residuals, as appropriate.\n- A normal Q–Q plot compares ordered observations with theoretical normal quantiles.\n- Approximate alignment is compatible with normality; bending, tail departures and isolated points require interpretation.\n- Transformations and alternative models should preserve or explicitly redefine the estimand.\n- Formal tests and graphical checks are complementary, not automatic method-selection rules."
+    }
+  ]
+}
