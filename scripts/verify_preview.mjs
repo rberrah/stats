@@ -288,6 +288,11 @@ try {
     assert.equal(await page.locator('.translation-note').count(),0);
     await overflow();
   }
+  await open('chapitres/b-1-loi-normale-moyenne/');
+  await page.getByRole('img',{name:'Normal distribution curve',exact:true}).waitFor();
+  await setLang('fr');
+  await page.getByRole('img',{name:'Courbe de la loi normale',exact:true}).waitFor();
+  await setLang('en');
   const untranslated=originalSlugs.find(slug=>!translations.some(c=>c.slug===slug));
   if(untranslated){
     await open('chapitres/'+untranslated+'/');
