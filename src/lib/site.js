@@ -36,6 +36,7 @@ export const NAV_LINKS = [
   { href: '/learn', key: 'learn', label: 'Apprendre' },
   { href: '/practice', key: 'practice', label: 'Exercices interactifs' },
   { href: '/tools', key: 'tools', label: 'Outils' },
+  { href: '/tools/contingency', key: 'contingency', label: 'Tableau 2 × 2' },
   { href: '/explore', key: 'explore', label: 'Illustrations' },
   { href: '/chapitres', key: 'course', label: 'Le cours' },
   { href: '/resume', key: 'resume', label: 'Résumé' },
