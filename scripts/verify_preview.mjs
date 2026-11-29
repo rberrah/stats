@@ -305,6 +305,15 @@ try {
   await frenchAnova.waitFor();
   assert.deepEqual(await frenchAnova.locator('circle').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('cx'),n.getAttribute('cy')])),currentPoints);
   await setLang('en');
+  await open('chapitres/c-2-coefficient-correlation/');
+  const corr=page.getByRole('img',{name:'Scatter plot and regression line',exact:true});
+  await corr.waitFor();
+  const corrBefore=await corr.locator('circle').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('cx'),n.getAttribute('cy')]));
+  await setLang('fr');
+  const corrFr=page.getByRole('img',{name:'Nuage de points et droite de régression',exact:true});
+  await corrFr.waitFor();
+  assert.deepEqual(await corrFr.locator('circle').evaluateAll(nodes=>nodes.map(n=>[n.getAttribute('cx'),n.getAttribute('cy')])),corrBefore);
+  await setLang('en');
   const untranslated=originalSlugs.find(slug=>!translations.some(c=>c.slug===slug));
   if(untranslated){
     await open('chapitres/'+untranslated+'/');
