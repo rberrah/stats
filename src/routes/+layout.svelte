@@ -17,10 +17,11 @@
   import { canonicalUrl, LICENSE_LABEL, LICENSE_URL, SITE_PATH } from '$lib/site';
   import { language,theme,languageKey,themeKey,persist,read } from '$lib/preferences.js';
   import ecosystem from '$lib/ecosystem.json';
+  import {hasEnglish} from '$lib/content/loadChapters';
   let { children }=$props();
   let canonical=$derived(canonicalUrl($page.url.pathname));
   let local=$derived($page.url.pathname.replace(/^\/stats(?=\/|$)/,'').replace(/\/$/,'')||'/');
-  let translated=$derived(['/','/game','/tools','/explore','/learn','/practice','/game/survival','/game/cox','/game/roc','/game/power','/tools/contingency','/tools/paired-binary','/tools/means','/chapitres','/exercices','/laboratoires','/outils','/actualites','/references','/parcours/debutant'].includes(local)||local.startsWith('/chapitres/methode/'));
+  let translated=$derived(['/','/game','/tools','/explore','/learn','/practice','/game/survival','/game/cox','/game/roc','/game/power','/tools/contingency','/tools/paired-binary','/tools/means','/chapitres','/exercices','/laboratoires','/outils','/actualites','/references','/parcours/debutant'].includes(local)||local.startsWith('/chapitres/methode/')||(local.startsWith('/chapitres/')&&hasEnglish(local.slice('/chapitres/'.length))));
   const t=(fr,en)=>$language==='en'?en:fr;
   const mirrorBase=SITE_PATH+'/';
   let headerHost=$state();

@@ -70,7 +70,7 @@ L'écart observé vaut **2,33 écarts-types**. Sur le graphique des deux risques
 
 <!-- step:title="Décider au seuil α" viz="RisquesAlphaBeta" -->
 :::howto
-**Comment lire le schéma.** La cloche de gauche est le monde de $H_0$ (rien n'a changé). Les zones colorées aux extrémités sont la *région de rejet* : leur surface totale vaut α, le risque qu'on accepte de courir. Faites varier α : les frontières se rapprochent ou s'écartent de ±1,96. Placez l'écart-réduit observé : s'il tombe dans la zone colorée, on rejette $H_0$.
+**Comment lire le schéma.** La cloche de gauche est le monde de $H_0$ (rien n'a changé). Le schéma représente un test **unilatéral** : la zone de rejet à droite du seuil a pour aire α. Déplacez le seuil pour observer le compromis entre α et la puissance. Pour le test **bilatéral** décrit ci-dessous, répartissez α entre les deux queues ; à 5 %, les seuils normaux sont ±1,96.
 :::
 
 Avant de regarder les données, on fixe un **seuil de décision** $\alpha$, presque toujours **5 %**. Il représente le risque qu'on s'autorise de rejeter $H_0$ *à tort* — le **risque de première espèce**.

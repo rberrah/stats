@@ -41,7 +41,7 @@ function renderMd(src) {
  * @param {string} body
  * @returns {string}
  */
-function renderBody(body) {
+function renderBody(body,lang='fr') {
   const re = /^:::(\w+)[ \t]*\n([\s\S]*?)\n:::[ \t]*$/gm;
   let out = '';
   let last = 0;
@@ -49,7 +49,7 @@ function renderBody(body) {
   while ((m = re.exec(body)) !== null) {
     out += renderMd(body.slice(last, m.index));
     const type = m[1].toLowerCase();
-    const label = CALLOUTS[type] ?? type;
+    const label = (lang==='en'?{pitfall:'Pitfall',key:'Key points',clinical:'In clinical practice',note:'Note',math:'Calculation',howto:'Reading the plot',recall:'Reminder'}:CALLOUTS)[type] ?? type;
     const inner = renderMd(m[2]);
     out += `<aside class="callout callout-${type}"><p class="callout-label">${label}</p>${inner}</aside>\n`;
     last = re.lastIndex;
@@ -104,6 +104,19 @@ function parseChapter(path, raw) {
 const sorted = chapters.sort((a, b) => a.order - b.order);
 
 export default sorted;
+
+// English overlays preserve original slug, numeric keys, source IDs and viz bindings.
+const englishFiles=import.meta.glob('../../content/translations/en/*.json',{eager:true,import:'default'});
+const english=Object.fromEntries(Object.entries(englishFiles).map(([p,v])=>[p.split('/').pop().replace(/\.json$/,''),v]));
+export const hasEnglish=slug=>Object.hasOwn(english,slug);
+export function localizeChapter(chapter,lang){
+ if(!chapter)return chapter;
+ const en=lang==='en'&&english[chapter.slug];
+ if(!en)return {...chapter,contentLanguage:'fr'};
+ if(en.steps.length!==chapter.steps.length||en.quiz.length!==chapter.quiz.length||en.quiz.some((q,i)=>q.correct!==chapter.quiz[i].correct||q.options.length!==chapter.quiz[i].options.length))throw Error('Translation structure mismatch '+chapter.slug);
+ return {...chapter,title:en.title,description:en.description,quiz:en.quiz,steps:chapter.steps.map((step,i)=>({...step,title:en.steps[i].title,html:renderBody(en.steps[i].body,'en')})),contentLanguage:'en'};
+}
+
 
 /**
  * @param {string} content

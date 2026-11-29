@@ -1,4 +1,9 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   // @ts-nocheck
   // Risques α et β : deux distributions se recouvrent — celle sous H0 (pas de
   // différence) et celle sous H1 (différence réelle). Un seuil de décision sépare
@@ -46,7 +51,7 @@
 </script>
 
 <div class="viz">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Distributions sous H0 et H1 avec risques alpha et bêta">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Distributions sous H0 et H1 avec risques alpha et bêta","Distributions under H0 and H1 with type I and II errors")}>
     <g transform={`translate(${m.left},${m.top})`}>
       <line x1="0" x2={iW} y1={yOf(0)} y2={yOf(0)} class="axis" />
       <path d={betaArea} class="beta" />
@@ -54,7 +59,7 @@
       <path d={curveH0} class="c0" />
       <path d={curveH1} class="c1" />
       <line x1={xOf(seuil)} x2={xOf(seuil)} y1="0" y2={yOf(0)} class="seuil" />
-      <text x={xOf(seuil)} y="10" class="seuillbl">seuil</text>
+      <text x={xOf(seuil)} y="10" class="seuillbl">{t('seuil','cutoff')}</text>
       <text x={xOf(0)} y={yOf(peak)-4} class="clbl h0">H0</text>
       <text x={xOf(sep)} y={yOf(peak)-4} class="clbl h1">H1</text>
     </g>
@@ -63,16 +68,16 @@
   <div class="stats">
     <span class="pill a">α = {(alpha*100).toFixed(1)} %</span>
     <span class="pill b">β = {(beta*100).toFixed(1)} %</span>
-    <span class="pill p">puissance = {(power*100).toFixed(1)} %</span>
+    <span class="pill p">{t('puissance','power')} = {(power*100).toFixed(1)} %</span>
   </div>
 
   <div class="controls">
-    <label>Taille de l'effet (écart H0↔H1) <span>{sep.toFixed(1)} σ</span>
+    <label>{t('Taille de l’effet (écart H0↔H1)','Effect size (H0–H1 separation)')} <span>{sep.toFixed(1)} σ</span>
       <input type="range" min="0.5" max="5" step="0.1" bind:value={sep} /></label>
-    <label>Seuil de décision <span>{seuil.toFixed(2)} σ</span>
+    <label>{t('Seuil de décision','Decision cutoff')} <span>{seuil.toFixed(2)} σ</span>
       <input type="range" min="0" max="5" step="0.01" bind:value={seuil} /></label>
   </div>
-  <p class="hint">Déplacez le seuil : baisser α (moins de faux positifs) <em>augmente</em> β (plus de faux négatifs). Pour gagner sur les deux, il faut <strong>écarter les courbes</strong> — plus d'effet ou un plus grand échantillon.</p>
+  <p class="hint">{t('Illustration unilatérale : déplacer le seuil change α et β en sens opposés. Pour réduire les deux, écarter les courbes (effet plus grand ou effectif plus élevé).','One-sided illustration: moving the cutoff changes α and β in opposite directions. To reduce both, increase the separation (larger effect or sample size).')}</p>
 </div>
 
 <style>

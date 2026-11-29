@@ -1,8 +1,13 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   import { base } from '$app/paths';
   import { onMount, onDestroy, tick } from 'svelte';
   import { page } from '$app/stores';
-  import chapters from '$lib/content/loadChapters';
+  import chapters,{localizeChapter} from '$lib/content/loadChapters';
   import { trackById } from '$lib/content/tracks';
   import Quiz from '$lib/components/ui/Quiz.svelte';
   import ExerciseBlock from '$lib/components/ui/ExerciseBlock.svelte';
@@ -10,26 +15,26 @@
   import ChapterFooter from '$lib/components/ui/ChapterFooter.svelte';
   import ChapterByline from '$lib/components/ui/ChapterByline.svelte';
   import { canonicalUrl, jsonLdScript, authorNode, COURSE_NAME, LICENSE_URL, SITE_URL } from '$lib/site';
-  import { exercisesForChapter } from '$lib/content/exercises';
+  import { localizedExercisesForChapter } from '$lib/content/exercises';
   import { fade, fly } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import vizMap, { availableVizKeys } from '$lib/content/vizRegistry';
 
   $: slug = $page.params.slug;
-  $: chapter = chapters.find((c) => c.slug === slug);
+  $: chapter = localizeChapter(chapters.find((c) => c.slug === slug),$language);
   $: idx = chapters.findIndex((c) => c.slug === slug);
   $: track = chapter ? trackById(chapter.track) : null;
-  $: prev = idx > 0 ? chapters[idx - 1] : null;
-  $: next = idx >= 0 && idx < chapters.length - 1 ? chapters[idx + 1] : null;
-  $: chapterExercises = chapter ? exercisesForChapter(chapter.slug) : [];
+  $: prev = idx > 0 ? localizeChapter(chapters[idx - 1],$language) : null;
+  $: next = idx >= 0 && idx < chapters.length - 1 ? localizeChapter(chapters[idx + 1],$language) : null;
+  $: chapterExercises = chapter ? localizedExercisesForChapter(chapter.slug,$language) : [];
   // Synthèse « À retenir » du chapitre (utilisée comme mémo visuel quand pas de schéma).
-  $: synthese = chapter?.steps?.find((s) => /retenir/i.test(s.title))?.html ?? '';
+  $: synthese = chapter?.steps?.find((s) => /retenir|key points/i.test(s.title))?.html ?? '';
 
   // Rappels : prérequis (liens) + termes du glossaire.
   $: prereqs = (chapter?.prerequisites ?? [])
     .map((/** @type {string} */ s) => chapters.find((c) => c.slug === s))
     .filter(Boolean)
-    .map((/** @type {any} */ c) => ({ slug: c.slug, title: c.title }));
+    .map((/** @type {any} */ c) => ({ slug: c.slug, title: localizeChapter(c,$language).title }));
   $: glossaryTerms = chapter?.glossary ?? [];
   $: hasRecall = prereqs.length > 0 || glossaryTerms.length > 0;
 
@@ -46,7 +51,7 @@
         name: chapter.title,
         description: chapter.description,
         url: canonical,
-        inLanguage: 'fr',
+        inLanguage: chapter.contentLanguage,
         license: LICENSE_URL,
         author: authorNode(),
         isPartOf: { '@type': 'Course', name: COURSE_NAME, url: SITE_URL },
@@ -136,25 +141,25 @@
 
 {#if !chapter}
   <div class="missing">
-    <h1>Chapitre introuvable</h1>
-    <a class="btn btn-outline" href={`${base}/chapitres`}>Retour aux disciplines</a>
+    <h1>{t('Chapitre introuvable','Chapter not found')}</h1>
+    <a class="btn btn-outline" href={`${base}/chapitres`}>{t('Retour aux cours','Back to courses')}</a>
   </div>
 {:else}
   <div class="progress" style={`--p:${progress}`}><div class="bar"></div></div>
 
   <header class="chap-head">
-    <a class="back" href={`${base}/chapitres`}>← Disciplines</a>
-    <p class="eyebrow">{track?.title ?? ''}</p>
+    <a class="back" href={`${base}/chapitres`}>{t('← Cours','← Courses')}</a>
+    <p class="eyebrow">{chapter.track==="section-A"?t("Pourcentages","Proportions"):track?.title ?? ''}</p>
     <h1>{chapter.title}</h1>
     <ChapterByline {chapter} />
     <p class="desc">{chapter.description}</p>
 
     {#if hasRecall}
       <aside class="recall">
-        <p class="recall-title">Rappels</p>
+        <p class="recall-title">{t('Rappels','Reminders')}</p>
         {#if prereqs.length}
           <div class="recall-row">
-            <span class="recall-label">Prérequis</span>
+            <span class="recall-label">{t('Prérequis','Prerequisites')}</span>
             <span class="recall-items">
               {#each prereqs as p}<a class="chip chip-link" href={`${base}/chapitres/${p.slug}`}>{p.title}</a>{/each}
             </span>
@@ -162,7 +167,7 @@
         {/if}
         {#if glossaryTerms.length}
           <div class="recall-row">
-            <span class="recall-label">Glossaire</span>
+            <span class="recall-label">{t('Glossaire','Glossary')}</span>
             <span class="recall-items">
               {#each glossaryTerms as t}<a class="chip chip-term" href={`${base}/glossaire?q=${encodeURIComponent(t)}`}>{t}</a>{/each}
             </span>
@@ -175,22 +180,22 @@
   <div class="scrolly">
     <div class="narrative" bind:this={articleEl}>
       {#each chapter.steps as step, i}
-        <section class="step" class:active={i === activeIndex} data-index={i} bind:this={stepEls[i]}>
+        <section lang={chapter.contentLanguage} class="step" class:active={i === activeIndex} data-index={i} bind:this={stepEls[i]}>
           <p class="step-kicker">{String(i + 1).padStart(2, '0')} · {step.title}</p>
-          <div class="prose">{@html step.html}</div>
+          <div class="prose" lang={chapter.contentLanguage}>{@html step.html}</div>
         </section>
       {/each}
 
       {#if chapter.quiz?.length}
-        <section class="step quiz-step">
-          <p class="step-kicker">QCM · épreuve 1</p>
-          <Quiz title="QCM" questions={chapter.quiz} />
+        <section class="step quiz-step" lang={chapter.contentLanguage}>
+          <p class="step-kicker">{t('QCM · épreuve 1','Quiz')}</p>
+          <Quiz title={t("QCM","Quiz")} questions={chapter.quiz} />
         </section>
       {/if}
 
       {#if chapterExercises.length}
-        <section class="step ex-step">
-          <p class="step-kicker">Exercices d'application</p>
+        <section class="step ex-step" lang={$language}>
+          <p class="step-kicker">{t('Exercices d’application','Practice exercises')}</p>
           <ExerciseBlock items={chapterExercises} />
         </section>
       {/if}
@@ -199,10 +204,10 @@
 
       <nav class="chap-nav">
         {#if prev}
-          <a class="nav-card" href={`${base}/chapitres/${prev.slug}`}><span>Précédent</span><strong>{prev.title}</strong></a>
+          <a class="nav-card" href={`${base}/chapitres/${prev.slug}`}><span>{t('Précédent','Previous')}</span><strong>{prev.title}</strong></a>
         {:else}<span></span>{/if}
         {#if next}
-          <a class="nav-card right" href={`${base}/chapitres/${next.slug}`}><span>Suivant</span><strong>{next.title}</strong></a>
+          <a class="nav-card right" href={`${base}/chapitres/${next.slug}`}><span>{t('Suivant','Next')}</span><strong>{next.title}</strong></a>
         {/if}
       </nav>
     </div>
@@ -217,8 +222,8 @@
           {/key}
         {:else if requestedViz && !vizMap[requestedViz]}
           <div class="viz-empty">
-            <p><strong>Visualisation introuvable :</strong> <code>{requestedViz}</code></p>
-            <p class="hint">Vérifiez le nom dans <code>src/lib/components/visualizations/</code>. Clés disponibles :</p>
+            <p><strong>{t('Visualisation introuvable :','Visualization unavailable:')}</strong> <code>{requestedViz}</code></p>
+            <p class="hint">{t("Clés disponibles :","Available keys:")}</p>
             <p class="keys">{availableVizKeys.join(' · ')}</p>
           </div>
         {:else}

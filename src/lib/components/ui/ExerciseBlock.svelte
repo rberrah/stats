@@ -1,4 +1,9 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   // Bloc d'exercices d'application. Le sujet peut contenir des termes marqués [[...]]
   // qui « indiquent la méthode » : bouton « Indices » pour les souligner + expliquer.
   import { parseMarks } from '$lib/content/marks';
@@ -41,7 +46,7 @@
 
       {#if ex.indices?.length}
         <button class="idxbtn" class:on={state[i]?.idx} on:click={() => toggleIdx(i)}>
-          {state[i]?.idx ? 'Masquer les indices' : 'Indices'}
+          {state[i]?.idx ? t('Masquer les indices','Hide hints') : t('Indices','Hints')}
         </button>
         {#if state[i]?.idx}
           <ul class="indices">{#each ex.indices as ind}<li><strong>{ind.mot}</strong> — {ind.pourquoi}</li>{/each}</ul>
@@ -49,22 +54,22 @@
       {/if}
 
       <div class="num">
-        <input type="text" inputmode="decimal" bind:value={state[i].input} placeholder="valeur" disabled={state[i]?.done} on:keydown={(e) => e.key === 'Enter' && checkNum(i)} />
+        <input type="text" inputmode="decimal" bind:value={state[i].input} placeholder={t("valeur","value")} aria-label={t("Réponse numérique","Numeric answer")} disabled={state[i]?.done} on:keydown={(e) => e.key === 'Enter' && checkNum(i)} />
         {#if ex.unit}<span class="unit">{ex.unit}</span>{/if}
-        {#if !state[i]?.done}<button class="check" on:click={() => checkNum(i)}>Vérifier</button>{/if}
+        {#if !state[i]?.done}<button class="check" on:click={() => checkNum(i)}>{t('Vérifier','Check')}</button>{/if}
       </div>
 
       {#if state[i]?.done}
         <div class="feedback">
-          <span class="badge">{state[i].correct ? '✓ Correct' : '✗ Incorrect'}</span>
-          <span class="answer">Réponse : {ex.answer} {ex.unit ?? ''}</span>
+          <span class="badge">{state[i].correct ? t('Correct','Correct') : t('Incorrect','Incorrect')}</span>
+          <span class="answer">{t('Réponse :','Answer:')} {ex.answer.toLocaleString($language==='en'?'en-US':'fr-FR')} {ex.unit ?? ''}</span>
           <p class="explain">{ex.explain}</p>
-          <button class="retry" on:click={() => reset(i)}>Réessayer</button>
+          <button class="retry" on:click={() => reset(i)}>{t('Réessayer','Retry')}</button>
         </div>
       {/if}
     </article>
   {/each}
-  {#if answered > 0}<p class="score">Score : <strong>{score}</strong> / {answered}</p>{/if}
+  {#if answered > 0}<p class="score">{t('Score :','Score:')} <strong>{score}</strong> / {answered}</p>{/if}
 </div>
 
 <style>

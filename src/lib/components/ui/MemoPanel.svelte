@@ -1,4 +1,9 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   // Mémo visuel affiché dans le panneau de droite quand un chapitre n'a pas de
   // schéma interactif : une « fiche » illustrée reprenant l'essentiel à retenir.
   export let title = '';
@@ -9,7 +14,7 @@
 
 <div class="memo" style={`--a:${accent}`}>
   <div class="banner">
-    <svg viewBox="0 0 96 72" role="img" aria-label="Fiche mémo">
+    <svg viewBox="0 0 96 72" role="img" aria-label={t("Fiche mémo","Summary sheet")}>
       <rect x="20" y="8" width="56" height="60" rx="5" class="sheet" />
       <rect x="34" y="3" width="28" height="10" rx="3" class="clip" />
       <g class="lines">
@@ -18,14 +23,14 @@
         <circle cx="31" cy="48" r="3" class="check" /><line x1="38" x2="60" y1="48" y2="48" />
       </g>
     </svg>
-    <span class="tag">Fiche mémo</span>
+    <span class="tag">{t('Fiche mémo','Summary sheet')}</span>
   </div>
 
   <h3>{title}</h3>
   {#if html}
     <div class="synth">{@html html}</div>
   {:else}
-    <p class="fallback">L'essentiel de ce cours est à retenir directement dans le texte.</p>
+    <p class="fallback">{t('L’essentiel de ce cours est à retenir directement dans le texte.','The key points of this lesson are in the main text.')}</p>
   {/if}
 </div>
 

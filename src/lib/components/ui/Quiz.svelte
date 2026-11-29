@@ -1,4 +1,9 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   export let title = 'Quiz';
   /** @type {{prompt:string, options:string[], correct:number}[]} */
   export let questions = [];
@@ -49,8 +54,8 @@
             on:click={() => choose(i, j)}
           >
             <span class="dot"></span>{opt}
-            {#if answers[i] !== undefined && isCorrect}<span class="tag ok">Bonne réponse</span>{/if}
-            {#if picked && !isCorrect}<span class="tag no">Incorrect</span>{/if}
+            {#if answers[i] !== undefined && isCorrect}<span class="tag ok">{t('Bonne réponse','Correct answer')}</span>{/if}
+            {#if picked && !isCorrect}<span class="tag no">{t('Incorrect','Incorrect')}</span>{/if}
           </button>
         {/each}
       </div>
@@ -58,7 +63,7 @@
   {/each}
 
   {#if answeredCount === questions.length && questions.length}
-    <p class="score" role="status" aria-live="polite">Score : {score} / {questions.length}</p>
+    <p class="score" role="status" aria-live="polite">{t('Score :','Score:')} {score} / {questions.length}</p>
   {/if}
 </div>
 

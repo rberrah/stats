@@ -1,4 +1,9 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   // Signature d'auteur en tête de chapitre : qui écrit, dans quel cours, quand la page
   // a été revue. Ligne discrète, sans photo ni encadré.
   import { AUTHOR_NAME, AUTHOR_TITLE, COURSE_NAME, AUTHOR_URL, ORCID_URL } from '$lib/site';
@@ -15,7 +20,7 @@
   <a class="who" href={AUTHOR_URL}>{AUTHOR_NAME}</a>, {AUTHOR_TITLE}
   <a class="orcid" href={ORCID_URL} target="_blank" rel="noopener noreferrer me">ORCID</a>
   <span class="sep">·</span>{COURSE_NAME}
-  {#if reviewedOn}<span class="sep">·</span>Dernière révision : {reviewedOn}{/if}
+  {#if reviewedOn}<span class="sep">·</span>{t('Dernière révision :','Last reviewed:')} {reviewedOn}{/if}
 </p>
 
 <style>

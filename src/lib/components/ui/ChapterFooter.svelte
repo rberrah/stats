@@ -1,4 +1,9 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   // @ts-nocheck
   // Pied de chapitre : sources vérifiables (pool fermé), date de dernière révision,
   // statut de relecture, bloc de citation, et signalement d'erreur pré-rempli avec
@@ -48,9 +53,9 @@
   <CiteBlock {chapter} url={canonical} />
 
   <div class="meta">
-    {#if st}<span class="badge {st.cls}">{st.label}</span>{/if}
-    {#if chapter?.reviewed_on}<span class="rev">Dernière révision : {chapter.reviewed_on}</span>{/if}
-    <a class="report" href={issueUrl} target="_blank" rel="noopener noreferrer">Signaler une erreur</a>
+    {#if st}<span class="badge {st.cls}">{t(st.label,({brouillon:'Draft',relu:'Reviewed',valide:'Validated'})[chapter.status]??st.label)}</span>{/if}
+    {#if chapter?.reviewed_on}<span class="rev">{t('Dernière révision :','Last reviewed:')} {chapter.reviewed_on}</span>{/if}
+    <a class="report" href={issueUrl} target="_blank" rel="noopener noreferrer">{t('Signaler une erreur','Report an issue')}</a>
   </div>
 </footer>
 
