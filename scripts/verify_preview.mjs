@@ -22,7 +22,7 @@ try {
  for(const width of [320,390,1440]){
   const context=await browser.newContext({viewport:{width,height:900}});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const open=async(route,language='en')=>{const r=await page.goto(origin+route+(route.includes('?')?'&':'?')+'lang='+language);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);await page.locator('[data-mirror-ready=true]').waitFor();};
+  const open=async(route,language='en')=>{const target=new URL(origin+route);target.searchParams.set('lang',language);const r=await page.goto(target.href);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);await page.locator('[data-mirror-ready=true]').waitFor();};
   const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow at '+page.url());
   const revealPreferences=async target=>{await target.locator('[data-mirror-ready=true]').waitFor();const burger=target.locator('.mirror-burger');if(await burger.isVisible()&&await burger.getAttribute('aria-expanded')!=='true')await burger.click();await target.locator('.mirror-theme').waitFor({state:'visible'});};
   const hidePreferences=async target=>{const burger=target.locator('.mirror-burger');if(await burger.isVisible()&&await burger.getAttribute('aria-expanded')==='true')await burger.click();};
@@ -54,6 +54,7 @@ try {
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
   await page.getByRole('button',{name:'Next',exact:true}).click();
   await page.getByRole('heading',{name:'Calculate the proportions'}).waitFor();
+  await page.getByRole('radio',{name:'Describe observed deaths by group without assuming complete follow-up.'}).check();
   await page.getByLabel('Dexamethasone (%)',{exact:true}).fill('22.9');
   await page.getByLabel('Usual care (%)',{exact:true}).fill('25.7');
   await page.getByRole('button',{name:'Check',exact:true}).click();
@@ -212,6 +213,11 @@ try {
   await open('tools/contingency/');
   await page.getByRole('heading',{name:'Compare two proportions',exact:true}).waitFor();
   assert.equal(await page.getByTestId('pearson-p').textContent(),'0.015434');
+  assert.equal(await page.getByTestId('fisher-p').textContent(),'0.016309');
+  await page.getByTestId('binary-design').selectOption('paired');
+  assert.equal(await page.locator('#interpret-results').count(),0);
+  assert.equal(await page.getByRole('button',{name:'Download R code'}).count(),0);
+  await page.getByTestId('binary-design').selectOption('independent');
   assert.equal(await page.getByTestId('fisher-p').textContent(),'0.016309');
   await page.getByRole('button',{name:'Small sample (fictional)'}).click();
   await page.getByTestId('assumption-note').filter({hasText:'below 5'}).waitFor();

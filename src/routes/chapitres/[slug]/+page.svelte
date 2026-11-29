@@ -196,6 +196,9 @@
         </section>
       {/each}
 
+      {#if chapter.slug==='g-2-risque-relatif-odds-ratio'}
+        <section class="card"><h2>{t('Mettre la méthode en pratique','Apply the method')}</h2><p>{t('Avant le QCM complémentaire, confrontez votre raisonnement aux effectifs publiés de RECOVERY.','Before the complementary quiz, apply your reasoning to published RECOVERY counts.')}</p><p><a href={base+'/exercices/?lang='+$language+'#recovery-reasoning'}>{t('Exercice avec correction détaillée','Exercise with worked answer')}</a> · <a href={base+'/game/?lang='+$language+'#recovery-study'}>Game RECOVERY</a> · <a href={base+'/tools/contingency/?lang='+$language}>{t('Analyse 2 × 2','2×2 analysis')}</a></p></section>
+      {/if}
       {#if chapter.quiz?.length}
         <section class="step quiz-step" lang={chapter.contentLanguage}>
           <p class="step-kicker">{t('Vérification complémentaire','Complementary knowledge check')}</p>

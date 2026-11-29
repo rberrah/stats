@@ -11,7 +11,7 @@
   const tests=contingency([recovery.treated,recovery.nt-recovery.treated,recovery.control,recovery.nc-recovery.control]);
   let step=$state(0), design=$state(''), method=$state(''), p1=$state(''), p0=$state(''), rr=$state(''), rd=$state(''), checked=$state(false), hint=$state(false);
   let interpretation=$state(''), level=$state('95'), ready=$state(false), validated=$state([]);
-  let hypothesis=$state(''), population=$state('');
+  let hypothesis=$state(''), population=$state(''), qc=$state('');
   let report=$state('');
   const levels={'90':1.644853626951,'95':1.959963984540054,'99':2.575829303549};
   let interval=$derived(effects(levels[level]));
@@ -27,11 +27,13 @@
   $effect(()=>{const snapshot={level:interpretLevel,estimand:estimandJudgment,interval:intervalJudgment,subgroup:subgroupJudgment,draft:interpretDraft};if(interpretReady)try{localStorage.setItem('stats-recovery-review-v1',JSON.stringify(snapshot))}catch{}});
   const close=(x,v,tol)=>String(x).trim()!==''&&Number.isFinite(Number(String(x).replace(',','.')))&&Math.abs(Number(String(x).replace(',','.'))-v)<=tol;
   const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
-  let correct=$derived(step===0?design==='rct'&&population==='itt':step===1?close(p1,e.p*100,.1)&&close(p0,e.q*100,.1):step===2?['chi','fisher'].includes(method)&&hypothesis==='equal':step===3?close(rr,e.rr,.015)&&close(rd,e.rd*100,.12):true);
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&Number.isInteger(d.step)&&d.step>=0&&d.step<=4){step=d.step;design=d.design||'';method=d.method||'';p1=d.p1||'';p0=d.p0||'';rr=d.rr||'';rd=d.rd||'';interpretation=d.interpretation||'';population=d.population||'';hypothesis=d.hypothesis||'';report=d.report||'';level=['90','95','99'].includes(d.level)?d.level:'95';validated=Array.isArray(d.validated)?d.validated.filter(x=>Number.isInteger(x)&&x>=0&&x<4):[];}}catch{}ready=true;});
-  $effect(()=>{const snapshot={step,design,method,p1,p0,rr,rd,interpretation,population,hypothesis,report,validated,level};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
+  let validSteps=$derived([designValid, qc==='observed'&&close(p1,e.p*100,.1)&&close(p0,e.q*100,.1), chosenP!==null&&hypothesis==='equal', close(rr,e.rr,.015)&&close(rd,e.rd*100,.12)]);
+  let correct=$derived(step===4||validSteps[step]);
+  let currentValidated=$derived(validated.filter(i=>validSteps[i]));
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&Number.isInteger(d.step)&&d.step>=0&&d.step<=4){step=d.step;design=d.design||'';method=d.method||'';p1=d.p1||'';p0=d.p0||'';rr=d.rr||'';rd=d.rd||'';interpretation=d.interpretation||'';population=d.population||'';hypothesis=d.hypothesis||'';qc=d.qc==='observed'||d.qc==='complete'||d.qc==='reconstruct'?d.qc:'';report=d.report||'';level=['90','95','99'].includes(d.level)?d.level:'95';validated=Array.isArray(d.validated)?d.validated.filter(x=>Number.isInteger(x)&&x>=0&&x<4):[];}}catch{}ready=true;});
+  $effect(()=>{const snapshot={step,design,method,p1,p0,rr,rd,interpretation,population,hypothesis,qc,report,validated,level};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
   function move(n){step=n;checked=false;hint=false;}
-  function reset(){design=method=p1=p0=rr=rd=interpretation=population=hypothesis=report='';validated=[];level='95';move(0);}
+  function reset(){design=method=p1=p0=rr=rd=interpretation=population=hypothesis=qc=report='';validated=[];level='95';move(0);}
   function verify(){checked=true;if(correct&&!validated.includes(step))validated=[...validated,step];}
 </script>
 <svelte:head><title>{t('Stats Game · Cinq parcours','Stats Game · Five journeys')}</title></svelte:head>
@@ -61,7 +63,7 @@
   <p><a href="https://pubmed.ncbi.nlm.nih.gov/32678530/">RECOVERY Collaborative Group. NEJM 2021;384:693–704. PMID 32678530</a> · <a href="#interpret-results">{t('Interpréter les résultats directement','Go directly to interpreting results')}</a></p>
   <p class="muted">{t('Effectifs publiés, sans données individuelles. Les calculs bruts sont pédagogiques et ne reproduisent pas l’analyse de survie ajustée. Les formulaires de suivi étaient complets pour 98,8 % et 99,0 % des groupes : les risques calculés décrivent les décès observés, sans reconstruire la censure. Pas de recommandation thérapeutique.','Published counts, no individual data. Crude calculations are educational and do not reproduce the adjusted survival analysis. Follow-up forms were complete for 98.8% and 99.0% of the groups: calculated risks describe observed deaths, without reconstructing censoring. Not treatment advice.')}</p>
   <section class="card journey">
-    <div class="topline"><strong>{t('Mission','Mission')} {step+1}/5</strong><progress max="4" value={validated.length} aria-label={t('Missions vérifiées','Checked missions')}></progress><span>{validated.length}/4 {t('validées','checked')}</span><button class="btn btn-outline" onclick={reset}>{t('Recommencer','Reset')}</button></div>
+    <div class="topline"><strong>{t('Mission','Mission')} {step+1}/5</strong><progress max="4" value={currentValidated.length} aria-label={t('Missions vérifiées','Checked missions')}></progress><span>{currentValidated.length}/4 {t('validées','checked')}</span><button class="btn btn-outline" onclick={reset}>{t('Recommencer','Reset')}</button></div>
     <div class="steps" aria-label={t('Étapes','Steps')}>
       {#each [t('Protocole','Design'),t('Décrire','Describe'),t('Tester','Test'),t('Estimer','Estimate'),t('Rapporter','Report')] as name,i}
         <button class="btn btn-outline" aria-current={step===i?'step':undefined} onclick={()=>move(i)}>{i+1}. {name}</button>
@@ -83,6 +85,13 @@
     {:else if step===1}
       <h2>{t('Construire les proportions','Calculate the proportions')}</h2>
       <table><caption>{t('Effectifs publiés : décès et patients randomisés','Published counts: deaths and randomized patients')}</caption><thead><tr><th>{t('Groupe','Group')}</th><th>{t('Décès','Deaths')}</th><th>N</th></tr></thead><tbody><tr><th>{t('Dexaméthasone','Dexamethasone')}</th><td>{recovery.treated}</td><td>{recovery.nt}</td></tr><tr><th>{t('Soins usuels','Usual care')}</th><td>{recovery.control}</td><td>{recovery.nc}</td></tr></tbody></table>
+      <fieldset><legend>{t('Contrôle de qualité : que permettent ces données ?','Quality check: what do these data support?')}</legend>
+        <p>{t('Les formulaires de suivi étaient complets pour 98,8 % et 99,0 % des groupes. Nous ne possédons que les effectifs agrégés.','Follow-up forms were complete for 98.8% and 99.0% of the groups. Only aggregate counts are available.')}</p>
+        <label><input type="radio" name="qc" value="observed" bind:group={qc} onchange={()=>checked=false}/> {t('Décrire les décès observés par groupe sans supposer un suivi complet.','Describe observed deaths by group without assuming complete follow-up.')}</label>
+        <label><input type="radio" name="qc" value="complete" bind:group={qc} onchange={()=>checked=false}/> {t('Supposer que tous les patients non décédés ont un suivi complet.','Assume that all patients without observed deaths have complete follow-up.')}</label>
+        <label><input type="radio" name="qc" value="reconstruct" bind:group={qc} onchange={()=>checked=false}/> {t('Reconstruire les temps individuels à partir des quatre cases.','Reconstruct individual event times from the four cells.')}</label>
+      </fieldset>
+      {#if qc}<p class="feedback" role="status">{qc==='observed'?t('Le périmètre est compatible avec les données.','This scope matches the available data.'):t('Les effectifs ne déterminent ni la censure ni les temps individuels. Révisez le périmètre de l’analyse.','Counts do not determine censoring or individual event times. Revise the analysis scope.')}</p>{/if}
       <p>{t('Calculez les deux pourcentages observés.','Calculate both observed percentages.')}</p>
       <label>{t('Dexaméthasone (%)','Dexamethasone (%)')} <input inputmode="decimal" bind:value={p1} oninput={()=>checked=false}/></label>
       <label>{t('Soins usuels (%)','Usual care (%)')} <input inputmode="decimal" bind:value={p0} oninput={()=>checked=false}/></label>
@@ -118,8 +127,9 @@
       <h2>{t('Rédiger le résultat','Report your result')}</h2>
       <p>{t('Le rapport reprend vos décisions et le niveau de confiance choisi. Revenez en arrière si le plan ou la méthode ne sont pas défendables.','The report carries forward your decisions and selected confidence level. Go back if the design or method is not defensible.')}</p>
       <label>{t('Niveau de confiance du rapport','Report confidence level')} <select bind:value={level}><option value="90">90 %</option><option value="95">95 %</option><option value="99">99 %</option></select></label>
-      {#if designValid && hypothesis==='equal' && chosenP!==null}<p role="status">{t('Analyse brute choisie','Selected crude analysis')} : {method==='chi'?t('χ² de Pearson','Pearson χ²'):t('Fisher exact','Fisher exact')} · p = {fmt(chosenP,4)} · RR = {fmt(interval.rr,3)} · {t('IC','CI')} {level}% [{interval.rrCI.map(v=>fmt(v,3)).join(' ; ')}] · {t('Différence (points)','Difference (pp)')} {fmt(interval.rd*100,2)} [{interval.rdCI.map(v=>fmt(v*100,2)).join(' ; ')}].</p>
-      {:else}<p class="feedback" role="status">{t('Rapport non validable : définissez les groupes indépendants selon la randomisation, H₀ d’égalité des proportions et un test compatible. Les résultats de référence ci-dessous restent consultables.','Report not ready: define independent randomized groups, the equal-proportions null and a compatible test. Reference results below remain accessible.')}</p>{/if}
+      {#if designValid && qc==='observed' && hypothesis==='equal' && chosenP!==null}<p role="status">{t('Analyse brute choisie','Selected crude analysis')} : {method==='chi'?t('χ² de Pearson','Pearson χ²'):t('Fisher exact','Fisher exact')} · p = {fmt(chosenP,4)} · RR = {fmt(interval.rr,3)} · {t('IC','CI')} {level}% [{interval.rrCI.map(v=>fmt(v,3)).join(' ; ')}] · {t('Différence (points)','Difference (pp)')} {fmt(interval.rd*100,2)} [{interval.rdCI.map(v=>fmt(v*100,2)).join(' ; ')}].</p>
+      {:else}<p class="feedback" role="status">{t('Rapport non validable : définissez les groupes indépendants selon la randomisation, le périmètre des données, H₀ d’égalité des proportions et un test compatible. Les résultats de référence ci-dessous restent consultables.','Report not ready: define independent randomized groups, data scope, the equal-proportions null and a compatible test. Reference results below remain accessible.')}</p>{/if}
+      {#if currentValidated.length!==4}<p class="muted">{t('Des missions restent à vérifier : ce compte rendu est provisoire.','Some missions still need checking: this report is provisional.')}</p>{/if}
       <label>{t('Rédigez votre conclusion : effet, incertitude et limites','Draft your conclusion: effect, uncertainty and limitations')}<textarea rows="3" bind:value={report}></textarea></label>
       <details><summary>{t('Comparer avec une correction','Compare with a worked answer')}</summary>
       <p>{t('Analyse brute : RR','Crude analysis: RR')} {fmt(e.rr)} ({t('IC95 %','95% CI')} {e.rrCI.map(v=>fmt(v)).join('–')}); {t('différence de risque','risk difference')} {fmt(e.rd*100)} {t('points','percentage points')} ({e.rdCI.map(v=>fmt(v*100)).join('–')}).</p>
