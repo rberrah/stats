@@ -1,0 +1,59 @@
+{
+  "title": "Interpreting a survey: margin of error and sample size",
+  "description": "Understand the approximate sampling margin, its dependence on sample size, and the limits of inference from a biased sample.",
+  "quiz": [
+    {
+      "prompt": "A survey reports 52% among 1,000 people, with an approximate 95% margin of ±3 percentage points. What does this mean?",
+      "options": [
+        "The approximate interval is 49–55%; the procedure targets 95% coverage under its sampling assumptions.",
+        "There is a 3% probability that the survey result is wrong.",
+        "Three points is the standard deviation of individual responses."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "To halve the sampling margin of error, other assumptions unchanged, approximately:",
+      "options": [
+        "Double the sample size.",
+        "Quadruple the sample size.",
+        "Halve the sample size."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "An online survey receives 50,000 voluntary responses. What is the main concern?",
+      "options": [
+        "A very large random sampling margin despite the sample size.",
+        "Self-selection may make the sample unrepresentative of the target population.",
+        "The sample is necessarily too small."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "A survey estimate has uncertainty",
+      "body": "“52% of respondents support the proposal.” This number describes a sample, not the entire target population. Another sample obtained by the same design at the same time might give 50% or 54%.\n\nA confidence interval quantifies sampling uncertainty under specified assumptions. It does not account automatically for nonresponse, coverage errors, question wording or changes in public opinion. Report the estimate, the interval or margin, and how the sample was obtained."
+    },
+    {
+      "title": "Why the margin scales as 1/√n",
+      "body": "For independent Bernoulli observations, the approximate 95% **Wald** interval for the observed proportion $f$ has half-width\n\n$$m=1.96\\sqrt{\\dfrac{f(1-f)}{n}}$$\n\n:::recall\nThe standard normal 97.5th percentile is approximately 1.96, leaving 2.5% in each tail. This gives nominal 95% coverage for the normal approximation; actual coverage can differ. The 90% and 99% critical values are about 1.645 and 2.576. See A-1 and A-3; Wilson intervals often have better coverage than Wald.\n:::\n\nThe largest value of $f(1-f)$ is 0.25, at $f=0.5$. The maximum Wald half-width for the given n is\n\n$$m_{\\max}=\\dfrac{0.98}{\\sqrt n}\\approx\\dfrac{1}{\\sqrt n}$$\n\nFor 1,000 observations,\n\n$$m_{\\max}=\\dfrac{0.98}{\\sqrt{1000}}\\approx0.0310$$\n\nor about ±3.1 percentage points. This is a simple independent-sampling approximation, not a universal margin for every survey design."
+    },
+    {
+      "title": "What ±3 points means",
+      "body": ":::howto\nThe illustration generates repeated samples and Wald intervals. Each horizontal interval belongs to one sample; the vertical line is the true simulated proportion. Count intervals that contain it. The nominal coverage is 95%, but the realized fraction fluctuates and the true coverage can deviate, especially near 0 or 1. Increase n to observe how typical widths shrink.\n:::\n\nFor f=0.52 and n=1,000, the approximate Wald interval is [48.90%; 55.10%], usually rounded to [49%; 55%]. The confidence level refers to the long-run coverage of the procedure, not a posterior probability for the fixed parameter.\n\nThe interval includes 50%, so a matching two-sided 5% test does not reject equality to 50%. This does not establish absence of a majority. Comparing two estimates requires the standard error of their difference (including covariance if measured in the same sample); overlap of separate intervals is not a general significance test."
+    },
+    {
+      "title": "How many respondents?",
+      "body": "To plan an independent-sampling Wald half-width m at worst-case p=0.5,\n\n$$n\\ge\\dfrac{0.98^2}{m^2}\\approx\\dfrac{1}{m^2}$$\n\nRound up. These illustrative margins are rounded:\n\n| Respondents | Maximum approximate 95% half-width |\n|---|---|\n| 400 | ±4.9 points |\n| 1,000 | ±3.1 points |\n| 2,500 | ±2.0 points |\n| 10,000 | ±0.98 points |\n\n:::key\nHalving the target half-width approximately quadruples n, other assumptions unchanged. Complex sampling, unequal weights, clustering and nonresponse can change the required recruitment; a finite-population correction may apply for substantial sampling fractions.\n:::"
+    },
+    {
+      "title": "Selection bias matters",
+      "body": "The sampling margin reflects random variation under a model or probability design. It does not quantify systematic selection bias.\n\n:::pitfall\nA voluntary online poll may attract 50,000 responses but disproportionately recruit motivated respondents. Under a hypothetical independent random sample the Wald half-width would be about 0.44 points; attaching that number to a self-selected sample without justified assumptions can be misleading. A large biased sample can be precisely wrong.\n:::\n\nThe 1936 Literary Digest poll is a classic example: millions of returned ballots failed to predict the presidential election. Coverage and voluntary response were important problems. Weighting or quotas can address some measured differences, but cannot guarantee removal of selection bias. Document the sampling frame, response process, weighting and assumptions."
+    },
+    {
+      "title": "Key points",
+      "body": "- Report the estimate with its uncertainty and design.\n- Under independent sampling, the maximum approximate 95% Wald half-width is $0.98/\\sqrt n$.\n- The confidence level describes the procedure; interval overlap is not a universal test of differences.\n- Halving the margin requires roughly four times the information.\n- Random sampling precision is different from representativeness and selection bias."
+    }
+  ]
+}

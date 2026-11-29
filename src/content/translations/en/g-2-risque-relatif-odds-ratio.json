@@ -1,0 +1,59 @@
+{
+  "title": "Measuring risk: risk ratio, odds ratio and NNT",
+  "description": "Calculate risks, relative and absolute contrasts and number needed to treat from a 2×2 table, with explicit design and time horizon.",
+  "quiz": [
+    {
+      "prompt": "A treatment changes the event risk from 12% to 8%. What is the relative risk reduction?",
+      "options": [
+        "4%",
+        "33%",
+        "50%"
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "For a positive absolute risk reduction, NNT is calculated as:",
+      "options": [
+        "The reciprocal of the absolute risk reduction.",
+        "The reciprocal of the relative risk reduction.",
+        "The reciprocal of the treatment risk ratio."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "When is a crude odds ratio usually close to the crude risk ratio?",
+      "options": [
+        "When the total sample is very large.",
+        "When the event is rare in both groups.",
+        "When the two groups are the same size."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Two groups and event risks",
+      "body": "Consider an illustrative five-year prevention trial with complete follow-up and a binary myocardial infarction outcome.\n\n| | Infarction | No infarction | Total |\n|---|---|---|---|\n| Treatment | 80 | 920 | 1,000 |\n| Placebo | 120 | 880 | 1,000 |\n\nThe observed cumulative risks are\n\n$$R_T=\\dfrac{80}{1000}=0.08,\\qquad R_C=\\dfrac{120}{1000}=0.12$$\n\nThus 8% versus 12% over five years. A crude event proportion may not estimate a fixed-time risk appropriately when follow-up is incomplete or competing events require special treatment."
+    },
+    {
+      "title": "Risk ratio and odds ratio",
+      "body": "The **risk ratio** is\n\n$$RR=\\dfrac{R_T}{R_C}=\\dfrac{0.08}{0.12}\\approx0.667$$\n\nThe observed treatment risk is about two thirds of the reference risk. RR=1 denotes equal risks, RR>1 higher risk and RR<1 lower risk. Causal interpretation requires a suitable design and assumptions.\n\nThe **odds** are event probability divided by non-event probability:\n\n$$\\text{odds}_T=\\dfrac{80}{920}\\approx0.087,\\qquad\\text{odds}_C=\\dfrac{120}{880}\\approx0.136$$\n\n$$OR=\\dfrac{80/920}{120/880}=\\dfrac{80\\times880}{120\\times920}\\approx0.638$$\n\nFor cell order a,b,c,d by row, OR=ad/bc. Ratios require appropriate nonzero denominators; zero cells may require other inference methods."
+    },
+    {
+      "title": "Absolute and relative risk reduction",
+      "body": "The **relative risk reduction** is\n\n$$RRR=1-RR=1-0.667\\approx0.333=33.3\\%$$\n\nThe **absolute risk reduction** is\n\n$$ARR=R_C-R_T=0.12-0.08=0.04$$\n\nor four percentage points.\n\n:::pitfall\nThe same relative reduction can imply very different absolute effects: 2% to 1% and 40% to 20% each represent a 50% relative reduction, but absolute reductions of 1 and 20 points. Report both, with uncertainty, time horizon and baseline risk.\n:::"
+    },
+    {
+      "title": "Number needed to treat (NNT)",
+      "body": "When the estimated absolute risk reduction is positive,\n\n$$NNT=\\dfrac{1}{ARR}=\\dfrac{1}{0.04}=25$$\n\nThis estimates one fewer infarction on average per 25 people assigned treatment rather than placebo over five years, under the causal interpretation and population of the hypothetical trial. It is not a guarantee for 25 individuals. Round a positive noninteger NNT up for communication, while retaining unrounded estimates for analysis.\n\n:::key\nNNT depends on baseline risk, follow-up, comparator and effect. Smaller NNT means a larger absolute benefit for that outcome under comparable conditions, not universal treatment superiority. Consider harms, costs and uncertainty. If the risk difference interval crosses zero, its reciprocal interval is discontinuous through infinity; do not report a misleading single finite NNT interval. A risk increase may be expressed as number needed to harm.\n:::"
+    },
+    {
+      "title": "When OR approximates RR",
+      "body": "For rare events in both groups, odds approximate risks, so the two crude ratios are close. At common event risks they can differ substantially. For 60% versus 40%,\n\n$$RR=\\dfrac{0.60}{0.40}=1.5,\\qquad OR=\\dfrac{0.60/0.40}{0.40/0.60}=2.25$$\n\nFor two risks strictly between zero and one, the crude OR is farther from 1 than the crude RR unless they equal 1. This is not a universal comparison between differently adjusted effects.\n\nOrdinary case-control sampling does not directly recover absolute risks because the case fraction is set by the sampling design. An OR may estimate an exposure–disease odds ratio under appropriate sampling; incidence-density sampling can instead target a rate ratio without requiring a rare disease assumption. Adjusted ORs are also noncollapsible."
+    },
+    {
+      "title": "Key points",
+      "body": "- Define the outcome, time horizon, comparator and target population.\n- RR compares risks; OR compares odds. A value of 1 means equality on that scale, not proof of no causal effect.\n- RRR=1−RR and ARR=reference risk minus treatment risk; report both with uncertainty.\n- Positive NNT=1/ARR, interpreted as an average absolute benefit over the stated horizon.\n- Crude OR approximates RR for rare events in both groups; case-control interpretation depends on sampling."
+    }
+  ]
+}
