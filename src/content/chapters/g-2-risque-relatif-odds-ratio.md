@@ -33,7 +33,7 @@ quiz:
 ---
 
 <!-- step:title="Deux groupes, combien d'événements ?" -->
-Considérons un essai fictif de prévention de l'infarctus sur cinq ans, avec suivi complet et issue binaire.
+**Question scientifique :** une intervention réduit-elle suffisamment le risque d'infarctus pour que son effet soit pertinent, et comment communiquer ce résultat ? Commençons par un essai fictif sur cinq ans, avec suivi complet et issue binaire. L'objectif est de distinguer l'ampleur de l'effet de sa significativité. Dans un essai réel, définir d'abord population, comparateur, critère et horizon.
 
 | | Infarctus | Pas d'infarctus | Total |
 |---|---|---|---|
@@ -63,7 +63,7 @@ $$OR=\dfrac{80/920}{120/880}=\dfrac{80\times880}{120\times920}\approx0{,}638$$
 Pour les cases a,b,c,d lues par ligne, OR=ad/bc. Les rapports requièrent des dénominateurs non nuls ; des cellules nulles peuvent imposer une inférence adaptée.
 <!-- /step -->
 
-<!-- step:title="Réduction absolue et réduction relative" -->
+<!-- step:title="Réduction absolue et réduction relative" viz="RiskContrast" -->
 La **réduction relative du risque** vaut
 
 $$RRR=1-RR\approx0{,}333=33{,}3\,\%$$
@@ -72,7 +72,7 @@ La **réduction absolue du risque** vaut
 
 $$RRA=R_C-R_T=0{,}12-0{,}08=0{,}04$$
 
-soit quatre points de pourcentage.
+soit quatre points de pourcentage. Dans le graphique, fixez le RR à 0,50 puis faites passer le risque de référence de 2 % à 40 %. Les réductions absolues sont respectivement de 1 et 20 points : le même effet relatif ne garantit pas le même bénéfice absolu.
 
 :::pitfall
 Passer de 2 % à 1 % ou de 40 % à 20 % donne une RRR de 50 %, mais une RRA de 1 et 20 points. Rapporter les deux mesures avec incertitude, horizon et risque de base.
@@ -102,6 +102,8 @@ Une étude cas-témoins classique ne permet pas directement d'estimer les risque
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
+**Transfert vers une étude réelle :** RECOVERY a publié 482 décès sur 2 104 patients assignés à la dexaméthasone et 1 110 sur 4 321 assignés aux soins usuels, à 28 jours ([article, PMID 32678530](https://pubmed.ncbi.nlm.nih.gov/32678530/)). À partir de ces effectifs, le RR brut est ≈ 0,891 et la différence traitement − contrôle ≈ −2,77 points. Le rapport de taux ajusté sur l'âge publié est 0,83 [0,75–0,93] : il ne s'agit pas du même estimand. Les effectifs ne reconstruisent ni les temps d'événements ni la censure. Vérifiez le calcul et l'incertitude dans le Game et l'outil 2 × 2 ; distinguez résultat global, sous-groupes et pertinence clinique.
+
 - Définir issue, horizon temporel, comparateur et population cible.
 - RR compare les risques, OR les cotes ; 1 indique l'égalité sur l'échelle considérée, pas la preuve d'une absence d'effet causal.
 - RRR=1−RR ; RRA=risque de référence moins risque traité. Rapporter les deux avec incertitude.

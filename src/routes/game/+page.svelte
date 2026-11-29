@@ -4,15 +4,19 @@
   import { base } from '$app/paths';
   import { language } from '$lib/preferences.js';
   import { recovery, effects, published } from '$lib/game/recovery.js';
+  import {contingency} from '$lib/tools/contingency.js';
   const key='stats-recovery-v1';
   const t=(fr,en)=>$language==='en'?en:fr;
   const e=effects();
+  const tests=contingency([recovery.treated,recovery.nt-recovery.treated,recovery.control,recovery.nc-recovery.control]);
   let step=$state(0), design=$state(''), method=$state(''), p1=$state(''), p0=$state(''), rr=$state(''), rd=$state(''), checked=$state(false), hint=$state(false);
   let interpretation=$state(''), level=$state('95'), ready=$state(false), validated=$state([]);
   let hypothesis=$state(''), population=$state('');
   let report=$state('');
   const levels={'90':1.644853626951,'95':1.959963984540054,'99':2.575829303549};
   let interval=$derived(effects(levels[level]));
+  let chosenP=$derived(method==='chi'?tests.pearsonP:method==='fisher'?tests.fisherP:null);
+  let designValid=$derived(design==='rct'&&population==='itt');
   const close=(x,v,tol)=>String(x).trim()!==''&&Number.isFinite(Number(String(x).replace(',','.')))&&Math.abs(Number(String(x).replace(',','.'))-v)<=tol;
   const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   let correct=$derived(step===0?design==='rct'&&population==='itt':step===1?close(p1,e.p*100,.1)&&close(p0,e.q*100,.1):step===2?['chi','fisher'].includes(method)&&hypothesis==='equal':step===3?close(rr,e.rr,.015)&&close(rd,e.rd*100,.12):true);
@@ -104,7 +108,11 @@
       {/if}
     {:else}
       <h2>{t('Rédiger le résultat','Report your result')}</h2>
-      <label>{t('Rédigez d’abord votre conclusion (facultatif)','Draft your conclusion first (optional)')}<textarea rows="3" bind:value={report}></textarea></label>
+      <p>{t('Le rapport reprend vos décisions et le niveau de confiance choisi. Revenez en arrière si le plan ou la méthode ne sont pas défendables.','The report carries forward your decisions and selected confidence level. Go back if the design or method is not defensible.')}</p>
+      <label>{t('Niveau de confiance du rapport','Report confidence level')} <select bind:value={level}><option value="90">90 %</option><option value="95">95 %</option><option value="99">99 %</option></select></label>
+      {#if designValid && hypothesis==='equal' && chosenP!==null}<p role="status">{t('Analyse brute choisie','Selected crude analysis')} : {method==='chi'?t('χ² de Pearson','Pearson χ²'):t('Fisher exact','Fisher exact')} · p = {fmt(chosenP,4)} · RR = {fmt(interval.rr,3)} · {t('IC','CI')} {level}% [{interval.rrCI.map(v=>fmt(v,3)).join(' ; ')}] · {t('Différence (points)','Difference (pp)')} {fmt(interval.rd*100,2)} [{interval.rdCI.map(v=>fmt(v*100,2)).join(' ; ')}].</p>
+      {:else}<p class="feedback" role="status">{t('Rapport non validable : définissez les groupes indépendants selon la randomisation, H₀ d’égalité des proportions et un test compatible. Les résultats de référence ci-dessous restent consultables.','Report not ready: define independent randomized groups, the equal-proportions null and a compatible test. Reference results below remain accessible.')}</p>{/if}
+      <label>{t('Rédigez votre conclusion : effet, incertitude et limites','Draft your conclusion: effect, uncertainty and limitations')}<textarea rows="3" bind:value={report}></textarea></label>
       <details><summary>{t('Comparer avec une correction','Compare with a worked answer')}</summary>
       <p>{t('Analyse brute : RR','Crude analysis: RR')} {fmt(e.rr)} ({t('IC95 %','95% CI')} {e.rrCI.map(v=>fmt(v)).join('–')}); {t('différence de risque','risk difference')} {fmt(e.rd*100)} {t('points','percentage points')} ({e.rdCI.map(v=>fmt(v*100)).join('–')}).</p>
       <p>{t('Les auteurs rapportent un rapport de taux ajusté sur l’âge de 0,83 [0,75–0,93]. Ce n’est pas le même estimand que notre RR brut ; le tableau ne permet pas de reproduire leur analyse temporelle.','The authors report an age-adjusted rate ratio of 0.83 [0.75–0.93]. This is not the same estimand as our crude RR; aggregate counts cannot reproduce their time-to-event analysis.')}</p>
@@ -115,7 +123,7 @@
       <div class="actions"><button class="btn btn-outline" onclick={()=>hint=!hint}>{hint?t('Masquer l’indice','Hide hint'):t('Indice facultatif','Optional hint')}</button><button class="btn btn-primary" onclick={verify}>{t('Vérifier','Check')}</button></div>
       {#if hint}<p>{[t('Cherchez comment le traitement est attribué.','Look at treatment allocation.'),t('Divisez le nombre de décès par le nombre de patients, puis multipliez par 100.','Divide deaths by randomized patients and multiply by 100.'),t('Vérifiez l’indépendance et les effectifs attendus.','Check independence and expected cell counts.'),t('RR = pT/pC ; différence = 100 × (pT − pC).','RR = pT/pC; difference = 100 × (pT − pC).')][step]}</p>{/if}
       {#if checked}
-        <p role="status" class="feedback">{correct?[t('Exact. La randomisation définit deux groupes indépendants ; le critère est la mortalité à 28 jours.','Correct. Randomization defines independent groups; the endpoint is 28-day mortality.'),t('Exact. Les proportions ont des dénominateurs différents.','Correct. The proportions have different denominators.'),method==='fisher'?t('Défendable : Fisher est valide pour cette table. Les effectifs élevés rendent également l’approximation du χ² appropriée. Le résultat χ² est présenté à titre de comparaison.','Defensible: Fisher is valid for this table. Large counts also justify the chi-square approximation. The chi-square result is shown for comparison.'):t('Exact. χ² = ','Correct. χ² = ')+fmt(e.chi2)+t(' ; p ≈ 0,015 pour ce test brut. Fisher est également valide.','; p ≈ 0.015 for this crude test. Fisher is also valid.'),t('Exact. Le RR est sans unité et la différence est signée.','Correct. RR is unitless and the difference is signed.')][step]:t('Reprenez les données et le raisonnement. Un indice est disponible ; vous pouvez aussi avancer librement.','Review the data and reasoning. A hint is available; you may also move on freely.')}</p>
+        <p role="status" class="feedback">{correct?[t('Exact. La randomisation définit deux groupes indépendants ; le critère est la mortalité à 28 jours.','Correct. Randomization defines independent groups; the endpoint is 28-day mortality.'),t('Exact. Les proportions ont des dénominateurs différents.','Correct. The proportions have different denominators.'),method==='fisher'?t('Défendable : Fisher est valide pour cette table. Les effectifs élevés rendent également l’approximation du χ² appropriée. Le rapport final utilisera la valeur p exacte de Fisher.','Defensible: Fisher is valid for this table. Large counts also justify the chi-square approximation. The final report will use Fisher’s exact p-value.'):t('Exact. χ² = ','Correct. χ² = ')+fmt(e.chi2)+t(' ; p ≈ 0,015 pour ce test brut. Fisher est également valide.','; p ≈ 0.015 for this crude test. Fisher is also valid.'),t('Exact. Le RR est sans unité et la différence est signée.','Correct. RR is unitless and the difference is signed.')][step]:t('Reprenez les données et le raisonnement. Un indice est disponible ; vous pouvez aussi avancer librement.','Review the data and reasoning. A hint is available; you may also move on freely.')}</p>
       {/if}
     {/if}
     <div class="actions"><button class="btn btn-outline" disabled={step===0} onclick={()=>move(step-1)}>{t('Précédent','Back')}</button><button class="btn btn-outline" disabled={step===4} onclick={()=>move(step+1)}>{t('Suivant','Next')}</button></div>

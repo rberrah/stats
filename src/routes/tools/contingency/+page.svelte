@@ -8,7 +8,9 @@
   const pFmt=n=>n<1e-300?t('inférieure à 10⁻³⁰⁰','below 10⁻³⁰⁰'):n<.0001?n.toExponential(3).replace('.', $language==='fr'?',':'.'):fmt(n,6);
   const rec=['482','1622','1110','3211'],rare=['1','9','8','2'],zero=['0','10','5','5'];
   let counts=$state([...rec]),preset=$state('recovery');
-  function load(id,values){counts=[...values];preset=id;}
+  let design=$state('independent');
+  let method=$state('pearson');
+  function load(id,values){counts=[...values];preset=id;design='independent';}
   function compute(values){
     if(values.some(v=>!/^\d+$/.test(v.trim())))return {error:'counts'};
     try{return {data:contingency(values.map(Number))};}catch(e){return {error:e.message};}
@@ -38,6 +40,8 @@
 {#if result}
   <section class="card" id="diagnostics">
     <h2>{t('2. Vérifier les conditions','2. Check assumptions')}</h2>
+    <label>{t('Quel plan a produit ce tableau ?','Which design generated this table?')} <select bind:value={design}><option value="independent">{t('Deux groupes indépendants, issue binaire','Two independent groups, binary outcome')}</option><option value="paired">{t('Deux mesures appariées','Paired measurements')}</option><option value="casecontrol">{t('Échantillonnage cas-témoins','Case-control sampling')}</option><option value="unknown">{t('Autre plan ou plan incertain','Other or uncertain design')}</option></select></label>
+    {#if design!=='independent'}<p class="feedback" role="status">{design==='paired'?t('Ne pas interpréter ces tests : il faut une table de transitions et une analyse appariée.','Do not interpret these tests: a transition table and paired analysis are required.'):design==='casecontrol'?t('Les risques, RR et différences de proportions ne sont pas des risques de population sous ce plan. L’OR exige un échantillonnage approprié.','Risks, RR and proportion differences do not estimate population risks under this design. OR requires appropriate sampling.'):t('Ne pas conclure avant d’avoir établi le plan et l’indépendance.','Do not conclude before establishing design and independence.')}</p>{/if}
     <p>{t('Si les deux mesures proviennent des mêmes sujets, utilisez plutôt le calculateur apparié.','If both measurements come from the same subjects, use the paired calculator instead.')} <a href={base+'/tools/paired-binary/?lang='+$language}>{t('Test de McNemar','McNemar test')}</a>.</p>
     <p>{t('Sous H₀, la proportion est identique dans les deux groupes. Chaque effectif attendu est total ligne × total colonne / N. Le calcul ne vérifie pas l’indépendance des observations : celle-ci dépend du plan d’étude.','Under H₀, the proportions are equal. Each expected count is row total × column total / N. Independence is a study-design assumption; it cannot be checked from the table alone.')}</p>
     <table><caption>{t('Effectifs attendus sous H₀','Expected counts under H₀')}</caption><thead><tr><th scope="col">{t('Groupe','Group')}</th><th scope="col">{t('Événement','Event')}</th><th scope="col">{t('Sans événement','No event')}</th></tr></thead><tbody>{#each [0,1] as i}<tr><th scope="row">{i+1}</th><td>{fmt(result.expected[2*i],2)}</td><td>{fmt(result.expected[2*i+1],2)}</td></tr>{/each}</tbody></table>
@@ -67,6 +71,11 @@
 {/if}
 <section class="card">
   <h2>{t('5. Reproduire et approfondir','5. Reproduce and learn more')}</h2>
+  {#if result && design==='independent'}
+    <label>{t('Méthode définie pour le rapport','Method specified for report')} <select bind:value={method}><option value="pearson">Pearson</option><option value="fisher">Fisher</option></select></label>
+    <p>{t('Valeur p de la méthode retenue','p-value for selected method')} : {pFmt(method==='pearson'?result.pearsonP:result.fisherP)}. {t('Ce choix doit être motivé par le protocole, pas par la valeur p.','This choice should follow the protocol, not the p-value.')}</p>
+    <details><summary>{t('Code R reproductible (copier le code)','Reproducible R code (copy code)')}</summary><pre><code>{'m <- matrix(c('+counts.map(Number).join(', ')+'), nrow=2, byrow=TRUE)\n'+(method==='pearson'?'chisq.test(m, correct=FALSE)':'fisher.test(m, alternative="two.sided")')+'\np <- m[,1]/rowSums(m)\nc(risk1=p[1], risk2=p[2], RD=p[1]-p[2], RR=p[1]/p[2])\n# Crude counts only; no adjusted survival model.'}</code></pre></details>
+  {/if}
   <p>{t('Contrôlez les options : les résultats de BiostaTGV, AnaStats ou R peuvent dépendre de la correction et de la définition bilatérale. Le moteur a été comparé aux fonctions SciPy sur des tableaux de référence, pas directement aux calculateurs externes.','Match the options: results from BiostaTGV, AnaStats or R can depend on correction and the two-sided definition. The engine was compared with SciPy functions on reference tables, not directly with external calculators.')}</p>
   <p><a href="https://biostatgv.sentiweb.fr/?module=tests%2Fchideux" hreflang="fr">BiostaTGV (FR)</a> · <a href="https://www.anastats.fr/telechargements/" hreflang="fr">AnaStats (FR)</a> · <a href={base+'/learn/?lang='+$language+'#tests'}>{t('Cours : choix du test','Lesson: test selection')}</a> · <a href={base+'/game/?lang='+$language+'#recovery-study'}>{t('Parcours RECOVERY','RECOVERY journey')}</a></p>
   <p><a href="https://pubmed.ncbi.nlm.nih.gov/32678530/">RECOVERY Collaborative Group, NEJM 2021</a></p>
@@ -82,4 +91,4 @@
   .bar{height:20px;background:var(--bg-secondary);border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;margin-bottom:var(--space-3)}.bar span{display:block;height:100%;background:var(--accent-pk)}
   .bar-label{font-size:var(--text-sm);font-weight:600}
   @media(max-width:480px){th,td{padding:5px;font-size:.82rem}}
-</style>
+select{font:inherit;min-height:44px;max-width:100%;background:var(--bg-primary);color:var(--text-primary)}pre{overflow:auto;max-width:100%}summary{cursor:pointer;min-height:44px}</style>

@@ -12,6 +12,7 @@
 <section id="catalogue-fr">
   <p class="eyebrow">{t('Cours détaillés','Full chapters')}</p>
   <h2>{t('Catalogue des chapitres','Chapter catalogue')}</h2>
+  <section class="card"><p class="eyebrow">{t('Parcours prioritaire · analyse biomédicale','Priority learning path · biomedical analysis')}</p><h3>{t('Interpréter l’effet d’une intervention','Interpret an intervention effect')}</h3><p>{t('Commencez par le cours sur les mesures d’effet, puis analysez le dossier RECOVERY. Les autres chapitres restent accessibles ci-dessous comme références et approfondissements.','Start with the effect-measures course, then work through RECOVERY. The other chapters remain accessible below for reference and deeper study.')}</p><p><a href={base+'/chapitres/g-2-risque-relatif-odds-ratio/?lang='+$language}>{t('Cours : RR, OR et NNT','Course: RR, OR and NNT')}</a> · <a href={base+'/exercices/?lang='+$language+'#recovery-reasoning'}>{t('Exercice : raisonnement','Exercise: reasoning')}</a> · <a href={base+'/game/?lang='+$language+'#recovery-study'}>Game RECOVERY</a> · <a href={base+'/tools/contingency/?lang='+$language}>{t('Outil 2 × 2','2×2 tool')}</a></p></section>
   <p>{t('Les mêmes chapitres et adresses dans les deux langues. Chapitres traduits :','The same chapters and URLs in both languages. Translated chapters:')} {translatedCount} / {chapters.length}.</p>
   {#each sections as [track,fr,en]}<section class="card section-catalogue"><h3>{t(fr,en)}</h3><ol>
     {#each chapters.filter(c=>c.track===track) as c}{@const localized=localizeChapter(c,$language)}
