@@ -460,7 +460,7 @@ try {
   await mission.getByRole('button',{name:'Reset',exact:true}).click();
   await mission.locator('input[name="design"][value="rct"]').check();
   await mission.locator('input[name="population"][value="itt"]').check();
-  await mission.getByRole('combobox',{name:/Absolute benefit threshold/}).selectOption('5');
+  await mission.getByRole('combobox',{name:/Absolute benefit threshold/}).selectOption('6');
   await mission.getByRole('button',{name:'Check',exact:true}).click();
   await mission.getByRole('button',{name:'Next',exact:true}).click();
   await mission.locator('input[name="qc"][value="complete"]').check();
@@ -481,7 +481,7 @@ try {
   await mission.getByRole('button',{name:'Check',exact:true}).click();
   await mission.getByRole('button',{name:'Next',exact:true}).click();
   assert.match(await mission.getByRole('status').filter({hasText:'Selected crude analysis'}).innerText(),/Fisher exact.*0\.0163/);
-  assert.match(await mission.getByTestId('benefit-threshold').innerText(),/5 pp/);
+  assert.match(await mission.getByTestId('benefit-threshold').innerText(),/6\.0 pp/);
   assert.equal(await mission.getByRole('button',{name:'Download analysis report'}).isEnabled(),true);
   await mission.getByRole('button',{name:'3. Test',exact:true}).click();
   await mission.locator('input[name="method"][value="chi"]').check();

@@ -26,5 +26,8 @@ const b=benefitThreshold(effect95,3);
 assert.ok(Math.abs(b.benefit-2.7797527857144733)<1e-10);
 assert.ok(b.lo<b.thresholdPP&&b.hi>b.thresholdPP);
 assert.equal(b.decision,'uncertain');
-assert.equal(benefitThreshold({rd:-.04,rdCI:[-.05,-.03]},1).decision,'supports');
-assert.equal(benefitThreshold({rd:-.02,rdCI:[-.03,-.01]},5).decision,'below');
+assert.equal(benefitThreshold({rd:-.04,rdCI:[-.05,-.03 ]},0.5).decision,'supports');
+assert.equal(benefitThreshold({rd:-.02,rdCI:[-.03,-.01 ]},6).decision,'below');
+
+assert.equal(benefitThreshold(effect95,0.5).decision,'supports');
+assert.equal(benefitThreshold(effect95,6).decision,'below');
