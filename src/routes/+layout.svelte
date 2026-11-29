@@ -88,7 +88,7 @@
 <div class="app explain-shell" data-ex-visual="pmx">
   <div class="mirror-header-host" bind:this={headerHost}>{@html headerHtml}</div>
   <main id="main-content" tabindex="-1" class:game-space={local==='/game'||local.startsWith('/game/')} lang={translated?$language:'fr'}>
-    {#if !translated&&$language==='en'}<p class="translation-note" lang="en">This existing course or exercise is currently available in French only. <a href={href('/learn')}>Open the bilingual learning space</a>.</p>{/if}
+    {#if !translated&&$language==='en'}<p class="translation-note" lang="en">This page is not yet fully translated into English. <a href={href('/learn')}>Open the bilingual learning space</a>.</p>{/if}
     {@render children()}
   </main>
   <footer>

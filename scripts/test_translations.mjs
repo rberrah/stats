@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import matter from 'gray-matter';
+import {exercises,localizedExercises} from '../src/lib/content/exercises.js';
+import {markedTerms} from '../src/lib/content/marks.js';
+const root=new URL('../src/content/',import.meta.url);
+const translated=fs.readdirSync(new URL('translations/en/',root)).filter(x=>x.endsWith('.json'));
+assert.ok(translated.length>=2);
+for(const file of translated){
+ const slug=file.replace(/\.json$/,'');
+ const original=matter(fs.readFileSync(new URL('chapters/'+slug+'.md',root),'utf8'));
+ const en=JSON.parse(fs.readFileSync(new URL('translations/en/'+file,root),'utf8'));
+ const steps=[...original.content.matchAll(/<!--\s*step:([^>]*)-->([\s\S]*?)<!--\s*\/step\s*-->/g)];
+ assert.ok(en.title.trim()&&en.description.trim());
+ assert.equal(en.steps.length,steps.length);
+ assert.equal(en.quiz.length,original.data.quiz.length);
+ for(let i=0;i<steps.length;i++){
+  assert.ok(en.steps[i].title.trim()&&en.steps[i].body.trim());
+  assert.deepEqual([...en.steps[i].body.matchAll(/^:::(\w+)/gm)].map(x=>x[1]),[...steps[i][2].matchAll(/^:::(\w+)/gm)].map(x=>x[1]));
+  assert.equal((en.steps[i].body.match(/\$\$/g)||[]).length,(steps[i][2].match(/\$\$/g)||[]).length);
+ }
+ for(let i=0;i<en.quiz.length;i++){assert.equal(en.quiz[i].correct,original.data.quiz[i].correct);assert.equal(en.quiz[i].options.length,original.data.quiz[i].options.length);assert.ok(en.quiz[i].prompt.trim()&&en.quiz[i].options.every(x=>x.trim()));}
+}
+for(const [i,e] of localizedExercises('en').entries()){assert.equal(e.answer,exercises[i].answer);assert.equal(e.tol,exercises[i].tol);assert.equal(e.chapter,exercises[i].chapter);assert.equal(e.unit,exercises[i].unit);assert.deepEqual(markedTerms(e.q),e.indices.map(x=>x.mot));assert.ok(e.explain.trim());}
+console.log('Chapter translation structural parity, original answer keys and localized exercises passed: '+translated.length+' full English chapter files');

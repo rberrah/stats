@@ -12,7 +12,7 @@
 <svelte:head><title>Stats Explain · Practice / Exercices</title></svelte:head>
 <h1>{t('Exercices indépendants','Independent practice')}</h1>
 <p>{t('Choisissez une réponse, puis examinez le raisonnement. Les cas sont fictifs et indépendants des études du Game.','Choose an answer, then review the reasoning. The cases are fictional and independent of the Game studies.')}</p>
-<p><a class="btn btn-outline" href={base+'/exercices/?lang='+lang+'#banque-fr'}>{t('Banque historique complète','Full original exercise bank (French)')}</a></p>
+<p><a class="btn btn-outline" href={base+'/exercices/?lang='+lang+'#banque-fr'}>{t('Banque de questions et de calculs','Quiz and calculation bank')}</a></p>
 {#each topics as topic,i}
   <section class="card" id={topic.id}>
     <h2>{topic[lang][0]}</h2>

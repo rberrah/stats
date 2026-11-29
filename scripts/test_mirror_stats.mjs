@@ -27,6 +27,6 @@ for(const s of manifest.spaces)assert.equal(s.route,'/'+MIRROR_ROUTES[s.id]);
 const layout=read('src/routes/+layout.svelte').toString(),home=read('src/routes/+page.svelte').toString();
 assert.ok(layout.includes('mirrorHeader(')&&layout.includes('wireMirrorHeader(')&&layout.includes('{@html headerHtml}'));
 assert.ok(home.includes('homeSections(')&&home.includes('{@html blocks.intro}')&&home.includes('{@html blocks.map}'));
-assert.ok(read('src/routes/chapitres/+page.svelte').toString().includes('id="catalogue-fr" lang="fr"'));
-assert.ok(read('src/routes/exercices/+page.svelte').toString().includes('id="banque-fr" lang="fr"'));
+assert.ok(read('src/routes/chapitres/+page.svelte').toString().includes('id="catalogue-fr"'));
+assert.ok(read('src/routes/exercices/+page.svelte').toString().includes('id="banque-fr"'));
 console.log('Pinned Mirror files, generated FR/EN routes and consumer integration structure passed');

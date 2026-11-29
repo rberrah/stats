@@ -1,13 +1,17 @@
 <script>
   import { trackById } from '$lib/content/tracks';
-  import chapters from '$lib/content/loadChapters';
-  import { exercises, exerciseCats } from '$lib/content/exercises';
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'} lang */
+  function translator(lang){return (/** @type {string} */ fr,/** @type {string} */ en)=>lang==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+  import chapters,{localizeChapter,hasEnglish} from '$lib/content/loadChapters';
+  import { localizedExercises } from '$lib/content/exercises';
   import ExerciseBlock from '$lib/components/ui/ExerciseBlock.svelte';
   import Quiz from '$lib/components/ui/Quiz.svelte';
 
-  const tabs = [
-    { id: 'qcm', label: 'QCM', sub: 'Vrai/faux & choix multiples' },
-    { id: 'exo', label: "Exercices d'application", sub: 'Calculs & interprétation' }
+  $: tabs = [
+    { id: 'qcm', label: t('QCM','Quizzes'), sub: t('Vrai/faux & choix multiples','True/false and multiple choice') },
+    { id: 'exo', label: t("Exercices d’application","Practice calculations"), sub: t("Calculs & interprétation","Calculations and interpretation") }
   ];
   let tab = 'qcm';
 
@@ -20,13 +24,14 @@
     return Object.entries(g);
   })();
   // Exercices : par catégorie
-  const exoByCat = exerciseCats.map((cat) => ({ cat, items: exercises.filter((e) => e.cat === cat) }));
+  $: exercises=localizedExercises($language);
+  $: exoByCat=[...new Set(exercises.map(e=>e.cat))].map(cat=>({cat,items:exercises.filter(e=>e.cat===cat)}));
 </script>
 
 <header class="head">
-  <p class="eyebrow">S'entraîner</p>
-  <h2>Entraînement</h2>
-  <p class="lede">Deux modes : des <strong>QCM</strong> pour ancrer les définitions et les pièges, et des <strong>exercices d'application</strong> — poser le bon test, mener le calcul, interpréter le résultat.</p>
+  <p class="eyebrow">{t('S’entraîner','Practice')}</p>
+  <h2>{t('Banque de questions et de calculs','Quiz and calculation bank')}</h2>
+  <p class="lede">{t('QCM et exercices d’application : choisir le test, calculer et interpréter.','Quizzes and practice calculations: choose the test, calculate and interpret.')}</p>
 </header>
 
 <div class="tabs">
@@ -38,15 +43,15 @@
 </div>
 
 {#if tab === 'qcm'}
-  {#if !qcmByTrack.length}<p class="empty">Les QCM arrivent avec les chapitres.</p>{/if}
+  {#if !qcmByTrack.length}<p class="empty">{t('Les QCM arrivent avec les chapitres.','Quizzes will accompany the chapters.')}</p>{/if}
   {#each qcmByTrack as [track, list]}
     <section class="grp">
-      <h2>{trackById(track)?.title ?? track}</h2>
-      {#each list as c}<Quiz title={c.title} questions={c.quiz} />{/each}
+      <h2>{t(trackById(track)?.title ?? track,'Section '+track.replace('section-',''))}</h2>
+      {#each list as c (c.slug)}{@const localized=localizeChapter(c,$language)}<div lang={localized.contentLanguage}>{#if $language==='en'&&!hasEnglish(c.slug)}<p lang="en" class="muted">Quiz not yet translated (French)</p>{/if}<Quiz title={localized.title} questions={localized.quiz}/></div>{/each}
     </section>
   {/each}
 {:else}
-  {#if !exoByCat.some((g) => g.items.length)}<p class="empty">Les exercices d'application arrivent bientôt.</p>{/if}
+  {#if !exoByCat.some((g) => g.items.length)}<p class="empty">{t('Les exercices arrivent bientôt.','Practice exercises are coming soon.')}</p>{/if}
   {#each exoByCat as g}
     {#if g.items.length}
       <section class="grp"><h2>{g.cat}</h2><ExerciseBlock items={g.items} /></section>

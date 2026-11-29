@@ -8,8 +8,8 @@
 </script>
 <svelte:head><title>Stats Explain · Learn / Apprendre</title></svelte:head>
 <h1>{t('Apprendre la biostatistique','Learn biostatistics')}</h1>
-<p>{t('Neuf fiches de méthode bilingues : de la conception d’étude à l’interprétation. Les chapitres détaillés historiques restent accessibles en français.','Nine bilingual methodological primers: from study design to interpretation. The full original chapters remain available in French.')}</p>
-<p><a class="btn btn-primary" href={base+'/chapitres/?lang='+lang+'#catalogue-fr'}>{t('Ouvrir tous les chapitres détaillés','Open all full chapters (French)')}</a></p>
+<p>{t('Neuf fiches de méthode bilingues : de la conception d’étude à l’interprétation. Le catalogue détaillé est accessible ci-dessous ; les traductions sont intégrées aux mêmes chapitres.','Nine bilingual methodological primers: from study design to interpretation. Full chapters are available in the catalogue; translations are added to the same chapter pages.')}</p>
+<p><a class="btn btn-primary" href={base+'/chapitres/?lang='+lang+'#catalogue-fr'}>{t('Ouvrir tous les chapitres détaillés','Open full chapter catalogue')}</a></p>
 <div class="topics">
 {#each topics as topic}
   <section class="card" id={topic.id}><h2>{topic[$language==='en'?'en':'fr'][0]}</h2><p>{topic[$language==='en'?'en':'fr'][1]}</p>

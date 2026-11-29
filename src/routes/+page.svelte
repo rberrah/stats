@@ -45,5 +45,5 @@
 <section class="mirror-chapter-outline" data-mirror="featured-chapters">
   <details><summary>{t('Sommaire des neuf fiches bilingues','Outline of the nine bilingual primers')}</summary>
   <ol>{#each topics as topic}<li><a href={base+'/chapitres/methode/'+topic.id+'/?lang='+$language}>{topic[$language==='en'?'en':'fr'][0]}</a></li>{/each}</ol>
-  <p><a href={base+'/chapitres/?lang='+$language+'#catalogue-fr'}>{t('45 chapitres détaillés (FR)','45 full chapters (FR)')}</a></p></details>
+  <p><a href={base+'/chapitres/?lang='+$language+'#catalogue-fr'}>{t('45 chapitres détaillés','45 full chapters')}</a></p></details>
 </section>

@@ -143,9 +143,9 @@ try {
   assert.equal(await page.getByLabel('Réduction cible',{exact:true}).inputValue(),'5');
   await overflow();
   await open('chapitres/');await page.getByRole('heading',{name:'Learn biostatistics',exact:true}).waitFor();
-  assert.equal(await page.locator('#catalogue-fr').getAttribute('lang'),'fr');
+  assert.ok(await page.locator('#catalogue-fr a[lang="en"]').count()>=2);assert.ok(await page.locator('#catalogue-fr a[lang="fr"]').count()>=43);
   assert.equal(await page.locator('#catalogue-fr a[href*="/chapitres/"]').count()>0,true);
-  await open('exercices/');assert.equal(await page.locator('#banque-fr').getAttribute('lang'),'fr');
+  await open('exercices/');assert.equal(await page.locator('#banque-fr').count(),1);
   await open('');assert.deepEqual(await page.locator('main [data-mirror]').evaluateAll(es=>es.map(e=>e.dataset.mirror)),['hero','game-feature','beginner','objectives','teaching-resources','learning-map','featured-chapters']);
   assert.equal(await page.locator('.mirror-track').count(),9);
   const links=await page.locator('.mirror-track').evaluateAll(es=>es.map(e=>e.href));
@@ -261,6 +261,25 @@ try {
   assert.equal(await page.getByTestId('p-paired').textContent(),'0,017225');
   assert.equal(await page.getByRole('textbox',{name:'Après',exact:true}).inputValue(),'21\n23\n19\n25\n25\n19');
   await overflow();
+  await open('chapitres/a-1-ecart-reduit/');
+  await page.getByRole('heading',{name:'Sampling variability of a proportion: the z-score',exact:true}).waitFor();
+  assert.equal(await page.locator('main').getAttribute('lang'),'en');
+  assert.equal(await page.locator('.step[data-index]').count(),6);
+  assert.equal(await page.locator('.translation-note').count(),0);
+  await page.getByRole('button',{name:'Hints',exact:true}).click();
+  await page.getByRole('textbox',{name:'Numeric answer'}).fill('0.04');
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByText('Answer: 0.04',{exact:true}).waitFor();
+  await setLang('fr');
+  await page.getByRole('heading',{name:"Fluctuations d'échantillonnage d'un pourcentage : l'écart-réduit",exact:true}).waitFor();
+  assert.equal(await page.getByRole('textbox',{name:'Réponse numérique'}).inputValue(),'0.04');
+  await open('chapitres/a-2-principe-des-tests/');
+  await page.getByRole('heading',{name:'Comparing a proportion with a theoretical value: principles of hypothesis testing',exact:true}).waitFor();
+  assert.equal(await page.locator('.step[data-index]').count(),6);
+  await page.getByText('one-sided',{exact:false}).first().waitFor();
+  await open('chapitres/a-3-intervalle-confiance-pourcentage/');
+  assert.equal(await page.locator('main').getAttribute('lang'),'fr');
+  assert.equal(await page.locator('.translation-note').count(),1);
   // Explicit system dark/light, not only the runner's default.
   await open('', 'en');await setTheme('system');
   for(const scheme of ['dark','light']){
