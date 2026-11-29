@@ -2,14 +2,18 @@
   // @ts-nocheck
   import {language} from '$lib/preferences.js';
   import {qqData} from '$lib/content/qq.js';
-  $: t=(fr,en)=>$language==='en'?en:fr;
-  $: fmt=(n)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{maximumFractionDigits:2});
+  /** @param {string} locale */
+ function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+ $: t=translator($language==='en'?'en':'fr');
+  /** @param {string} locale */
+ function formatter(locale){return (/** @type {number} */ n)=>n.toLocaleString(locale, {maximumFractionDigits:2});}
+ $: fmt=formatter($language==='en'?'en-US':'fr-FR');
   let shape='normal', mu=0, sigma=1;
   $: result=qqData(shape,mu,sigma);
   $: low=Math.min(result.points[0].y,...result.line);
   $: high=Math.max(result.points[24].y,...result.line);
   $: pad=(high-low)*.08;
-  $: y=(v)=>210-(v-low+pad)/(high-low+2*pad)*190;
+  $: y=((lo,hi,padding)=>(/** @type {number} */ v)=>210-(v-lo+padding)/(hi-lo+2*padding)*190)(low,high,pad);
   const x=(v)=>58+(v+2.2)/4.4*332;
 </script>
 <div class="viz">

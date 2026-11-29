@@ -1,8 +1,12 @@
 <script>
   // @ts-nocheck
   import {language} from '$lib/preferences.js';
-  $: t=(fr,en)=>$language==='en'?en:fr;
-  $: fmt=(n,d=1)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  /** @param {string} locale */
+ function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+ $: t=translator($language==='en'?'en':'fr');
+  /** @param {string} locale */
+ function formatter(locale){return (/** @type {number} */ n,d=1)=>n.toLocaleString(locale, {minimumFractionDigits:d,maximumFractionDigits:d});}
+ $: fmt=formatter($language==='en'?'en-US':'fr-FR');
   let baseline=12, rr=0.67;
   $: control=baseline/100;
   $: treated=control*rr;

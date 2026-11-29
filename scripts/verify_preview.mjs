@@ -408,7 +408,7 @@ try {
   await review.locator('input[name="ci-review"][value="includes"]').check();
   assert.equal(await review.locator('progress').getAttribute('value'),'3');
   await page.reload();
-  await review.getByRole('combobox').waitFor();
+  await page.waitForFunction(()=>document.querySelector('#interpret-results select')?.value==='99');
   assert.equal(await review.getByRole('combobox').inputValue(),'99');
   assert.equal(await review.locator('progress').getAttribute('value'),'3');
   await setLang('fr');
@@ -505,7 +505,7 @@ try {
   await setLang('fr');
   assert.equal(await exercise.getByRole('textbox',{name:'1. Plan, contraste et choix de méthode'}).inputValue(),'Independent randomized groups');
   await page.reload();
-  await exercise.getByRole('textbox',{name:'2. Calculs, unités et incertitude'}).waitFor();
+  await page.waitForFunction(()=>document.querySelectorAll('#recovery-reasoning textarea')[1]?.value==='RR and risk difference');
   assert.equal(await exercise.getByRole('textbox',{name:'2. Calculs, unités et incertitude'}).inputValue(),'RR and risk difference');
   await exercise.getByRole('button',{name:'Effacer mes réponses'}).click();
   assert.equal(await exercise.getByRole('textbox',{name:'1. Plan, contraste et choix de méthode'}).inputValue(),'');

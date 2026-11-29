@@ -1,7 +1,11 @@
 <script>
   import {language} from '$lib/preferences.js';
-  $: t=(/** @type {string} */ fr,/** @type {string} */ en)=>$language==='en'?en:fr;
-  $: fmt=(/** @type {number} */ n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  /** @param {string} locale */
+ function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+ $: t=translator($language==='en'?'en':'fr');
+  /** @param {string} locale */
+ function formatter(locale){return (/** @type {number} */ n,d=2)=>n.toLocaleString(locale, {minimumFractionDigits:d,maximumFractionDigits:d});}
+ $: fmt=formatter($language==='en'?'en-US':'fr-FR');
   // @ts-nocheck
   // Loi normale : courbe en cloche, avec moyenne (μ) et écart-type (σ) réglables,
   // et aire hachurée entre deux bornes (en nombre d'écarts-types).
