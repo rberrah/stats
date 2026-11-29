@@ -18,33 +18,33 @@ quiz:
       - "Sur les valeurs absolues des différences de chaque paire"
       - "Sur les différences en gardant leur signe pour le classement"
     correct: 1
-  - prompt: "Que fait-on d'une paire dont la différence avant/après est exactement nulle ?"
+  - prompt: "Dans la convention usuelle Wilcox, que fait-on d'une différence exactement nulle ?"
     options:
       - "On lui attribue le rang 1, comme à la plus petite différence"
       - "On la compte deux fois, une fois positive et une fois négative"
-      - "On l'écarte de l'analyse et on réduit l'effectif d'autant"
+      - "On l'écarte du classement des différences et on réduit l'effectif effectif d'autant"
     correct: 2
 ---
 
 <!-- step:title="Deux mesures sur le même sujet" -->
 Certaines expériences ne comparent pas deux groupes de sujets, mais deux mesures prises sur **les mêmes sujets** : une pression artérielle avant et après un traitement, une douleur mesurée à gauche et à droite chez chaque patient, un dosage réalisé le matin puis le soir. On parle de **séries appariées**.
 
-Cet appariement est une chance : chaque sujet est **son propre témoin**. La variabilité entre individus (l'un a naturellement une tension plus haute que l'autre) s'annule, puisqu'on ne regarde que ce qui a **changé** chez chacun.
+Cet appariement est une chance : chaque sujet est **son propre témoin**. Une composante additive stable peut s'annuler dans les différences ; toute variabilité entre sujets ne disparaît pas.
 
-Sur données normales, ce cas relève du **$t$ apparié**. Quand la normalité des différences est douteuse ou l'effectif petit, on lui substitue le **test T de Wilcoxon pour séries appariées** — à ne pas confondre avec le Mann-Whitney du chapitre précédent, qui, lui, concerne des groupes indépendants.
+Sur données normales, ce cas relève du **$t$ apparié**. Pour une question de localisation sous hypothèse de symétrie des différences indépendantes, on peut envisager le **test T de Wilcoxon pour séries appariées** — à ne pas confondre avec le Mann-Whitney du chapitre précédent, qui, lui, concerne des groupes indépendants.
 <!-- /step -->
 
 <!-- step:title="L'idée : ranger les différences signées" -->
 Le raisonnement se fait en quatre gestes.
 
 1. **Calculer la différence** $d$ pour chaque paire (par exemple après moins avant).
-2. **Écarter les différences nulles** : un sujet qui n'a pas bougé n'apporte aucune information sur le sens du changement. On réduit l'effectif $n$ en conséquence.
+2. **Écarter les différences nulles selon la convention Wilcox** : un sujet qui n'a pas bougé n'apporte aucune information sur le sens du changement. On réduit l'effectif $n$ en conséquence.
 3. **Ranger les valeurs absolues** $|d|$, de la plus petite (rang 1) à la plus grande. On oublie provisoirement le signe.
 4. **Rattacher le signe à chaque rang**, puis sommer séparément :
    - $W_+$ = somme des rangs des différences **positives**,
    - $W_-$ = somme des rangs des différences **négatives**.
 
-Si le traitement n'avait aucun effet, hausses et baisses se répartiraient au hasard, et $W_+$ serait proche de $W_-$. Si le traitement agit dans un sens, l'une des deux sommes s'effondre.
+Sous H₀ de différences indépendantes symétriques autour de zéro, les signes sont équiprobables conditionnellement aux amplitudes non nulles.
 
 La statistique de test est la **plus petite des deux** :
 
@@ -82,34 +82,34 @@ Contrôle : $W_+ + W_- = 28 = \frac{7 \times 8}{2}$. ✓ La statistique retenue 
 <!-- /step -->
 
 <!-- step:title="La décision : lire la table du T de Wilcoxon" -->
-Un $T$ **petit** signifie que presque tous les changements vont dans le même sens : effet net. Un $T$ **grand** (proche de la moitié de $\frac{n(n+1)}{2}$) signifie que hausses et baisses s'équilibrent : pas d'effet.
+Un T petit traduit un déséquilibre des rangs signés ; un T grand ne démontre pas l'absence de changement.
 
 Comme pour Mann-Whitney, on compare $T$ à une **valeur critique** tabulée. La règle est identique :
 
 :::key
-On rejette l'hypothèse nulle (« le traitement ne change rien ») lorsque le $T$ observé est **inférieur ou égal** à la valeur critique de la table, pour l'effectif $n$ retenu.
+On rejette l'hypothèse nulle (« les différences indépendantes sont symétriques autour de zéro ») lorsque le $T$ observé est **inférieur ou égal** à la valeur critique de la table, pour l'effectif $n$ retenu.
 :::
 
-Pour $n = 7$, au risque bilatéral $\alpha = 0{,}05$, la table donne une valeur critique de **2**. Notre $T = 1 \le 2$ : on **rejette** l'hypothèse nulle. Le traitement abaisse significativement la pression artérielle. Six patients sur huit ont vu leur tension baisser, un seul est monté — et de 1 mmHg —, un n'a pas bougé ; les baisses concentrent l'essentiel des rangs, ce que le hasard seul expliquerait mal.
+Pour $n = 7$, au risque bilatéral $\alpha = 0{,}05$, la table donne une valeur critique de **2**. Notre $T = 1 \le 2$ : on **rejette** l'hypothèse nulle. La valeur p exacte bilatérale conditionnelle aux amplitudes non nulles vaut 0,03125. Cela apporte des éléments contre H₀, sans établir un effet causal du traitement. Six patients sur huit ont vu leur tension baisser, un seul est monté — et de 1 mmHg —, un n'a pas bougé ; les baisses concentrent l'essentiel des rangs, ce que le hasard seul expliquerait mal.
 <!-- /step -->
 
 <!-- step:title="Ce que le T apparié capte (et ce qu'il ignore)" -->
-Le test T de Wilcoxon est plus fin qu'un simple **test des signes**, qui se contenterait de compter combien de patients montent et combien descendent (ici 1 contre 6). En rangeant les différences par **amplitude**, Wilcoxon tient compte du fait que les baisses observées sont, pour la plupart, **importantes** (−9, −12, −16) tandis que la seule hausse est **minuscule** (+1). Cette prise en compte de l'ampleur relative lui confère plus de puissance que le test des signes.
+Le test T de Wilcoxon est plus fin qu'un simple **test des signes**, qui se contenterait de compter combien de patients montent et combien descendent (ici 1 contre 6). En rangeant les différences par **amplitude**, Wilcoxon tient compte du fait que les baisses observées sont, pour la plupart, **importantes** (−9, −12, −16) tandis que la seule hausse est **minuscule** (+1). Cette prise en compte de l'ampleur relative peut améliorer la puissance sous certaines alternatives symétriques, sans garantie universelle.
 
 Il reste néanmoins non paramétrique : il n'utilise pas la **valeur** exacte des différences, seulement leur **classement**. Une baisse de 16 mmHg ne compte pas « comme 16 » mais « comme la plus grande » : elle reçoit le rang 7, un point c'est tout.
 
 :::note
-Hiérarchie de finesse pour des données appariées : **test des signes** (compte seulement les sens) < **T de Wilcoxon** (tient compte de l'ordre des amplitudes) < **$t$ apparié** (utilise les valeurs exactes, mais exige la normalité des différences).
+Information utilisée pour des données appariées (pas une hiérarchie universelle de puissance) : **test des signes** (compte seulement les sens) < **T de Wilcoxon** (tient compte de l'ordre des amplitudes) < **$t$ apparié** (utilise les valeurs exactes, mais exige la normalité des différences).
 :::
 <!-- /step -->
 
 <!-- step:title="Piège : la symétrie et le sens de la différence" -->
 Deux précautions valent d'être soulignées.
 
-**Le sens de la soustraction n'a aucune importance** pour la décision : que vous calculiez « après − avant » ou « avant − après », vous ne faites qu'échanger $W_+$ et $W_-$. Or $T$ est le **minimum** des deux : il ne change pas. En revanche, pour *interpréter* le résultat (le traitement fait-il baisser ou monter ?), gardez en tête la convention choisie.
+**Le sens de la soustraction ne change pas la décision bilatérale** : que vous calculiez « après − avant » ou « avant − après », vous ne faites qu'échanger $W_+$ et $W_-$. Or $T$ est le **minimum** des deux : il ne change pas. En revanche, pour *interpréter* le résultat (le traitement fait-il baisser ou monter ?), gardez en tête la convention choisie.
 
 :::pitfall
-Ne jetez pas les paires nulles « pour ne pas réduire l'effectif » : les conserver fausserait les rangs. À l'inverse, méfiez-vous d'un test appliqué à des différences fortement **asymétriques** — le T de Wilcoxon suppose une distribution des différences à peu près symétrique autour de sa médiane. Si cette symétrie manque manifestement, le test des signes, plus modeste mais plus sûr, reprend l'avantage.
+Préciser la convention des zéros (Wilcox les omet du classement ; Pratt les traite autrement) et des ex æquo. Les tables sans ex æquo ne sont pas automatiquement valides pour les amplitudes liées. À l'inverse, méfiez-vous d'un test appliqué à des différences fortement **asymétriques** — le T de Wilcoxon suppose une distribution des différences à peu près symétrique autour de sa médiane. Si cette symétrie manque manifestement, le test des signes, plus modeste mais plus sûr, reprend l'avantage.
 :::
 <!-- /step -->
 
@@ -118,5 +118,5 @@ Ne jetez pas les paires nulles « pour ne pas réduire l'effectif » : les conse
 - Méthode : calculer les **différences** $d$, **écarter les nulles**, **ranger les $|d|$**, puis sommer les rangs par signe en $W_+$ et $W_-$ ; la statistique est $T = \min(W_+, W_-)$.
 - Sur notre exemple ($n = 7$ après exclusion d'une paire nulle) : $W_+ = 1$, $W_- = 27$, donc $T = 1$ ; valeur critique $= 2$ à 5 % bilatéral, on **rejette** l'hypothèse nulle.
 - Décision : **rejet si $T \le$ valeur critique** de la table.
-- Il est **plus puissant que le test des signes** (il tient compte de l'amplitude des différences) mais suppose leur distribution à peu près **symétrique**.
+- Il peut être plus puissant que le test des signes sous certaines alternatives ; il suppose des différences indépendantes et une symétrie pour l'interprétation en localisation.
 <!-- /step -->

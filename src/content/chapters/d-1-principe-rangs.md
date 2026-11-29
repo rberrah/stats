@@ -14,14 +14,14 @@ reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Dans quelle situation un test non paramétrique fondé sur les rangs est-il particulièrement indiqué ?"
     options:
-      - "Petit effectif dont la distribution est douteuse, ou variable ordinale"
+      - "Petit effectif à hypothèses de distribution incertaines, ou variable ordinale, si l'estimand de rang répond à la question"
       - "Grand échantillon parfaitement gaussien, dont on connaît la variance"
       - "Quand on veut le maximum de puissance sur des mesures bien gaussiennes"
     correct: 0
   - prompt: "Quel est le principal « prix à payer » des tests sur les rangs quand les données sont réellement gaussiennes ?"
     options:
       - "Ils ne donnent aucune estimation chiffrée de l'ampleur de l'effet"
-      - "Ils sont un peu moins puissants que le test paramétrique équivalent"
+      - "Ils peuvent être légèrement moins efficaces sous un modèle normal de décalage"
       - "Ils ne sont valides que si la distribution est parfaitement symétrique"
     correct: 1
 ---
@@ -35,7 +35,7 @@ Trois situations reviennent sans cesse en biologie et en médecine :
 - **Distributions manifestement asymétriques.** Concentrations d'un toxique, charges virales, temps de survie : ces grandeurs s'étalent vers le haut et n'ont rien d'une cloche symétrique.
 - **Variables ordinales.** Un score de douleur de 0 à 4, un stade tumoral, une échelle « faible / moyen / fort » : on peut les *ordonner*, mais la distance entre deux échelons n'a pas de sens numérique. Calculer une moyenne y serait absurde.
 
-Dans tous ces cas, on aimerait un test qui ne demande **rien** sur la forme de la distribution. C'est précisément ce que promettent les tests dits *non paramétriques*.
+Dans tous ces cas, on peut envisager un test de rangs sans hypothèse de normalité, si son estimand et ses hypothèses propres conviennent.
 <!-- /step -->
 
 <!-- step:title="L'idée centrale : remplacer les valeurs par leur rang" -->
@@ -43,7 +43,7 @@ L'astuce est d'une simplicité désarmante. Au lieu de travailler sur les valeur
 
 Une fois cette transformation faite, on raisonne uniquement sur ces rangs. Toute l'information de forme, d'unité, d'échelle disparaît : il ne reste que l'**ordre** des observations.
 
-C'est pour cela qu'on parle de tests « non paramétriques » : ils ne cherchent à estimer aucun paramètre (ni moyenne, ni écart-type d'une loi supposée). Ils se contentent de comparer des positions dans un classement.
+C'est pour cela qu'on parle de tests « non paramétriques » : ils n'imposent pas nécessairement une famille paramétrique de distributions ; ils peuvent néanmoins estimer des contrastes ou probabilités de comparaison. Ils se contentent de comparer des positions dans un classement.
 
 :::key
 Le fil conducteur de toute cette partie : **on abandonne les valeurs numériques au profit de leurs rangs**. Si l'ordre des observations contient déjà l'essentiel de ce qu'on veut démontrer, alors la forme exacte de la distribution ne nous importe plus.
@@ -67,16 +67,16 @@ Voilà le cœur de la méthode : **le rang est indifférent à l'ampleur des éc
 <!-- /step -->
 
 <!-- step:title="Pourquoi ça marche : la robustesse aux valeurs extrêmes" -->
-Cette insensibilité à l'ampleur des écarts est la grande force des tests sur les rangs. Une valeur extrême — qu'elle soit réelle ou parasite — ne peut plus, à elle seule, faire basculer une conclusion. Le rang d'une observation ne dépend que de sa **position** parmi les autres, jamais de sa distance à elles.
+Cette insensibilité à l'ampleur des écarts est la grande force des tests sur les rangs. Une valeur extrême ne pèse pas par son amplitude brute si son rang reste identique ; elle peut néanmoins influencer une décision, notamment à petit effectif. Le rang d'une observation ne dépend que de sa **position** parmi les autres, jamais de sa distance à elles.
 
 Concrètement :
 
 - Une donnée aberrante ne compte que pour un rang de plus ou de moins.
-- Aucune hypothèse de normalité n'est nécessaire : la méthode fonctionne quelle que soit la forme de la distribution.
+- Aucune hypothèse de normalité n'est nécessaire : les hypothèses du test choisi restent nécessaires.
 - Les variables ordinales, pour lesquelles on ne dispose de toute façon que d'un ordre, deviennent traitables sans bricolage.
 
 :::note
-On dit qu'un test est **robuste** lorsque ses conclusions restent fiables même quand les conditions idéales (normalité, absence de valeurs extrêmes) ne sont pas réunies. Les tests de rangs sont robustes par construction, puisqu'ils jettent l'information numérique dès le départ.
+On dit qu'un test est **robuste** lorsque ses conclusions restent fiables même quand les conditions idéales (normalité, absence de valeurs extrêmes) ne sont pas réunies. Les rangs sont insensibles aux changements d'amplitude conservant l'ordre, mais ne corrigent ni dépendance, ni biais, ni toutes les violations d'hypothèses.
 :::
 <!-- /step -->
 
@@ -85,10 +85,10 @@ Rien n'est gratuit. En ne gardant que les rangs, on **jette de l'information** :
 
 Quand les données sont *réellement* gaussiennes, cette information perdue avait une valeur, et le test paramétrique correspondant ($t$ de Student, ANOVA) en tire un léger avantage : il est un peu plus **puissant**, c'est-à-dire un peu plus apte à détecter une différence qui existe vraiment.
 
-L'écart, cependant, est modeste. Pour des données normales, un test de rangs conserve environ 95 % de la puissance du test paramétrique. Autrement dit : vous perdez très peu quand la normalité est vraie, et vous gagnez énormément (validité, robustesse) quand elle est fausse.
+L'écart, cependant, est modeste. Sous un modèle normal de décalage, l'efficacité asymptotique relative de Wilcoxon par rapport à Student est 3/π ≈ 0,955. Il s'agit d'un rapport d'effectifs asymptotiques pour une puissance comparable, pas d'un rapport de puissances universel.
 
 :::key
-Marché avantageux : **95 % de la puissance dans le pire des cas** (données parfaitement normales), une protection totale contre la non-normalité dans tous les autres. C'est pourquoi, face au doute, le réflexe non paramétrique est souvent le bon.
+L'efficacité relative dépend du modèle, de l'alternative, de l'effectif et des ex æquo. Aucun test ne protège contre toutes les violations d'hypothèses. Choisir l'estimand et la méthode a priori.
 :::
 <!-- /step -->
 
@@ -98,14 +98,14 @@ Que faire lorsque deux observations sont **strictement égales** ? On ne peut pa
 La règle est d'attribuer à chacune la **moyenne des rangs** qu'elles se partageraient. Si deux valeurs se disputent les rangs 4 et 5, chacune reçoit le rang $\frac{4+5}{2} = 4{,}5$. Si trois valeurs occupent les rangs 6, 7 et 8, chacune reçoit $\frac{6+7+8}{3} = 7$.
 
 :::pitfall
-Les tests de rangs supposent au départ des valeurs toutes distinctes. Une **abondance d'ex æquo** — fréquente avec des variables ordinales à peu d'échelons — fausse légèrement les calculs et impose une correction des formules. Un ou deux ex æquo sont sans conséquence ; une majorité de valeurs égales doit vous alerter.
+Les ex æquo ne rendent pas les données invalides, mais les tables sans ex æquo peuvent être inadaptées. Utiliser une approximation corrigée ou une permutation justifiée par l'échangeabilité. Même peu d'ex æquo peuvent modifier une valeur p exacte.
 :::
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- Les tests **non paramétriques** ne supposent **aucune forme** de distribution : on les emploie face aux petits effectifs, aux distributions asymétriques et aux variables **ordinales**.
+- Les tests **non paramétriques** n'exigent pas la normalité mais ont leurs propres hypothèses : on les emploie face aux petits effectifs, aux distributions asymétriques et aux variables **ordinales**.
 - Le principe : **remplacer chaque valeur par son rang** dans le classement général, puis raisonner uniquement sur ces rangs.
 - Conséquence majeure : la **robustesse aux valeurs extrêmes**. Une donnée aberrante ne pèse que d'un rang, jamais de son ampleur.
-- Le **prix à payer** est une légère perte de puissance (environ 5 %) *lorsque les données sont réellement normales* — un coût faible au regard de la sécurité gagnée.
-- Les **ex æquo** reçoivent la **moyenne des rangs** correspondants ; leur abondance doit rester exceptionnelle.
+- Le **prix à payer** est une efficacité asymptotique relative d'environ 95,5 % dans un modèle normal de décalage pour certains tests de rangs, non une garantie de puissance.
+- Les **ex æquo** reçoivent la **moyenne des rangs** correspondants ; la distribution de référence doit en tenir compte.
 <!-- /step -->

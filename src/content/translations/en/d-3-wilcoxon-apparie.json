@@ -1,0 +1,54 @@
+{
+  "title": "Paired observations: the Wilcoxon signed-rank test",
+  "description": "Rank absolute within-pair differences, sum ranks by sign, and interpret inference under symmetry.",
+  "quiz": [
+    {
+      "prompt": "What is ranked in the paired Wilcoxon signed-rank test?",
+      "options": [
+        "Original values before taking differences.",
+        "Absolute within-pair differences.",
+        "Signed differences without taking absolute values."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "In the usual Wilcox zero-difference convention, what happens to a zero within-pair difference?",
+      "options": [
+        "Assign it rank 1.",
+        "Count it once positive and once negative.",
+        "Omit that zero difference from the ranking and reduce the effective n."
+      ],
+      "correct": 2
+    }
+  ],
+  "steps": [
+    {
+      "title": "Two measurements on the same person",
+      "body": "Repeated blood pressure, left/right pain or morning/evening measurements are **paired observations**. Within-pair subtraction can remove stable additive baseline variation, but not all between-subject variability.\n\nThe paired t-test addresses the mean difference. The **Wilcoxon signed-rank test** uses ranks of absolute differences and their signs. It addresses a different null hypothesis and requires independent pairs and appropriate symmetry assumptions. It is not the independent rank-sum test."
+    },
+    {
+      "title": "Rank the signed differences",
+      "body": "1. Calculate each difference $d$ (for example after minus before).\n2. In the usual **Wilcox convention**, omit zero differences from the ranking, leaving effective sample size $n$. Other conventions exist.\n3. Rank absolute differences $|d|$ from smallest to largest; use midranks for ties.\n4. Restore the signs: $W_+$ is the sum of ranks for positive differences, $W_-$ the sum for negative differences.\n\nUnder independent differences symmetric about zero, signs are equally likely conditional on nonzero magnitudes. The two-sided minimum signed-rank statistic is\n\n$$T=\\min(W_+,W_-)$$"
+    },
+    {
+      "title": "A complete numerical example",
+      "body": "Illustrative systolic blood pressure (mmHg) before and after four weeks in eight patients:\n\n| Patient | Before | After | Difference | Absolute difference |\n|---|---|---|---|---|\n| 1 | 158 | 149 | −9 | 9 |\n| 2 | 145 | 142 | −3 | 3 |\n| 3 | 162 | 150 | −12 | 12 |\n| 4 | 150 | 151 | +1 | 1 |\n| 5 | 171 | 155 | −16 | 16 |\n| 6 | 148 | 141 | −7 | 7 |\n| 7 | 165 | 165 | 0 | — |\n| 8 | 155 | 150 | −5 | 5 |\n\nExclude the zero difference from ranking, not from descriptive reporting. Effective n=7.\n\n| Absolute difference | 1 | 3 | 5 | 7 | 9 | 12 | 16 |\n|---|---|---|---|---|---|---|---|\n| Sign | + | − | − | − | − | − | − |\n| Rank | 1 | 2 | 3 | 4 | 5 | 6 | 7 |\n\nThe positive difference has rank 1:\n\n$$W_+=1\\qquad W_-=2+3+4+5+6+7=27$$\n\nTheir sum is 28=7×8/2, and T=1."
+    },
+    {
+      "title": "Decision using an exact table",
+      "body": "Small T indicates an imbalance in the signs of ranked magnitudes. Large T does not prove that the paired differences are zero.\n\n:::key\nFor the usual two-sided exact signed-rank test without tied nonzero magnitudes, reject the null of symmetry about zero when T is at or below the appropriate lower-tail critical value. Use the effective number of nonzero differences under the stated convention.\n:::\n\nFor n=7, the 5% two-sided critical value is 2. Here T=1 and the exact conditional sign-permutation p-value is **0.03125**. Six patients decreased, one increased by 1 mmHg and one was unchanged. These observations provide evidence against the symmetric-zero null; they do not by themselves establish a causal treatment effect."
+    },
+    {
+      "title": "What signed-rank captures and ignores",
+      "body": "The **sign test** counts directions only (one positive, six negative among nonzero differences here). Signed-rank also uses the ordering of magnitudes: large negative changes receive larger ranks than the small increase. The largest decrease of 16 mmHg contributes rank 7, not 16.\n\n:::note\nThe sign test, signed-rank test and paired t-test use different information and generally target different hypotheses. Signed-rank can be more powerful than the sign test under symmetric location alternatives, but not universally. A paired t-test targets the mean; exact small-sample inference requires normal differences.\n:::"
+    },
+    {
+      "title": "Pitfall: symmetry, zeros and subtraction direction",
+      "body": "Reversing the subtraction swaps $W_+$ and $W_-$, so the two-sided minimum T is unchanged; the interpretation and one-sided alternative reverse.\n\n:::pitfall\nSpecify zero and tie conventions before analysis. The Wilcox convention omits zeros, while Pratt-type methods treat them differently. Exact no-tie tables are not automatically valid with tied magnitudes. Independent differences symmetric about zero justify the classical sign randomization; a symmetric location model supports a location interpretation. For asymmetric differences, a sign test may suit a question about positive versus negative changes, with appropriate handling of zeros.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Signed-rank is for paired differences, not independent samples.\n- Compute differences, omit zeros under the Wilcox convention, rank absolute magnitudes and sum by sign.\n- The example has seven nonzero pairs, W+=1, W−=27, T=1, exact p=0.03125.\n- Use an appropriate exact or approximate reference distribution and specify ties/zeros.\n- Symmetry and independence matter; signed-rank is not a universal substitute for the paired t-test."
+    }
+  ]
+}
