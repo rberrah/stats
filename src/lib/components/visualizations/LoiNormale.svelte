@@ -1,4 +1,7 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  $: t=(fr,en)=>$language==='en'?en:fr;
+  $: fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   // @ts-nocheck
   // Loi normale : courbe en cloche, avec moyenne (μ) et écart-type (σ) réglables,
   // et aire hachurée entre deux bornes (en nombre d'écarts-types).
@@ -42,11 +45,11 @@
     for (let i = 0; i < 200; i++) s += phi(lo + (i + 0.5) * step) * step;
     return s;
   })();
-  const fmtV = (z) => (mu + z * sigma).toFixed(2);
+  $: fmtV = ((mean,sd,format)=>(z)=>format(mean+z*sd))(mu,sigma,fmt);
 </script>
 
 <div class="viz">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Courbe de la loi normale">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Courbe de la loi normale","Normal distribution curve")}>
     <g transform={`translate(${m.left},${m.top})`}>
       <line x1="0" x2={iW} y1={yOf(0)} y2={yOf(0)} class="axis" />
       {#each [-3,-2,-1,0,1,2,3] as z}
@@ -58,24 +61,23 @@
       <line x1={xOf(lo)} x2={xOf(lo)} y1={yOf(0)} y2={yOf(phi(lo))} class="bound" />
       <line x1={xOf(hi)} x2={xOf(hi)} y1={yOf(0)} y2={yOf(phi(hi))} class="bound" />
       <line x1={xOf(0)} x2={xOf(0)} y1={yOf(0)} y2={yOf(peak)} class="mean" />
-      <text x={xOf(0)} y={yOf(peak)-4} class="meanlbl">μ = {mu.toFixed(1)}</text>
+      <text x={xOf(0)} y={yOf(peak)-4} class="meanlbl">μ = {fmt(mu,1)}</text>
     </g>
   </svg>
 
-  <p class="readout">Aire hachurée ≈ <strong>{(prob*100).toFixed(1)} %</strong> des observations,
-    entre <strong>{fmtV(lo)}</strong> et <strong>{fmtV(hi)}</strong>.</p>
+  <p class="readout">{t("Aire hachurée ≈","Shaded area ≈")} <strong>{fmt(prob*100,1)} %</strong> {t("des observations, entre","of observations, between")} <strong>{fmtV(lo)}</strong> {t("et","and")} <strong>{fmtV(hi)}</strong>.</p>
 
   <div class="controls">
-    <label>μ (moyenne) <span>{mu.toFixed(1)}</span>
+    <label>{t('μ (moyenne)','μ (mean)')} <span>{fmt(mu,1)}</span>
       <input type="range" min="-3" max="3" step="0.1" bind:value={mu} /></label>
-    <label>σ (écart-type) <span>{sigma.toFixed(1)}</span>
+    <label>{t('σ (écart-type)','σ (standard deviation)')} <span>{fmt(sigma,1)}</span>
       <input type="range" min="0.5" max="2.5" step="0.1" bind:value={sigma} /></label>
-    <label>borne basse <span>{lo.toFixed(2)} σ</span>
+    <label>{t('borne basse','lower bound')} <span>{fmt(lo)} σ</span>
       <input type="range" min="-4" max="0" step="0.01" bind:value={lo} /></label>
-    <label>borne haute <span>{hi.toFixed(2)} σ</span>
+    <label>{t('borne haute','upper bound')} <span>{fmt(hi)} σ</span>
       <input type="range" min="0" max="4" step="0.01" bind:value={hi} /></label>
   </div>
-  <p class="hint">Réglez les bornes à ±1,96 σ : l'aire vaut ≈ 95 % — c'est l'origine du fameux « 1,96 ».</p>
+  <p class="hint">{t('Réglez les bornes à ±1,96 σ : l’aire vaut environ 95 %. L’axe horizontal est remis à l’échelle selon μ et σ.','Set the bounds to ±1.96 σ: the area is about 95%. The horizontal axis is rescaled according to μ and σ.')}</p>
 </div>
 
 <style>
