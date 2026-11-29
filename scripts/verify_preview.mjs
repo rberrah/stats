@@ -389,6 +389,32 @@ try {
     assert.equal(await page.locator('main').getAttribute('lang'),'fr');
     assert.equal(await page.locator('.translation-note').count(),1);
   }
+
+  await open('game/#interpret-results');
+  const review=page.locator('#interpret-results');
+  await review.locator('input[name="estimand-review"][value="distinct"]').check();
+  await review.locator('input[name="ci-review"][value="excludes"]').check();
+  await review.locator('input[name="interpretation"][value="limited"]').check();
+  assert.equal(await review.locator('progress').getAttribute('value'),'3');
+  await review.getByRole('combobox').selectOption('99');
+  assert.equal(await review.locator('progress').getAttribute('value'),'2');
+  await review.locator('input[name="ci-review"][value="includes"]').check();
+  assert.equal(await review.locator('progress').getAttribute('value'),'3');
+  await setLang('fr');
+  assert.equal(await review.getByRole('combobox').inputValue(),'99');
+  assert.equal(await review.locator('progress').getAttribute('value'),'3');
+  await setLang('en');
+  await open('chapitres/g-2-risque-relatif-odds-ratio/');
+  const contrast=page.getByRole('img',{name:'Risk comparison on a common 0–100% scale'});
+  await contrast.waitFor();
+  const riskPanel=page.locator('.viz').filter({has:contrast});
+  await riskPanel.getByRole('slider',{name:/Assumed risk ratio/}).fill('0.50');
+  await riskPanel.getByRole('slider',{name:/Reference risk/}).fill('40');
+  assert.match(await riskPanel.locator('dl').innerText(),/20\.0/);
+  if(width<920) assert.equal(await page.locator('.step .inline-viz').count(),1);
+  await setLang('fr');
+  assert.equal(await page.getByRole('slider',{name:/Risque de référence/}).inputValue(),'40');
+  await setLang('en');
   // Explicit system dark/light, not only the runner's default.
   await open('', 'en');await setTheme('system');
   for(const scheme of ['dark','light']){

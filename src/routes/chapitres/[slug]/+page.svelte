@@ -66,6 +66,10 @@
   /** @type {HTMLElement} */
   let articleEl;
   let progress = 0;
+  let narrow = false;
+  /** @type {MediaQueryList | undefined} */
+  let media;
+  function updateNarrow(){narrow=Boolean(media?.matches);}
 
   // dernière étape qui définit une viz (le panneau persiste sur les étapes texte)
   $: activeViz = (() => {
@@ -115,12 +119,14 @@
   }
 
   onMount(async () => {
+    media=window.matchMedia('(max-width: 919px)');updateNarrow();media.addEventListener('change',updateNarrow);
     await tick();
     setupObserver();
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
   });
   onDestroy(() => {
+    media?.removeEventListener('change',updateNarrow);
     if (observer) observer.disconnect();
     if (typeof window !== 'undefined') window.removeEventListener('scroll', onScroll);
   });
@@ -184,12 +190,15 @@
         <section lang={chapter.contentLanguage} class="step" class:active={i === activeIndex} data-index={i} bind:this={stepEls[i]}>
           <p class="step-kicker">{String(i + 1).padStart(2, '0')} · {step.title}</p>
           <div class="prose" lang={chapter.contentLanguage}>{@html step.html}</div>
+          {#if narrow && step.viz && vizMap[step.viz]}
+            <div class="inline-viz"><svelte:component this={vizMap[step.viz]} /></div>
+          {/if}
         </section>
       {/each}
 
       {#if chapter.quiz?.length}
         <section class="step quiz-step" lang={chapter.contentLanguage}>
-          <p class="step-kicker">{t('QCM · épreuve 1','Quiz')}</p>
+          <p class="step-kicker">{t('Vérification complémentaire','Complementary knowledge check')}</p>
           <Quiz title={t("QCM","Quiz")} questions={chapter.quiz} questionKeys={chapters[idx]?.quiz?.map(q=>q.prompt)??[]} />
         </section>
       {/if}
@@ -213,6 +222,7 @@
       </nav>
     </div>
 
+    {#if !narrow || !chapter.steps.some(s=>s.viz && vizMap[s.viz])}
     <aside class="viz-panel">
       <div class="viz-inner">
         {#if activeViz && vizMap[activeViz]}
@@ -232,6 +242,7 @@
         {/if}
       </div>
     </aside>
+    {/if}
   </div>
 {/if}
 
@@ -245,7 +256,8 @@
 
   .scrolly { display: grid; grid-template-columns: 1fr; gap: var(--space-8); }
   @media (min-width: 920px) { .scrolly { grid-template-columns: minmax(0, 1fr) minmax(420px, 1.1fr); gap: var(--space-12); align-items: start; } }
-  .narrative { display: flex; flex-direction: column; }
+  .narrative { display: flex; flex-direction: column; min-width:0; }
+  .inline-viz { min-width:0; margin-top:var(--space-4); }
   .step { padding: var(--space-6) 0; transition: opacity 0.3s ease; }
   @media (min-width: 920px) { .step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; opacity: 0.4; } .step.active { opacity: 1; } }
   .step-kicker { font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-pk); margin: 0 0 var(--space-3); }

@@ -17,6 +17,14 @@
   let interval=$derived(effects(levels[level]));
   let chosenP=$derived(method==='chi'?tests.pearsonP:method==='fisher'?tests.fisherP:null);
   let designValid=$derived(design==='rct'&&population==='itt');
+  let interpretLevel=$state('95'),estimandJudgment=$state(''),intervalJudgment=$state(''),subgroupJudgment=$state(''),interpretDraft=$state(''),interpretReady=$state(false);
+  let interpretInterval=$derived(effects(levels[interpretLevel]));
+  let interpretIncludes=$derived(interpretInterval.rrCI[0]<=1&&interpretInterval.rrCI[1]>=1);
+  let intervalCorrect=$derived(intervalJudgment===(interpretIncludes?'includes':'excludes'));
+  let interpretProgress=$derived(Number(estimandJudgment==='distinct')+Number(intervalCorrect)+Number(subgroupJudgment==='limited'));
+  function resetInterpretation(){interpretLevel='95';estimandJudgment=intervalJudgment=subgroupJudgment=interpretDraft='';}
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem('stats-recovery-review-v1')||'null');if(d){if(['90','95','99'].includes(d.level))interpretLevel=d.level;if(['distinct','same'].includes(d.estimand))estimandJudgment=d.estimand;if(['includes','excludes'].includes(d.interval))intervalJudgment=d.interval;if(['all','none','limited'].includes(d.subgroup))subgroupJudgment=d.subgroup;if(typeof d.draft==='string')interpretDraft=d.draft;}}catch{}interpretReady=true;});
+  $effect(()=>{const snapshot={level:interpretLevel,estimand:estimandJudgment,interval:intervalJudgment,subgroup:subgroupJudgment,draft:interpretDraft};if(interpretReady)try{localStorage.setItem('stats-recovery-review-v1',JSON.stringify(snapshot))}catch{}});
   const close=(x,v,tol)=>String(x).trim()!==''&&Number.isFinite(Number(String(x).replace(',','.')))&&Math.abs(Number(String(x).replace(',','.'))-v)<=tol;
   const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   let correct=$derived(step===0?design==='rct'&&population==='itt':step===1?close(p1,e.p*100,.1)&&close(p0,e.q*100,.1):step===2?['chi','fisher'].includes(method)&&hypothesis==='equal':step===3?close(rr,e.rr,.015)&&close(rd,e.rd*100,.12):true);
@@ -131,12 +139,26 @@
   <section class="card journey" id="interpret-results">
     <p class="eyebrow">{t('Parcours indépendant','Independent path')}</p>
     <h2>{t('Interpréter les résultats','Interpret results')}</h2>
+    <p>{t('Mission indépendante : vous relisez un rapport sur RECOVERY. Votre objectif est de déterminer ce que les données soutiennent et ce qui reste incertain, sans refaire l’analyse des temps de survie.','Independent mission: review a report on RECOVERY. Determine what the data support and what remains uncertain, without reconstructing the survival analysis.')}</p>
+    <div class="topline"><strong>{t('Décisions justifiées','Justified decisions')} : {interpretProgress}/3</strong><progress max="3" value={interpretProgress} aria-label={t('Progression de l’interprétation','Interpretation progress')}></progress><button class="btn btn-outline" onclick={resetInterpretation}>{t('Réinitialiser l’interprétation','Reset interpretation')}</button></div>
+    <h3>{t('1. Définir ce qui a été estimé','1. Define the estimand')}</h3>
+    <fieldset><legend>{t('Le RR calculé sur les quatre effectifs est-il le rapport de taux ajusté publié ?','Is the RR from the four counts the published adjusted rate ratio?')}</legend>
+      <label><input type="radio" name="estimand-review" value="distinct" bind:group={estimandJudgment}/> {t('Non : contrastes et données nécessaires différents.','No: different contrasts and required data.')}</label>
+      <label><input type="radio" name="estimand-review" value="same" bind:group={estimandJudgment}/> {t('Oui : ce sont deux estimations du même paramètre.','Yes: both estimate the same parameter.')}</label>
+    </fieldset>
+    {#if estimandJudgment}<p class="feedback" role="status">{estimandJudgment==='distinct'?t('Exact : le RR brut compare deux proportions ; le modèle publié utilise le suivi et l’âge.','Correct: crude RR compares two proportions; the published model uses follow-up and age.'):t('À revoir : il manque les temps et les données d’âge pour reconstruire le résultat publié.','Review: event times and age data are missing for reconstructing the published estimate.')}</p>{/if}
+    <h3>{t('2. Confronter l’estimation à son incertitude','2. Assess uncertainty around the estimate')}</h3>
     <p>{t('Manipulez le niveau de confiance de votre RR brut. Le niveau modifie la largeur de l’intervalle, pas l’effet estimé.','Change the confidence level of your crude RR. The level changes interval width, not the point estimate.')}</p>
-    <label>{t('Niveau de confiance','Confidence level')} <select aria-label={t('Niveau de confiance','Confidence level')} bind:value={level}><option value="90">90 %</option><option value="95">95 %</option><option value="99">99 %</option></select></label>
-    <p>RR = {fmt(e.rr)} · {t('IC','CI')} {level}% [{interval.rrCI.map(v=>fmt(v)).join(' ; ')}]</p>
-    <div class="forest" aria-hidden="true"><div class="null-line"></div><span class="ci" style:left={interval.rrCI[0]/2*100+'%'} style:width={(interval.rrCI[1]-interval.rrCI[0])/2*100+'%'}></span><span class="dot" style:left={e.rr/2*100+'%'}></span></div>
+    <label>{t('Niveau de confiance','Confidence level')} <select aria-label={t('Niveau de confiance','Confidence level')} bind:value={interpretLevel}><option value="90">90 %</option><option value="95">95 %</option><option value="99">99 %</option></select></label>
+    <p>RR = {fmt(e.rr)} · {t('IC','CI')} {interpretLevel}% [{interpretInterval.rrCI.map(v=>fmt(v)).join(' ; ')}]</p>
+    <div class="forest" aria-hidden="true"><div class="null-line"></div><span class="ci" style:left={interpretInterval.rrCI[0]/2*100+'%'} style:width={(interpretInterval.rrCI[1]-interpretInterval.rrCI[0])/2*100+'%'}></span><span class="dot" style:left={e.rr/2*100+'%'}></span></div>
     <div class="axis"><span>0</span><span>1</span><span>2</span></div>
-    <h3>{t('Résultats ajustés publiés, selon l’assistance respiratoire','Published adjusted results by respiratory support')}</h3>
+    <fieldset><legend>{t('Au niveau de confiance choisi, l’intervalle brut contient-il 1 ?','At the chosen confidence level, does the crude interval include 1?')}</legend>
+      <label><input type="radio" name="ci-review" value="includes" bind:group={intervalJudgment}/> {t('Oui : l’égalité des risques est compatible avec cet intervalle.','Yes: equal risks are compatible with this interval.')}</label>
+      <label><input type="radio" name="ci-review" value="excludes" bind:group={intervalJudgment}/> {t('Non : l’intervalle exclut 1.','No: the interval excludes 1.')}</label>
+    </fieldset>
+    {#if intervalJudgment}<p class="feedback" role="status">{intervalCorrect?t('Exact pour le niveau choisi. Modifiez le niveau à 99 % et comparez, sans le choisir a posteriori pour obtenir un résultat.','Correct at the chosen level. Switch to 99% and compare, without selecting a level retrospectively to obtain a result.'):t('À revoir : repérez la ligne verticale à 1 et les bornes numériques.','Review: locate the vertical line at 1 and the numerical bounds.')}</p>{/if}
+    <h3>{t('3. Interpréter les résultats ajustés et les sous-groupes','3. Interpret adjusted results and subgroups')}</h3>
     <p>{t('Rapports de taux ajustés sur l’âge et IC95 % ; valeurs fixes de l’article, non modifiées par le sélecteur précédent.','Age-adjusted rate ratios and 95% CIs; fixed published values, not affected by the previous selector.')}</p>
     <p>{t('Les auteurs ont estimé les effets des sous-groupes dans un modèle ajusté sur trois classes d’âge comportant une interaction traitement × assistance respiratoire (figure 2). Notre table agrégée ne permet pas de reproduire ce modèle.','The authors estimated subgroup effects using an age-adjusted model with three age categories and a treatment × respiratory support interaction (Figure 2). Our aggregate table cannot reproduce this model.')}</p>
     {#each published as row}
@@ -146,11 +168,15 @@
     <div class="axis"><span>0</span><span>{t('1 : absence d’effet','1: no effect')}</span><span>2</span></div>
     <fieldset><legend>{t('Quelle conclusion est défendable ?','Which conclusion is defensible?')}</legend>
       {#each [['all',t('Le bénéfice est identique chez tous les patients.','Benefit is identical in all patients.')],['none',t('Sans oxygène, la non-significativité prouve l’équivalence.','Without oxygen, nonsignificance proves equivalence.')],['limited',t('Le résultat global est favorable ; le sous-groupe sans assistance reste incertain, et l’hétérogénéité exige une analyse d’interaction.','The overall result is favorable; the no-support subgroup remains uncertain, and heterogeneity requires an interaction analysis.')]] as [v,label]}
-        <label><input type="radio" name="interpretation" value={v} bind:group={interpretation}/> {label}</label>
+        <label><input type="radio" name="interpretation" value={v} bind:group={subgroupJudgment}/> {label}</label>
       {/each}
     </fieldset>
-    {#if interpretation}<p role="status" class="feedback">{interpretation==='limited'?t('Exact. Les IC et la pertinence clinique comptent. Comparer les p-values des sous-groupes ne teste pas une interaction ; les analyses multiples demandent de la prudence.','Correct. CIs and clinical relevance matter. Comparing subgroup p-values is not an interaction test; multiple analyses require caution.'):t('Attention : un IC qui contient 1 ne démontre ni l’équivalence ni l’absence d’effet. Le résultat moyen ne garantit pas un bénéfice individuel.','An interval crossing 1 demonstrates neither equivalence nor absence of effect. An average result does not guarantee individual benefit.')}</p>{/if}
-    <p><a href={base+'/chapitres/g-2-risque-relatif-odds-ratio/'} lang="fr">{t('Cours sur les mesures de risque','Risk measures course (French)')}</a> · <a href={base+'/chapitres/g-8-survie-kaplan-meier/'} lang="fr">{t('Analyse de survie','Survival analysis (French)')}</a></p>
+    {#if subgroupJudgment}<p role="status" class="feedback">{subgroupJudgment==='limited'?t('Exact. Les IC et la pertinence clinique comptent. Comparer les p-values des sous-groupes ne teste pas une interaction ; les analyses multiples demandent de la prudence.','Correct. CIs and clinical relevance matter. Comparing subgroup p-values is not an interaction test; multiple analyses require caution.'):t('Attention : un IC qui contient 1 ne démontre ni l’équivalence ni l’absence d’effet. Le résultat moyen ne garantit pas un bénéfice individuel.','An interval crossing 1 demonstrates neither equivalence nor absence of effect. An average result does not guarantee individual benefit.')}</p>{/if}
+    <h3>{t('Compte rendu de la relecture','Review report')}</h3>
+    <label>{t('Votre conclusion et ses limites (autoévaluation)','Your conclusion and limitations (self-assessment)')}<textarea rows="4" bind:value={interpretDraft}></textarea></label>
+    {#if interpretProgress===3}<p class="feedback" role="status">{t('Synthèse défendable : les mesures brutes et ajustées sont distinctes. Le RR brut est inférieur à 1 ;','Defensible synthesis: crude and adjusted measures are distinct. The crude RR is below 1;')} {interpretIncludes?t('au niveau choisi, l’intervalle contient 1.','at the chosen level, its interval includes 1.'):t('au niveau choisi, l’intervalle exclut 1.','at the chosen level, its interval excludes 1.')} {t('L’estimation globale ne suffit pas à conclure pour tous les sous-groupes. Ni la pertinence clinique ni l’équivalence ne sont établies par une valeur p.','The overall estimate is insufficient to conclude for every subgroup. Neither clinical relevance nor equivalence is established by a p-value.')}</p>
+    {:else}<p>{t('Reprenez les décisions ci-dessus avant de conclure. La modification du niveau de confiance peut invalider une décision antérieure.','Review the decisions above before concluding. Changing the confidence level can invalidate an earlier decision.')}</p>{/if}
+    <p><a href={base+'/chapitres/g-2-risque-relatif-odds-ratio/?lang='+$language}>{t('Cours sur les mesures de risque','Risk measures course')}</a> · <a href={base+'/chapitres/g-8-survie-kaplan-meier/?lang='+$language}>{t('Analyse de survie','Survival analysis')}</a></p>
   </section>
 </div>
 <style>
