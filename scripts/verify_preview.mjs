@@ -458,7 +458,12 @@ try {
   await setLang('en');
   if(width>=920)await page.locator('.step[data-index="4"]').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
   const dw=page.getByTestId('diagnostic-decision-workshop');
-  await dw.waitFor();
+  await dw.waitFor({state:'visible'});
+  if(width>=920){
+    const picker=page.getByRole('combobox',{name:'Displayed illustration',exact:true});
+    await picker.selectOption('DiagnosticDecision');
+    assert.equal(await picker.inputValue(),'DiagnosticDecision');
+  }
   assert.match(await dw.getByTestId('decision-optimum').innerText(),/13\.61/);
   await dw.getByRole('combobox',{name:'Diagnostic objective'}).selectOption('loss');
   assert.match(await dw.getByTestId('decision-optimum').innerText(),/14\.19/);
@@ -467,7 +472,22 @@ try {
   await dw.getByRole('button',{name:'Apply this cutoff'}).click();
   assert.match(await dw.getByTestId('decision-auc').innerText(),/0\.9375/);
   await overflow();await dw.screenshot({path:'visual-evidence/'+width+'-wisconsin-decision-en.png'});
-  await setLang('fr');assert.match(await dw.getByTestId('decision-optimum').innerText(),/17,01/);
+  await setLang('fr');
+  await dw.getByRole('combobox',{name:'Objectif diagnostique',exact:true}).waitFor();
+  assert.equal(await dw.getByRole('combobox',{name:'Objectif diagnostique',exact:true}).inputValue(),'loss');
+  assert.equal(await dw.getByRole('slider',{name:'Prévalence hypothétique',exact:true}).inputValue(),'1');
+  assert.match(await dw.getByTestId('decision-optimum').innerText(),/17,010/);
+  if(width>=920){
+    const picker=page.getByRole('combobox',{name:'Illustration affichée',exact:true});
+    await picker.selectOption(''); // return to automatic reading; then test state retention after visiting another illustration
+    await page.locator('.step[data-index="2"]').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.getByRole('img',{name:'Courbe ROC',exact:true}).waitFor();
+    assert.equal(await dw.isVisible(),false);
+    await picker.selectOption('DiagnosticDecision');
+    await dw.waitFor({state:'visible'});
+    assert.equal(await dw.getByRole('slider',{name:'Prévalence hypothétique',exact:true}).inputValue(),'1');
+    assert.match(await dw.getByTestId('decision-optimum').innerText(),/17,010/);
+  }
   await dw.screenshot({path:'visual-evidence/'+width+'-wisconsin-decision-fr.png'});
   await setLang('en');
   await open('chapitres/g-8-survie-kaplan-meier/');
@@ -641,7 +661,8 @@ try {
   await overflow();
   await open('chapitres/g-9-modele-cox/');
   const partial=page.getByTestId('cox-partial-workshop');
-  await partial.waitFor();
+  await partial.waitFor({state:'visible'});
+  if(width>=920)await page.getByRole('combobox',{name:'Displayed illustration',exact:true}).selectOption('CoxPartialLikelihood');
   assert.match(await partial.getByTestId('cox-trial').innerText(),/U\(β\) = 18\.680/);
   assert.match(await partial.getByTestId('cox-optimum').innerText(),/HR = 1\.992/);
   await partial.getByRole('slider',{name:'Trial coefficient β'}).fill('1.5');
@@ -652,20 +673,33 @@ try {
   await overflow();
   await partial.screenshot({path:'visual-evidence/'+width+'-cox-partial-en.png'});
   await setLang('fr');
+  await partial.getByRole('slider',{name:'Coefficient β testé'}).waitFor();
   assert.equal(await partial.getByRole('slider',{name:'Coefficient β testé'}).inputValue(),'0.69');
   assert.match(await partial.getByTestId('cox-optimum').innerText(),/HR = 1,992/);
   await partial.screenshot({path:'visual-evidence/'+width+'-cox-partial-fr.png'});
   await setLang('en');
   // Desktop course illustration changes when its associated section reaches the reading band.
-  if(width>=920)await page.locator('.step[data-index="3"]').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+  if(width>=920){
+    await page.getByRole('combobox',{name:'Displayed illustration',exact:true}).selectOption('');
+    await page.locator('.step[data-index="3"]').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+  }
   const ph=page.locator('.viz').filter({has:page.getByTestId('ph-state')});
+  await ph.waitFor({state:'visible'});
+  if(width>=920)await page.getByRole('combobox',{name:'Displayed illustration',exact:true}).selectOption('HazardMechanism');
   await ph.getByRole('slider',{name:/HR from day 180/}).fill('0.5');
   assert.match(await ph.getByTestId('ph-state').innerText(),/Non-PH/);
   await ph.screenshot({path:'visual-evidence/'+width+'-ncctg-nonph-en.png'});
   await ph.getByRole('button',{name:'Make hazards proportional'}).click();
   assert.match(await ph.getByTestId('ph-state').innerText(),/PH: constant ratio/);
   await setLang('fr');
+  await ph.getByRole('button',{name:'Rendre les hazards proportionnels'}).waitFor();
   assert.match(await ph.getByTestId('ph-state').innerText(),/PH : rapport constant/);
+  if(width>=920){
+    await page.getByRole('combobox',{name:'Illustration affichée',exact:true}).selectOption('CoxPartialLikelihood');
+    await partial.waitFor({state:'visible'});
+    assert.equal(await partial.getByRole('slider',{name:'Coefficient β testé'}).inputValue(),'0.69');
+    assert.equal(await partial.getByRole('slider',{name:'Jour d’événement'}).inputValue(),'12');
+  }
   await overflow();
   await setLang('en');
   await open('practice/');

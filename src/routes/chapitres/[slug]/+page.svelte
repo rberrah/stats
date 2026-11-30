@@ -18,8 +18,6 @@
   import ChapterByline from '$lib/components/ui/ChapterByline.svelte';
   import { canonicalUrl, jsonLdScript, authorNode, COURSE_NAME, LICENSE_URL, SITE_URL } from '$lib/site';
   import { localizedExercisesForChapter } from '$lib/content/exercises';
-  import { fade, fly } from 'svelte/transition';
-  import { cubicOut } from 'svelte/easing';
   import vizMap, { availableVizKeys } from '$lib/content/vizRegistry';
 
   $: slug = $page.params.slug;
@@ -64,6 +62,19 @@
     : '';
 
   let activeIndex = 0;
+  // A manual selection is independent of the reading position. Retain the mounted
+  // illustration instances when moving between sections or translating the course.
+  let pinnedViz = '';
+  /** @type {string[]} */
+  let visitedViz = [];
+  /** @type {Array<{key:string,title:string}>} */
+  let illustrationOptions = [];
+  $: illustrationOptions = (chapter?.steps??[]).reduce((/** @type {Array<{key:string,title:string}>} */ list,step)=>{
+    if(step.viz && vizMap[step.viz] && !list.some(v=>v.key===step.viz))list.push({key:step.viz,title:step.title});
+    return list;
+  },[]);
+  $: displayedViz = pinnedViz && illustrationOptions.some(v=>v.key===pinnedViz) ? pinnedViz : activeViz;
+  $: if(displayedViz && !visitedViz.includes(displayedViz))visitedViz=[...visitedViz,displayedViz];
   /** @type {HTMLElement[]} */
   let stepEls = [];
   /** @type {HTMLElement} */
@@ -138,6 +149,8 @@
   let lastSlug = '';
   $: if (slug && slug !== lastSlug) {
     lastSlug = slug;
+    pinnedViz = '';
+    visitedViz = [];
     activeIndex = 0;
     tick().then(setupObserver);
   }
@@ -249,11 +262,26 @@
     {#if !narrow || !hasVisualization}
     <aside class="viz-panel" tabindex="0" aria-label={t('Illustration interactive du cours','Interactive course illustration')}>
       <div class="viz-inner">
-        {#if activeViz && vizMap[activeViz]}
-          {#key activeViz}
-            <div class="viz-swap" in:fly={{ y: 14, duration: 320, easing: cubicOut }} out:fade={{ duration: 120 }}>
-              <svelte:component this={vizMap[activeViz]} />
-            </div>
+        {#if displayedViz && vizMap[displayedViz]}
+          {#if illustrationOptions.length>1}
+            <label class="viz-selector">{t('Illustration affichée','Displayed illustration')}
+              <select aria-label={t('Illustration affichée','Displayed illustration')} bind:value={pinnedViz}>
+                <option value="">{t('Suivre la lecture','Follow reading')}</option>
+                {#each illustrationOptions as option (option.key)}
+                  <option value={option.key}>{option.title}</option>
+                {/each}
+              </select>
+            </label>
+            <p class="viz-mode">{pinnedViz?t('Illustration conservée pendant la lecture.','Illustration kept while reading.'):t('L’illustration suit la section lue.','Illustration follows the reading section.')}</p>
+          {/if}
+          {#key slug}
+            {#each illustrationOptions as option (option.key)}
+              {#if visitedViz.includes(option.key) || displayedViz===option.key}
+                <div class="viz-swap" data-viz-key={option.key} hidden={displayedViz!==option.key}>
+                  <svelte:component this={vizMap[option.key]} />
+                </div>
+              {/if}
+            {/each}
           {/key}
         {:else if requestedViz && !vizMap[requestedViz]}
           <div class="viz-empty">
@@ -333,6 +361,10 @@
   @media (min-width: 920px) { .viz-panel { position: sticky; top: 80px; max-height: calc(100vh - 110px); overflow-y: auto; overscroll-behavior: contain; min-width: 0; } }
   .viz-inner { width: 100%; min-width:0; max-width:100%; background: var(--bg-tertiary); border: 1px solid var(--border-subtle); border-radius: 12px; padding: var(--space-6); box-shadow: 0 14px 40px rgba(22, 32, 31, 0.07); }
   .viz-swap { width: 100%; }
+  .viz-swap[hidden] { display:none; }
+  .viz-selector { display:flex; flex-direction:column; gap:.3rem; font-size:var(--text-sm); font-weight:600; }
+  .viz-selector select { width:100%; min-width:0; max-width:100%; min-height:44px; font:inherit; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-strong); border-radius:var(--radius); padding:.3rem .5rem; }
+  .viz-mode { color:var(--text-secondary); font-size:var(--text-xs); margin:.35rem 0 var(--space-4); }
   .viz-empty { color: var(--text-muted); text-align: center; padding: var(--space-12) var(--space-4); }
   .viz-empty .hint { font-size: var(--text-sm); margin-top: var(--space-2); }
   .viz-empty .keys { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); margin-top: var(--space-3); line-height: 1.9; }
