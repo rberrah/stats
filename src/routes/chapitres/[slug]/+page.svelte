@@ -69,7 +69,7 @@
   let visitedViz = [];
   /** @type {Array<{key:string,title:string}>} */
   let illustrationOptions = [];
-  $: illustrationOptions = (chapter?.steps??[]).reduce((/** @type {Array<{key:string,title:string}>} */ list,step)=>{
+  $: illustrationOptions = (chapter?.steps??[]).reduce((/** @type {Array<{key:string,title:string}>} */ list,/** @type {{viz?:string,title:string}} */ step)=>{
     if(step.viz && vizMap[step.viz] && !list.some(v=>v.key===step.viz))list.push({key:step.viz,title:step.title});
     return list;
   },[]);
