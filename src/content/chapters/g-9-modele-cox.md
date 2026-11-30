@@ -56,7 +56,7 @@ Pour deux profils fixes, leur rapport des risques instantanés est constant dans
 :::
 <!-- /step -->
 
-<!-- step:title="Interpréter un hazard ratio" viz="SurvieKaplanMeier" -->
+<!-- step:title="Interpréter un hazard ratio" viz="HazardMechanism" -->
 Pour x binaire et autres covariables fixées,
 
 $$HR=\dfrac{h_0(t)e^{\beta}}{h_0(t)}=e^\beta$$
@@ -64,7 +64,7 @@ $$HR=\dfrac{h_0(t)e^{\beta}}{h_0(t)}=e^\beta$$
 HR=1 indique des risques instantanés modélisés égaux, HR=0,70 un hazard conditionnel inférieur de 30 %, HR=1,40 un hazard supérieur de 40 %. Ce ne sont pas des variations relatives de probabilité cumulée. Exemple illustratif d'anticoagulant : HR=0,70 (IC95 % 0,55–0,89) exclut un au seuil correspondant sous le modèle ajusté ; cela ne suffit pas à établir intérêt clinique ou causalité.
 
 :::howto
-L'explorateur KM adjacent simule deux groupes ; ce n'est ni un Cox ajusté ni une reproduction de l'exemple d'anticoagulant. Pour profils fixes sous PH, S_1(t) est S_0(t) à la puissance HR. L'écart vertical n'est pas nécessairement constant. Des KM empiriques peuvent se croiser par hasard ; la séparation visuelle ne démontre pas la proportionnalité.
+L'illustration adjacente construit des courbes théoriques à partir d'un hazard de référence constant et d'un HR modifiable avant et après 180 jours ; ce n'est ni un ajustement de Cox ni une reproduction de l'exemple d'anticoagulant. Pour profils fixes sous PH, S_1(t) est S_0(t) à la puissance HR. L'écart vertical n'est pas nécessairement constant. Des KM empiriques peuvent se croiser par hasard ; la séparation visuelle ne démontre pas la proportionnalité.
 :::
 <!-- /step -->
 
@@ -82,6 +82,7 @@ Examiner les tendances temporelles des résidus de Schoenfeld mis à l'échelle 
 :::pitfall
 Ni des KM non croisées ni un test diagnostique non significatif ne prouvent PH. Un HR unique peut masquer des différences précoces et tardives si PH échoue. Envisager effets dépendants du temps préspécifiés, stratification, survie à horizon fixe ou moyenne restreinte ; examiner aussi forme fonctionnelle, censure et observations influentes.
 :::
+Dans NCCTG, la réanalyse sur les mêmes 227 cas compare quatre modèles de Cox (Breslow pour les ex æquo). Le HR ECOG brut est 1,99 ; avec âge et sexe enregistré, il est 1,91 (IC95 % 1,34–2,71). Le test global d'interactions avec log(t/100) donne p=0,070 environ, et le test de l'âge quadratique p=0,633. Ces alternatives précises ne suffisent pas à établir les hypothèses, ni une validation externe. Le Game permet d'examiner les quatre modèles et de rédiger une conclusion prudente.
 <!-- /step -->
 
 <!-- step:title="À retenir" -->

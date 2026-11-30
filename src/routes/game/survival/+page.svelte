@@ -6,11 +6,15 @@
   import { km,atDay,logrank } from '$lib/game/survival.js';
   import { onMount } from 'svelte';
   import {page} from '$app/stores';
+  import LogrankWorkshop from '$lib/components/visualizations/LogrankWorkshop.svelte';
+  import {analysisWindow,logrankTrace} from '$lib/game/survivalMethods.js';
   import {horizonSummary,survivalContrast,reviewProgress,reviewHorizon} from '$lib/game/survivalReview.js';
   const t=(fr,en)=>$language==='en'?en:fr;
   const fmt=(n,d=1)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const curves=data.groups.map(g=>km(g.counts)), test=logrank(...data.groups.map(g=>g.counts));
   const key='stats-survival-v1';
+  let cutoff=$state('full');
+  let selectedTest=$derived(logrankTrace(data.groups[0].counts,data.groups[1].counts,cutoff));
   let step=$state(0),group=$state(0),idx=$state(0),day=$state(365),censor=$state(true),answer=$state(''),guess=$state(''),checked=$state(false),done=$state([]),ready=$state(false),hint=$state(false);
   let point=$derived(curves[group].points[idx]);
   let estimates=$derived(curves.map(c=>atDay(c,day)));
@@ -18,12 +22,12 @@
   let contrast=$derived(survivalContrast(horizon));
   let review=$state({estimand:'',precision:'',conclusion:''}),draft=$state(''),draftDay=$state(null);
   let progress=$derived(reviewProgress(review,day,contrast.smallRiskSet));
-  function resetReview(){review={estimand:'',precision:'',conclusion:''};draft='';draftDay=null;day=365;}
+  function resetReview(){cutoff='full';review={estimand:'',precision:'',conclusion:''};draft='';draftDay=null;day=365;}
   function changeDay(){review.precision='';review.conclusion='';}
   function downloadReview(){
     if(progress!==3||(draft&&draftDay!==day))return;
     const rows=horizon.map((v,i)=>'ECOG '+(i===0?'0–1':'2–3')+' : N='+v.n+'; '+t('à risque avant','at risk before')+'='+v.risk+'; '+t('décès cumulés','cumulative deaths')+'='+v.deaths+'; '+t('censures cumulées','cumulative censorings')+'='+v.censored+'; S('+day+')='+fmt(v.s*100,2)+'%; 95% CI ['+fmt(v.lo*100,2)+'; '+fmt(v.hi*100,2)+']%');
-    const report=['NCCTG — '+t('analyse pédagogique secondaire','secondary teaching analysis'),'PMID 8120560 | '+data.source.blob,...rows,t('Différence descriptive de survie (points)','Descriptive survival difference (pp)')+': '+fmt(contrast.differencePP,2),t('IC ponctuels séparés, pas un IC de la différence. Association non ajustée, censure indépendante supposée. Horizon exploratoire ; log-rank global non causal.','Separate pointwise CIs, not a CI for the difference. Unadjusted association, independent censoring assumed. Exploratory horizon; global log-rank is not causal.'),contrast.smallRiskSet?t('Moins de 10 sujets à risque dans au moins un groupe : prudence.','Fewer than 10 at risk in at least one group: caution.'):t('Effectifs affichés ; aucune garantie de précision.','Risk sets shown; no guarantee of precision.'),t('Conclusion personnelle','Learner conclusion')+': '+draft].join('\n');
+    const report=['NCCTG — '+t('analyse pédagogique secondaire','secondary teaching analysis'),'PMID 8120560 | '+data.source.blob,'Log-rank '+(cutoff==='full'?t('suivi complet','full follow-up'):cutoff+' '+t('jours','days'))+': χ²(1)='+fmt(selectedTest.chi2,3)+'; p='+fmt(selectedTest.p,5),...rows,t('Différence descriptive de survie (points)','Descriptive survival difference (pp)')+': '+fmt(contrast.differencePP,2),t('IC ponctuels séparés, pas un IC de la différence. Association non ajustée, censure indépendante supposée. Horizon exploratoire ; log-rank global non causal.','Separate pointwise CIs, not a CI for the difference. Unadjusted association, independent censoring assumed. Exploratory horizon; global log-rank is not causal.'),contrast.smallRiskSet?t('Moins de 10 sujets à risque dans au moins un groupe : prudence.','Fewer than 10 at risk in at least one group: caution.'):t('Effectifs affichés ; aucune garantie de précision.','Risk sets shown; no guarantee of precision.'),t('Conclusion personnelle','Learner conclusion')+': '+draft].join('\n');
     const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='NCCTG-KM-'+$language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   let correct=$derived(step===0?answer==='censored':step===1?String(guess).trim()!==''&&Math.abs(Number(String(guess).replace(',','.'))-point.s*100)<.15:step===2?answer==='km':answer==='association');
@@ -31,10 +35,10 @@
   const choices=()=>step===0?[['censored',t('Suivi interrompu sans décès observé','Follow-up ends without an observed death')],['alive',t('Survie certaine jusqu’à la fin de l’étude','Known to survive to study end')],['death',t('Décès à cette date','Death at that date')]]:step===2?[['naive',t('1 − décès observés / N est toujours exact','1 − observed deaths / N is always exact')],['km',t('Kaplan–Meier tient compte des ensembles à risque','Kaplan–Meier accounts for risk sets')]]:[['causal',t('ECOG cause la différence de survie','ECOG causes the survival difference')],['association',t('Association pronostique non ajustée, à approfondir','Unadjusted prognostic association, requiring further study')]];
   function move(i){step=i;answer='';guess='';checked=false;hint=false;}
   function verify(){checked=true;if(correct&&!done.includes(step))done=[...done,step];}
-  function reset(){done=[];group=0;idx=0;day=365;censor=true;move(0);}
+  function reset(){cutoff='full';done=[];group=0;idx=0;day=365;censor=true;move(0);}
   function chooseGroup(i){group=i;idx=0;guess='';checked=false;}
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){step=Number.isInteger(d.step)&&d.step>=0&&d.step<4?d.step:0;done=Array.isArray(d.done)?[...new Set(d.done.filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];day=Number.isFinite(d.day)?Math.min(730,Math.max(0,Math.round(d.day))):365;censor=d.censor!==false;group=d.group===1?1:0;idx=Number.isInteger(d.idx)?Math.min(curves[group].points.length-1,Math.max(0,d.idx)):0;}}catch{}const requested=reviewHorizon($page.url.searchParams.get('horizon'));if(requested!==null)day=requested;try{const d=JSON.parse(localStorage.getItem('stats-ncctg-review-v1')||'null');if(d){review={estimand:d.estimand==='km'?'km':d.estimand==='crude'?'crude':'',precision:d.day===day&&['sparse','descriptive','certain'].includes(d.precision)?d.precision:'',conclusion:d.day===day&&['association','causal'].includes(d.conclusion)?d.conclusion:''};draft=typeof d.draft==='string'?d.draft:'';draftDay=Number.isInteger(d.draftDay)&&d.draftDay>=0&&d.draftDay<=730?d.draftDay:null;}}catch{}ready=true;});
-  $effect(()=>{const snapshot={step,done,day,group,idx,censor};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){cutoff=analysisWindow(d.cutoff);step=Number.isInteger(d.step)&&d.step>=0&&d.step<4?d.step:0;done=Array.isArray(d.done)?[...new Set(d.done.filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];day=Number.isFinite(d.day)?Math.min(730,Math.max(0,Math.round(d.day))):365;censor=d.censor!==false;group=d.group===1?1:0;idx=Number.isInteger(d.idx)?Math.min(curves[group].points.length-1,Math.max(0,d.idx)):0;}}catch{}const requested=reviewHorizon($page.url.searchParams.get('horizon'));if(requested!==null)day=requested;const requestedWindow=$page.url.searchParams.get('window');if(requestedWindow!==null)cutoff=analysisWindow(requestedWindow);try{const d=JSON.parse(localStorage.getItem('stats-ncctg-review-v1')||'null');if(d){review={estimand:d.estimand==='km'?'km':d.estimand==='crude'?'crude':'',precision:d.day===day&&['sparse','descriptive','certain'].includes(d.precision)?d.precision:'',conclusion:d.day===day&&['association','causal'].includes(d.conclusion)?d.conclusion:''};draft=typeof d.draft==='string'?d.draft:'';draftDay=Number.isInteger(d.draftDay)&&d.draftDay>=0&&d.draftDay<=730?d.draftDay:null;}}catch{}ready=true;});
+  $effect(()=>{const snapshot={step,done,day,group,idx,censor,cutoff};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
   $effect(()=>{const snapshot={...review,day,draft,draftDay};if(ready)try{localStorage.setItem('stats-ncctg-review-v1',JSON.stringify(snapshot))}catch{}});
   const x=v=>52+Math.min(v,730)/730*630,y=v=>20+(1-v)*260;
   function path(curve){let result='M '+x(0)+' '+y(1),s=1;for(const p of curve.points){if(p.t>730)break;result+=' H '+x(p.t)+' V '+y(p.s);s=p.s;}return result+' H '+x(730);}
@@ -64,7 +68,7 @@
     <h2>{t('Comparer les estimateurs','Compare estimators')}</h2><p>{t('Modifiez le jour dans le graphique ci-dessous. Le complément de la proportion brute des décès observés traite implicitement les censures précoces comme des non-décès jusqu’au jour choisi. Quel estimateur tient compte de la censure ?','Change the day in the chart below. The complement of the crude observed death fraction implicitly treats earlier censoring events as no death through the chosen day. Which estimator accounts for censoring?')}</p>
   {:else}
     <h2>{t('Interpréter une différence de survie','Interpret a survival difference')}</h2>
-    <p>{t('Test du log-rank non ajusté','Unadjusted log-rank test')}: χ²(1) = {fmt(test.chi2,2)}, p &lt; {fmt(.001,3)}. {t('Que peut-on conclure ?','What can we conclude?')}</p>
+    <p>{t('Test du log-rank non ajusté','Unadjusted log-rank test')}: χ²(1) = {fmt(selectedTest.chi2,3)}, p = {fmt(selectedTest.p,5)}. {t('La fenêtre choisie ci-dessous est utilisée dans votre compte rendu. Que peut-on conclure ?','The window selected below is used in your report. What can we conclude?')}</p>
   {/if}
   {#if step!==1}
     <fieldset><legend>{t('Votre choix','Your choice')}</legend>{#each choices() as [value,name]}<label><input type="radio" name="mission" {value} bind:group={answer} onchange={()=>checked=false}/> {name}</label>{/each}</fieldset>
@@ -101,6 +105,7 @@
   <p>{t('À risque avant inclut les sujets ayant un événement ce jour-là ; restants après exclut les décès et censures de ce jour. La différence de survie ci-dessous est descriptive et non un HR.','At risk before includes participants with an event on that day; remaining after excludes deaths and censorings on that day. The survival difference below is descriptive, not a HR.')}</p>
   <p data-testid="survival-difference"><strong>{t('S(ECOG 0–1) − S(ECOG 2–3)','S(ECOG 0–1) − S(ECOG 2–3)')} = {fmt(contrast.differencePP,2)} {t('points','pp')}</strong></p>
   {#if contrast.smallRiskSet}<p class="feedback" data-testid="sparse-risk">{t('Moins de 10 personnes à risque dans au moins un groupe. Cette alerte pédagogique n’est pas un seuil universel de validité.','Fewer than 10 people at risk in at least one group. This teaching alert is not a universal validity threshold.')}</p>{/if}
+  <LogrankWorkshop bind:cutoff/>
   <section id="survival-review">
     <h3>{t('Relecture indépendante : du résultat à la conclusion','Independent review: from results to conclusion')}</h3>
     <div class="actions"><progress max="3" value={progress} aria-label={t('Décisions justifiées','Justified decisions')}></progress><strong>{progress}/3</strong><button class="btn btn-outline" onclick={resetReview}>{t('Réinitialiser la relecture','Reset review')}</button></div>
@@ -126,7 +131,7 @@
     <button class="btn btn-outline" disabled={progress!==3||Boolean(draft&&draftDay!==day)} onclick={downloadReview}>{t('Télécharger le compte rendu KM','Download KM report')}</button>
   </section>
   <a href={base+'/chapitres/g-8-survie-kaplan-meier/?lang='+$language}>{t('Cours : Kaplan–Meier','Course: Kaplan–Meier')}</a> · <a href={base+'/learn/?lang='+$language+'#survival'}>{t('Revoir les méthodes de survie','Review survival methods')}</a>
-  <p><a class="btn btn-outline" href={base+'/game/cox/?lang='+$language+'&horizon='+day}>{t('Poursuivre : modèle de Cox multivariable','Continue: multivariable Cox model')}</a></p>
+  <p><a class="btn btn-outline" href={base+'/game/cox/?lang='+$language+'&horizon='+day+'&window='+cutoff}>{t('Poursuivre : modèle de Cox multivariable','Continue: multivariable Cox model')}</a></p>
 </section>
 <style>
   .card{max-width:950px;margin:1.2rem 0;scroll-margin:1rem}.actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}
