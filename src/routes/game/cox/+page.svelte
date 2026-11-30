@@ -33,7 +33,7 @@
  <h2>{t('Continuité avec Kaplan–Meier','Continuation from Kaplan–Meier')}</h2>
  <p data-testid="km-context">{t('Horizon exploré','Explored horizon')} : {horizonDay} {t('jours','days')} · ΔS = {fmt(kmContext.differencePP)} {t('points','pp')}.</p>
  <p>{t('Ce contraste descriptif non ajusté à un horizon fixé n’est pas un rapport de risques instantanés. Changer les covariables ci-dessous modifie le HR, pas cette estimation Kaplan–Meier.','This unadjusted descriptive fixed-horizon contrast is not a hazard ratio. Changing covariates below changes the HR, not this Kaplan–Meier estimate.')}</p>
- <a href={base+'/game/survival/?lang='+$language+'#interpret-results'}>{t('Revenir aux courbes','Return to the curves')}</a>
+ <a href={base+'/game/survival/?lang='+$language+'&horizon='+horizonDay+'#interpret-results'}>{t('Revenir aux courbes','Return to the curves')}</a>
 </section>
 {/if}
 <section class="card">

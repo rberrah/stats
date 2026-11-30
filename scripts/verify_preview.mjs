@@ -504,11 +504,15 @@ try {
   await sr.locator('[name="review-precision"][value="sparse"]').check();
   await sr.locator('[name="review-conclusion"][value="association"]').check();
   assert.equal(await sr.locator('progress').getAttribute('value'),'3');
+  await sr.getByRole('textbox').fill('Unadjusted comparison at 365 days');
   await page.getByRole('slider',{name:'Follow-up day'}).fill('180');
   assert.equal(await sr.locator('progress').getAttribute('value'),'1');
   await sr.locator('[name="review-precision"][value="descriptive"]').check();
   await sr.locator('[name="review-conclusion"][value="association"]').check();
   assert.equal(await sr.locator('progress').getAttribute('value'),'3');
+  assert.equal(await sr.getByRole('button',{name:'Download KM report'}).isEnabled(),false);
+  await sr.getByRole('button',{name:'Confirm text review'}).click();
+  assert.equal(await sr.getByRole('button',{name:'Download KM report'}).isEnabled(),true);
   await setLang('fr');
   assert.equal(await sr.locator('progress').getAttribute('value'),'3');
   await page.reload();
