@@ -1,0 +1,9 @@
+# NCCTG teaching slice — horizon support and linked interpretation
+
+This first increment retains the qualified published counts and Cox fits. It adds a fixed-horizon Kaplan–Meier contrast with risk sets immediately before the horizon, cumulative deaths and censoring through the horizon, and subjects remaining afterwards. At 365 days the risk sets are 56 and 9; survival estimates 47.10% and 21.02%, difference 26.08 percentage points. At 180 days the risk sets are 134 and 26; at 730 days 12 and 1. The fewer-than-10 alert is a teaching convention, not a formal adequacy threshold. No difference CI is inferred from separate pointwise intervals. Horizon selection is exploratory; the global log-rank is not an at-horizon test.
+
+Independent interpretation now requires estimand, risk-set reading and scientifically bounded conclusion; a changed horizon invalidates the last two responses. Local-only saved state and a learner-written report are provided; no automatic grading of prose. The existing KM route, standalone Cox route and historical interpretation anchors remain. The explicit horizon query parameter carries the descriptive contrast into Cox without changing frozen fits; direct entry remains independent.
+
+Executed 4455 assertion-equivalent checks on the actual frozen count data and pure source before committing. Native npm/Svelte/Playwright tests added but not yet run. This is a staged increment, not a complete guided survival/Cox redesign. No registry or vendor edits. No new external data.
+
+Follow-up UI refinement: transpose the risk-set table to three columns for mobile; preserve but flag a learner draft after horizon changes and require review before export; retain horizon in the reciprocal KM/Cox link and reject stale review answers after reload. Native browser tests are still pending.

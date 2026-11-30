@@ -5,6 +5,12 @@
   import result from '$lib/game/ncctg-cox.json';
   import diagnostics from '$lib/game/ncctg-cox-diagnostics.json';
   import {onMount} from 'svelte';
+  import {page} from '$app/stores';
+  import {browser} from '$app/environment';
+  import counts from '$lib/game/ncctg-aggregate.json';
+  import {reviewHorizon,horizonSummary,survivalContrast} from '$lib/game/survivalReview.js';
+  let horizonDay=$derived(browser?reviewHorizon($page.url.searchParams.get('horizon')):null);
+  let kmContext=$derived(horizonDay===null?null:survivalContrast(counts.groups.map(g=>horizonSummary(g.counts,horizonDay))));
   const t=(fr,en)=>$language==='en'?en:fr;
   const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const names=i=>[t('ECOG 2–3 vs 0–1','ECOG 2–3 vs 0–1'),t('Âge (+10 ans)','Age (+10 years)'),t('Sexe enregistré : féminin vs masculin','Recorded sex: female vs male')][i];
@@ -23,6 +29,14 @@
 <h1>{t('Construire un modèle multivariable','Build a multivariable model')}</h1>
 <p>{t('Mission : étudier si l’association entre ECOG et le risque instantané de décès change lorsque l’on ajuste sur l’âge et le sexe enregistré. Même cohorte NCCTG : 227 cas complets, 164 décès.','Mission: assess how the association between ECOG and the instantaneous hazard of death changes after adjustment for age and recorded sex. Same NCCTG cohort: 227 complete cases, 164 deaths.')}</p>
 <p><a href="https://pubmed.ncbi.nlm.nih.gov/8120560/">Loprinzi et al. (1994)</a> · {t('Réanalyse pédagogique de données publiques, pas les coefficients publiés.','Educational reanalysis of public data, not the published coefficients.')}</p>
+{#if kmContext&&horizonDay!==null}
+<section class="card" id="km-context">
+ <h2>{t('Continuité avec Kaplan–Meier','Continuation from Kaplan–Meier')}</h2>
+ <p data-testid="km-context">{t('Horizon exploré','Explored horizon')} : {horizonDay} {t('jours','days')} · ΔS = {fmt(kmContext.differencePP)} {t('points','pp')}.</p>
+ <p>{t('Ce contraste descriptif non ajusté à un horizon fixé n’est pas un rapport de risques instantanés. Changer les covariables ci-dessous modifie le HR, pas cette estimation Kaplan–Meier.','This unadjusted descriptive fixed-horizon contrast is not a hazard ratio. Changing covariates below changes the HR, not this Kaplan–Meier estimate.')}</p>
+ <a href={base+'/game/survival/?lang='+$language+'&horizon='+horizonDay+'#interpret-results'}>{t('Revenir aux courbes','Return to the curves')}</a>
+</section>
+{/if}
 <section class="card">
   <h2>{t('1. Spécifier les covariables','1. Specify covariates')}</h2>
   <p>{t('Le modèle de Cox relie les covariables au risque instantané : h(t|x) = h₀(t) × exp(βx). ECOG reste inclus dans chaque modèle. L’âge est continu, par dix ans, sans dichotomisation.','Cox regression relates covariates to instantaneous hazard: h(t|x) = h₀(t) × exp(βx). ECOG stays in every model. Age is continuous per ten years, not dichotomized.')}</p>
