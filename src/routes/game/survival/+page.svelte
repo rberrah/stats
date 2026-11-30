@@ -5,6 +5,7 @@
   import data from '$lib/game/ncctg-aggregate.json';
   import { km,atDay,logrank } from '$lib/game/survival.js';
   import { onMount } from 'svelte';
+  import {horizonSummary,survivalContrast,reviewProgress} from '$lib/game/survivalReview.js';
   const t=(fr,en)=>$language==='en'?en:fr;
   const fmt=(n,d=1)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const curves=data.groups.map(g=>km(g.counts)), test=logrank(...data.groups.map(g=>g.counts));
@@ -12,6 +13,18 @@
   let step=$state(0),group=$state(0),idx=$state(0),day=$state(365),censor=$state(true),answer=$state(''),guess=$state(''),checked=$state(false),done=$state([]),ready=$state(false),hint=$state(false);
   let point=$derived(curves[group].points[idx]);
   let estimates=$derived(curves.map(c=>atDay(c,day)));
+  let horizon=$derived(data.groups.map(g=>horizonSummary(g.counts,day)));
+  let contrast=$derived(survivalContrast(horizon));
+  let review=$state({estimand:'',precision:'',conclusion:''}),draft=$state('');
+  let progress=$derived(reviewProgress(review,day,contrast.smallRiskSet));
+  function resetReview(){review={estimand:'',precision:'',conclusion:''};draft='';day=365;}
+  function changeDay(){review.precision='';review.conclusion='';}
+  function downloadReview(){
+    if(progress!==3)return;
+    const rows=horizon.map((v,i)=>'ECOG '+(i===0?'0–1':'2–3')+' : N='+v.n+'; '+t('à risque avant','at risk before')+'='+v.risk+'; '+t('décès cumulés','cumulative deaths')+'='+v.deaths+'; '+t('censures cumulées','cumulative censorings')+'='+v.censored+'; S('+day+')='+fmt(v.s*100,2)+'%; 95% CI ['+fmt(v.lo*100,2)+'; '+fmt(v.hi*100,2)+']%');
+    const report=['NCCTG — '+t('analyse pédagogique secondaire','secondary teaching analysis'),'PMID 8120560 | '+data.source.blob,...rows,t('Différence descriptive de survie (points)','Descriptive survival difference (pp)')+': '+fmt(contrast.differencePP,2),t('IC ponctuels séparés, pas un IC de la différence. Association non ajustée, censure indépendante supposée. Horizon exploratoire ; log-rank global non causal.','Separate pointwise CIs, not a CI for the difference. Unadjusted association, independent censoring assumed. Exploratory horizon; global log-rank is not causal.'),contrast.smallRiskSet?t('Moins de 10 sujets à risque dans au moins un groupe : prudence.','Fewer than 10 at risk in at least one group: caution.'):t('Effectifs affichés ; aucune garantie de précision.','Risk sets shown; no guarantee of precision.'),t('Conclusion personnelle','Learner conclusion')+': '+draft].join('\n');
+    const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='NCCTG-KM-'+$language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   let correct=$derived(step===0?answer==='censored':step===1?String(guess).trim()!==''&&Math.abs(Number(String(guess).replace(',','.'))-point.s*100)<.15:step===2?answer==='km':answer==='association');
   const label=i=>i===0?t('ECOG 0–1','ECOG 0–1'):t('ECOG 2–3','ECOG 2–3');
   const choices=()=>step===0?[['censored',t('Suivi interrompu sans décès observé','Follow-up ends without an observed death')],['alive',t('Survie certaine jusqu’à la fin de l’étude','Known to survive to study end')],['death',t('Décès à cette date','Death at that date')]]:step===2?[['naive',t('1 − décès observés / N est toujours exact','1 − observed deaths / N is always exact')],['km',t('Kaplan–Meier tient compte des ensembles à risque','Kaplan–Meier accounts for risk sets')]]:[['causal',t('ECOG cause la différence de survie','ECOG causes the survival difference')],['association',t('Association pronostique non ajustée, à approfondir','Unadjusted prognostic association, requiring further study')]];
@@ -19,8 +32,9 @@
   function verify(){checked=true;if(correct&&!done.includes(step))done=[...done,step];}
   function reset(){done=[];group=0;idx=0;day=365;censor=true;move(0);}
   function chooseGroup(i){group=i;idx=0;guess='';checked=false;}
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){step=Number.isInteger(d.step)&&d.step>=0&&d.step<4?d.step:0;done=Array.isArray(d.done)?[...new Set(d.done.filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];day=Number.isFinite(d.day)?Math.min(730,Math.max(0,Math.round(d.day))):365;censor=d.censor!==false;group=d.group===1?1:0;idx=Number.isInteger(d.idx)?Math.min(curves[group].points.length-1,Math.max(0,d.idx)):0;}}catch{}ready=true;});
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){step=Number.isInteger(d.step)&&d.step>=0&&d.step<4?d.step:0;done=Array.isArray(d.done)?[...new Set(d.done.filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];day=Number.isFinite(d.day)?Math.min(730,Math.max(0,Math.round(d.day))):365;censor=d.censor!==false;group=d.group===1?1:0;idx=Number.isInteger(d.idx)?Math.min(curves[group].points.length-1,Math.max(0,d.idx)):0;}}catch{}try{const d=JSON.parse(localStorage.getItem('stats-ncctg-review-v1')||'null');if(d){review={estimand:d.estimand==='km'?'km':d.estimand==='crude'?'crude':'',precision:['sparse','descriptive','certain'].includes(d.precision)?d.precision:'',conclusion:['association','causal'].includes(d.conclusion)?d.conclusion:''};draft=typeof d.draft==='string'?d.draft:'';}}catch{}ready=true;});
   $effect(()=>{const snapshot={step,done,day,group,idx,censor};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
+  $effect(()=>{const snapshot={...review,draft};if(ready)try{localStorage.setItem('stats-ncctg-review-v1',JSON.stringify(snapshot))}catch{}});
   const x=v=>52+Math.min(v,730)/730*630,y=v=>20+(1-v)*260;
   function path(curve){let result='M '+x(0)+' '+y(1),s=1;for(const p of curve.points){if(p.t>730)break;result+=' H '+x(p.t)+' V '+y(p.s);s=p.s;}return result+' H '+x(730);}
 </script>
@@ -60,7 +74,7 @@
 </section>
 <section class="card" id="interpret-results">
   <h2>{t('Explorer les courbes et interpréter','Explore and interpret the curves')}</h2>
-  <label>{t('Jour de suivi','Follow-up day')}: {day} <input aria-label={t('Jour de suivi','Follow-up day')} type="range" min="0" max="730" bind:value={day}/></label>
+  <label>{t('Jour de suivi','Follow-up day')}: {day} <input aria-label={t('Jour de suivi','Follow-up day')} type="range" min="0" max="730" bind:value={day} oninput={changeDay}/></label>
   <label><input type="checkbox" bind:checked={censor}/> {t('Afficher les marques de censure','Show censoring marks')}</label>
   <svg viewBox="0 0 710 324" role="img" aria-label={t('Deux courbes Kaplan–Meier avec axe des jours et probabilité de survie','Two Kaplan–Meier curves with days and survival probability axes')}>
     {#each [0,.25,.5,.75,1] as p}<line x1="52" x2="682" y1={y(p)} y2={y(p)} stroke="var(--border-subtle)"/><text x="44" y={y(p)+4} text-anchor="end">{Math.round(p*100)}%</text>{/each}
@@ -76,11 +90,42 @@
     <section class="summary"><h3>{label(i)} (n = {curves[i].total})</h3><p>S({day}) = {fmt(e.s*100)} % · {t('IC95 % ponctuel','Pointwise 95% CI')} [{fmt(e.lo*100)} ; {fmt(e.hi*100)}] %</p><p>{t('Complément brut des décès observés','Crude complement of observed deaths')} : {fmt(e.naive*100)} % · {t('médiane de survie','median survival')} : {curves[i].median} {t('jours','days')}</p></section>
   {/each}
   <p>{t('Les IC sont des intervalles ponctuels Greenwood sur l’échelle log-log, pas des bandes simultanées. Un log-rank significatif ne donne pas une taille d’effet ni un effet causal. Vérifier la censure, les facteurs de confusion et les hypothèses du modèle avant une analyse ajustée.','CIs are pointwise Greenwood log–log intervals, not simultaneous bands. A significant log-rank test does not provide an effect size or establish causality. Check censoring, confounding and model assumptions before adjusted analysis.')}</p>
-  <a href={base+'/learn/?lang='+$language+'#survival'}>{t('Revoir les méthodes de survie','Review survival methods')}</a>
-  <p><a class="btn btn-outline" href={base+'/game/cox/?lang='+$language}>{t('Poursuivre : modèle de Cox multivariable','Continue: multivariable Cox model')}</a></p>
+  <h3>{t('Vérifier le support des estimations','Check the support for the estimates')}</h3>
+  <div class="risk-table"><table><caption>{t('Effectifs à l’horizon sélectionné','Counts at the selected horizon')} · {day} {t('jours','days')}</caption><thead><tr><th scope="col">{t('Groupe','Group')}</th><th scope="col">{t('À risque avant','At risk before')}</th><th scope="col">{t('Décès cumulés','Deaths through day')}</th><th scope="col">{t('Censures cumulées','Censorings through day')}</th><th scope="col">{t('Restants après','Remaining after')}</th></tr></thead><tbody>
+  {#each horizon as v,i}<tr><th scope="row">{label(i)}</th><td data-testid={'risk-'+i}>{v.risk}</td><td>{v.deaths}</td><td>{v.censored}</td><td>{v.remaining}</td></tr>{/each}
+  </tbody></table></div>
+  <p>{t('À risque avant inclut les sujets ayant un événement ce jour-là ; restants après exclut les décès et censures de ce jour. La différence de survie ci-dessous est descriptive et non un HR.','At risk before includes participants with an event on that day; remaining after excludes deaths and censorings on that day. The survival difference below is descriptive, not a HR.')}</p>
+  <p data-testid="survival-difference"><strong>{t('S(ECOG 0–1) − S(ECOG 2–3)','S(ECOG 0–1) − S(ECOG 2–3)')} = {fmt(contrast.differencePP,2)} {t('points','pp')}</strong></p>
+  {#if contrast.smallRiskSet}<p class="feedback" data-testid="sparse-risk">{t('Moins de 10 personnes à risque dans au moins un groupe. Cette alerte pédagogique n’est pas un seuil universel de validité.','Fewer than 10 people at risk in at least one group. This teaching alert is not a universal validity threshold.')}</p>{/if}
+  <section id="survival-review">
+    <h3>{t('Relecture indépendante : du résultat à la conclusion','Independent review: from results to conclusion')}</h3>
+    <div class="actions"><progress max="3" value={progress} aria-label={t('Décisions justifiées','Justified decisions')}></progress><strong>{progress}/3</strong><button class="btn btn-outline" onclick={resetReview}>{t('Réinitialiser la relecture','Reset review')}</button></div>
+    <fieldset><legend>{t('1. Quel estimateur répond à la question de survie à cet horizon ?','1. Which estimator addresses survival at this horizon?')}</legend>
+      <label><input type="radio" name="review-estimand" value="km" bind:group={review.estimand}/> Kaplan–Meier</label>
+      <label><input type="radio" name="review-estimand" value="crude" bind:group={review.estimand}/> {t('Complément brut des décès observés','Crude complement of observed deaths')}</label>
+      {#if review.estimand}<p role="status">{review.estimand==='km'?t('Exact, sous les hypothèses de censure.','Correct, under censoring assumptions.'):t('La proportion brute ne tient pas compte des risques successifs.','The crude proportion does not account for successive risk sets.')}</p>{/if}
+    </fieldset>
+    <fieldset><legend>{t('2. Que montrent les effectifs à risque à cet horizon ?','2. What do the risk sets show at this horizon?')}</legend>
+      <label><input type="radio" name="review-precision" value="sparse" bind:group={review.precision}/> {t('Au moins un groupe compte moins de 10 sujets à risque ; prudence accrue.','At least one group has fewer than 10 at risk; extra caution.')}</label>
+      <label><input type="radio" name="review-precision" value="descriptive" bind:group={review.precision}/> {t('Les deux groupes ont au moins 10 sujets à risque, sans garantie de précision.','Both groups have at least 10 at risk, without a guarantee of precision.')}</label>
+      <label><input type="radio" name="review-precision" value="certain" bind:group={review.precision}/> {t('L’estimation est certaine car le log-rank est significatif.','The estimate is certain because the log-rank is significant.')}</label>
+      {#if review.precision}<p role="status">{review.precision===(contrast.smallRiskSet?'sparse':'descriptive')?t('Exact. Examinez aussi les IC et les censures.','Correct. Also inspect the CIs and censoring.'):t('Revenez aux effectifs avant ce jour et aux IC ponctuels.','Return to the risk sets before this day and pointwise CIs.')}</p>{/if}
+    </fieldset>
+    <fieldset><legend>{t('3. Quelle conclusion scientifique est justifiée ?','3. What scientific conclusion is justified?')}</legend>
+      <label><input type="radio" name="review-conclusion" value="association" bind:group={review.conclusion}/> {t('Association pronostique non ajustée ; la comparaison ajustée reste à examiner.','Unadjusted prognostic association; adjusted comparison remains to be examined.')}</label>
+      <label><input type="radio" name="review-conclusion" value="causal" bind:group={review.conclusion}/> {t('L’état ECOG cause la différence de survie.','ECOG status causes the survival difference.')}</label>
+      {#if review.conclusion}<p role="status">{review.conclusion==='association'?t('Exact. Une association observationnelle ne démontre pas un effet causal.','Correct. An observational association does not establish a causal effect.'):t('Le groupe ECOG n’est pas assigné aléatoirement.','ECOG group is not randomly assigned.')}</p>{/if}
+    </fieldset>
+    <label>{t('Conclusion personnelle (autoévaluation, sans données personnelles)','Learner conclusion (self-assessment, no personal data)')}<textarea rows="4" bind:value={draft}></textarea></label>
+    <p>{t('Le choix du jour est exploratoire. Les IC des deux groupes ne donnent pas un IC de leur différence. La relecture est indépendante des missions ci-dessus.','Day selection is exploratory. The group CIs do not provide a CI for their difference. This review is independent of the missions above.')}</p>
+    <button class="btn btn-outline" disabled={progress!==3} onclick={downloadReview}>{t('Télécharger le compte rendu KM','Download KM report')}</button>
+  </section>
+  <a href={base+'/chapitres/g-8-survie-kaplan-meier/?lang='+$language}>{t('Cours : Kaplan–Meier','Course: Kaplan–Meier')}</a> · <a href={base+'/learn/?lang='+$language+'#survival'}>{t('Revoir les méthodes de survie','Review survival methods')}</a>
+  <p><a class="btn btn-outline" href={base+'/game/cox/?lang='+$language+'&horizon='+day}>{t('Poursuivre : modèle de Cox multivariable','Continue: multivariable Cox model')}</a></p>
 </section>
 <style>
   .card{max-width:950px;margin:1.2rem 0;scroll-margin:1rem}.actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}
   .actions button[aria-current]{border:2px solid var(--accent-pk)}progress{accent-color:var(--accent-pk)}label{display:block;margin:.7rem 0}fieldset{border:1px solid var(--border-strong);padding:.8rem;border-radius:var(--radius)}input:not([type=range]),select{font:inherit;color:var(--text-primary);background:var(--bg-primary);padding:.5rem;border:1px solid var(--border-strong);border-radius:var(--radius);max-width:100%}input[type=radio],input[type=checkbox]{accent-color:var(--accent-pk);width:20px;height:20px;vertical-align:middle;padding:0}
   input[type=range]{margin:.8rem 0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem}.metrics p,.summary,.feedback{background:var(--bg-secondary);padding:.7rem;border-radius:var(--radius)}.metrics strong{display:block;font-size:1.4rem}.feedback{border-left:3px solid var(--accent-pk)}svg{display:block;width:100%;height:auto;background:var(--bg-tertiary);font-size:13px}svg text{fill:var(--text-primary)}.summary{margin:.5rem 0}.summary h3{margin:.2rem 0}
+.risk-table{min-width:0;max-width:100%}.risk-table table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:var(--text-sm)}.risk-table caption{text-align:left;font-weight:600}.risk-table th,.risk-table td{padding:.35rem .2rem;text-align:left;border-bottom:1px solid var(--border-subtle);overflow-wrap:anywhere}#survival-review fieldset{margin:.65rem 0;min-width:0}textarea{display:block;width:100%;max-width:100%;font:inherit;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-strong);padding:.5rem} @media(max-width:500px){.risk-table table{font-size:.75rem}}
 </style>
