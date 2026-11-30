@@ -57,11 +57,11 @@ Pour deux profils fixes, leur rapport des risques instantanés est constant dans
 
 **D'où vient le coefficient estimé ?** Lorsqu'un décès survient, la comparaison se fait parmi les personnes encore à risque juste avant ce temps. Pour un seul prédicteur binaire (x=1 pour ECOG 2–3), la probabilité conditionnelle que le décès appartienne au groupe 1 est proportionnelle à son poids. En notant n_0 et n_1 les effectifs à risque, on obtient
 
-$p_1(t;\beta)=\dfrac{n_1(t)e^\beta}{n_0(t)+n_1(t)e^\beta}$
+$$p_1(t;\beta)=\dfrac{n_1(t)e^\beta}{n_0(t)+n_1(t)e^\beta}$$
 
 Avec d décès au même jour, dont d_1 dans le groupe 1, la contribution de Breslow à la log-vraisemblance partielle est
 
-$\ell_t(\beta)=d_1\beta-d\log(n_0+n_1e^\beta)$
+$$\ell_t(\beta)=d_1\beta-d\log(n_0+n_1e^\beta)$$
 
 Son score est d_1 − d p_1. En additionnant ces contributions à chaque date d'événement, on cherche le coefficient où le score total s'annule et la log-vraisemblance est maximale. Le risque de base s'élimine de la comparaison conditionnelle ; il n'est pas nécessaire de spécifier une loi exponentielle de survie. Avec des ex æquo, Breslow est une approximation : la variance du log-rank classique n'est pas exactement l'information de cette vraisemblance.
 

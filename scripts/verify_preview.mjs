@@ -123,6 +123,18 @@ try {
   await page.locator('[name="mission"][value="association"]').check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
   assert.equal(await page.getByRole('progressbar',{name:'Progress',exact:true}).getAttribute('value'),'4');
+  await page.getByRole('slider',{name:'Follow-up day'}).fill('365');
+  await page.getByRole('heading',{name:'Compare estimators'}).waitFor();
+  assert.equal(await page.getByRole('progressbar',{name:'Progress',exact:true}).getAttribute('value'),'2');
+  assert.equal(await page.getByRole('button',{name:'4. Interpret'}).isEnabled(),false);
+  await page.reload();
+  await page.waitForFunction(()=>document.querySelector('progress[aria-label="Progress"]')?.value===2);
+  await page.getByRole('heading',{name:'Compare estimators'}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'4. Interpret'}).isEnabled(),false);
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('button',{name:'4. Interpret'}).click();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  assert.equal(await page.getByRole('progressbar',{name:'Progress',exact:true}).getAttribute('value'),'4');
   await open('game/cox/');
   await page.getByRole('heading',{name:'Build a multivariable model'}).waitFor();
   await page.getByRole('checkbox',{name:'Age (+10 years)',exact:true}).check();

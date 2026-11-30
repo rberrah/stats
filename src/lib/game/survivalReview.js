@@ -34,3 +34,22 @@ export function reviewHorizon(value){
  if(typeof value!=='string'||!/^\d{1,3}$/.test(value))return null;
  const n=Number(value);return n>=0&&n<=730?n:null;
 }
+
+/** @param {unknown} response @param {number} survival */
+export function validKMAnswer(response,survival){
+ if(typeof response!=='string'||!Number.isFinite(survival)||survival<0||survival>1)return false;
+ const value=response.trim().replace(',','.');
+ return /^\d+(?:\.\d+)?$/.test(value)&&Math.abs(Number(value)-survival*100)<.15;
+}
+/** Revalidate persisted guided decisions against their actual answers. A visit is not a check.
+ * @param {unknown} saved @param {unknown[]} responses @param {unknown} qc @param {number} survival
+ * @returns {number[]} */
+export function validatedSurvivalSteps(saved,responses,qc,survival){
+ const valid=[qc==='exclude'&&responses[0]==='censored',validKMAnswer(responses[1],survival),responses[2]==='km',responses[3]==='association'];
+ return Array.isArray(saved)?[...new Set(saved.filter(i=>Number.isInteger(i)&&i>=0&&i<4&&valid[i]))].sort((a,b)=>a-b):[];
+}
+/** @param {number[]} done @param {number} step @param {boolean} free */
+export function reachableSurvivalStep(done,step,free){
+ const next=[0,1,2].find(i=>!done.includes(i))??3;
+ return Number.isInteger(step)&&step>=0&&step<4?(free?step:Math.min(step,next)):0;
+}
