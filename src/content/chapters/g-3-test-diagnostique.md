@@ -79,6 +79,8 @@ $$VPP=\dfrac{9}{9+49{,}5}=0{,}1538$$
 :::key
 À Se/Sp constantes, une baisse de prévalence diminue la VPP pour un test informatif non dégénéré. Le même test donne ici 66,7 % ou 15,4 %. La nécessité de confirmer dépend de la probabilité post-test, des conséquences et du parcours clinique validé. Ne pas supposer automatiquement Se et Sp transportables.
 :::
+
+Dans le cas Wisconsin, le seuil 15 donne Se=75,94 % et Sp=96,36 % (212 observations malignes, 357 bénignes). À 10 % de prévalence hypothétique, les nombres attendus pour 1 000 personnes sont environ 76 VP, 24 FN, 33 FP et 867 VN. Une prévalence de 1 % modifie ces valeurs, sans modifier la ROC sous hypothèse de transport. Les données de cytoponction ne représentent pas un dépistage en population générale ; comparez les scénarios dans le Game.
 <!-- /step -->
 
 <!-- step:title="Les rapports de vraisemblance" -->
