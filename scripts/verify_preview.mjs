@@ -514,6 +514,9 @@ try {
   assert.match(await lr.getByTestId('logrank-result').innerText(),/15\.964/);
   await lr.getByRole('combobox').selectOption('180');
   assert.match(await lr.getByTestId('logrank-result').innerText(),/15\.595/);
+  await lr.getByRole('slider').fill('12');
+  await overflow();
+  await lr.screenshot({path:'visual-evidence/'+width+'-ncctg-logrank-en.png'});
   assert.equal(await page.getByTestId('risk-0').innerText(),'56');
   assert.equal(await page.getByTestId('risk-1').innerText(),'9');
   assert.match(await page.getByTestId('survival-difference').innerText(),/26\.08/);
@@ -545,6 +548,8 @@ try {
   await setLang('en');
   await page.getByRole('checkbox',{name:'Age (+10 years)',exact:true}).check();
   await page.getByRole('checkbox',{name:'Recorded sex',exact:true}).check();
+  await page.locator('[name="model-purpose"][value="crude"]').check();
+  await page.getByRole('status').filter({hasText:'does not match the chosen contrast'}).waitFor();
   await page.locator('[name="model-purpose"][value="conditional"]').check();
   await page.getByRole('textbox',{name:/Calculate exp/}).fill('1.906');
   await page.locator('[name="interpret"][value="conditional"]').check();
@@ -559,6 +564,17 @@ try {
   await cr.getByRole('button',{name:'Check conclusion'}).click();
   await cr.getByRole('textbox').fill('Exploratory prognostic association; review censoring and PH');
   assert.equal(await cr.getByRole('button',{name:'Download NCCTG report'}).isEnabled(),true);
+  await cr.screenshot({path:'visual-evidence/'+width+'-ncctg-cox-report-en.png'});
+  const [ncctgReport]=await Promise.all([page.waitForEvent('download'),cr.getByRole('button',{name:'Download NCCTG report'}).click()]);
+  const reportContent=fs.readFileSync(await ncctgReport.path(),'utf8');
+  assert.match(reportContent,/Log-rank window: 180 days; χ²\(1\)=15\.595/);
+  assert.match(reportContent,/Cox: full follow-up, Breslow ties; ECOG \+ age \+ recorded sex/);
+  assert.match(reportContent,/HR=1\.906/);
+  assert.match(reportContent,/p=0\.0696/);
+  assert.match(reportContent,/Exploratory prognostic association/);
+  await page.reload();
+  await page.waitForFunction(()=>document.querySelector('#ncctg-report progress')?.value===4);
+  assert.equal(await cr.getByRole('button',{name:'Download NCCTG report'}).isEnabled(),true);
   await page.getByRole('checkbox',{name:'Age (+10 years)',exact:true}).uncheck();
   assert.equal(await cr.getByRole('button',{name:'Download NCCTG report'}).isEnabled(),false);
   assert.match(await cr.getByTestId('cox-report-model').innerText(),/1\.991/);
@@ -567,6 +583,7 @@ try {
   const ph=page.locator('.viz').filter({has:page.getByTestId('ph-state')});
   await ph.getByRole('slider',{name:/HR from day 180/}).fill('0.5');
   assert.match(await ph.getByTestId('ph-state').innerText(),/Non-PH/);
+  await ph.screenshot({path:'visual-evidence/'+width+'-ncctg-nonph-en.png'});
   await ph.getByRole('button',{name:'Make hazards proportional'}).click();
   assert.match(await ph.getByTestId('ph-state').innerText(),/PH: constant ratio/);
   await setLang('fr');

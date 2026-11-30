@@ -58,6 +58,7 @@
 <section class="card">
   <div class="actions"><strong>{t('Missions validées','Completed missions')} : {done.length}/4</strong><progress max="4" value={done.length} aria-label={t('Progression','Progress')}></progress><button class="btn btn-outline" onclick={reset}>{t('Recommencer','Reset')}</button></div>
   <label><input type="checkbox" checked={free} onchange={e=>setFree(e.currentTarget.checked)}/> {t('Navigation libre (sans imposer la validation des étapes)','Free navigation (without requiring step validation)')}</label>
+  <p class="muted">{t('En mode guidé, vérifiez une étape avant d’avancer. Les modifications invalident les étapes concernées ; la relecture des résultats reste accessible indépendamment.','In guided mode, check a step before proceeding. Edits invalidate affected steps; results review remains independently accessible.')}</p>
   <div class="actions">{#each [t('Coder','Code'),t('Calculer','Calculate'),t('Comparer','Compare'),t('Interpréter','Interpret')] as name,i}<button class="btn btn-outline" aria-current={step===i?'step':undefined} disabled={!canVisitStep(i,done,free,4)} onclick={()=>move(i)}>{i+1}. {name}</button>{/each}</div>
   {#if step===0}
     <h2>{t('Comprendre la censure','Understand censoring')}</h2>
