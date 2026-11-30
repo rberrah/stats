@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {horizonSummary,survivalContrast,reviewProgress,reviewHorizon} from '../src/lib/game/survivalReview.js';
+import {horizonSummary,survivalContrast,reviewProgress,reviewHorizon,validKMAnswer,validatedSurvivalSteps,reachableSurvivalStep} from '../src/lib/game/survivalReview.js';
 const data=JSON.parse(fs.readFileSync(new URL('../src/lib/game/ncctg-aggregate.json',import.meta.url),'utf8'));
 const get=day=>data.groups.map(g=>horizonSummary(g.counts,day));
 const fixtures=[
@@ -28,3 +28,26 @@ for(const value of [null,'','-1','731','4.5','NaN','1e2',{},365])assert.equal(re
 assert.equal(reviewHorizon('365'),365);assert.equal(reviewHorizon('0'),0);assert.equal(reviewHorizon('730'),730);
 assert.throws(()=>horizonSummary(data.groups[0].counts,1023));
 console.log('NCCTG horizon support and linked interpretation checks passed');
+
+const correctAnswers=['censored','99.432','km','association'];
+assert.equal(validKMAnswer('99,432',.99432),true);
+assert.equal(validKMAnswer(' 99.432 ',.99432),true);
+for(const value of ['','0x0','1e2','Infinity','-0.1',99.432,null])assert.equal(validKMAnswer(value,0),false);
+assert.deepEqual(validatedSurvivalSteps([0,1,2,3,3,9],correctAnswers,'exclude',.99432),[0,1,2,3]);
+assert.deepEqual(validatedSurvivalSteps([0,1,2,3],correctAnswers,'impute',.99432),[1,2,3]);
+assert.deepEqual(validatedSurvivalSteps([0,1,2,3],correctAnswers,'exclude',.5),[0,2,3]);
+assert.deepEqual(validatedSurvivalSteps(null,correctAnswers,'exclude',.99432),[]);
+for(let mask=0;mask<16;mask++){
+ const done=[0,1,2,3].filter(i=>mask&(1<<i));
+ const first=[0,1,2].find(i=>!done.includes(i))??3;
+ for(let step=0;step<4;step++){
+  assert.equal(reachableSurvivalStep(done,step,false),Math.min(step,first));
+  assert.equal(reachableSurvivalStep(done,step,true),step);
+ }
+}
+assert.equal(reachableSurvivalStep([],9,true),0);
+console.log('Guided survival restoration, invalidation and free navigation passed');
+
+assert.equal(validKMAnswer('100.1',1),false);
+assert.equal(validKMAnswer('100,0',1),true);
+assert.equal(validKMAnswer('−0.01',0),false);
