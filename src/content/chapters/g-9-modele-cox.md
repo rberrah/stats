@@ -44,7 +44,7 @@ $$h(t)=\lim_{\Delta t\downarrow0}\dfrac{P(t\le T<t+\Delta t\mid T\ge t)}{\Delta 
 Pour des délais continus, c'est une intensité par unité de temps, non une probabilité ; elle peut dépasser un. Le risque cumulé détermine la survie par S(t)=exp(−H(t)). La comparaison conditionne sur l'ensemble à risque, dont la composition évolue.
 <!-- /step -->
 
-<!-- step:title="Le modèle à risques proportionnels" -->
+<!-- step:title="Le modèle à risques proportionnels" viz="CoxPartialLikelihood" -->
 Pour des prédicteurs fixes x,
 
 $$h(t\mid x)=h_0(t)\exp(\beta_1x_1+\cdots+\beta_kx_k)$$
@@ -53,6 +53,20 @@ Le risque de base est non spécifié ; les coefficients sont estimés par vraise
 
 :::key
 Pour deux profils fixes, leur rapport des risques instantanés est constant dans le temps sous ce modèle. Le risque de base peut varier. Covariables ou coefficients dépendants du temps nécessitent un modèle étendu et modifient l'interprétation.
+:::
+
+**D'où vient le coefficient estimé ?** Lorsqu'un décès survient, la comparaison se fait parmi les personnes encore à risque juste avant ce temps. Pour un seul prédicteur binaire (x=1 pour ECOG 2–3), la probabilité conditionnelle que le décès appartienne au groupe 1 est proportionnelle à son poids. En notant n_0 et n_1 les effectifs à risque, on obtient
+
+$p_1(t;\beta)=\dfrac{n_1(t)e^\beta}{n_0(t)+n_1(t)e^\beta}$
+
+Avec d décès au même jour, dont d_1 dans le groupe 1, la contribution de Breslow à la log-vraisemblance partielle est
+
+$\ell_t(\beta)=d_1\beta-d\log(n_0+n_1e^\beta)$
+
+Son score est d_1 − d p_1. En additionnant ces contributions à chaque date d'événement, on cherche le coefficient où le score total s'annule et la log-vraisemblance est maximale. Le risque de base s'élimine de la comparaison conditionnelle ; il n'est pas nécessaire de spécifier une loi exponentielle de survie. Avec des ex æquo, Breslow est une approximation : la variance du log-rank classique n'est pas exactement l'information de cette vraisemblance.
+
+:::howto
+Dans l'illustration NCCTG, déplacez β et le jour d'événement. À β=0, les poids sont égaux et le score total est le contraste observé − attendu du log-rank, orienté ici vers ECOG 2–3. Cherchez ensuite le maximum : β≈0,689 et HR≈1,992. Ce calcul est une réanalyse univariée du suivi complet, non le modèle publié par les auteurs. Le maximum ne prouve pas les hypothèses, et n'est pas une prédiction individuelle.
 :::
 <!-- /step -->
 

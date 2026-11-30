@@ -60,6 +60,7 @@
 {/if}
 <section class="card">
   <h2>{t('1. Spécifier les covariables','1. Specify covariates')}</h2>
+  <p>{t('Avant l’ajustement, vous pouvez reconstruire le coefficient ECOG brut à partir des ensembles à risque dans le cours :','Before adjustment, you can reconstruct the crude ECOG coefficient from risk sets in the course:')} <a href={base+'/chapitres/g-9-modele-cox/?lang='+$language}>{t('atelier de vraisemblance partielle','partial-likelihood workshop')}</a>.</p>
   <p>{t('Le modèle de Cox relie les covariables au risque instantané : h(t|x) = h₀(t) × exp(βx). ECOG reste inclus dans chaque modèle. L’âge est continu, par dix ans, sans dichotomisation.','Cox regression relates covariates to instantaneous hazard: h(t|x) = h₀(t) × exp(βx). ECOG stays in every model. Age is continuous per ten years, not dichotomized.')}</p>
   <fieldset><legend>{t('Covariables à ajouter','Covariates to add')}</legend>
     <label><input type="checkbox" bind:checked={age} onchange={resetAnswer}/> {t('Âge (+10 ans)','Age (+10 years)')}</label>

@@ -580,6 +580,24 @@ try {
   assert.match(await cr.getByTestId('cox-report-model').innerText(),/1\.991/);
   await overflow();
   await open('chapitres/g-9-modele-cox/');
+  const partial=page.getByTestId('cox-partial-workshop');
+  await partial.waitFor();
+  assert.match(await partial.getByTestId('cox-trial').innerText(),/U\(β\) = 18\.680/);
+  assert.match(await partial.getByTestId('cox-optimum').innerText(),/HR = 1\.992/);
+  await partial.getByRole('slider',{name:'Trial coefficient β'}).fill('1.5');
+  assert.match(await partial.getByTestId('cox-trial').innerText(),/U\(β\) = -/);
+  await partial.getByRole('button',{name:'Move near the maximum'}).click();
+  assert.equal(await partial.getByRole('slider',{name:'Trial coefficient β'}).inputValue(),'0.69');
+  await partial.getByRole('slider',{name:'Event day'}).fill('12');
+  await overflow();
+  await partial.screenshot({path:'visual-evidence/'+width+'-cox-partial-en.png'});
+  await setLang('fr');
+  assert.equal(await partial.getByRole('slider',{name:'Coefficient β testé'}).inputValue(),'0.69');
+  assert.match(await partial.getByTestId('cox-optimum').innerText(),/HR = 1,992/);
+  await partial.screenshot({path:'visual-evidence/'+width+'-cox-partial-fr.png'});
+  await setLang('en');
+  // Desktop course illustration changes when its associated section reaches the reading band.
+  if(width>=920)await page.locator('.step[data-index="3"]').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
   const ph=page.locator('.viz').filter({has:page.getByTestId('ph-state')});
   await ph.getByRole('slider',{name:/HR from day 180/}).fill('0.5');
   assert.match(await ph.getByTestId('ph-state').innerText(),/Non-PH/);
