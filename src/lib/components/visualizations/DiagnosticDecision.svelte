@@ -18,8 +18,6 @@
  $: optimum=chooseThreshold(r.points,objective,prevalence/100,cost);
  $: seCI=wilson95(point.tp,r.P);
  $: spCI=wilson95(point.tn,r.N);
- /** @param {number|null} threshold */
- const cutoff=(threshold)=>threshold===null?'—':threshold;
 </script>
 <div class="viz" data-testid="diagnostic-decision-workshop">
  <p class="eyebrow">{t('Wisconsin · données agrégées réelles / scénarios fictifs','Wisconsin · real aggregate data / hypothetical scenarios')}</p>

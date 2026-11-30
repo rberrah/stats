@@ -222,6 +222,12 @@
         </section>
       {/if}
 
+      {#if slug==='g-3-test-diagnostique'||slug==='g-4-courbe-roc'}
+        <section class="card" id="wisconsin-next"><p class="eyebrow">Wisconsin · Arch Surg 1995</p><h2>{t('Appliquer la méthode à une étude réelle','Apply the method to a real study')}</h2>
+        {#if slug==='g-3-test-diagnostique'}<p><a href={base+'/chapitres/g-4-courbe-roc/?lang='+$language}>{t('Cours suivant : choisir un seuil','Next lesson: choose a cutoff')}</a></p>{/if}
+        <p><a href={base+'/game/roc/?lang='+$language}>{t('Construire l’analyse diagnostique','Build the diagnostic analysis')}</a> · <a href={base+'/game/roc/?lang='+$language+'#interpret-results'}>{t('Interprétation indépendante','Independent interpretation')}</a> · <a href={base+'/exercices/?lang='+$language+'#wisconsin-reasoning'}>{t('Relire un rapport diagnostique','Review a diagnostic report')}</a></p>
+        </section>
+      {/if}
       <ChapterFooter {chapter} {canonical} />
 
       <nav class="chap-nav">

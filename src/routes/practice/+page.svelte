@@ -10,8 +10,10 @@
   let revealed=$state({});
   let reasoning=$state(''), calculation=$state(''), interpretation=$state(''), ready=$state(false);
   const reviewKey='stats-recovery-exercise-v2';
-  onMount(()=>{try{const data=JSON.parse(localStorage.getItem(reviewKey)||'null');if(data){reasoning=typeof data.reasoning==='string'?data.reasoning:'';calculation=typeof data.calculation==='string'?data.calculation:'';interpretation=typeof data.interpretation==='string'?data.interpretation:'';}}catch{}ready=true;});
+  let diagnosticDraft=$state(['','','']);
+  onMount(()=>{try{const data=JSON.parse(localStorage.getItem(reviewKey)||'null');if(data){reasoning=typeof data.reasoning==='string'?data.reasoning:'';calculation=typeof data.calculation==='string'?data.calculation:'';interpretation=typeof data.interpretation==='string'?data.interpretation:'';}}catch{}try{const d=JSON.parse(localStorage.getItem('stats-wisconsin-exercise-v1')||'null');if(Array.isArray(d)&&d.length===3&&d.every(v=>typeof v==='string'))diagnosticDraft=d;}catch{}ready=true;});
   $effect(()=>{const data={reasoning,calculation,interpretation};if(ready)try{localStorage.setItem(reviewKey,JSON.stringify(data))}catch{}});
+  $effect(()=>{const snapshot=diagnosticDraft.map(v=>v);if(ready)try{localStorage.setItem('stats-wisconsin-exercise-v1',JSON.stringify(snapshot))}catch{}});
   function resetCase(){reasoning=calculation=interpretation='';}
   const order=[0,1,1,0,1,0,1,0,1];
 </script>
@@ -39,6 +41,20 @@
 <p>{t('Une conclusion acceptable peut retenir l’un ou l’autre des tests bruts, pourvu que son choix et ses limites soient justifiés. Le texte libre doit être apprécié qualitativement.','An acceptable conclusion may use either crude test if the choice and limitations are justified. Free text must be assessed qualitatively.')}</p>
 <p><a href={base+'/chapitres/g-2-risque-relatif-odds-ratio/?lang='+lang}>{t('Cours : mesures d’effet','Course: effect measures')}</a> · <a href={base+'/tools/contingency/?lang='+lang}>{t('Vérifier les calculs','Check calculations')}</a></p>
 </details></section>
+<section class="card" id="wisconsin-reasoning">
+<p class="eyebrow">{t('Wisconsin · résultats réels, scénarios hypothétiques','Wisconsin · real results, hypothetical scenarios')}</p>
+<h2>{t('Relire une décision diagnostique','Review a diagnostic decision')}</h2>
+<p>{t('Sur 569 observations, le rayon nucléaire moyen donne AUC=0,9375. Au seuil 13,61 : VP=191, FN=21, FP=75, VN=282. Au seuil 14,99 : VP=162, FN=50, FP=14, VN=343.','Across 569 observations, mean nuclear radius gives AUC=0.9375. At cutoff 13.61: TP=191, FN=21, FP=75, TN=282. At cutoff 14.99: TP=162, FN=50, FP=14, TN=343.')} <a href="https://pubmed.ncbi.nlm.nih.gov/7748089/">PMID 7748089</a>.</p>
+<p>{t('Rapport fictif à corriger : « Le seuil 13,61 est meilleur car la sensibilité est élevée et l’AUC excellente. La performance est donc validée pour le dépistage. »','Fictional report to correct: “Cutoff 13.61 is better because sensitivity is high and AUC is excellent. Performance is therefore validated for screening.”')}</p>
+{#each [t('1. Définir les deux critères et calculer Se/Sp','1. Define the two criteria and calculate sensitivity/specificity'),t('2. Projeter les erreurs pour 1 000 personnes à 10 % de prévalence ; comparer les pertes si FN=10 × FP','2. Project errors per 1,000 people at 10% prevalence; compare losses if FN costs 10 × FP'),t('3. Distinguer discrimination, utilité et validation externe','3. Distinguish discrimination, utility and external validation')] as label,i}<label>{label}<textarea rows="4" bind:value={diagnosticDraft[i]}></textarea></label>{/each}
+<p class="muted">{t('Texte libre non noté automatiquement ; enregistré localement. Pas de données personnelles.','Free text not automatically graded; stored locally. No personal data.')}</p>
+<button class="btn btn-outline" onclick={()=>diagnosticDraft=['','','']}>{t('Effacer mes réponses Wisconsin','Clear my Wisconsin answers')}</button>
+<details><summary>{t('Correction argumentée','Worked reasoning')}</summary>
+<p>{t('1. Seuil 13,61 : Se=90,09 %, Sp=78,99 % ; seuil 14,99 : Se=76,42 %, Sp=96,08 %. Le premier répond à une contrainte Se≥90 %, le second à Sp≥95 %.','1. Cutoff 13.61: Se=90.09%, Sp=78.99%; cutoff 14.99: Se=76.42%, Sp=96.08%. The first meets a Se≥90% constraint, the second a Sp≥95% constraint.')}</p>
+<p>{t('2. À 10 % de prévalence et exactitude maintenue, 13,61 donne environ 9,91 FN et 189,08 FP attendus (perte 288,13) ; 14,99 donne 23,58 FN et 35,29 FP (perte 271,14). Parmi tous les seuils, 14,19 minimise cette perte fictive (266,91). Les nombres fractionnaires sont des espérances.','2. At 10% prevalence and fixed accuracy, 13.61 gives about 9.91 expected FN and 189.08 FP (loss 288.13); 14.99 gives 23.58 FN and 35.29 FP (loss 271.14). Across all thresholds, 14.19 minimizes this hypothetical loss (266.91). Fractional counts are expectations.')}</p>
+<p>{t('3. AUC décrit le classement par paires, pas la performance à un seuil ni son utilité. Les seuils ont été choisis et évalués dans la même cohorte ; les projections supposent Se/Sp transportables. Préspécifier l’usage, valider sur une population indépendante représentative, examiner l’incertitude et les conséquences réelles. Aucune recommandation de dépistage.','3. AUC describes pairwise ranking, not performance or utility at a cutoff. Thresholds were selected and evaluated in the same cohort; projections assume transportable accuracy. Prespecify intended use, validate in an independent representative population, examine uncertainty and actual consequences. No screening recommendation.')}</p></details>
+<p><a href={base+'/game/roc/?lang='+lang+'#interpret-results'}>{t('Vérifier dans le Game','Check in the Game')}</a> · <a href={base+'/chapitres/g-4-courbe-roc/?lang='+lang}>{t('Revoir le choix du seuil','Review cutoff selection')}</a> · <a href={base+'/chapitres/g-3-test-diagnostique/?lang='+lang}>{t('Revoir les valeurs prédictives','Review predictive values')}</a></p>
+</section>
 <h2>{t('Entraînement complémentaire','Complementary drills')}</h2>
 <p>{t('Choisissez une réponse, puis examinez le raisonnement. Les cas sont fictifs et indépendants des études du Game.','Choose an answer, then review the reasoning. The cases are fictional and independent of the Game studies.')}</p>
 <p><a class="btn btn-outline" href={base+'/exercices/?lang='+lang+'#banque-fr'}>{t('Banque de questions et de calculs','Quiz and calculation bank')}</a></p>

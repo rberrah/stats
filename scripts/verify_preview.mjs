@@ -170,6 +170,12 @@ try {
   await page.getByRole('heading',{name:'Évaluer un test diagnostique'}).waitFor();
   assert.equal(await page.getByLabel('Prévalence',{exact:true}).inputValue(),'25');
   await overflow();
+  await open('practice/');
+  const we=page.locator('#wisconsin-reasoning');
+  await we.getByRole('textbox').first().fill('Define reference outcome and intended use');
+  await setLang('fr');assert.equal(await we.getByRole('textbox').first().inputValue(),'Define reference outcome and intended use');
+  await page.reload();await page.waitForFunction(()=>document.querySelector('#wisconsin-reasoning textarea')?.value==='Define reference outcome and intended use');
+  await we.getByRole('button',{name:'Effacer mes réponses Wisconsin'}).click();
   await open('game/power/');
   await page.getByRole('heading',{name:'Plan the size of a clinical trial'}).waitFor();
   await page.getByRole('radio',{name:'Probability of rejecting H₀ if the target effect and assumptions are true.'}).check();
