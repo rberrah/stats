@@ -6,9 +6,10 @@
   import diagnostics from '$lib/game/ncctg-cox-diagnostics.json';
   import {onMount} from 'svelte';
   import {page} from '$app/stores';
+  import {browser} from '$app/environment';
   import counts from '$lib/game/ncctg-aggregate.json';
   import {reviewHorizon,horizonSummary,survivalContrast} from '$lib/game/survivalReview.js';
-  let horizonDay=$derived(reviewHorizon($page.url.searchParams.get('horizon')));
+  let horizonDay=$derived(browser?reviewHorizon($page.url.searchParams.get('horizon')):null);
   let kmContext=$derived(horizonDay===null?null:survivalContrast(counts.groups.map(g=>horizonSummary(g.counts,horizonDay))));
   const t=(fr,en)=>$language==='en'?en:fr;
   const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
