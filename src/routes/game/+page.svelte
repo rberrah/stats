@@ -5,7 +5,7 @@
   import { language } from '$lib/preferences.js';
   import { recovery, effects, published, benefitThreshold } from '$lib/game/recovery.js';
   import {contingency} from '$lib/tools/contingency.js';
-  import {checkedSteps,invalidateStep,canVisitStep} from '$lib/game/journeyProgress.js';
+  import {checkedSteps,invalidateStep,canVisitStep,decimalWithin} from '$lib/game/journeyProgress.js';
   const key='stats-recovery-v1';
   const t=(fr,en)=>$language==='en'?en:fr;
   const e=effects();
@@ -27,9 +27,9 @@
   function resetInterpretation(){interpretLevel='95';estimandJudgment=intervalJudgment=subgroupJudgment=interpretDraft='';}
   onMount(()=>{try{const d=JSON.parse(localStorage.getItem('stats-recovery-review-v1')||'null');if(d){if(['90','95','99'].includes(d.level))interpretLevel=d.level;if(['distinct','same'].includes(d.estimand))estimandJudgment=d.estimand;if(['includes','excludes'].includes(d.interval))intervalJudgment=d.interval;if(['all','none','limited'].includes(d.subgroup))subgroupJudgment=d.subgroup;if(typeof d.draft==='string')interpretDraft=d.draft;}}catch{}interpretReady=true;});
   $effect(()=>{const snapshot={level:interpretLevel,estimand:estimandJudgment,interval:intervalJudgment,subgroup:subgroupJudgment,draft:interpretDraft};if(interpretReady)try{localStorage.setItem('stats-recovery-review-v1',JSON.stringify(snapshot))}catch{}});
-  const close=(x,v,tol)=>String(x).trim()!==''&&Number.isFinite(Number(String(x).replace(',','.')))&&Math.abs(Number(String(x).replace(',','.'))-v)<=tol;
+  const close=(x,v,tol,min,max)=>decimalWithin(x,v,tol,min,max,true);
   const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
-  let validSteps=$derived([designValid, qc==='observed'&&close(p1,e.p*100,.1)&&close(p0,e.q*100,.1), chosenP!==null&&hypothesis==='equal', close(rr,e.rr,.015)&&close(rd,e.rd*100,.12)]);
+  let validSteps=$derived([designValid, qc==='observed'&&close(p1,e.p*100,.1,0,100)&&close(p0,e.q*100,.1,0,100), chosenP!==null&&hypothesis==='equal', close(rr,e.rr,.015,0,Infinity)&&close(rd,e.rd*100,.12,-100,100)]);
   let correct=$derived(step===4||validSteps[step]);
   let currentValidated=$derived(checkedSteps(validated,validSteps));
   onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&Number.isInteger(d.step)&&d.step>=0&&d.step<=4){step=d.step;design=d.design||'';method=d.method||'';p1=d.p1||'';p0=d.p0||'';rr=d.rr||'';rd=d.rd||'';interpretation=d.interpretation||'';population=d.population||'';hypothesis=d.hypothesis||'';qc=d.qc==='observed'||d.qc==='complete'||d.qc==='reconstruct'?d.qc:'';report=d.report||'';free=d.free===true;threshold=[0.5,3,6].includes(d.threshold)?d.threshold:3;level=['90','95','99'].includes(d.level)?d.level:'95';validated=Array.isArray(d.validated)?d.validated.filter(x=>Number.isInteger(x)&&x>=0&&x<4):[];}}catch{}if(!free&&!canVisitStep(step,currentValidated,false))step=[0,1,2,3].find(i=>!currentValidated.includes(i))??4;ready=true;});

@@ -26,7 +26,7 @@
  <label>{t('Prévalence hypothétique','Hypothetical prevalence')} : {prevalence}%<input aria-label={t('Prévalence hypothétique','Hypothetical prevalence')} type="range" min="1" max="50" bind:value={prevalence}/></label>
  <label>{t('Coût d’un FN / coût d’un FP','FN cost / FP cost')} : {cost}<input aria-label={t('Coût relatif FN','Relative FN cost')} type="range" min="1" max="50" bind:value={cost}/></label>
  <label>{t('Seuil empirique testé','Trial empirical cutoff')} : {point.threshold===null?t('aucun positif','none positive'):fmt(point.threshold,3)}<input aria-label={t('Seuil empirique testé','Trial empirical cutoff')} type="range" min="0" max={r.points.length-1} bind:value={index}/></label>
- <p data-testid="decision-optimum">{t('Seuil optimal selon le critère choisi','Optimal cutoff under selected criterion')}: {optimum.point.threshold===null?t('aucun positif','none positive'):fmt(optimum.point.threshold,2)}.</p>
+ <p data-testid="decision-optimum">{t('Seuil optimal selon le critère choisi','Optimal cutoff under selected criterion')}: {optimum.point.threshold===null?t('aucun positif','none positive'):fmt(optimum.point.threshold,3)}.</p>
  <button class="btn btn-outline" on:click={()=>index=optimum.index}>{t('Appliquer ce seuil','Apply this cutoff')}</button>
  <table><caption>{t('Conséquences attendues pour 1 000 personnes (pas des observations)','Expected consequences per 1,000 people (not observations)')}</caption><thead><tr><th scope="col">{t('Indicateur','Measure')}</th><th scope="col">{t('Testé','Trial')}</th><th scope="col">{t('Optimal','Optimal')}</th></tr></thead><tbody>
  <tr><th scope="row">{t('Vrais positifs','True positives')}</th><td>{fmt(projection.tp)}</td><td>{fmt(optimum.projection.tp)}</td></tr>

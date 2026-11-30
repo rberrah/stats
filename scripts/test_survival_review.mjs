@@ -47,3 +47,7 @@ for(let mask=0;mask<16;mask++){
 }
 assert.equal(reachableSurvivalStep([],9,true),0);
 console.log('Guided survival restoration, invalidation and free navigation passed');
+
+assert.equal(validKMAnswer('100.1',1),false);
+assert.equal(validKMAnswer('100,0',1),true);
+assert.equal(validKMAnswer('−0.01',0),false);

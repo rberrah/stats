@@ -8,6 +8,7 @@
   import {page} from '$app/stores';
   import {browser} from '$app/environment';
   import counts from '$lib/game/ncctg-aggregate.json';
+  import {decimalWithin} from '$lib/game/journeyProgress.js';
   import {analysisWindow,logrankTrace} from '$lib/game/survivalMethods.js';
   import {reviewHorizon,horizonSummary,survivalContrast} from '$lib/game/survivalReview.js';
   let horizonDay=$derived(browser?reviewHorizon($page.url.searchParams.get('horizon')):null);
@@ -23,7 +24,7 @@
   let index=$derived((age?1:0)+(sex?2:0)),model=$derived(result.models[index]);
   let diagnostic=$derived(diagnostics.models[index]);
   let diagnosticAnswer=$state(''),diagnosticChecked=$state(false);
-  let crude=result.models[0].coefficients[0],effect=$derived(model.coefficients[0]),answer=$derived(choice==='conditional'&&String(guess).trim()!==''&&Math.abs(Number(String(guess).replace(',','.'))-effect.hr)<.03);
+  let crude=result.models[0].coefficients[0],effect=$derived(model.coefficients[0]),answer=$derived(choice==='conditional'&&decimalWithin(guess,effect.hr,.03,0,Infinity));
   let purpose=$state(''),recommendation=$state(''),conclusion=$state(''),reviewedContext=$state(''),draftContext=$state('');
   let signature=$derived(index+':'+reportDay+':'+window);
   let purposeValid=$derived((index===0&&purpose==='crude')||(index!==0&&purpose==='conditional'));

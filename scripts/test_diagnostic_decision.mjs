@@ -30,3 +30,15 @@ assert.equal(decisionProjection(r.points[0],.1,10).ppv,null);assert.equal(decisi
 assert.equal(decisionObjective('bad'),'sensitivity');
 assert.throws(()=>wilson95(3,2));assert.throws(()=>decisionProjection(r.points[0],.1,0));
 console.log('Wisconsin threshold decision and scenario checks passed');
+
+const thresholds=r.points.filter(p=>p.threshold!==null).map(p=>p.threshold);
+for(const locale of ['en-US','fr-FR']){
+ const exact=thresholds.map(v=>v.toLocaleString(locale,{minimumFractionDigits:3,maximumFractionDigits:3}));
+ const rounded=thresholds.map(v=>v.toLocaleString(locale,{minimumFractionDigits:2,maximumFractionDigits:2}));
+ assert.equal(new Set(exact).size,thresholds.length);
+ assert.equal(new Set(rounded).size,451);
+}
+assert.equal(thresholds.length,456);
+assert.equal(atThreshold(r,15).tp,161);
+assert.equal(atThreshold(r,15).fp,13);
+console.log('Exact cutoff labels and fixed reference matrix passed');

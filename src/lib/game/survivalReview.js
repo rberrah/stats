@@ -1,4 +1,5 @@
 import {km,atDay} from './survival.js';
+import {decimalWithin} from './journeyProgress.js';
 
 /** @typedef {[number,number,number]} CountRow */
 /** A risk set immediately BEFORE events/censoring at day, distinct from the number remaining AFTER day.
@@ -37,9 +38,8 @@ export function reviewHorizon(value){
 
 /** @param {unknown} response @param {number} survival */
 export function validKMAnswer(response,survival){
- if(typeof response!=='string'||!Number.isFinite(survival)||survival<0||survival>1)return false;
- const value=response.trim().replace(',','.');
- return /^\d+(?:\.\d+)?$/.test(value)&&Math.abs(Number(value)-survival*100)<.15;
+ if(!Number.isFinite(survival)||survival<0||survival>1)return false;
+ return decimalWithin(response,100*survival,.15,0,100);
 }
 /** Revalidate persisted guided decisions against their actual answers. A visit is not a check.
  * @param {unknown} saved @param {unknown[]} responses @param {unknown} qc @param {number} survival
