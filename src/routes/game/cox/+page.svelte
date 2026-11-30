@@ -8,9 +8,14 @@
   import {page} from '$app/stores';
   import {browser} from '$app/environment';
   import counts from '$lib/game/ncctg-aggregate.json';
+  import {analysisWindow,logrankTrace} from '$lib/game/survivalMethods.js';
   import {reviewHorizon,horizonSummary,survivalContrast} from '$lib/game/survivalReview.js';
   let horizonDay=$derived(browser?reviewHorizon($page.url.searchParams.get('horizon')):null);
   let kmContext=$derived(horizonDay===null?null:survivalContrast(counts.groups.map(g=>horizonSummary(g.counts,horizonDay))));
+  let window=$derived(browser?analysisWindow($page.url.searchParams.get('window')):'full');
+  let windowTest=$derived(logrankTrace(counts.groups[0].counts,counts.groups[1].counts,window));
+  let reportDay=$derived(horizonDay??365);
+  let reportKM=$derived(counts.groups.map(g=>horizonSummary(g.counts,reportDay)));
   const t=(fr,en)=>$language==='en'?en:fr;
   const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const names=i=>[t('ECOG 2–3 vs 0–1','ECOG 2–3 vs 0–1'),t('Âge (+10 ans)','Age (+10 years)'),t('Sexe enregistré : féminin vs masculin','Recorded sex: female vs male')][i];
@@ -19,10 +24,24 @@
   let diagnostic=$derived(diagnostics.models[index]);
   let diagnosticAnswer=$state(''),diagnosticChecked=$state(false);
   let crude=result.models[0].coefficients[0],effect=$derived(model.coefficients[0]),answer=$derived(choice==='conditional'&&String(guess).trim()!==''&&Math.abs(Number(String(guess).replace(',','.'))-effect.hr)<.03);
+  let purpose=$state(''),recommendation=$state(''),conclusion=$state(''),reviewedContext=$state(''),draftContext=$state('');
+  let signature=$derived(index+':'+reportDay+':'+window);
+  let purposeValid=$derived((index===0&&purpose==='crude')||(index!==0&&purpose==='conditional'));
+  let checks=$derived(Number(purposeValid)+Number(checked&&answer)+Number(diagnosticChecked&&diagnosticAnswer==='limited')+Number(recommendation==='bounded'&&reviewedContext===signature));
+  let canExport=$derived(checks===4&&conclusion.trim().length>0&&draftContext===signature);
+  let minAIC=Math.min(...result.models.map(m=>m.AIC));
   const x=v=> 100*Math.log(v/.2)/Math.log(5/.2);
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem('stats-cox-v1')||'null');if(d){age=d.age===true;sex=d.sex===true;}}catch{}ready=true;});
-  $effect(()=>{const snapshot={age,sex};if(ready)try{localStorage.setItem('stats-cox-v1',JSON.stringify(snapshot))}catch{}});
-  function resetAnswer(){checked=false;guess='';choice='';diagnosticAnswer='';diagnosticChecked=false;}
+  function modelLabel(i){return [t('ECOG seul','ECOG only'),t('ECOG + âge','ECOG + age'),t('ECOG + sexe enregistré','ECOG + recorded sex'),t('ECOG + âge + sexe enregistré','ECOG + age + recorded sex')][i];}
+  function reviewConclusion(){reviewedContext=signature;}
+  function resetReport(){resetAnswer();conclusion='';draftContext='';}
+  function downloadReport(){
+    if(!canExport)return;
+    const lines=['NCCTG — '+t('réanalyse pédagogique secondaire','secondary teaching reanalysis'),'PMID 8120560 | '+counts.source.blob,'n=227; 164 '+t('décès','deaths')+'; '+t('1 ECOG manquant exclu','1 missing ECOG excluded'),t('Fenêtre log-rank','Log-rank window')+': '+(window==='full'?t('suivi complet','full follow-up'):window+' '+t('jours','days'))+'; χ²(1)='+fmt(windowTest.chi2,3)+'; p='+fmt(windowTest.p,5),'KM '+reportDay+' '+t('jours','days')+': '+reportKM.map(v=>fmt(100*v.s,2)+'% ['+fmt(100*v.lo,2)+'; '+fmt(100*v.hi,2)+'] ('+t('à risque','at risk')+' '+v.risk+')').join(' / '),t('Différence de survie descriptive','Descriptive survival difference')+' = '+fmt(100*(reportKM[0].s-reportKM[1].s),2)+' pp',t('Cox : suivi complet, ex æquo Breslow','Cox: full follow-up, Breslow ties')+'; '+modelLabel(index),...model.coefficients.map(c=>names(c.variable)+': β='+fmt(c.beta,3)+'; HR='+fmt(c.hr,3)+' [95% CI '+fmt(c.lo,3)+'; '+fmt(c.hi,3)+']'),'AIC='+fmt(model.AIC,2)+'; ΔAIC='+fmt(model.AIC-minAIC,2),t('Test global des interactions avec log(t/100)','Global log(t/100) interaction test')+'; χ²('+diagnostic.global.df+')='+fmt(diagnostic.global.chi2,3)+'; p='+fmt(diagnostic.global.p,4),...diagnostic.individual.map((v,i)=>names(model.columns[i])+': p='+fmt(v.p,4)),diagnostic.quadratic?t('Alternative âge quadratique','Quadratic age alternative')+': p='+fmt(diagnostic.quadratic.p,4):t('Âge non inclus : forme fonctionnelle non évaluée','Age not included: functional form not evaluated'),t('Pas de preuve de proportionnalité, pas d’évaluation de la censure indépendante ou de validation externe. Association conditionnelle, non causalité. IC KM séparés, non IC du contraste.','No proof of proportionality, no independent-censoring assessment or external validation. Conditional association, not causation. Separate KM CIs, not CI for the contrast.'),t('Conclusion argumentée de l’apprenant','Learner’s reasoned conclusion')+': '+conclusion];
+    const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='NCCTG-Cox-'+$language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem('stats-cox-v1')||'null');if(d){age=d.age===true;sex=d.sex===true;if(d.signature===signature){purpose=['crude','conditional'].includes(d.purpose)?d.purpose:'';choice=['risk','conditional','causal'].includes(d.choice)?d.choice:'';guess=typeof d.guess==='string'?d.guess:'';checked=d.checked===true;diagnosticAnswer=['prove','limited'].includes(d.diagnosticAnswer)?d.diagnosticAnswer:'';diagnosticChecked=d.diagnosticChecked===true;recommendation=['bounded','causal','validated'].includes(d.recommendation)?d.recommendation:'';reviewedContext=d.reviewedContext===signature?signature:'';}conclusion=typeof d.conclusion==='string'?d.conclusion:'';draftContext=typeof d.draftContext==='string'?d.draftContext:'';}}catch{}ready=true;});
+  $effect(()=>{const snapshot={age,sex,signature,purpose,choice,guess,checked,diagnosticAnswer,diagnosticChecked,recommendation,reviewedContext,conclusion,draftContext};if(ready)try{localStorage.setItem('stats-cox-v1',JSON.stringify(snapshot))}catch{}});
+  function resetAnswer(){checked=false;guess='';choice='';diagnosticAnswer='';diagnosticChecked=false;purpose='';recommendation='';reviewedContext='';}
 </script>
 <svelte:head><title>Stats Game · {t('Régression de Cox','Cox regression')}</title></svelte:head>
 <p><a href={base+'/game/?lang='+$language}>{t('Retour aux parcours','Back to journeys')}</a> · <a href={base+'/game/survival/?lang='+$language}>{t('Kaplan-Meier','Kaplan–Meier')}</a></p>
@@ -34,7 +53,9 @@
  <h2>{t('Continuité avec Kaplan–Meier','Continuation from Kaplan–Meier')}</h2>
  <p data-testid="km-context">{t('Horizon exploré','Explored horizon')} : {horizonDay} {t('jours','days')} · ΔS = {fmt(kmContext.differencePP)} {t('points','pp')}.</p>
  <p>{t('Ce contraste descriptif non ajusté à un horizon fixé n’est pas un rapport de risques instantanés. Changer les covariables ci-dessous modifie le HR, pas cette estimation Kaplan–Meier.','This unadjusted descriptive fixed-horizon contrast is not a hazard ratio. Changing covariates below changes the HR, not this Kaplan–Meier estimate.')}</p>
- <a href={base+'/game/survival/?lang='+$language+'&horizon='+horizonDay+'#interpret-results'}>{t('Revenir aux courbes','Return to the curves')}</a>
+ <p data-testid="km-logrank-context">{t('Log-rank transmis','Carried log-rank')} : {window==='full'?t('suivi complet','full follow-up'):window+' '+t('jours','days')} · χ² = {fmt(windowTest.chi2,3)}.</p>
+ <p>{t('Les quatre Cox sont ajustés sur le suivi complet : ils ne sont pas recalculés pour la fenêtre tronquée.','All four Cox fits use full follow-up: they are not refitted for the truncated window.')}</p>
+ <a href={base+'/game/survival/?lang='+$language+'&horizon='+horizonDay+'&window='+window+'#interpret-results'}>{t('Revenir aux courbes','Return to the curves')}</a>
 </section>
 {/if}
 <section class="card">
@@ -43,6 +64,11 @@
   <fieldset><legend>{t('Covariables à ajouter','Covariates to add')}</legend>
     <label><input type="checkbox" bind:checked={age} onchange={resetAnswer}/> {t('Âge (+10 ans)','Age (+10 years)')}</label>
     <label><input type="checkbox" bind:checked={sex} onchange={resetAnswer}/> {t('Sexe enregistré','Recorded sex')}</label>
+  </fieldset>
+  <fieldset><legend>{t('Quel contraste ce modèle doit-il décrire ?','Which contrast should this model describe?')}</legend>
+    <label><input type="radio" name="model-purpose" value="crude" bind:group={purpose}/> {t('Association ECOG non ajustée','Unadjusted ECOG association')}</label>
+    <label><input type="radio" name="model-purpose" value="conditional" bind:group={purpose}/> {t('Association ECOG conditionnelle aux covariables sélectionnées','ECOG association conditional on selected covariates')}</label>
+    {#if purpose}<p role="status">{purposeValid?t('Le contraste est cohérent avec le modèle. Justifiez les covariables selon la question.','The contrast matches the model. Justify covariates based on the question.'):t('Ce modèle ne correspond pas au contraste choisi. Revoyez les covariables ou reformulez la question.','This model does not match the chosen contrast. Review covariates or reframe the question.')}</p>{/if}
   </fieldset>
   <p>{t('Les quatre ajustements ont été calculés sur exactement les mêmes observations, avec la méthode de Breslow pour les ex æquo. Sélectionnez les variables selon la question, pas selon leur seule p-value.','All four fits use exactly the same observations and Breslow handling of ties. Select variables according to the question, not only their p-values.')}</p>
 </section>
@@ -57,6 +83,8 @@
   {/each}
   <div class="axis">{#each [.2,.5,1,2,5] as tick}<span style:left={x(tick)+'%'}>{fmt(tick,1)}</span>{/each}</div>
   <p>n = {model.n} · {t('Décès','Deaths')} = {model.events} · AIC = {fmt(model.AIC,1)} · {t('Log-vraisemblance partielle','Partial log-likelihood')} = {fmt(model.logLik,2)}</p>
+  <h3>{t('Sensibilité au choix de modèle','Sensitivity to model choice')}</h3>
+  <table class="model-table"><caption>{t('Mêmes 227 cas · suivi complet','Same 227 cases · full follow-up')}</caption><thead><tr><th scope="col">{t('Modèle','Model')}</th><th scope="col">HR ECOG</th><th scope="col">ΔAIC</th><th scope="col">{t('PH : p globale','PH: global p')}</th></tr></thead><tbody>{#each result.models as m,i}<tr class:selected={index===i}><th scope="row">{modelLabel(i)}{#if index===i} ({t('choisi','selected')}){/if}</th><td>{fmt(m.coefficients[0].hr,2)}</td><td>{fmt(m.AIC-minAIC,2)}</td><td>{fmt(diagnostics.models[i].global.p,3)}</td></tr>{/each}</tbody></table>
   <p>{t('L’AIC compare les modèles ajustés aux mêmes données avec une pénalité pour le nombre de paramètres. Un AIC inférieur ne prouve ni causalité ni validité des hypothèses.','AIC compares models fit to the same data with a parameter-count penalty. Lower AIC does not establish causality or valid assumptions.')}</p>
 </section>
 <section class="card">
@@ -95,6 +123,28 @@
   {#if diagnosticChecked}<p role="status" class="feedback">{diagnosticAnswer==='limited'?t('Exact. Un test non significatif ne valide pas un modèle.','Correct. A nonsignificant test does not validate a model.'):t('À revoir : distinguez absence de preuve et preuve d’absence.','Review: distinguish absence of evidence from evidence of absence.')}</p>{/if}
   <p>{t('Diagnostics calculés sur les données NCCTG via statsmodels PHReg et les ensembles à risque de Breslow. L’analyse reste secondaire et exploratoire.','Diagnostics calculated on NCCTG data using statsmodels PHReg and Breslow risk sets. The analysis remains secondary and exploratory.')}</p>
 </section>
+<section class="card" id="ncctg-report">
+  <h2>{t('5. Conclure et documenter les limites','5. Conclude and document limitations')}</h2>
+  <div class="summary"><p>{t('Étapes justifiées','Justified steps')} : {checks}/4</p><progress max="4" value={checks} aria-label={t('Étapes du rapport','Report steps')}></progress>
+  <p data-testid="cox-report-model">{modelLabel(index)} · HR ECOG {fmt(effect.hr,3)} [IC/CI 95% {fmt(effect.lo,3)} ; {fmt(effect.hi,3)}] · ΔAIC {fmt(model.AIC-minAIC,2)} · p PH {fmt(diagnostic.global.p,3)}.</p>
+  <p>{t('Comparaison de survie descriptive','Descriptive survival comparison')} {reportDay} {t('jours','days')} : {fmt(reportKM[0].s*100,2)}% / {fmt(reportKM[1].s*100,2)}% · {t('à risque','at risk')} {reportKM[0].risk} / {reportKM[1].risk}.</p>
+  <p>{t('Ce résumé KM n’est pas ajusté. Les IC de groupe ne sont pas un IC de la différence.','This KM summary is unadjusted. Group CIs are not a CI for the difference.')}</p></div>
+  <p>{t('Reliez le contraste choisi, exp(β), l’incertitude et les diagnostics. Une valeur p élevée ne prouve pas une hypothèse. La variation du HR n’identifie pas la confusion supprimée.','Connect the chosen contrast, exp(β), uncertainty and diagnostics. A large p-value does not prove an assumption. Changes in HR do not identify removed confounding.')}</p>
+  <fieldset><legend>{t('Quel niveau de conclusion est défendable ?','Which level of conclusion is defensible?')}</legend>
+   <label><input type="radio" name="cox-conclusion" value="bounded" bind:group={recommendation} onchange={()=>reviewedContext=''}/> {t('Association pronostique exploratoire ; poursuivre diagnostics et validation.','Exploratory prognostic association; continue diagnostics and validation.')}</label>
+   <label><input type="radio" name="cox-conclusion" value="validated" bind:group={recommendation} onchange={()=>reviewedContext=''}/> {t('Modèle validé puisque les tests d’hypothèses sont non significatifs.','Validated model because assumption tests are nonsignificant.')}</label>
+   <label><input type="radio" name="cox-conclusion" value="causal" bind:group={recommendation} onchange={()=>reviewedContext=''}/> {t('Effet causal et décision clinique individuelle établis.','Causal effect and individual clinical decision established.')}</label>
+  </fieldset>
+  <button class="btn btn-primary" onclick={reviewConclusion}>{t('Vérifier la conclusion','Check conclusion')}</button>
+  {#if reviewedContext===signature}<p role="status" class="feedback">{recommendation==='bounded'?t('Exact. Le signal pronostique est compatible avec ces données mais le modèle n’est pas validé pour un patient.','Correct. The prognostic signal is compatible with these data, but the model is not validated for a patient.'):t('Les tests ne prouvent ni les hypothèses, ni la validation externe, ni la causalité.','The tests prove neither assumptions, external validity nor causality.')}</p>{/if}
+  <label>{t('Conclusion argumentée : question, résultat, incertitude, limites et prochaine analyse (texte libre)','Reasoned conclusion: question, result, uncertainty, limitations and next analysis (free text)')}<textarea rows="5" bind:value={conclusion} oninput={()=>draftContext=signature}></textarea></label>
+  {#if conclusion&&draftContext!==signature}<p class="feedback">{t('Le modèle ou la fenêtre a changé depuis votre rédaction ; relisez le texte avant export.','The model or analysis window changed since you wrote; review the text before export.')}</p><button class="btn btn-outline" onclick={()=>draftContext=signature}>{t('Confirmer la relecture du texte','Confirm text review')}</button>{/if}
+  <details><summary>{t('Grille de relecture et prochaine analyse','Review rubric and next analysis')}</summary><p>{t('Définir l’ECOG comparé et le plan observationnel ; distinguer KM et HR ; rapporter HR/IC et diagnostics du modèle choisi ; discuter censure, forme fonctionnelle, non-collapsibilité, influence et validation externe. Si PH semble inadéquate, envisager une interaction temporelle préspécifiée ou une mesure absolue comme la survie à horizon fixé. Aucun de ces résultats ne prescrit un traitement.','Define the ECOG contrast and observational design; distinguish KM and HR; report HR/CI and selected model diagnostics; discuss censoring, functional form, noncollapsibility, influence and external validation. If PH seems inadequate, consider a prespecified time interaction or absolute measure such as fixed-horizon survival. None of these results prescribes a treatment.')}</p></details>
+  <p class="muted">{t('Le texte libre est autoévalué, pas noté automatiquement. Les réponses restent dans ce navigateur ; ne saisissez pas de données de patients.','Free text is self-reviewed, not automatically graded. Responses remain in this browser; do not enter patient data.')}</p>
+  <p><button class="btn btn-outline" disabled={!canExport} onclick={downloadReport}>{t('Télécharger le rapport NCCTG','Download NCCTG report')}</button> <button class="btn btn-outline" onclick={resetReport}>{t('Réinitialiser la relecture','Reset report review')}</button></p>
+  <p><a href={base+'/chapitres/g-9-modele-cox/?lang='+$language}>{t('Cours : modèle de Cox','Course: Cox model')}</a> · <a href={base+'/exercices/?lang='+$language+'#ncctg-reasoning'}>{t('Exercice d’interprétation','Interpretation exercise')}</a></p>
+</section>
 <style>
 .card{max-width:950px;margin:1.2rem 0;scroll-margin:1rem}fieldset{border:1px solid var(--border-strong);padding:.8rem;border-radius:var(--radius)}label{display:block;margin:.7rem 0}input{font:inherit;max-width:100%;accent-color:var(--accent-pk)}input:not([type=checkbox],[type=radio]){background:var(--bg-primary);color:var(--text-primary);padding:.5rem;border:1px solid var(--border-strong);border-radius:var(--radius)}input[type=checkbox],input[type=radio]{width:20px;height:20px;vertical-align:middle}.summary,.feedback{background:var(--bg-secondary);padding:.8rem;border-radius:var(--radius)}.summary strong{font-size:1.4rem}.plot{position:relative;height:32px;background:var(--bg-secondary)}.plot i{position:absolute;height:100%;border-left:2px dashed var(--text-secondary)}.plot span{position:absolute;top:14px;height:4px;background:var(--accent-pk)}.plot b{position:absolute;top:10px;width:12px;height:12px;border-radius:50%;transform:translateX(-50%);background:var(--accent-pk)}.axis{position:relative;height:1.6rem;margin-top:.4rem;font-size:.8rem}.axis span{position:absolute;transform:translateX(-50%)}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}.coef{margin:.8rem 0}
+.model-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:var(--text-sm)}.model-table caption{text-align:left;font-weight:600}.model-table th,.model-table td{padding:.35rem .2rem;text-align:left;border-bottom:1px solid var(--border-subtle);overflow-wrap:break-word}.model-table th:first-child{width:43%}.model-table .selected{background:var(--bg-secondary)}textarea{display:block;width:100%;max-width:100%;font:inherit;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-strong);padding:.5rem}progress{accent-color:var(--accent-pk)}fieldset{min-width:0}summary{cursor:pointer;min-height:44px}@media(max-width:500px){.model-table{font-size:.75rem}} 
 </style>

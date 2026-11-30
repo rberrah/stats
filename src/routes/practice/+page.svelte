@@ -10,8 +10,10 @@
   let revealed=$state({});
   let reasoning=$state(''), calculation=$state(''), interpretation=$state(''), ready=$state(false);
   const reviewKey='stats-recovery-exercise-v2';
-  onMount(()=>{try{const data=JSON.parse(localStorage.getItem(reviewKey)||'null');if(data){reasoning=typeof data.reasoning==='string'?data.reasoning:'';calculation=typeof data.calculation==='string'?data.calculation:'';interpretation=typeof data.interpretation==='string'?data.interpretation:'';}}catch{}ready=true;});
+  let survivalDraft=$state(['','','']);
+  onMount(()=>{try{const data=JSON.parse(localStorage.getItem(reviewKey)||'null');if(data){reasoning=typeof data.reasoning==='string'?data.reasoning:'';calculation=typeof data.calculation==='string'?data.calculation:'';interpretation=typeof data.interpretation==='string'?data.interpretation:'';}}catch{}try{const d=JSON.parse(localStorage.getItem('stats-ncctg-exercise-v1')||'null');if(Array.isArray(d)&&d.length===3&&d.every(v=>typeof v==='string'))survivalDraft=d;}catch{}ready=true;});
   $effect(()=>{const data={reasoning,calculation,interpretation};if(ready)try{localStorage.setItem(reviewKey,JSON.stringify(data))}catch{}});
+  $effect(()=>{const snapshot=survivalDraft.map(v=>v);if(ready)try{localStorage.setItem('stats-ncctg-exercise-v1',JSON.stringify(snapshot))}catch{}});
   function resetCase(){reasoning=calculation=interpretation='';}
   const order=[0,1,1,0,1,0,1,0,1];
 </script>
@@ -39,6 +41,20 @@
 <p>{t('Une conclusion acceptable peut retenir l’un ou l’autre des tests bruts, pourvu que son choix et ses limites soient justifiés. Le texte libre doit être apprécié qualitativement.','An acceptable conclusion may use either crude test if the choice and limitations are justified. Free text must be assessed qualitatively.')}</p>
 <p><a href={base+'/chapitres/g-2-risque-relatif-odds-ratio/?lang='+lang}>{t('Cours : mesures d’effet','Course: effect measures')}</a> · <a href={base+'/tools/contingency/?lang='+lang}>{t('Vérifier les calculs','Check calculations')}</a></p>
 </details></section>
+<section class="card" id="ncctg-reasoning">
+<p class="eyebrow">{t('NCCTG · réanalyse de données publiques','NCCTG · public-data reanalysis')}</p>
+<h2>{t('Relire un rapport de survie contradictoire','Review a flawed survival report')}</h2>
+<p>{t('Sur 227 patients, à 365 jours, S(ECOG 0–1)=47,10 % (56 à risque) et S(ECOG 2–3)=21,02 % (9 à risque). Log-rank sur suivi complet : χ²=15,964. Cox âge + sexe enregistré : HR ECOG 1,906 [1,342–2,708] ; test global PH p=0,070.','Among 227 participants, at day 365 S(ECOG 0–1)=47.10% (56 at risk) and S(ECOG 2–3)=21.02% (9 at risk). Full-follow-up log-rank χ²=15.964. Cox adjusted for age and recorded sex: ECOG HR 1.906 [1.342–2.708]; global PH test p=0.070.')} <a href="https://pubmed.ncbi.nlm.nih.gov/8120560/">PMID 8120560</a>.</p>
+<p>{t('Rapport fictif à corriger : « Le groupe ECOG 2–3 a 91 % de risque de décès en plus à un an. Le modèle est validé, et l’état ECOG cause la différence. »','Fictional report to correct: “ECOG 2–3 has a 91% higher one-year risk of death. The model is validated, and ECOG causes the difference.”')}</p>
+{#each [t('1. Estimands, censure et effectifs à risque','1. Estimands, censoring and risk sets'),t('2. HR, IC et diagnostics','2. HR, CI and diagnostics'),t('3. Conclusion clinique prudente et prochaine analyse','3. Cautious clinical conclusion and next analysis')] as label,i}<label>{label}<textarea rows="4" bind:value={survivalDraft[i]}></textarea></label>{/each}
+<p class="muted">{t('Texte libre non noté automatiquement ; enregistré localement. Pas de données personnelles.','Free text not automatically graded; stored locally. No personal data.')}</p>
+<button class="btn btn-outline" onclick={()=>survivalDraft=['','','']}>{t('Effacer mes réponses NCCTG','Clear my NCCTG answers')}</button>
+<details><summary>{t('Correction argumentée','Worked reasoning')}</summary>
+<p>{t('1. KM estime la survie sous hypothèse de censure indépendante ; différence descriptive 26,08 points en faveur du groupe 0–1. Les 9 sujets à risque invitent à la prudence. Le log-rank compare les hazards globalement ; il ne teste pas la différence à un an.','1. KM estimates survival under independent censoring; descriptive difference 26.08 pp in favor of ECOG 0–1. Nine at risk warrants caution. Log-rank compares hazards globally, not the one-year contrast.')}</p>
+<p>{t('2. HR 1,906 décrit un hazard instantané environ 91 % plus élevé, conditionnel à l’âge et au sexe, sous le modèle PH. L’IC de Wald exclut 1, mais p=0,070 ne prouve pas PH ; il s’agit d’un test précis d’interactions avec log(t/100), pas de cox.zph par défaut.','2. HR 1.906 describes an approximately 91% higher instantaneous hazard conditional on age and sex under PH. The Wald CI excludes 1, but p=0.070 does not prove PH; this is a specific log(t/100) interaction test, not default cox.zph.')}</p>
+<p>{t('3. Association pronostique secondaire, pas effet causal. Examiner résidus de Schoenfeld, forme fonctionnelle, influence, censure et validation externe ; si nécessaire envisager des effets temporels ou une survie absolue à horizon justifié. Ne pas proposer une décision individuelle à partir de cette seule analyse.','3. Secondary prognostic association, not a causal effect. Inspect Schoenfeld residuals, functional form, influence, censoring and external validation; consider time-varying effects or absolute survival at a justified horizon if needed. Do not propose an individual decision from this analysis alone.')}</p></details>
+<p><a href={base+'/game/survival/?lang='+lang+'&horizon=365#interpret-results'}>{t('Vérifier les courbes KM','Check KM curves')}</a> · <a href={base+'/game/cox/?lang='+lang+'&horizon=365#interpret-results'}>{t('Comparer les modèles Cox','Compare Cox models')}</a> · <a href={base+'/chapitres/g-9-modele-cox/?lang='+lang}>{t('Revoir les hypothèses','Review assumptions')}</a></p>
+</section>
 <h2>{t('Entraînement complémentaire','Complementary drills')}</h2>
 <p>{t('Choisissez une réponse, puis examinez le raisonnement. Les cas sont fictifs et indépendants des études du Game.','Choose an answer, then review the reasoning. The cases are fictional and independent of the Game studies.')}</p>
 <p><a class="btn btn-outline" href={base+'/exercices/?lang='+lang+'#banque-fr'}>{t('Banque de questions et de calculs','Quiz and calculation bank')}</a></p>

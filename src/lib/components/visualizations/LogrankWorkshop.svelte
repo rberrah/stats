@@ -10,15 +10,18 @@
  $: fmt=formatter($language==='en'?'en-US':'fr-FR');
  /** @type {'full'|'180'|'365'|'730'} */
  export let cutoff='full';
+ /** @type {(value:'full'|'180'|'365'|'730')=>void} */
+ export let onWindowChange=()=>{};
  let index=0;
  $: trace=logrankTrace(data.groups[0].counts,data.groups[1].counts,cutoff);
+ $: if(index>=trace.rows.length)index=Math.max(0,trace.rows.length-1);
  $: point=trace.rows[Math.min(index,trace.rows.length-1)];
  $: scale=Math.max(1,point?.d1??0,point?.e??0);
 </script>
 <div class="viz" data-testid="logrank-workshop">
  <p class="eyebrow">{t('NCCTG · données agrégées réelles','NCCTG · real aggregate data')}</p>
  <h3>{t('Construire le log-rank, événement par événement','Build the log-rank, event by event')}</h3>
- <label>{t('Fenêtre d’analyse du log-rank','Log-rank analysis window')}<select bind:value={cutoff} on:change={()=>index=0}><option value="full">{t('Suivi complet','Full follow-up')}</option><option value="180">180 {t('jours','days')}</option><option value="365">365 {t('jours','days')}</option><option value="730">730 {t('jours','days')}</option></select></label>
+ <label>{t('Fenêtre d’analyse du log-rank','Log-rank analysis window')}<select bind:value={cutoff} on:change={()=>{index=0;onWindowChange(cutoff);}}><option value="full">{t('Suivi complet','Full follow-up')}</option><option value="180">180 {t('jours','days')}</option><option value="365">365 {t('jours','days')}</option><option value="730">730 {t('jours','days')}</option></select></label>
  <p>{t('Dans une analyse tronquée, les patients encore suivis après la borne sont censurés administrativement à cette borne. Les événements à la borne sont inclus. Comparer les fenêtres est une sensibilité exploratoire, pas une recherche de la plus petite valeur p.','In a truncated analysis, participants followed beyond the cutoff are administratively censored at it. Events at the cutoff are included. Comparing windows is exploratory sensitivity analysis, not a search for the smallest p-value.')}</p>
  {#if point}
  <label>{t('Temps d’événement','Event time')} : {point.day} {t('jours','days')}<input type="range" min="0" max={trace.rows.length-1} bind:value={index}/></label>

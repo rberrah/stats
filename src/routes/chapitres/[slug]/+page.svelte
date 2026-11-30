@@ -222,6 +222,12 @@
         </section>
       {/if}
 
+      {#if slug==='g-8-survie-kaplan-meier'||slug==='g-9-modele-cox'}
+        <section class="card" id="ncctg-next"><p class="eyebrow">NCCTG · JCO 1994</p><h2>{t('Mettre la méthode en pratique','Apply the method')}</h2>
+        {#if slug==='g-8-survie-kaplan-meier'}<p><a href={base+'/game/survival/?lang='+$language}>{t('Construire les courbes et le log-rank','Build curves and log-rank')}</a> · <a href={base+'/chapitres/g-9-modele-cox/?lang='+$language}>{t('Cours suivant : Cox','Next lesson: Cox')}</a></p>
+        {:else}<p><a href={base+'/game/cox/?lang='+$language}>{t('Comparer quatre modèles et leurs diagnostics','Compare four models and their diagnostics')}</a></p>{/if}
+        <p><a href={base+'/exercices/?lang='+$language+'#ncctg-reasoning'}>{t('Relire un rapport de survie','Review a survival report')}</a> · <a href={base+'/game/survival/?lang='+$language+'#interpret-results'}>{t('Interprétation indépendante','Independent interpretation')}</a></p></section>
+      {/if}
       <ChapterFooter {chapter} {canonical} />
 
       <nav class="chap-nav">
