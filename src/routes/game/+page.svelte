@@ -73,15 +73,14 @@
   <section class="game-catalog" aria-label={t('Choisir un parcours','Choose a journey')}>
     {#each [
       ['', '#recovery-study', t('Essai randomisé','Randomized trial'), 'RECOVERY · NEJM 2021', t('Risques, tests, RR, NNT','Risks, tests, RR, NNT'), '#interpret-results'],
-      ['/survival/', '', t('Analyse de survie','Survival analysis'), 'NCCTG · JCO 1994', t('Censure, Kaplan–Meier, log-rank','Censoring, Kaplan–Meier, log-rank'), '#interpret-results'],
-      ['/cox/', '', t('Régression multivariable','Multivariable regression'), 'NCCTG · JCO 1994', t('HR, ajustement, AIC, diagnostics','HR, adjustment, AIC, diagnostics'), '#interpret-results'],
+      ['/survival/', '', t('Survie et pronostic','Survival and prognosis'), 'NCCTG · JCO 1994', t('Censure, Kaplan–Meier, log-rank, Cox, diagnostics et rapport','Censoring, Kaplan–Meier, log-rank, Cox, diagnostics and report'), '#interpret-results'],
       ['/roc/', '', t('Test diagnostique','Diagnostic test'), 'Wisconsin · Arch Surg 1995', t('ROC, seuil, sensibilité, VPP','ROC, cutoff, sensitivity, PPV'), '#interpret-results']
     ] as [path,anchor,title,source,description,interpret],i}
       <article class="card journey-choice">
         <p class="muted">{t('Parcours','Journey')} {i+1} · {source}</p>
         <h2>{title}</h2><p>{description}</p>
         <div class="catalog-actions"><a class="btn btn-primary" href={path?base+'/game'+path+'?lang='+$language:anchor} aria-label={t('Commencer','Start')+' — '+title}>{t('Commencer','Start')}</a>
-        <a href={path?base+'/game'+path+'?lang='+$language+interpret:interpret} aria-label={t('Interpréter les résultats','Interpret results')+' — '+title}>{t('Interpréter les résultats','Interpret results')}</a></div>
+        <a href={path?base+'/game'+path+'?lang='+$language+interpret:interpret} aria-label={t('Interpréter les résultats','Interpret results')+' — '+title}>{t('Interpréter les résultats','Interpret results')}</a>{#if path==='/survival/'}<a href={base+'/game/cox/?lang='+$language+'#interpret-results'} aria-label={t('Accéder à Cox et aux diagnostics','Go to Cox results and diagnostics')}>{t('Étape 2 : Cox et diagnostics','Part 2: Cox and diagnostics')}</a>{/if}</div>
       </article>
     {/each}
   </section>

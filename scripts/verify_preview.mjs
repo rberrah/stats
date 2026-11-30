@@ -67,8 +67,8 @@ try {
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await overflow();
   await open('game/');
-  assert.equal(await page.locator('.journey-choice').count(),4);
-  assert.equal(await page.locator('.journey-choice a').count(),8);assert.equal(await page.locator('#planning-resource a').count(),2);
+  assert.equal(await page.locator('.journey-choice').count(),3);
+  assert.equal(await page.locator('.journey-choice a').count(),7);assert.equal(await page.locator('#planning-resource a').count(),2);
   await page.getByRole('radio',{name:/Randomized trial/}).check();
   await page.getByRole('radio',{name:/All patients in their randomized groups/}).check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
@@ -99,8 +99,13 @@ try {
   const section=page.locator('#design');await section.getByRole('radio').first().check();await section.getByRole('button',{name:'Check'}).click();await section.getByRole('status').filter({hasText:'Correct.'}).waitFor();
   await open('game/survival/');
   await page.getByRole('heading',{name:'Understand censoring'}).waitFor();
-  await page.locator('[name="survival-qc"][value="exclude"]').check();
+  assert.equal(await page.getByRole('button',{name:'2. Calculate'}).isEnabled(),false);
+  await page.locator('[name="survival-qc"][value="impute"]').check();
   await page.getByRole('radio',{name:'Follow-up ends without an observed death'}).check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  assert.equal(await page.getByRole('button',{name:'2. Calculate'}).isEnabled(),false);
+  await page.getByRole('status').filter({hasText:'Justify exclusion'}).waitFor();
+  await page.locator('[name="survival-qc"][value="exclude"]').check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
   await page.getByRole('button',{name:'2. Calculate'}).click();
@@ -111,6 +116,13 @@ try {
   await overflow();
   await page.getByLabel('Follow-up day',{exact:false}).fill('180');
   await page.getByText('S(180) =',{exact:false}).first().waitFor();
+  await page.getByRole('button',{name:'3. Compare'}).click();
+  await page.locator('[name="mission"][value="km"]').check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('button',{name:'4. Interpret'}).click();
+  await page.locator('[name="mission"][value="association"]').check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  assert.equal(await page.getByRole('progressbar',{name:'Progress',exact:true}).getAttribute('value'),'4');
   await open('game/cox/');
   await page.getByRole('heading',{name:'Build a multivariable model'}).waitFor();
   await page.getByRole('checkbox',{name:'Age (+10 years)',exact:true}).check();
@@ -560,6 +572,15 @@ try {
   await setLang('fr');
   assert.match(await ph.getByTestId('ph-state').innerText(),/PH : rapport constant/);
   await overflow();
+  await setLang('en');
+  await open('practice/');
+  const ncctgExercise=page.locator('#ncctg-reasoning');
+  await ncctgExercise.getByRole('textbox').first().fill('Time-to-event with censoring');
+  await setLang('fr');
+  assert.equal(await ncctgExercise.getByRole('textbox').first().inputValue(),'Time-to-event with censoring');
+  await page.reload();
+  await page.waitForFunction(()=>document.querySelector('#ncctg-reasoning textarea')?.value==='Time-to-event with censoring');
+  await ncctgExercise.getByRole('button',{name:'Effacer mes réponses NCCTG'}).click();
   await setLang('en');
   // Full RECOVERY path, including recovery from an incompatible design decision.
   await open('game/');
