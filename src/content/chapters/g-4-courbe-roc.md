@@ -74,7 +74,7 @@ Une AUC élevée ne démontre ni l'utilité clinique, ni la calibration, ni la v
 :::
 <!-- /step -->
 
-<!-- step:title="Choisir le seuil selon le contexte clinique" -->
+<!-- step:title="Choisir le seuil selon le contexte clinique" viz="DiagnosticDecision" -->
 Définir l'usage et les conséquences des erreurs. Un dépistage visant à limiter les cas manqués peut privilégier la sensibilité ; une intervention coûteuse ou dangereuse peut demander des preuves fortes avant décision. Ce sont des priorités illustratives, non des règles universelles de prise en charge.
 
 Un critère descriptif est l'indice de Youden :
@@ -84,6 +84,12 @@ $$J=Se+Sp-1$$
 Il maximise la distance verticale à la diagonale, soit une pondération égale des deux taux d'erreur conditionnels. Dans le tableau, J vaut 0,53, 0,73 et 0,57. Le seuil moyen maximise J parmi ces trois choix. Cela ne minimise pas nécessairement les conséquences cliniques attendues, qui dépendent aussi de la prévalence et des coûts des erreurs.
 
 Préspécifier un seuil ou critère justifié, séparer développement et validation et estimer l'incertitude sur des données indépendantes. Choisir et évaluer le seuil sur le même échantillon peut surestimer sa performance.
+
+Sur les 569 observations Wisconsin (212 malignes, 357 bénignes), le rayon nucléaire moyen donne une AUC descriptive de 0,9375. Au seuil 15, VP=161, FN=51, FP=13, VN=344. L'atelier adjacent réutilise ces données agrégées, mais la population cible de 1 000 personnes est **hypothétique**. Sous l'hypothèse Se/Sp transportables, si la prévalence est \(\pi\) et le coût relatif d'un faux négatif est \(c\) (FP=1), la perte attendue vaut
+
+$$L=1000\left[c\pi(1-Se)+(1-\pi)(1-Sp)\right]$$
+
+Avec une sensibilité minimale de 90 %, le seuil exploratoire 13,61 maximise Sp. Avec Sp minimale de 95 %, 14,99 maximise Se. Pour \(\pi=10\%\) et \(c=10\), la perte est minimale au seuil 14,19. Modifiez la prévalence et le coût : l'optimum peut changer sans changement de l'AUC. Les objectifs et coûts sont fictifs, les IC Wilson descriptifs ne corrigent pas la sélection sur les mêmes données. Le Game poursuit avec un rapport argumenté ; aucune décision diagnostique réelle ne découle de cet exercice.
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
