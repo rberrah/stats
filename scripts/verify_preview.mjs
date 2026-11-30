@@ -446,7 +446,10 @@ try {
   const contrast=page.getByRole('img',{name:'Risk comparison on a common 0–100% scale'});
   await contrast.waitFor();
   const riskPanel=page.locator('.viz').filter({has:contrast});
-  await riskPanel.getByRole('slider',{name:/Assumed risk ratio/}).fill('0.50');
+  // Native range inputs serialize decimal values without trailing zeros.
+  const ratioSlider=riskPanel.getByRole('slider',{name:/Assumed risk ratio/});
+  await ratioSlider.fill('0.5');
+  assert.equal(Number(await ratioSlider.inputValue()),0.5);
   await riskPanel.getByRole('slider',{name:/Reference risk/}).fill('40');
   assert.match(await riskPanel.locator('dl').innerText(),/20\.0/);
   if(width<920) assert.equal(await page.locator('.step .inline-viz').count(),1);
