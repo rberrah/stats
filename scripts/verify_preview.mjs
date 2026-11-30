@@ -189,6 +189,15 @@ try {
       if(route.startsWith('game/')){assert.equal(await page.locator('#interpret-results').count(),1);assert.ok(await page.locator('#interpret-results').isVisible());}
       assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),mode);
       await page.evaluate(async()=>{for(const family of ['Source Serif 4 Variable','Inter Variable','JetBrains Mono Variable']){const faces=await document.fonts.load('16px "'+family+'"');if(!faces.length)throw Error('Missing local font '+family);}await document.fonts.ready;});
+      if(route===''){
+        const news=await page.locator('.mirror-news h2').evaluate(e=>{
+          const style=getComputedStyle(e),root=getComputedStyle(document.documentElement);
+          return {ratio:parseFloat(style.fontSize)/parseFloat(root.fontSize),wrap:style.overflowWrap,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth};
+        });
+        assert.ok(news.ratio>=0.95&&news.ratio<=1.05,'compact Mirror news heading '+JSON.stringify(news));
+        assert.equal(news.wrap,'normal','news title should wrap at words');
+        assert.ok(news.scrollWidth<=news.clientWidth+2,'news heading fits at '+width+' '+locale+' '+mode);
+      }
       const style=await page.evaluate(()=>({bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color,body:getComputedStyle(document.body).fontFamily,heading:getComputedStyle(document.querySelector('h1')).fontFamily,accent:getComputedStyle(document.documentElement).getPropertyValue('--accent-pk').trim(),radius:getComputedStyle(document.documentElement).getPropertyValue('--radius').trim(),header:getComputedStyle(document.querySelector('header')).position,fonts:['Source Serif 4 Variable','Inter Variable','JetBrains Mono Variable'].map(x=>document.fonts.check('16px "'+x+'"'))}));
       const dark=mode==='dark'||(mode==='system'&&await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches));
       assert.equal(style.bg,dark?'rgb(20, 22, 26)':'rgb(251, 250, 248)');
