@@ -12,96 +12,88 @@ level: "intermediate"
 sources: ["kaplan-meier-1958", "mantel-1966", "collett-survival"]
 reviewed_on: "2026-07-09"
 quiz:
-  - prompt: "Qu'appelle-t-on « censure » en analyse de survie ?"
+  - prompt: "Qu'est-ce que la censure à droite ?"
     options:
-      - "le fait d'exclure de l'analyse un patient qui a quitté l'étude avant l'événement"
-      - "le fait d'ignorer la date de l'événement, en sachant seulement qu'il n'est pas encore survenu"
-      - "le fait de compter comme décédé un patient perdu de vue avant la fin du suivi"
+      - "Exclure un sujet sorti avant l'événement."
+      - "Savoir que le délai jusqu'à l'événement dépasse le dernier temps observé sans événement."
+      - "Compter un perdu de vue comme un événement."
     correct: 1
-  - prompt: "Pourquoi la survie ne se résume-t-elle pas à un simple pourcentage de survivants ?"
+  - prompt: "Pourquoi une proportion brute de survivants peut-elle être inadaptée ?"
     options:
-      - "parce que les patients n'ont pas tous été suivis aussi longtemps (censure)"
-      - "parce qu'un simple pourcentage ignore la date exacte de chaque décès"
-      - "parce qu'un pourcentage ne distingue pas les différentes causes de décès"
+      - "Le suivi peut s'arrêter avant l'horizon cible chez certains sujets."
+      - "Une proportion ignore nécessairement toute date même avec suivi complet à horizon fixe."
+      - "Elle ne distingue pas les causes de décès."
     correct: 0
-  - prompt: "Que compare le test du log-rank ?"
+  - prompt: "Que teste le log-rank ?"
     options:
-      - "la survie des deux groupes à un unique instant fixé d'avance"
-      - "les deux courbes de survie entières, pas seulement un instant donné"
-      - "les médianes de survie estimées dans chacun des deux groupes"
+      - "La survie à un seul instant fixé."
+      - "Une différence globale des risques instantanés au fil des ensembles à risque, sous ses hypothèses."
+      - "Uniquement les médianes de survie estimées."
     correct: 1
 ---
 
-<!-- step:title="Pourquoi un pourcentage ne suffit pas" -->
-On aimerait résumer un pronostic par une phrase simple : « 70 % des patients sont vivants à 5 ans ». Mais en pratique, les patients n'ont pas tous été suivis aussi longtemps.
+<!-- step:title="Pourquoi une proportion brute peut être insuffisante" -->
+Pour estimer la survie à cinq ans, tous les sujets n'ont pas nécessairement cinq ans de suivi observé. Certains entrent tard, sont perdus de vue ou sont vivants à la clôture. Les compter tous comme survivants à cinq ans est incorrect, tout comme exclure simplement tous les suivis incomplets.
 
-Certains ont été inclus il y a 5 ans, d'autres il y a 6 mois. Certains ont **déménagé**, d'autres sont **encore vivants** à la fin de l'étude. Pour eux, on ne connaît pas leur date de décès — seulement qu'ils étaient vivants à un certain moment. Les jeter fausserait tout ; les compter comme « survivants à 5 ans » serait mentir sur ceux qu'on n'a suivis que 6 mois.
-
-Il faut donc une méthode qui exploite **chaque patient à hauteur du temps réellement observé**. C'est tout l'objet de l'analyse de survie.
+L'analyse de survie exploite les temps d'événement et les suivis partiels. Définir l'origine, l'événement et les règles de censure. Une proportion brute peut convenir à horizon fixe avec suivi complet. Des événements concurrents peuvent nécessiter une incidence cumulée plutôt qu'une censure ordinaire.
 <!-- /step -->
 
-<!-- step:title="La censure : une information incomplète, pas nulle" -->
-Un patient est **censuré** lorsqu'on ignore la date de son événement, tout en sachant qu'il ne s'était **pas produit** jusqu'à une certaine date. Le cas le plus fréquent est la **censure à droite** : le suivi s'arrête (fin d'étude, perte de vue) avant l'événement.
-
-Exemple. Un patient inclus, suivi 18 mois, toujours vivant à la clôture de l'étude : il est censuré à 18 mois. On ne sait pas quand il mourra — mais on sait qu'il a **vécu au moins 18 mois**, et cette information est précieuse.
+<!-- step:title="La censure à droite" -->
+Un sujet suivi 18 mois sans événement à la clôture est censuré à 18 mois. On sait que le délai jusqu'à l'événement dépasse ce temps, mais pas sa valeur future.
 
 :::key
-La censure n'est pas une donnée manquante ordinaire : c'est une information **partielle** (« vivant jusqu'à tel jour »). L'analyse de survie est précisément l'art de tirer parti de ces observations incomplètes.
+La censure conserve une information partielle ; ce n'est ni un événement ni une observation à jeter. Kaplan–Meier requiert une censure indépendante appropriée dans la population ou le groupe analysé, et un support de suivi suffisant. Si la censure dépend du pronostic, un ajustement conditionnel ou d'autres méthodes peuvent être nécessaires ; le KM ordinaire n'est pas automatiquement non biaisé.
 :::
 
-Une condition importante : la censure doit être **non informative** — la raison pour laquelle un patient quitte l'étude ne doit pas être liée à son risque de décès. Sinon, un biais de sélection (chapitre G-6) s'installe.
+Une clôture administrative peut soutenir cette hypothèse ; les pertes de vue demandent une attention particulière.
 <!-- /step -->
 
-<!-- step:title="La fonction de survie S(t)" -->
-La grandeur centrale est la **fonction de survie** $S(t)$ : la probabilité d'être encore **sans événement** au-delà de l'instant $t$.
+<!-- step:title="La fonction de survie" -->
+Pour le délai T jusqu'à l'événement,
 
-$$S(t) = P(T > t)$$
+$$S(t)=P(T>t)$$
 
-où $T$ est la durée jusqu'à l'événement. Elle vaut $1$ au départ (tout le monde est en vie à $t=0$) et **décroît** vers $0$. Ce n'est pas un chiffre unique mais une **courbe** : elle raconte l'histoire du pronostic au fil du temps, pas seulement à un instant choisi.
+La survie est non croissante et vaut un au départ pour des délais positifs. Elle ne tend pas nécessairement vers zéro sur le suivi observé, ni dans une population comportant une fraction guérie. La courbe décrit une distribution, non une prédiction individuelle. L'interpréter sur un horizon soutenu par les données.
 <!-- /step -->
 
-<!-- step:title="La courbe de Kaplan-Meier" viz="SurvieKaplanMeier" -->
-L'estimateur de **Kaplan-Meier** construit $S(t)$ marche après marche. À chaque date où survient au moins un événement, la survie est multipliée par la **proportion de survivants** parmi ceux encore « à risque » juste avant :
+<!-- step:title="L'estimateur de Kaplan–Meier" viz="SurvieKaplanMeier" -->
+À chaque date d'événement distincte t_i, noter d_i événements et n_i sujets à risque juste avant :
 
-$$\hat{S}(t) = \prod_{t_i \le t} \left( 1 - \frac{d_i}{n_i} \right)$$
+$$\hat S(t)=\prod_{t_i\le t}\left(1-\dfrac{d_i}{n_i}\right)$$
 
-où $d_i$ est le nombre d'événements à la date $t_i$ et $n_i$ le nombre de sujets **à risque** juste avant. Les patients censurés restent comptés dans $n_i$ **jusqu'à** leur censure, puis en sortent sans faire chuter la courbe.
+Avec la convention usuelle événement avant censure en cas d'égalité de dates enregistrées, les censurés quittent l'ensemble à risque après leur suivi observé. La censure seule ne fait pas baisser l'estimation.
 
-Mini-exemple. 10 patients à l'inclusion. À 4 mois, 1 décès : $\hat{S} = 1 \times (1 - \tfrac{1}{10}) = 0{,}90$. Entre 4 et 9 mois, 1 patient est censuré (il reste 8 à risque). À 9 mois, 1 décès : $\hat{S} = 0{,}90 \times (1 - \tfrac{1}{8}) = 0{,}79$.
+Exemple illustratif : dix patients au départ ; un décès au mois 4 donne S=0,90. Une censure ultérieure laisse huit sujets à risque ; un décès au mois 9 donne 0,90×7/8=0,7875.
 
 :::howto
-**Comment lire le schéma.** La courbe descend **en escalier** : chaque marche verticale est un événement, sa hauteur d'autant plus grande qu'il reste peu de sujets à risque. Les petits **traits** sur les paliers marquent les censures — ils ne font pas descendre la courbe. Là où les sujets à risque se raréfient (fin de courbe), les marches deviennent hautes et l'estimation **incertaine**.
+L'explorateur adjacent utilise des données de survie simulées, non une reconstruction de cet exemple à dix personnes. Une marche représente un ou plusieurs événements ; les marques de censure ne font pas chuter la courbe. La hauteur dépend du nombre d'événements, de l'ensemble à risque et de la survie précédente. Interpréter la fin du suivi avec effectifs à risque et IC.
 :::
 <!-- /step -->
 
-<!-- step:title="La médiane de survie" -->
-Plutôt qu'une moyenne (impossible à calculer tant que des patients survivent), on résume la courbe par la **médiane de survie** : le temps où $\hat{S}(t)$ franchit **0,50**, c'est-à-dire l'instant où la moitié des sujets ont connu l'événement.
-
-On la lit graphiquement en traçant une horizontale à 0,50 jusqu'à la courbe, puis en descendant sur l'axe des temps. Avantage majeur : elle est **estimable** dès que la courbe passe sous 50 %, même si beaucoup de patients sont encore vivants.
+<!-- step:title="Médiane et autres résumés" -->
+La médiane est le premier temps où la survie estimée atteint ou passe sous 0,5. Elle estime le 50e percentile de population, pas nécessairement la date du décès observé de la moitié des inclus.
 
 :::pitfall
-Si la courbe ne descend jamais sous 0,50 pendant le suivi, la médiane est **« non atteinte »** — et non « infinie » ou « très longue ». C'est fréquent dans les cancers de bon pronostic : on ne peut alors pas annoncer de médiane, seulement une survie à un horizon donné (par exemple à 5 ans).
+Si la survie n'atteint pas 0,5 sur le suivi soutenu, la médiane est non atteinte, pas infinie. La survie à horizon fixé et la durée moyenne de survie restreinte (aire sous S jusqu'à un horizon préspécifié et soutenu) peuvent être estimables. La moyenne non restreinte requiert généralement une information suffisante sur la queue ou des hypothèses d'extrapolation.
 :::
 <!-- /step -->
 
-<!-- step:title="Comparer deux courbes : le test du log-rank" -->
-Pour savoir si deux groupes (traité vs témoin, par exemple) diffèrent, on ne compare pas seulement la survie à **un** instant : cela gaspillerait l'information et dépendrait du point choisi. Le **test du log-rank** compare les **courbes entières**.
+<!-- step:title="Comparer les groupes : log-rank" -->
+À chaque date d'événement, comparer les événements observés dans le groupe 1 aux attendus sous égalité des risques instantanés, proportionnellement à sa part de l'ensemble à risque. Cumuler sur les dates et utiliser la variance adaptée, incluant les événements simultanés :
 
-Son principe : à **chaque date d'événement**, on calcule le nombre de décès **attendus** dans chaque groupe **si les deux avaient le même risque** (proportionnellement aux sujets encore à risque). On cumule sur toutes les dates l'écart entre décès **observés** et **attendus**. La statistique suit approximativement un $\chi^2$ à 1 degré de liberté :
+$$\chi^2_{\text{log-rank}}=\dfrac{(O_1-E_1)^2}{V}$$
 
-$$\chi^2_{\text{log-rank}} = \frac{(O_1 - E_1)^2}{V}$$
-
-Un exemple chiffré simplifié : cumulés sur le suivi, le groupe traité totalise $O_1 = 12$ décès observés pour $E_1 = 18{,}5$ attendus (moins que prévu → il survit mieux). Avec une variance $V \approx 7{,}0$, on obtient $\chi^2 \approx (12-18{,}5)^2 / 7{,}0 \approx 6{,}0$, au-delà du seuil 3,84 : la différence est **significative** ($p < 0{,}05$).
+À deux groupes, la référence asymptotique usuelle est un χ² à un degré de liberté, sous H₀ et les hypothèses de censure. Exemple fictif : O=12, E=18,5, V=7 donnent 6,036 et p approximative=0,0140. Cela soutient une différence globale, non un effet causal ou à horizon fixe.
 
 :::note
-Le log-rank teste seulement **s'il existe** une différence, sans la quantifier. Pour chiffrer l'écart par un **hazard ratio** et ajuster sur des covariables, on passe au modèle de Cox (chapitre G-9). Le log-rank est d'ailleurs le plus puissant lorsque les risques sont **proportionnels**, hypothèse au cœur du modèle de Cox.
+Le log-rank est particulièrement efficace sous risques proportionnels ; la proportionnalité n'est pas une condition supplémentaire de calibration sous H₀ d'égalité des risques. Croisement ou effet retardé peuvent réduire sa puissance. Préspécifier des mesures pertinentes (différence de survie à horizon fixe, contraste de moyenne restreinte ou HR) et rapporter l'incertitude.
 :::
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- La survie n'est pas un simple pourcentage : la **censure** (suivi incomplet) impose d'exploiter chaque patient à hauteur du temps observé.
-- Un sujet **censuré** apporte une information partielle (« sans événement jusqu'à tel jour ») ; la censure doit être **non informative**.
-- La **fonction de survie** $S(t) = P(T > t)$ est une **courbe**, estimée en escalier par **Kaplan-Meier** ; les censures y font des traits, pas des marches.
-- La **médiane de survie** est le temps où $\hat{S}(t)$ atteint 0,50 ; elle peut être « **non atteinte** » si la courbe reste haute.
-- Le **test du log-rank** compare deux courbes entières (observés vs attendus cumulés) et suit un $\chi^2$ ; il dit **s'il y a** une différence, pas de combien.
+- Définir temps zéro, événement, censure et horizon.
+- La censure à droite apporte une information partielle sous hypothèses adaptées.
+- KM est un produit sur les dates d'événement, non une proportion brute en suivi incomplet.
+- Médiane : premier temps S≤0,5 ; elle peut être non atteinte. Envisager d'autres résumés.
+- Le log-rank évalue une différence globale, pas son amplitude ni sa causalité.
 <!-- /step -->

@@ -1,0 +1,54 @@
+{
+  "title": "Choosing a statistical test: a decision framework",
+  "description": "Start with the scientific question, outcome, study design and assumptions rather than switching tests mechanically according to normality.",
+  "quiz": [
+    {
+      "prompt": "Compare mean blood pressure across three independent treatment groups with approximately normal errors and a common variance. Which global test addresses this question?",
+      "options": [
+        "One-way ANOVA.",
+        "Three unadjusted pairwise t-tests.",
+        "Kruskal–Wallis as a test of equal arithmetic means."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "Two independent small groups have skewed quantitative outcomes. If the intended null is identical distributions and observations are exchangeable under that null, which rank test is appropriate?",
+      "options": [
+        "The pooled t-test regardless of its assumptions.",
+        "Mann–Whitney.",
+        "The paired Wilcoxon signed-rank test."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "The real problem is not computation",
+      "body": "Software can calculate a test quickly, but cannot decide whether its hypothesis answers the scientific question. A t-test for an outcome that should be analyzed as a contingency table is not rescued by accurate arithmetic.\n\nA decision framework helps narrow the choices, but a test is not determined by the number of groups and normality alone. Specify the **estimand**, the null hypothesis and the study design before choosing a method. Use the framework below as a guide for simple designs, not a universal algorithm."
+    },
+    {
+      "title": "Four questions to guide the decision",
+      "body": "**Question 1 — What is the outcome and target quantity?** Categories (recovery, blood group), numerical measurements (glucose, pressure), ordinal scores, counts or time-to-event outcomes require different models. A mean difference, rank comparison, risk ratio and hazard ratio answer different questions.\n\n**Question 2 — How many groups or predictors?** Two means may call for a t-test; several may call for ANOVA or regression. Prespecified contrasts may be preferable to an omnibus test.\n\n**Question 3 — How are observations related?** Independent groups, repeated measurements, matched pairs and clusters have different sampling structures. Account for the dependence.\n\n**Question 4 — What assumptions and reference distribution are justified?** Assess the design, variance, distribution of errors or differences, sample size and missingness. Choose a method aligned with the estimand; rank tests are not automatic replacements for mean tests.\n\n:::key\nOutcome and estimand → comparisons → design/dependence → assumptions and inference. Prespecify the analysis; use diagnostics to assess its adequacy, not to search for significance.\n:::"
+    },
+    {
+      "title": "Branch A — categorical outcomes",
+      "body": "Data consist of counts in categories, such as recovered/not recovered by treatment. Estimate risks or proportions and relevant contrasts with uncertainty.\n\n- **One proportion against a reference**, or **two independent proportions** with adequate expected counts: use the appropriate z/score test. Example: does an observed 8% complication rate differ from a prespecified 5% reference?\n- **Contingency tables**: the Pearson chi-square test assesses independence or homogeneity under its assumptions.\n- Sparse independent 2×2 tables: consider **Fisher's exact test**; for larger tables use suitable exact or simulation-based methods. Paired binary outcomes require a method such as McNemar's test.\n\n:::note\nFor two independent proportions, the pooled two-sided z-test and uncorrected 2×2 Pearson test satisfy $\\chi^2=z^2$. The equivalence does not extend to every continuity correction or exact test.\n:::"
+    },
+    {
+      "title": "Branch B — quantitative outcomes across groups",
+      "body": "Select the contrast first.\n\n**Two groups:**\n\n- Independent mean contrast: **Welch t-test** is often a reasonable default; pooled Student requires common population variance. For exact finite-sample inference normality assumptions matter.\n- Paired mean contrast: **paired t-test** on within-pair differences, with independent pairs.\n- Rank-based contrast: **Mann–Whitney** for independent groups under the identical-distribution null, or **Wilcoxon signed-rank** for independent paired differences under symmetry. These do not generally test equal means.\n\n**Three or more groups:**\n\n- Independent means: classical one-way **ANOVA**, using the between/within mean-square F ratio, or Welch ANOVA for unequal variances.\n- Global rank comparison: **Kruskal–Wallis** with suitable reference distribution. Repeated measures and clusters need models accounting for dependence.\n\n:::pitfall\nSeveral unadjusted pairwise tests do not generally control the familywise error rate. A global ANOVA or a prespecified multiplicity-controlled family of contrasts is appropriate depending on the question. A preliminary omnibus rejection is not universally required.\n:::"
+    },
+    {
+      "title": "Branch C — association and prediction",
+      "body": "Two quantitative observations on each subject (e.g. age and blood pressure) can be used to describe association or build a predictive model.\n\n- **Pearson correlation** summarizes linear association, without requiring normality for its calculation. The classical exact test has bivariate-normal assumptions.\n- **Spearman correlation** summarizes association of ranks and is useful for ordinal or monotone relationships. It does not characterize arbitrary nonmonotone dependence.\n- **Regression** models a response given predictors. It may be nonlinear or multivariable, and can use observed or assigned predictors.\n\n:::recall\nCorrelation is symmetric. Regression chooses a response and a model; prediction requires validation. Neither alone identifies a causal effect.\n:::"
+    },
+    {
+      "title": "A compact decision table",
+      "body": "The table distinguishes methods by question and design; its columns are not a mechanical normal/non-normal switch.\n\n| Situation | Target | Candidate method |\n|---|---|---|\n| One proportion vs reference | Proportion | Score/z or exact binomial |\n| Two independent proportions | Equality of risks | Pooled z / Pearson 2×2 or Fisher |\n| Paired binary outcomes | Marginal change | McNemar (exact if sparse) |\n| Crossed categories | Independence | Pearson χ² or suitable exact/permutation |\n| Two independent numerical groups | Mean / rank contrast | Welch (pooled t if justified) / Mann–Whitney |\n| Two paired numerical measurements | Mean change / symmetric location | Paired t / signed-rank |\n| ≥3 independent numerical groups | Global means / ranks | ANOVA or Welch ANOVA / Kruskal–Wallis |\n| Two quantitative variables | Linear / rank association | Pearson / Spearman |\n| Time-to-event with censoring | Survival contrast | Kaplan–Meier, log-rank, appropriate survival model |\n\n:::key\nCategorical, numerical, ordinal and survival outcomes require different approaches. The estimand, study design and model assumptions guide the choice, not a single normality p-value. Report an effect estimate and appropriate uncertainty in addition to the test.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Specify the scientific question and estimand, comparisons, dependence structure and assumptions before choosing a test.\n- For categorical outcomes use methods matched to independent or paired counts and expected frequencies.\n- For mean comparisons consider Welch, paired t or ANOVA as appropriate; rank methods answer different questions.\n- Choose Pearson for linear association, Spearman for rank association, and regression for response modeling.\n- Account for multiplicity, censoring and repeated or clustered measurements when relevant.\n- The analysis plan precedes the calculation."
+    }
+  ]
+}

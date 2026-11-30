@@ -1,0 +1,54 @@
+{
+  "title": "Precision of a mean and comparison with a reference value",
+  "description": "Confidence intervals for a mean, testing a reference value, and approximate sample size planning.",
+  "quiz": [
+    {
+      "prompt": "A 95% confidence interval for a mean is [4.3; 4.9] mmol/L. Which interpretation is correct?",
+      "options": [
+        "95% of individual patients have values between 4.3 and 4.9 mmol/L.",
+        "The next patient's measurement has a 95% probability of falling in the interval.",
+        "The interval estimates the population mean; under the assumptions, the procedure covers that mean in 95% of repeated samples."
+      ],
+      "correct": 2
+    },
+    {
+      "prompt": "Approximately how can we halve the width of a confidence interval for a mean?",
+      "options": [
+        "multiply the sample size by four, because precision improves with the square root of n",
+        "double the sample size, because width is inversely proportional to n",
+        "multiply the sample size by sixteen"
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "A mean needs a measure of precision",
+      "body": "A laboratory reports a sample mean CRP of 8 mg/L. How precise is this estimate? A mean from four patients may be very imprecise; a mean from 900 comparable independent patients will generally be more precise. Variability and sampling design matter too.\n\nThe **confidence interval** expresses uncertainty about the true population mean $\\mu$ through a range of values compatible with the observations and model."
+    },
+    {
+      "title": "Constructing a confidence interval",
+      "body": "As in B-1, the sample mean varies around $\\mu$; its estimated standard error is $s/\\sqrt{n}$. The usual 95% Student t interval is\n\n$$\\bar{x}\\pm t\\cdot\\frac{s}{\\sqrt{n}}$$\n\nThe critical value $t$ is the 97.5th percentile of the Student distribution with $n-1$ degrees of freedom. It approaches 1.96 for large samples and is larger for small samples (about 2.26 for $n=10$). The interval has exact nominal coverage under independent normal sampling, and can be approximate in other settings.\n\n:::howto\n**Reading the plot.** The accompanying repeated-sampling illustration shows confidence intervals for a **proportion** using the Wald method (chapter A-3), not Student intervals for means. It illustrates the same repeated-sampling interpretation: each line is an interval from a separate sample and the vertical line is the true parameter. For means, the Student formula above applies; nominal 95% coverage means that 5% of intervals miss the true parameter in repeated sampling under the assumptions.\n:::"
+    },
+    {
+      "title": "A numerical example",
+      "body": "Fasting glucose is measured in $n=25$ volunteers. The sample mean is $\\bar{x}=5.2$ mmol/L and $s=0.6$ mmol/L. The estimated standard error is:\n\n$$\\frac{s}{\\sqrt{n}}=\\frac{0.6}{\\sqrt{25}}=\\frac{0.6}{5}=0.12\\text{ mmol/L}$$\n\nFor $n-1=24$ degrees of freedom, the critical value is about $t=2.06$. The half-width is:\n\n$$2.06\\times0.12\\approx0.25\\text{ mmol/L}$$\n\nThe 95% confidence interval is therefore:\n\n$$5.2\\pm0.25\\;\\Rightarrow\\;[\\,4.95\\;;\\;5.45\\,]\\text{ mmol/L}$$\n\nThe interval estimates the true population mean under the stated assumptions. The 95% level characterizes the long-run coverage of the procedure, not a posterior probability for this particular interval."
+    },
+    {
+      "title": "Comparing with a theoretical reference",
+      "body": "Often we want to know whether a mean differs from a specified **reference value** $\\mu_0$, such as an assay target or a regulatory standard.\n\nThe matching two-sided one-sample t test can be interpreted through the confidence interval:\n\n:::key\nIf $\\mu_0$ lies **within** the 95% interval, the two-sided test does not reject equality at 5%. If it lies **outside**, the result is significant at 5%. Failure to reject does not establish equality or clinical equivalence.\n:::\n\nIn the illustrative glucose example, take $\\mu_0=5.0$ mmol/L as a reference, not a diagnostic threshold. It belongs to [4.95; 5.45], so we do not reject equality. Formally, compute $t=(\\bar{x}-\\mu_0)/(s/\\sqrt{n})$ and compare with the critical value. The matching test and confidence interval give the same decision using unrounded bounds."
+    },
+    {
+      "title": "How many subjects are needed?",
+      "body": "The interval half-width is $i=t\\cdot s/\\sqrt{n}$. Choose a target precision $i$ and rearrange to obtain an approximate sample size:\n\n$$n\\approx\\left(\\frac{t\\cdot s}{i}\\right)^2$$\n\nFor a target precision of ±0.10 mmol/L around the mean glucose, assuming $s\\approx0.6$ and $t\\approx2$:\n\n$$n\\approx\\left(\\frac{2\\times0.6}{0.10}\\right)^2=12^2=144\\text{ subjects}$$\n\nHalving the target half-width from 0.20 to 0.10 approximately quadruples the required sample size. This is a planning approximation: the t quantile depends on $n$, and the population standard deviation must be anticipated. Round up and account for missing observations or design effects as appropriate."
+    },
+    {
+      "title": "A common pitfall",
+      "body": ":::pitfall\nA 95% confidence interval for the mean **does not contain 95% of patients**. It estimates the population **mean**, not the dispersion of individuals. A narrow interval from a large sample can coexist with substantial individual variability. Use the standard deviation or a suitable distribution summary to describe individual spread, not the CI of the mean.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Report the mean with its **precision**: $\\bar{x}\\pm t\\,s/\\sqrt{n}$.\n- The Student critical value with $n-1$ degrees of freedom is about 2 for large samples and larger for small samples.\n- **Reference comparison:** a reference inside the matching 95% CI is not rejected by the two-sided test at 5%; outside means rejection.\n- Approximate **sample size:** $n\\approx(t\\,s/i)^2$. Halving the width requires roughly four times the sample size.\n- The confidence interval estimates the population **center**, not individual variability."
+    }
+  ]
+}

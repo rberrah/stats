@@ -1,4 +1,9 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   // « Citer cette page » : citation courte + entrée BibTeX, avec copie en un clic.
   // Aucune balise meta citation_* (Highwire) : les règles d'indexation de Google
   // Scholar excluent le matériel de cours, les poser exposerait à un rejet.
@@ -24,10 +29,10 @@
   $: bibtex = `@misc{${bibKey},
   author       = {Berrah, Racym},
   title        = {{${title.replace(/&/g, '\\&')}}},
-  howpublished = {${COURSE_NAME.replace(/&/g, '\\&')} — cours de biostatistique en ligne},
+  howpublished = {${COURSE_NAME.replace(/&/g, '\\&')} — ${t('cours de biostatistique en ligne','online biostatistics course')}},
   year         = {${year}},
   url          = {${url}},
-  note         = {Chapitre du cours en ligne « ${COURSE_NAME.replace(/&/g, '\\&')} ». Licence ${LICENSE_LABEL}.}
+  note         = {${t('Chapitre du cours en ligne','Online course chapter')} ${COURSE_NAME.replace(/&/g, '\\&')}. ${t('Licence','License')} ${LICENSE_LABEL}.}
 }`;
 
   /** @type {'' | 'citation' | 'bibtex'} */
@@ -56,24 +61,24 @@
 
 {#if chapter && url}
   <section class="cite">
-    <h3>Citer cette page</h3>
+    <h3>{t('Citer cette page','Cite this page')}</h3>
 
     <div class="row">
       <p class="ref">{citation}</p>
       <button type="button" class="copy" on:click={() => copy(citation, 'citation')}>
-        {copied === 'citation' ? 'Copié' : 'Copier'}
+        {copied === 'citation' ? t('Copié','Copied') : t('Copier','Copy')}
       </button>
     </div>
 
     <div class="row">
       <pre class="bib">{bibtex}</pre>
       <button type="button" class="copy" on:click={() => copy(bibtex, 'bibtex')}>
-        {copied === 'bibtex' ? 'Copié' : 'Copier'}
+        {copied === 'bibtex' ? t('Copié','Copied') : t('Copier','Copy')}
       </button>
     </div>
 
     <p class="note">
-      Auteur : {AUTHOR_NAME}. Contenu réutilisable sous licence {LICENSE_LABEL}.
+      {t('Auteur :','Author:')} {AUTHOR_NAME}. {t('Contenu réutilisable sous licence','Content reusable under license')} {LICENSE_LABEL}.
     </p>
   </section>
 {/if}
@@ -84,7 +89,7 @@
   .row { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-3); }
   .ref { flex: 1; margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--text-secondary); overflow-wrap: anywhere; }
   .bib {
-    flex: 1; margin: 0; padding: var(--space-3) var(--space-4);
+    flex: 1; min-width:0; max-width:100%; margin: 0; padding: var(--space-3) var(--space-4);
     background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius);
     font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.6;
     color: var(--text-secondary); overflow-x: auto; white-space: pre;

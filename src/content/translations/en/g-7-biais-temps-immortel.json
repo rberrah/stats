@@ -1,0 +1,59 @@
+{
+  "title": "Immortal time bias",
+  "description": "Recognize guaranteed event-free time created by exposure classification, align time zero and distinguish time-varying analysis, landmarking and target-trial emulation.",
+  "quiz": [
+    {
+      "prompt": "What is immortal time in a survival analysis?",
+      "options": [
+        "Longer observed mean life in treated patients.",
+        "An interval during which the outcome cannot occur for subjects to qualify for a future-defined group.",
+        "Follow-up lost when patients leave the study."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "In the typical ever-treated-from-baseline analysis of death, what is the expected distortion?",
+      "options": [
+        "Apparent protection from misassigned event-free time and early deaths.",
+        "A necessary underestimate of benefit.",
+        "No distortion."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "Which approach can address the misclassification of exposure person-time?",
+      "options": [
+        "Increase sample size.",
+        "Model exposure status as time-varying from a common time zero.",
+        "Exclude early deaths only in the untreated group."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "An apparent survival advantage",
+      "body": "Suppose a cohort starts at diagnosis, but treatment can begin later. Classifying patients by whether they ever receive treatment uses future information. To receive a first dose at day 90, a patient must be alive at day 90. Assigning that patient's preceding follow-up to the treated group may create apparent protection even without treatment benefit."
+    },
+    {
+      "title": "Definition",
+      "body": "Immortal time is follow-up during which an event is incompatible with later membership of a group defined using future information. It is not a biologically risk-free interval: patients may die, but then cannot qualify for that exposure group.\n\n:::key\nThe problem is temporal eligibility, assignment and follow-up misalignment. Do not classify pre-initiation time as exposed simply because treatment occurs later. Align the time origin and eligibility for the comparison.\n:::"
+    },
+    {
+      "title": "An explicit fictional example",
+      "body": "Consider 200 patients at diagnosis. Before a fixed day-90 visit, 20 die. Among the 180 survivors, 90 receive a medication and 90 do not. Assume no treatment effect and, illustratively, nine later deaths in each survivor group by one year, with complete follow-up.\n\nIf ever-treated patients are classified as treated from diagnosis, the group of 90 has nine deaths, while the other 110 have 29 deaths. Their crude one-year survival proportions are\n\n$$S_{\\text{ever treated}}=81/90=90\\%,\\qquad S_{\\text{never treated}}=81/110\\approx73.6\\%$$\n\nThe difference is about 16.4 points, despite identical observed post-day-90 risks (9/90) and the stipulated null effect. It is not a clinical dataset."
+    },
+    {
+      "title": "Mechanism and direction",
+      "body": "For the typical death analysis, early deaths preclude later treatment and are assigned to the never-treated group. The ever-treated group also receives pre-treatment event-free person-time. Both can create apparent protection.\n\n:::pitfall\nThe magnitude and even direction of total bias depend on the design, outcome, exposure classification and other biases. A longer delay creates more opportunity for immortal time but does not guarantee a particular hazard ratio or bias magnitude.\n:::"
+    },
+    {
+      "title": "Appropriate corrections",
+      "body": "- **Aligned initiation design:** define comparable eligibility and time zero for initiators and suitable comparators, e.g. an active-comparator new-user design. Starting only treated patients' clocks later is not a correction.\n- **Time-varying exposure:** classify pre-initiation person-time as unexposed and subsequent time according to actual exposure. An extended Cox model can address this temporal misclassification; it does not automatically handle time-dependent confounding.\n- **Landmark analysis:** at a prespecified time, include eligible event-free participants, classify exposure using information available then, and follow both groups from that landmark. The estimand concerns survivors eligible at the landmark.\n- **Target-trial emulation:** specify eligibility, strategies, assignment, time zero, follow-up, outcome and causal contrast; grace periods may require cloning, censoring and weighting under assumptions.\n\n:::note\nLandmark analysis is not synonymous with target-trial emulation. Choose the design for the intended estimand; increased sample size cannot correct misaligned time.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Future-defined exposure groups may create guaranteed event-free time.\n- In the classic ever-treated design, apparent protection can result without treatment efficacy.\n- Align eligibility, assignment and follow-up for all comparison groups.\n- Time-varying exposure, landmark analysis and target-trial emulation address different questions and require assumptions.\n- Time-dependent confounding and selection require separate consideration."
+    }
+  ]
+}

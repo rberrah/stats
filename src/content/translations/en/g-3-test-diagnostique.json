@@ -1,0 +1,59 @@
+{
+  "title": "Evaluating a diagnostic test: sensitivity, specificity and predictive values",
+  "description": "Distinguish conditional test accuracy from post-test probabilities and understand the role of prevalence, spectrum and threshold.",
+  "quiz": [
+    {
+      "prompt": "Sensitivity is the probability that:",
+      "options": [
+        "A person with the condition has a positive test.",
+        "A person with a positive test has the condition.",
+        "A person without the condition has a negative test."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "With sensitivity and specificity fixed at informative nondegenerate values, decreasing prevalence makes PPV:",
+      "options": [
+        "Increase.",
+        "Stay the same.",
+        "Decrease."
+      ],
+      "correct": 2
+    },
+    {
+      "prompt": "A large positive likelihood ratio means that a positive result:",
+      "options": [
+        "Has almost no effect on disease odds.",
+        "Multiplies pre-test disease odds substantially.",
+        "Is determined principally by prevalence."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "The diagnostic 2×2 table",
+      "body": "A binary diagnostic test is compared with an appropriate reference standard. Four categories result:\n\n| | Condition present | Condition absent |\n|---|---|---|\n| Positive test | True positive (TP) | False positive (FP) |\n| Negative test | False negative (FN) | True negative (TN) |\n\nFalse negatives may delay detection; false positives can lead to additional investigations. The reference standard may itself be imperfect. Study design, verification and representative clinical spectrum matter."
+    },
+    {
+      "title": "Sensitivity and specificity",
+      "body": "Read the columns conditional on reference status:\n\n$$Se=\\dfrac{TP}{TP+FN},\\qquad Sp=\\dfrac{TN}{TN+FP}$$\n\nSensitivity is the positive-test probability among those with the condition; specificity is the negative-test probability among those without it.\n\nThese are conditional probabilities, not fixed universal properties of a test. They can vary with threshold, disease severity, clinical spectrum, measurement and reference standard. High sensitivity alone does not guarantee that a negative result rules out disease, and high specificity alone does not guarantee that a positive result confirms it. Post-test probabilities depend on the starting probability and both accuracy measures."
+    },
+    {
+      "title": "Predictive values",
+      "body": ":::howto\nThe interactive diagram divides a simulated population by condition status and then by test result. Change prevalence while keeping sensitivity and specificity fixed. The positive and negative groups change composition, so predictive values change. This is a transport scenario conditional on unchanged accuracy, not empirical validation in a new population.\n:::\n\nPatients and clinicians often ask about the probability of the condition given the test result. Positive predictive value (PPV) and negative predictive value (NPV) are\n\n$$PPV=\\dfrac{TP}{TP+FP},\\qquad NPV=\\dfrac{TN}{TN+FN}$$\n\nThe rows condition on the result. Predictive values depend on the population and testing context, including prevalence. If a denominator is zero, the corresponding conditional probability cannot be estimated from the table."
+    },
+    {
+      "title": "Prevalence changes predictive value",
+      "body": "Assume sensitivity 90% and specificity 95%, maintained across two hypothetical populations of 1,000 people.\n\nAt 10% prevalence, there are 100 affected and 900 unaffected people: expected TP=90, FN=10, TN=855, FP=45.\n\n$$PPV=\\dfrac{90}{90+45}=0.6667$$\n\nAt 1% prevalence, there are 10 affected and 990 unaffected people: expected TP=9, FN=1, TN=940.5, FP=49.5. Fractional counts are expectations, not observed patients.\n\n$$PPV=\\dfrac{9}{9+49.5}=0.1538$$\n\n:::key\nWith accuracy held constant, lower prevalence reduces PPV for an informative nondegenerate test. The same test can have PPV 66.7% or 15.4% in these scenarios. Whether confirmation is warranted depends on the post-test probability, consequences and validated clinical pathway. Do not assume sensitivity and specificity transport unchanged.\n:::"
+    },
+    {
+      "title": "Likelihood ratios and Bayes' rule",
+      "body": "Likelihood ratios compare the probabilities of a result given the condition status:\n\n$$LR^+=\\dfrac{Se}{1-Sp},\\qquad LR^-=\\dfrac{1-Se}{Sp}$$\n\nIn this example,\n\n$$LR^+=\\dfrac{0.90}{0.05}=18,\\qquad LR^-=\\dfrac{0.10}{0.95}\\approx0.1053$$\n\nConvert pre-test probability p to odds p/(1−p), multiply by the corresponding LR, and convert post-test odds o to probability o/(1+o). For a positive test at p=1%, the post-test probability is 15.4%, despite LR+=18.\n\nRatios far from 1 may provide useful evidence, but fixed rules such as LR+>10 or LR−<0.1 are only heuristics. Decisions depend on starting probability, uncertainty, costs and clinical consequences. Likelihood ratios also depend on the clinical spectrum and measurement conditions through sensitivity and specificity."
+    },
+    {
+      "title": "Key points",
+      "body": "- TP, FP, FN and TN compare a test with a reference standard.\n- Sensitivity and specificity condition on condition status; their transport across populations requires justification.\n- PPV and NPV condition on test result and depend on prevalence and accuracy.\n- Likelihood ratios multiply pre-test odds; they do not directly multiply probability.\n- Evaluate uncertainty, threshold, spectrum and clinical consequences before using test results for decisions."
+    }
+  ]
+}

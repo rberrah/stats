@@ -15,7 +15,7 @@
     },
     {
       "id": "learn",
-      "route": "/learn/",
+      "route": "/chapitres/",
       "status": "available",
       "description": {
         "fr": "Fiches méthodologiques",
@@ -24,7 +24,7 @@
     },
     {
       "id": "practice",
-      "route": "/practice/",
+      "route": "/exercices/",
       "status": "available",
       "description": {
         "fr": "Exercices indépendants",
@@ -33,7 +33,7 @@
     },
     {
       "id": "tools",
-      "route": "/tools/",
+      "route": "/outils/",
       "status": "available",
       "description": {
         "fr": "Choix des tests et calculs",
@@ -42,7 +42,7 @@
     },
     {
       "id": "explore",
-      "route": "/explore/",
+      "route": "/laboratoires/",
       "status": "available",
       "description": {
         "fr": "Illustrations interactives",

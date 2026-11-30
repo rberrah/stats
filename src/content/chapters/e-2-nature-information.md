@@ -18,10 +18,10 @@ quiz:
       - "Oui, ce sont désormais de vrais nombres que l'on peut moyenner"
       - "Oui, à condition de traiter les codes comme un rang ordinal"
     correct: 0
-  - prompt: "Un expérimentateur fixe lui-même les doses testées (10, 20, 40 mg) et mesure la réponse. Pour modéliser réponse en fonction de la dose, il utilise :"
+  - prompt: "Un expérimentateur fixe lui-même les doses testées (10, 20, 40 mg) et mesure la réponse. Pour estimer une courbe dose-réponse selon la dose numérique, il utilise :"
     options:
       - "Une corrélation, car les deux variables fluctuent au hasard"
-      - "Une régression, car la dose est contrôlée et la réponse aléatoire"
+      - "Une régression, car on modélise la réponse en fonction de la dose numérique"
       - "Une ANOVA, car les trois doses définissent des groupes distincts"
     correct: 1
 ---
@@ -34,14 +34,14 @@ Deux questions suffisent à cadrer chaque variable :
 1. Est-elle **qualitative** ou **quantitative** ?
 2. Est-elle **aléatoire** (subie, observée) ou **contrôlée** (fixée par l'expérimentateur) ?
 
-La première commande le choix du test. La seconde, plus subtile et souvent oubliée, commande le choix entre corrélation et régression, et jusqu'à la façon de concevoir l'expérience. Prenons-les l'une après l'autre.
+La première commande le choix du test. La seconde concerne le plan d'étude. Le choix corrélation/régression dépend de la question, pas du seul statut du prédicteur. Prenons-les l'une après l'autre.
 <!-- /step -->
 
 <!-- step:title="Qualitatif ou quantitatif : quatre types à reconnaître" -->
 Une variable **qualitative** classe les individus dans des catégories ; une variable **quantitative** leur attribue un nombre qui a un sens de grandeur. Chaque famille se subdivise :
 
 **Qualitatif :**
-- **Nominal** : des catégories sans ordre. Groupe sanguin, sexe, présence ou absence d'un symptôme. On ne peut que compter des effectifs.
+- **Nominal** : des catégories sans ordre. Groupe sanguin, sexe, présence ou absence d'un symptôme. On peut compter les effectifs et utiliser des modèles catégoriels adaptés.
 - **Ordinal** : des catégories *ordonnées*, mais sans distance mesurable entre elles. Stade d'un cancer (I, II, III, IV), intensité d'une douleur (nulle / faible / modérée / intense). L'ordre existe, mais l'écart I→II n'égale pas forcément l'écart III→IV.
 
 **Quantitatif :**
@@ -56,12 +56,12 @@ La bonne question n'est pas « y a-t-il des chiffres ? » mais « ces chiffres s
 <!-- step:title="Le piège des faux nombres" -->
 L'erreur la plus fréquente consiste à traiter en quantitatif ce qui est en réalité qualitatif, simplement parce que des chiffres apparaissent.
 
-**Les codes numériques.** On code souvent le sexe en 0/1, le groupe sanguin en 1/2/3/4, la région en 1/2/3. Ces chiffres sont de pures **étiquettes**. Calculer une « moyenne de groupe sanguin » de 2,3 ne veut strictement rien dire. Ces variables restent **nominales** : on compte des effectifs, on croise dans un tableau, on fait un χ².
+**Les codes numériques.** On code souvent le sexe en 0/1, le groupe sanguin en 1/2/3/4, la région en 1/2/3. Ces chiffres sont des **étiquettes** ; la moyenne d'un indicateur binaire 0/1 est toutefois la proportion codée 1. Calculer une « moyenne de groupe sanguin » de 2,3 ne veut strictement rien dire. Ces variables restent **nominales** : on compte des effectifs, on croise dans un tableau, on fait un χ².
 
-**Les scores ordinaux.** Une douleur cotée de 0 à 4 est ordinale : l'ordre est réel, mais rien ne garantit que passer de 3 à 4 « coûte » autant que passer de 0 à 1. En toute rigueur, on ne fait pas la moyenne d'un ordinal ; on le traite par des méthodes de **rangs** (Mann-Whitney, Spearman).
+**Les scores ordinaux.** Une douleur cotée de 0 à 4 est ordinale : l'ordre est réel, mais rien ne garantit que passer de 3 à 4 « coûte » autant que passer de 0 à 1. On peut utiliser des méthodes de rangs ou une régression ordinale. Une moyenne de scores peut être un estimand défini à l'avance si son interprétation numérique est justifiée.
 
 :::pitfall
-Faire la moyenne d'une variable ordinale (un stade, un score de satisfaction) est une facilité tentante mais trompeuse : elle suppose que les écarts entre niveaux sont égaux, ce qui est rarement vrai. Le résultat a l'air d'un nombre solide et n'en est pas un.
+Faire la moyenne d'une variable ordinale (un stade, un score de satisfaction) est une facilité tentante mais trompeuse : elle suppose que les écarts entre niveaux sont égaux, ce qui est rarement vrai. Le résultat dépend du codage ; justifier l'échelle et l'estimand si l'on utilise des scores moyens.
 :::
 <!-- /step -->
 
@@ -69,7 +69,7 @@ Faire la moyenne d'une variable ordinale (un stade, un score de satisfaction) es
 Passons à la seconde question, plus fine. Pour une variable donnée, demandez-vous : sa valeur est-elle **subie** (le hasard de la nature la fixe) ou **imposée** par l'expérimentateur ?
 
 - Une variable **aléatoire** est observée telle qu'elle vient : la glycémie d'un patient, sa pression, son âge. L'expérimentateur ne la choisit pas, il la constate. Elle fluctue d'un sujet à l'autre selon le hasard biologique.
-- Une variable **contrôlée** (ou fixée) est décidée d'avance par le protocole : les doses 10, 20 et 40 mg d'un médicament que *vous* administrez, les temps de prélèvement 0 h, 2 h, 6 h que *vous* planifiez. Ces valeurs ne fluctuent pas au hasard : elles sont posées par l'expérimentateur.
+- Une variable **contrôlée** (ou fixée) est décidée d'avance par le protocole : les doses 10, 20 et 40 mg d'un médicament que *vous* administrez, les temps de prélèvement 0 h, 2 h, 6 h que *vous* planifiez. Les niveaux sont fixés, mais l'allocation peut être randomisée et l'exposition effective peut varier.
 
 Une même grandeur peut être aléatoire dans une étude et contrôlée dans une autre. La dose est aléatoire si vous observez ce que des patients prennent spontanément ; elle est contrôlée si vous l'assignez vous-même.
 
@@ -79,26 +79,26 @@ Le caractère aléatoire ou contrôlé n'est pas une propriété de la grandeur 
 <!-- /step -->
 
 <!-- step:title="Conséquence n°1 : corrélation ou régression ?" -->
-Cette distinction tranche un choix que beaucoup confondent.
+Cette distinction renseigne le plan ; le choix corrélation ou régression dépend de l'objectif.
 
-**Les deux variables sont aléatoires → corrélation.** Vous mesurez sur chaque sujet la taille *et* le poids, deux grandeurs subies. Aucune n'est « la cause » posée par vous. On mesure alors la **force du lien** par le coefficient de corrélation $r$, où les deux variables jouent un rôle **symétrique** : corréler taille et poids ou poids et taille donne le même $r$.
+**Association symétrique → corrélation.** Vous mesurez sur chaque sujet la taille *et* le poids, deux grandeurs subies. Aucune n'est « la cause » posée par vous. On mesure alors la **force du lien** par le coefficient de corrélation $r$, où les deux variables jouent un rôle **symétrique** : corréler taille et poids ou poids et taille donne le même $r$.
 
-**Une variable est contrôlée, l'autre aléatoire → régression.** Vous fixez la dose (contrôlée) et mesurez la réponse (aléatoire). Le lien n'est plus symétrique : la dose *explique* la réponse, pas l'inverse. On ajuste une **droite de régression** $y = a\,x + b$ pour prédire la réponse $y$ à partir de la dose $x$.
+**Modélisation d'une réponse → régression, avec prédicteur observé ou assigné.** Vous fixez la dose (contrôlée) et mesurez la réponse (aléatoire). Le lien n'est plus symétrique : la dose est le prédicteur et la réponse l'issue ; ce choix ne suffit pas à démontrer une causalité. On ajuste une **droite de régression** $y = a\,x + b$ pour prédire la réponse $y$ à partir de la dose $x$.
 
 :::pitfall
-Calculer un coefficient de corrélation sur des $x$ que l'on a choisis soi-même (des doses fixées, par exemple) donne un $r$ trompeur : sa valeur dépend de l'étendue des doses que vous avez décidé de tester, pas d'un lien « naturel » entre les variables. Quand $x$ est contrôlé, on décrit le lien par la **pente** de régression, pas par $r$.
+Calculer un coefficient de corrélation sur des $x$ que l'on a choisis soi-même (des doses fixées, par exemple) donne un $r$ trompeur : sa valeur dépend de l'étendue des doses que vous avez décidé de tester, pas d'un lien « naturel » entre les variables. Le r décrit l'échantillon mais dépend du plan ; pente, contrastes, incertitude et adéquation du modèle sont souvent plus informatifs.
 :::
 <!-- /step -->
 
 <!-- step:title="Conséquence n°2 : le plan d'expérience" -->
 Fixer une variable au lieu de la subir change aussi la puissance et la portée de l'étude.
 
-En **contrôlant** un facteur, l'expérimentateur gagne deux choses. D'abord il peut **écarter les valeurs** (tester 10 et 40 mg plutôt que 10 et 12) pour rendre un effet plus visible. Ensuite il peut **équilibrer** les groupes et, par tirage au sort de l'affectation, casser les facteurs de confusion : c'est l'essai contrôlé randomisé.
+En **contrôlant** un facteur, l'expérimentateur gagne deux choses. D'abord il peut **écarter les valeurs** (tester 10 et 40 mg plutôt que 10 et 12) pour rendre un effet plus visible. Ensuite il peut **équilibrer** les groupes et, par tirage au sort de l'affectation, favoriser l'équilibre des facteurs pronostiques en espérance : c'est l'essai contrôlé randomisé.
 
-À l'inverse, une étude purement **observationnelle** (tout est aléatoire, on ne fait que constater) est plus proche de la réalité mais plus fragile : les liens observés peuvent venir d'un facteur tiers non maîtrisé. C'est toute la différence entre « la dose *provoque* la réponse » (expérience contrôlée) et « la dose est *associée* à la réponse » (observation).
+À l'inverse, une étude purement **observationnelle** (tout est aléatoire, on ne fait que constater) peut être plus représentative dans certains contextes mais nécessite une stratégie d'identification causale : les liens observés peuvent venir d'un facteur tiers non maîtrisé. La randomisation soutient l'identification causale sous hypothèses ; l'observation peut aussi soutenir une estimation causale si les hypothèses sont justifiées.
 
 :::key
-Contrôler une variable, c'est troquer un peu de naturel contre beaucoup de pouvoir de preuve : on isole l'effet, on écarte la confusion, on renforce la causalité. Observer sans contrôler reste utile, mais ne prouve que des *associations*.
+Assignation et randomisation peuvent renforcer l'inférence causale, sans éliminer tous les biais (données manquantes, non-adhésion, mesure, interférence). Une analyse observationnelle peut aussi identifier un effet sous hypothèses défendables.
 :::
 <!-- /step -->
 
@@ -106,6 +106,6 @@ Contrôler une variable, c'est troquer un peu de naturel contre beaucoup de pouv
 - Avant tout calcul, **qualifiez chaque variable** : qualitative (nominale / ordinale) ou quantitative (discrète / continue).
 - Des chiffres ne font pas une variable quantitative : codes numériques et scores ordinaux restent **qualitatifs** ; n'en faites pas la moyenne à la légère.
 - Distinguez le **contrôlé** (valeur fixée par l'expérimentateur) de l'**aléatoire** (valeur subie) : c'est un rôle dans le protocole, pas une propriété de la grandeur.
-- Deux variables aléatoires → **corrélation** (lien symétrique, coefficient $r$). Une variable contrôlée + une aléatoire → **régression** (on prédit $y$ à partir de $x$).
-- Contrôler un facteur (doses fixées, randomisation) renforce la preuve **causale** ; observer sans contrôler n'établit que des **associations**.
+- Association symétrique → corrélation ; modélisation d'une réponse → régression avec prédicteurs observés ou assignés.
+- Contrôler un facteur (doses fixées, randomisation) renforce la preuve **causale** ; l'observation nécessite des hypothèses d'identification explicites pour une interprétation causale.
 <!-- /step -->

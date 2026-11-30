@@ -1,0 +1,59 @@
+{
+  "title": "Comparing two observed proportions",
+  "description": "The z-score for the difference between two proportions, using the pooled proportion estimated under the null hypothesis.",
+  "quiz": [
+    {
+      "prompt": "Under H0 (equal group proportions), which value is used to calculate the standard error of their difference?",
+      "options": [
+        "the pooled proportion obtained by combining both groups",
+        "the larger observed proportion of the two groups",
+        "the separate group proportions without pooling"
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "For two groups of sizes n1 and n2, the standard error of the difference involves:",
+      "options": [
+        "1/n1 − 1/n2",
+        "1/n1 + 1/n2",
+        "n1 + n2"
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "We compare 30% (treatment) with 18% (placebo) and obtain z = 2.8. For a two-sided test at 5%, conclude:",
+      "options": [
+        "the observed difference is compatible with ordinary sampling variability under H0",
+        "the difference between the groups is statistically significant",
+        "the true difference between the groups is exactly 12 percentage points"
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Two groups, two proportions",
+      "body": "**Scientific question:** among randomized patients, does an intervention change the probability of recovery by a prespecified horizon? First define the contrast, then quantify its magnitude and uncertainty. A test of equal proportions asks a different question: how incompatible are the data with equality under the assumed model?\n\nConsider a fictional trial with complete follow-up. In the **treatment** group, 60 of 200 patients recover (**30%**). In the **placebo** group, 36 of 200 recover (**18%**). The raw difference is 12 percentage points in favor of treatment.\n\nIs this evidence of a difference in the underlying proportions, or could the observed pattern arise from sampling variation? Each observed proportion varies around its own true value; account for variability in **both** groups."
+    },
+    {
+      "title": "The null hypothesis and pooled proportion",
+      "body": "The null hypothesis states that the groups arise from populations with the **same proportion**:\n\n$$H_0 : p_1 = p_2$$\n\nUnder this hypothesis, there is a single common true proportion. Estimate it by **pooling the two groups**: the *pooled proportion* $p_c$ uses all recoveries and subjects.\n\n$$p_c = \\dfrac{x_1 + x_2}{n_1 + n_2} = \\dfrac{60 + 36}{200 + 200} = \\dfrac{96}{400} = 0.24$$\n\nBecause $H_0$ asserts equal underlying proportions, pooling provides an estimate under that constraint using *all* the observations. It is more precise than an estimate based on either group alone."
+    },
+    {
+      "title": "The z-score for the difference",
+      "body": "Measure the difference $f_1-f_2$ in units of its standard error. For two independent sample proportions, the variance of the difference combines the variances of both groups. Under $H_0$, use the pooled proportion:\n\n$$z = \\dfrac{f_1 - f_2}{\\sqrt{p_c(1-p_c)\\left(\\dfrac{1}{n_1} + \\dfrac{1}{n_2}\\right)}}$$\n\nThe term $\\left(\\tfrac{1}{n_1} + \\tfrac{1}{n_2}\\right)$ shows why the **smaller group** contributes more to imprecision. Applying the formula:\n\n$$\\sqrt{0.24 \\times 0.76 \\times \\left(\\tfrac{1}{200} + \\tfrac{1}{200}\\right)} = \\sqrt{0.1824 \\times 0.01} = \\sqrt{0.001824} \\approx 0.0427$$\n\n$$z = \\dfrac{0.30 - 0.18}{0.0427} \\approx 2.81$$\n\nBecause $2.81 > 1.96$, the difference is **statistically significant at 5%** (two-sided $p \\approx 0.005$). The result provides evidence against equal proportions under the model. In the illustration, multiply both sample sizes by five without changing the proportions: the contrast stays fixed but its standard error decreases. Return to the original table, then vary the recovery counts. Compare the p-value, difference and approximate CI. Scaled counts represent fictional independent samples, not duplicated observations.\n\n:::key\nTo compare two independent proportions, estimate the **pooled** proportion $p_c$ under $H_0$. Then calculate $z = (f_1 - f_2)/\\sqrt{p_c(1-p_c)(1/n_1 + 1/n_2)}$. At the two-sided 5% level, reject $H_0$ if $|z| > 1.96$.\n:::"
+    },
+    {
+      "title": "Statistical significance is not clinical importance",
+      "body": ":::pitfall\nA significant result provides evidence against the null hypothesis; it does not establish that the effect is **large**, clinically useful, or causal. With very large samples, a difference between 30.0% and 30.5% may be statistically significant. Conversely, a clinically important difference may fail to reach significance because the study is too small. Always examine the **magnitude** of the difference and its confidence interval.\n:::\n\nReport the confidence interval of the **difference** itself. Here the difference is 12 percentage points; its standard error estimated without imposing $H_0$ (using each group's $f$) gives an approximate interval of $[4\\%\\,;\\,20\\%]$. This interval excludes zero in this example. The unpooled Wald CI and pooled z-test are not exact duals and can sometimes disagree."
+    },
+    {
+      "title": "Conditions of application",
+      "body": "As in chapter A-1, the z-score method relies on the normal approximation. It requires sufficiently large **expected counts**. A common teaching rule is that each expected count (recovered and not recovered, in each group) should be at least 5, a rule of thumb rather than a calibration guarantee. The observations must also be independent within and between groups.\n\nIf this is not the case because expected counts are small, as with rare events or small trials, the z approximation may be unreliable; consider **Fisher's exact test** (A-8) for independent observations. As shown in A-7, the squared pooled z statistic equals the uncorrected Pearson chi-square statistic for a 2 × 2 table: $z^2=\\chi^2$. Paired observations instead require a paired analysis, such as McNemar's test; clustered data require accounting for dependence."
+    },
+    {
+      "title": "Key points",
+      "body": "- Comparing two observed proportions tests $H_0:p_1=p_2$ using $f_1-f_2$.\n- Under $H_0$, estimate the **pooled proportion** $p_c=(x_1+x_2)/(n_1+n_2)$.\n- The z-score is $z=(f_1-f_2)/\\sqrt{p_c(1-p_c)(1/n_1+1/n_2)}$; the reciprocal sample sizes show the importance of the smaller group.\n- Reject at the two-sided 5% level if $|z|>1.96$. Statistical significance is evidence against $H_0$, not a measure of clinical importance.\n- Check independence and adequate expected counts (rule of thumb: at least 5 per cell); for sparse independent tables, consider Fisher's exact test.\n\n**Published study:** in RECOVERY (PMID 32678530), 482/2,104 versus 1,110/4,321 observed deaths give a crude difference of −2.78 percentage points and Pearson p ≈ 0.0154. This does not reconstruct the article's adjusted time-to-event analysis. Select the published table in the illustration; real counts cannot be edited."
+    }
+  ]
+}

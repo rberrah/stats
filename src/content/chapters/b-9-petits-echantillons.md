@@ -15,7 +15,7 @@ quiz:
   - prompt: "Pourquoi la normalité des données est-elle plus critique sur un petit échantillon que sur un grand ?"
     options:
       - "Parce qu'un petit échantillon présente presque toujours une variance nettement plus grande, qui déforme d'autant la distribution de sa moyenne estimée."
-      - "Parce que le théorème central limite normalise la moyenne d'un grand échantillon même si les données ne le sont pas ; sur un petit, ce secours disparaît."
+      - "Sous les conditions du TCL, la moyenne standardisée d'un grand échantillon peut être approximativement normale ; aux petits effectifs, l'approximation peut être médiocre."
       - "Parce que la moyenne d'un petit échantillon est biaisée, un défaut que seul un grand nombre de sujets parvient réellement à corriger."
     correct: 1
   - prompt: "À quoi sert la loi de Student, avec ses queues plus épaisses que la loi normale ?"
@@ -29,25 +29,25 @@ quiz:
 <!-- step:title="Quand chaque sujet compte double" -->
 En recherche clinique, on aimerait toujours des centaines de patients. La réalité impose souvent le contraire : maladie rare, expérience coûteuse, contrainte éthique. On se retrouve à conclure sur **6, 8 ou 10 sujets**.
 
-Or les grands échantillons pardonnent beaucoup : le théorème central limite (B-1) y répare presque tous les défauts. Les **petits échantillons ne pardonnent rien**. Ce chapitre fait le point sur ce qui devient crucial quand $n$ est petit — et sur ce qu'il ne faut plus se permettre.
+Les grands échantillons peuvent améliorer les approximations sous leurs hypothèses, sans corriger biais, dépendance ou plan inadéquat. Aux petits effectifs, les approximations peuvent être fragiles. Ce chapitre fait le point sur ce qui devient crucial quand $n$ est petit — et sur ce qu'il ne faut plus se permettre.
 <!-- /step -->
 
 <!-- step:title="La normalité, secours perdu" -->
-Souvenez-vous du théorème central limite : la moyenne d'un échantillon tend vers une loi normale **quelle que soit** la distribution des individus, **pourvu que $n$ soit assez grand**. C'est ce qui autorisait à ne pas trop se soucier de la forme des données brutes.
+Souvenez-vous du théorème central limite : la moyenne standardisée tend vers une loi normale pour des observations indépendantes de même loi à variance finie non nulle. Il n'existe pas de seuil universel d'effectif.
 
-Sur un petit échantillon, ce filet de sécurité **disparaît**. Avec $n = 6$, la moyenne n'est normale que si les données elles-mêmes le sont, ou presque.
+Sur un petit échantillon, ce filet de sécurité **disparaît**. Avec n = 6, l'approximation peut être médiocre si la population est fortement asymétrique ou à queues lourdes ; sous normalité, la moyenne est exactement normale.
 
 :::key
-Grand échantillon : la normalité des **données** importe peu, la moyenne est normale de toute façon (TCL). Petit échantillon : la normalité des **données** devient une vraie condition, car plus rien ne la garantit à sa place.
+Aux grands effectifs, l'approximation normale de la moyenne peut convenir sous les conditions du TCL. Aux petits effectifs, les hypothèses de distribution comptent davantage. Un test de normalité non significatif ne démontre pas la normalité.
 :::
 
-Conséquence pratique : sur un petit effectif, il faut se demander sérieusement si la grandeur mesurée peut être supposée normale (souvent oui pour une taille, une concentration ; souvent non pour un délai de survie ou un titre d'anticorps, fortement asymétriques).
+Conséquence pratique : sur un petit effectif, il faut se demander sérieusement si la grandeur mesurée peut être supposée normale en tenant compte du plan et de l'issue : concentrations, titres et délais de survie peuvent être très asymétriques.
 <!-- /step -->
 
 <!-- step:title="La loi de Student : payer l'incertitude sur la variance" -->
 Un second problème surgit. Sur peu de données, non seulement la moyenne est mal connue, mais **la variance $s^2$ elle-même est mal estimée** : avec 5 valeurs, $s$ peut tomber, par malchance, bien trop petit.
 
-Si l'on utilisait la loi normale (qui suppose $\sigma$ connu), on serait trop optimiste. La **loi de Student** corrige exactement cela : elle a la même cloche que la loi normale mais des **queues plus épaisses**, d'autant plus épaisses que $n$ est petit. Elle exige donc un $t$ plus grand pour déclarer une différence — une prudence supplémentaire qui compense l'incertitude sur $s$.
+Si l'on utilisait la loi normale (qui suppose $\sigma$ connu), on serait trop optimiste. Sous échantillonnage indépendant normal, la **loi de Student** rend compte exactement de cette incertitude : elle a la même cloche que la loi normale mais des **queues plus épaisses**, d'autant plus épaisses que $n$ est petit. Elle exige donc un $t$ plus grand pour déclarer une différence — une prudence supplémentaire qui compense l'incertitude sur $s$.
 
 Quelques seuils à 5 % (bilatéral) montrent le prix de la petitesse :
 
@@ -56,7 +56,7 @@ Quelques seuils à 5 % (bilatéral) montrent le prix de la petitesse :
 - $\nu = 30 \rightarrow 2{,}04$
 - $\nu \to \infty \rightarrow 1{,}96$ (loi normale)
 
-Avec 5 sujets ($\nu = 4$), il faut $t > 2{,}78$ ; avec un grand échantillon, 1,96 suffit. La loi de Student **est** la loi des petits échantillons.
+Avec 5 sujets ($\nu = 4$), il faut $|t| > 2{,}78$ ; avec un grand échantillon, 1,96 suffit. Elle ne corrige pas pour autant la dépendance ou une non-normalité arbitraire.
 <!-- /step -->
 
 <!-- step:title="Le prix caché : le manque de puissance" -->
@@ -70,25 +70,25 @@ Un résultat « non significatif » sur 8 patients ne prouve **pas** l'absence d
 <!-- step:title="Quand les conditions ne tiennent pas" -->
 Que faire si, sur un petit échantillon, la normalité est manifestement fausse (données très asymétriques, valeur extrême isolée) ? Le test $t$ n'est alors plus fiable. Trois voies :
 
-1. **Transformer les données** (par exemple passer au logarithme) pour les rapprocher de la normalité — fréquent pour les concentrations et les titres.
+1. **Transformer les données** (par exemple au logarithme pour les valeurs positives), si cela répond à la question : le contraste logarithmique n'est pas une différence de moyennes arithmétiques sur l'échelle initiale.
 2. Recourir aux **tests non paramétriques** (Mann-Whitney, Wilcoxon…), qui ne supposent pas la normalité et travaillent sur les rangs plutôt que sur les valeurs.
-3. **Augmenter l'effectif** quand c'est possible — le remède le plus radical, qui restaure à la fois la normalité de la moyenne et la puissance.
+3. **Augmenter l'effectif** quand c'est possible — ce qui peut améliorer la précision et les approximations sous les conditions appropriées.
 
 :::note
-Les tests non paramétriques (partie D) sont la parade naturelle aux petits échantillons non normaux. Ils sont un peu moins puissants que le test $t$ *lorsque* la normalité est vraie, mais bien plus sûrs lorsqu'elle est douteuse.
+Les tests de rangs (partie D) ont leurs propres hypothèses et ne testent pas nécessairement l'égalité des moyennes. Mann–Whitney peut détecter des différences de distribution autres que la position ; Wilcoxon signé suppose la symétrie des différences pour l'inférence sur un décalage. La puissance dépend des distributions et alternatives, et les valeurs p exactes peuvent être très discrètes aux petits effectifs.
 :::
 <!-- /step -->
 
 <!-- step:title="Piège classique" -->
 :::pitfall
-Le piège suprême du petit échantillon est de **surinterpréter**. Deux excès opposés : proclamer un effet spectaculaire à partir de 4 observations (résultat instable, non reproductible) ; ou déclarer une équivalence à partir d'un test non significatif (manque de puissance). Sur petit effectif, gardez la main légère : présentez les intervalles de confiance (larges, donc honnêtes), vérifiez la plausibilité de la normalité, et considérez un test non paramétrique en cas de doute.
+Le piège suprême du petit échantillon est de **surinterpréter**. Deux excès opposés : proclamer un effet spectaculaire à partir de 4 observations (résultat instable, non reproductible) ; ou déclarer une équivalence à partir d'un test non significatif (manque de puissance). Sur petit effectif, gardez la main légère : présentez les intervalles de confiance (larges, donc honnêtes), vérifiez la plausibilité de la normalité, et choisissez une méthode répondant à la question scientifique, non celle donnant la plus petite valeur p.
 :::
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- Les grands échantillons pardonnent (TCL) ; les **petits échantillons ne pardonnent rien**.
-- Sur petit $n$, la **normalité des données** redevient une vraie condition : le théorème central limite ne la remplace plus.
-- La **loi de Student**, à queues épaisses, compense l'incertitude sur la variance estimée : elle exige un $t$ plus grand (2,78 pour $\nu=4$ contre 1,96 pour $n$ grand).
+- Les grands échantillons peuvent améliorer les approximations, sans réparer biais ou plan inadéquat.
+- Sur petit $n$, les **hypothèses de distribution** comptent davantage ; pas de seuil d'effectif universel.
+- La **loi de Student**, à queues épaisses, compense l'incertitude sur la variance estimée sous le modèle normal : elle exige un $t$ plus grand (2,78 pour $\nu=4$ contre 1,96 pour $n$ grand).
 - Petit $n$ = **faible puissance** : un résultat non significatif ne prouve pas l'absence d'effet (« absence de preuve » ≠ « preuve d'absence »).
-- Si la normalité est douteuse : **transformer** les données, employer un **test non paramétrique**, ou **augmenter l'effectif**.
+- Si la normalité est douteuse : **transformer** les données, employer un **test non paramétrique**, ou **augmenter l'effectif**, selon les hypothèses et l'estimand.
 <!-- /step -->

@@ -33,7 +33,7 @@ Deux grandeurs nous intéressent : la moyenne (où se situe le centre ?) et la v
 <!-- /step -->
 
 <!-- step:title="Estimer la moyenne : le cas facile" -->
-Pour la moyenne, l'intuition tombe juste : la meilleure estimation de la moyenne de la population $\mu$ est tout simplement la **moyenne de l'échantillon** :
+Pour la moyenne, l'intuition tombe juste : un estimateur naturel de la moyenne de la population $\mu$ est tout simplement la **moyenne de l'échantillon** :
 
 $$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$
 
@@ -49,7 +49,7 @@ La variance mesure la dispersion : la moyenne des carrés des écarts à la moye
 
 $$\frac{1}{n}\sum_{i=1}^{n}(x_i - \bar{x})^2$$
 
-Or **cette formule sous-estime systématiquement** la vraie variance. La bonne estimation utilise $(n-1)$ au dénominateur :
+Pour des observations indépendantes de même loi à variance finie, **cette formule sous-estime en moyenne** la vraie variance. La bonne estimation utilise $(n-1)$ au dénominateur :
 
 $$s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2$$
 
@@ -83,7 +83,7 @@ Un estimateur est **sans biais** s'il tombe juste *en moyenne* : en le calculant
 - $s^2$ avec $(n-1)$ est sans biais pour $\sigma^2$.
 - La version avec $n$ est **biaisée** : elle vise trop bas en moyenne.
 
-Attention : « sans biais » ne veut pas dire « exact ». Sur *votre* échantillon précis, $\bar{x}$ peut fort bien s'écarter de $\mu$. Le biais parle du comportement moyen à long terme, pas d'une réalisation isolée.
+Attention : « sans biais » ne veut pas dire « exact ». La racine carrée $s$ d'un estimateur de variance sans biais n'est pas en général sans biais pour $\sigma$. Sur *votre* échantillon précis, $\bar{x}$ peut fort bien s'écarter de $\mu$. Le biais parle du comportement moyen à long terme, pas d'une réalisation isolée.
 <!-- /step -->
 
 <!-- step:title="Piège classique" -->
@@ -93,7 +93,7 @@ Quand $n$ est **grand**, diviser par $n$ ou par $n-1$ ne change presque rien (99
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- La meilleure estimation de $\mu$ est la moyenne observée $\bar{x}$ : estimateur **sans biais**.
+- Un estimateur naturel de $\mu$ est la moyenne observée $\bar{x}$ : estimateur **sans biais**.
 - La variance de la population s'estime par $s^2 = \dfrac{1}{n-1}\sum (x_i-\bar{x})^2$ : le dénominateur est $(n-1)$, pas $n$.
 - Raison : les écarts sont pris autour de $\bar{x}$, dont la somme est nulle ; il ne reste que $n-1$ **degrés de liberté**.
 - Diviser par $n$ **sous-estime** la variance (estimateur biaisé) ; le biais est surtout sensible quand $n$ est petit.

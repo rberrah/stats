@@ -1,5 +1,9 @@
 <script>
   // @ts-nocheck
+  import {language} from '$lib/preferences.js';
+  $: t=(fr,en)=>$language==='en'?en:fr;
+  $: fmt=(x,d=1)=>x.toLocaleString($language==='en'?'en-US':'fr-FR',{maximumFractionDigits:d});
+  $: medianText=((format,tr)=>(m)=>m===null?tr('non atteinte','not reached'):format(m)+' '+tr('mois','months'))(fmt,t);
   // Analyse de survie : deux groupes suivis dans le temps. Les temps d'événement
   // sont simulés (générateur déterministe) à partir d'un risque de base ; le
   // groupe « traité » a un hazard ratio (HR) réglable. On trace les courbes de
@@ -25,15 +29,16 @@
   }
   // courbe KM : à chaque événement observé (t ≤ Tmax), S descend de S×(1−1/nRisque)
   function kmCurve(times) {
-    let s = 1, atRisk = nSubj;
+    // All censoring is administrative at Tmax, so the KM product
+    // telescopes to the surviving fraction until Tmax.
+    let atRisk = times.length;
     const pts = [[0, 1]];
     for (const t of times) {
-      if (t > Tmax) { atRisk--; continue; } // censuré à Tmax
-      s = s * (1 - 1 / atRisk);
-      pts.push([t, s]);
+      if (t > Tmax) break;
       atRisk--;
+      pts.push([t, atRisk/times.length]);
     }
-    pts.push([Tmax, s]);
+    pts.push([Tmax, atRisk/times.length]);
     return pts;
   }
   function median(pts) {
@@ -47,6 +52,12 @@
   $: km1 = kmCurve(tim1);
   $: med0 = median(km0);
   $: med1 = median(km1);
+  const riskTimes=[0,12,24,36];
+  const riskCount=(times,t)=>times.filter(v=>v>=t).length;
+  $: risk0=riskTimes.map(t=>riskCount(tim0,t));
+  $: risk1=riskTimes.map(t=>riskCount(tim1,t));
+  $: cens0=tim0.filter(v=>v>Tmax).length;
+  $: cens1=tim1.filter(v=>v>Tmax).length;
 
   const W = 440, H = 260, m = { top: 14, right: 14, bottom: 34, left: 40 };
   $: iW = W - m.left - m.right;
@@ -64,33 +75,42 @@
 </script>
 
 <div class="viz">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Courbes de survie de Kaplan-Meier">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Courbes de survie de Kaplan-Meier","Kaplan–Meier survival curves")}>
     <g transform={`translate(${m.left},${m.top})`}>
       {#each [0,0.25,0.5,0.75,1] as g}
         <line x1="0" x2={iW} y1={yOf(g)} y2={yOf(g)} class="grid" />
         <text x="-6" y={yOf(g)+3} class="tk">{(g*100).toFixed(0)}</text>
       {/each}
-      {#if med0}<line x1={xOf(med0)} x2={xOf(med0)} y1={yOf(0.5)} y2={iH} class="med c0" />{/if}
-      {#if med1}<line x1={xOf(med1)} x2={xOf(med1)} y1={yOf(0.5)} y2={iH} class="med c1" />{/if}
+      {#if med0!==null}<line x1={xOf(med0)} x2={xOf(med0)} y1={yOf(0.5)} y2={iH} class="med c0" />{/if}
+      {#if med1!==null}<line x1={xOf(med1)} x2={xOf(med1)} y1={yOf(0.5)} y2={iH} class="med c1" />{/if}
       <path d={stepPath(km0)} class="curve c0" />
       <path d={stepPath(km1)} class="curve c1" />
-      <text x={iW/2} y={iH+24} class="axlbl">temps (mois)</text>
-      <text transform={`translate(-30,${iH/2}) rotate(-90)`} class="axlbl">survie (%)</text>
+      {#if cens0>0}<line class="censor c0" x1={xOf(Tmax)} x2={xOf(Tmax)} y1={yOf(km0.at(-1)[1])-4} y2={yOf(km0.at(-1)[1])+4}/>{/if}
+      {#if cens1>0}<line class="censor c1" x1={xOf(Tmax)-3} x2={xOf(Tmax)+3} y1={yOf(km1.at(-1)[1])} y2={yOf(km1.at(-1)[1])}/>{/if}
+      {#each riskTimes as time}<text x={xOf(time)} y={iH+13} class="xtk">{time}</text>{/each}
+      <text x={iW/2} y={iH+29} class="axlbl">{t('temps (mois)','time (months)')}</text>
+      <text transform={`translate(-30,${iH/2}) rotate(-90)`} class="axlbl">{t('survie (%)','survival (%)')}</text>
     </g>
   </svg>
 
   <div class="legend">
-    <span><i class="sw c0"></i>Témoin{med0 ? ` · médiane ${med0.toFixed(0)} mois` : ''}</span>
-    <span><i class="sw c1"></i>Traité{med1 ? ` · médiane ${med1.toFixed(0)} mois` : ''}</span>
+    <span><i class="sw c0"></i>{t('Témoin','Control')} · {t('médiane','median')} {medianText(med0)}</span>
+    <span><i class="sw c1"></i>{t('Traité','Treatment')} · {t('médiane','median')} {medianText(med1)}</span>
   </div>
+  <div class="table-wrap" role="region" tabindex="0" aria-label={t('Effectifs à risque','Numbers at risk')}>
+  <table><caption>{t('Effectifs à risque juste avant le temps indiqué (mois)','Numbers at risk just before the indicated time (months)')}</caption>
+    <thead><tr><th scope="col">{t('Groupe','Group')}</th>{#each riskTimes as time}<th scope="col">{time}</th>{/each}</tr></thead>
+    <tbody><tr><th scope="row">{t('Témoin','Control')}</th>{#each risk0 as n}<td>{n}</td>{/each}</tr><tr><th scope="row">{t('Traité','Treatment')}</th>{#each risk1 as n}<td>{n}</td>{/each}</tr></tbody>
+  </table></div>
+  <p class="hint">{t('Censures administratives à 36 mois (marques terminales superposées)','Administrative censoring at 36 months (overlapping terminal marks)')}: {t('témoin','control')} {cens0} · {t('traité','treatment')} {cens1}.</p>
   <div class="stats">
-    <span class="pill hr" class:prot={hr < 1} class:del={hr > 1}>HR = {hr.toFixed(2)}</span>
-    <span class="verdict">{hr < 1 ? `risque instantané réduit de ${((1-hr)*100).toFixed(0)} %` : hr > 1 ? `risque augmenté de ${((hr-1)*100).toFixed(0)} %` : 'aucun effet'}</span>
+    <span class="pill hr" class:prot={hr < 1} class:del={hr > 1}>{t('HR générateur','Generating HR')} = {fmt(hr,2)}</span>
+    <span class="verdict">{hr<1?t('Hazard générateur inférieur','Lower generating hazard'):hr>1?t('Hazard générateur supérieur','Higher generating hazard'):t('Hazards générateurs égaux','Equal generating hazards')}</span>
   </div>
 
-  <label class="ctrl">Hazard ratio (traité vs témoin) <span>{hr.toFixed(2)}</span>
+  <label class="ctrl">{t('HR générateur (traité vs témoin)','Generating HR (treatment vs control)')} <span>{fmt(hr,2)}</span>
     <input type="range" min="0.2" max="2" step="0.05" bind:value={hr} /></label>
-  <p class="hint">Chaque « marche » est un événement (décès, rechute) ; la courbe ne descend qu'à ces instants. Un <strong>HR &lt; 1</strong> maintient la courbe du groupe traité au-dessus : meilleure survie. Le HR compare les <strong>risques instantanés</strong>, pas les survies médianes — c'est ce qu'estime le modèle de Cox.</p>
+  <p class="hint">{t('Données simulées : 24 sujets par groupe, délais exponentiels, censure administrative à 36 mois. Le HR est un paramètre générateur, non une estimation de Cox. Les courbes empiriques peuvent se croiser même sous risques proportionnels. Les IC ne sont pas représentés dans cette illustration.','Simulated data: 24 subjects per group, exponential event times, administrative censoring at 36 months. HR is a generating parameter, not a Cox estimate. Empirical curves can cross even under proportional hazards. Confidence intervals are not shown in this illustration.')}</p>
 </div>
 
 <style>
@@ -98,6 +118,12 @@
   svg { width: 100%; height: auto; display: block; }
   .grid { stroke: var(--border-subtle); stroke-width: 1; stroke-dasharray: 2 3; }
   .tk { font-size: 9px; fill: var(--text-muted); text-anchor: end; font-family: var(--font-mono); }
+  .xtk { font-size:9px; fill:var(--text-muted); text-anchor:middle; font-family:var(--font-mono); }
+  .censor { stroke-width:2; }
+  .table-wrap { max-width:100%; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:var(--text-xs); min-width:220px; }
+  caption { text-align:left; color:var(--text-secondary); padding:6px 0; }
+  th,td { text-align:center; padding:4px; border-bottom:1px solid var(--border-subtle); }
   .curve { fill: none; stroke-width: 2.5; }
   .c0 { stroke: var(--text-secondary); }
   .c1 { stroke: var(--accent-pk); }
@@ -111,8 +137,8 @@
   .sw.c1 { background: var(--accent-pk); }
   .stats { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: center; margin: var(--space-2) 0; }
   .pill { font-family: var(--font-mono); font-size: var(--text-xs); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
-  .pill.hr.prot { background: color-mix(in srgb, var(--accent-pk) 16%, var(--bg-primary)); color: var(--accent-pk); }
-  .pill.hr.del { background: color-mix(in srgb, #c0392b 14%, var(--bg-primary)); color: #c0392b; }
+  .pill.hr.prot { background: color-mix(in srgb, var(--accent-pk) 16%, var(--bg-primary)); color: var(--text-primary); }
+  .pill.hr.del { background: color-mix(in srgb, #c0392b 14%, var(--bg-primary)); color: var(--text-primary); }
   .verdict { font-size: var(--text-xs); color: var(--text-secondary); }
   .ctrl { font-size: var(--text-xs); color: var(--text-secondary); display: flex; flex-direction: column; gap: 2px; font-family: var(--font-mono); }
   .ctrl span { color: var(--accent-pk); font-weight: 700; }

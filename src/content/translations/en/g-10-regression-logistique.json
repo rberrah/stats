@@ -1,0 +1,63 @@
+{
+  "title": "Logistic regression",
+  "description": "Model a binary response on the log-odds scale, interpret conditional odds ratios and interactions, and distinguish prediction from causal inference.",
+  "quiz": [
+    {
+      "prompt": "What is a limitation of ordinary linear regression for predicting a binary probability?",
+      "options": [
+        "Predicted values can fall outside 0–1.",
+        "A line cannot be fitted to binary observations.",
+        "Binary observations must themselves be normal for OLS estimation."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "In an additive logistic model without relevant interaction, exponentiating a slope gives:",
+      "options": [
+        "A risk ratio.",
+        "A conditional odds ratio per unit increase.",
+        "A mean difference."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "What is the logit of probability p?",
+      "options": [
+        "ln(p)",
+        "ln[p/(1−p)]",
+        "p/(1−p)"
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Model a binary response",
+      "body": "A clinical outcome may be disease status, a complication or treatment success, coded Y=0/1. Logistic regression models the conditional probability p=P(Y=1|X) for a defined population and horizon. Binary outcome models do not directly account for censoring; survival methods may be needed for incomplete event-time follow-up. Specify whether the goal is prediction, description or causal inference."
+    },
+    {
+      "title": "Why use a probability link?",
+      "body": "A linear probability model can estimate meaningful additive contrasts, but predicted probabilities may fall outside [0,1], and Bernoulli variance p(1−p) depends on p. Robust standard errors may address heteroscedasticity for appropriate inference; the choice of a linear model is not mathematically impossible.\n\n:::pitfall\nLogistic regression constrains fitted probabilities to (0,1), but assumes a specified relation on the logit scale. A sigmoid is not a universal biological law; nonlinear terms or alternative models may be appropriate. Check specification rather than assuming that a bounded output guarantees validity.\n:::"
+    },
+    {
+      "title": "Odds and logit",
+      "body": "Define odds as\n\n$$o=\\dfrac{p}{1-p}$$\n\nAt p=0.8 the odds are 4. For 0<p<1 the logit is\n\n$$\\operatorname{logit}(p)=\\ln\\left(\\dfrac{p}{1-p}\\right)$$\n\nThe additive logistic model writes\n\n$$\\operatorname{logit}(p)=\\eta=\\beta_0+\\beta_1x_1+\\cdots+\\beta_kx_k$$\n\nInvert the link: p=1/(1+exp(−η)). The coefficients are typically estimated by maximum likelihood. Complete separation can cause infinite ordinary maximum-likelihood estimates; penalized methods may be needed. Consider sample information, missingness and overfitting."
+    },
+    {
+      "title": "Coefficients as odds ratios",
+      "body": "For a one-unit increase in x_1 with other covariates fixed and no relevant interaction,\n\n$$OR=e^{\\beta_1}$$\n\nOR=1 means equal modeled odds, not proof of no causal effect. In a fictional surgical infection model, smoking (0/1) has coefficient 0.59:\n\n$$OR=e^{0.59}\\approx1.804$$\n\nFor glucose with coefficient 0.26 per mmol/L, odds are multiplied by exp(0.26)≈1.297 per unit. Neither statement is a probability ratio.\n\n:::key\nWith an interaction, the conditional OR depends on the interacting covariate; with nonlinear terms it can depend on the starting value. Exponentiate the relevant log-odds contrast, not automatically a single slope.\n:::"
+    },
+    {
+      "title": "Adjustment and noncollapsibility",
+      "body": "Conditional ORs compare modeled odds at fixed other covariates. Suppose an illustrative smoking OR changes from crude 2.10 to adjusted 1.80 after including diabetes:\n\n$$OR_{\\text{crude}}=2.10\\longrightarrow OR_{\\text{adjusted}}=1.80$$\n\nThe change does not quantify confounding removed: odds ratios are noncollapsible and marginal and conditional estimands differ even without confounding. Adjustment requires a justified causal structure and assumptions for causal inference. A matching 95% CI excluding 1 supports significance under the model, not clinical usefulness.\n\n:::note\nLogistic regression models binary odds; Cox models event hazards. For prediction, validate discrimination, calibration and performance on independent data, and assess decision utility. For a marginal causal risk contrast, standardization or other appropriate methods can be used under identification assumptions.\n:::"
+    },
+    {
+      "title": "Odds ratios are not risk ratios",
+      "body": "At probabilities 0.40 and 0.60, RR=1.5, while OR=(0.60/0.40)/(0.40/0.60)=2.25. For a specified baseline probability p_0 and OR, the corresponding probability is p_1=OR·p_0/(1−p_0+OR·p_0). The probability change depends on baseline risk.\n\n:::pitfall\nDo not translate OR directly into “risk multiplied by.” Crude OR and RR are approximately equal when both event risks are small; comparisons of differently adjusted estimands require additional care. Report absolute probabilities or contrasts for relevant profiles and uncertainty.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Define the binary outcome, horizon, population and goal.\n- Logistic regression models log-odds, then maps to probability.\n- Exponentiate the relevant log-odds contrast to obtain a conditional OR.\n- Adjustment is not automatic causal identification; ORs are noncollapsible.\n- Assess model adequacy and independent validation; distinguish OR, RR and absolute probability changes."
+    }
+  ]
+}

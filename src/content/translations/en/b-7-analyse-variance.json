@@ -1,0 +1,54 @@
+{
+  "title": "Comparing several means: analysis of variance",
+  "description": "Compare three or more means with a global test: multiplicity, between- and within-group sums of squares and the F statistic.",
+  "quiz": [
+    {
+      "prompt": "Why not compare four means using all pairwise unadjusted t-tests?",
+      "options": [
+        "The t-test requires equal sample sizes, which is impossible here.",
+        "Multiple comparisons increase the probability of at least one false rejection.",
+        "Every pairwise comparison necessarily loses power by ignoring the other groups."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "What is the basis of the decision in classical one-way ANOVA?",
+      "options": [
+        "The F ratio of between-group to within-group mean squares.",
+        "The difference between the largest and smallest group means.",
+        "The average of group deviations from the grand mean."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "Three groups: beyond a single t-test",
+      "body": "Suppose we compare the effects of **three doses** of an anti-inflammatory drug (low, medium and high) on CRP. There are three means. We could compare low versus medium, low versus high, and medium versus high using separate t-tests.\n\nFour groups would give **six** comparisons, and five groups **ten**. The difficulty is not the number of calculations but controlling the chance of false conclusions across a family of tests. **Analysis of variance** (ANOVA) provides a single global test of the null hypothesis that all population means are equal."
+    },
+    {
+      "title": "The risk of multiple comparisons",
+      "body": "Under a true null hypothesis, a correctly calibrated test at 5% rejects falsely with probability 0.05. If $k$ tests are **independent** and all their null hypotheses are true, the probability of at least one false rejection is\n\n$$\\alpha_{\\text{family}}=1-(1-0.05)^k$$\n\n- 3 comparisons: $1-0.95^3\\approx14\\%$.\n- 6 comparisons: $1-0.95^6\\approx26\\%$.\n- 10 comparisons: $1-0.95^{10}\\approx40\\%$.\n\n:::pitfall\nThe approximately 26% value for six tests assumes independent test decisions. Pairwise comparisons sharing groups are generally dependent, so it is not their exact familywise error rate. Nonetheless, testing every pair at 5% without adjustment generally fails to control the familywise rate at 5%. Plan the family of comparisons and its error control in advance.\n:::"
+    },
+    {
+      "title": "Comparing means through variation",
+      "body": "Why use **variance** to compare **means**? Consider two measures of variability:\n\n- The **within-group mean square** measures variation of individual observations around their own group mean.\n- The **between-group mean square** measures variation of group means around the grand mean, weighting the squared deviations by group sample size and dividing by the appropriate degrees of freedom.\n\nUnder equal population means, independent normal errors and a common variance, both mean squares estimate the same error variance in expectation. If the population means differ, the between-group mean square tends to increase.\n\n$$F=\\frac{\\text{between-group mean square}}{\\text{within-group mean square}}$$\n\nA large F provides evidence against equality of all means. The ratio itself need not have expectation exactly 1 under the null; its reference F distribution depends on the degrees of freedom."
+    },
+    {
+      "title": "Decomposing the sums of squares",
+      "body": "ANOVA decomposes the total sum of squared deviations from the grand mean exactly into two components:\n\n$$SS_{\\text{total}}=SS_{\\text{between}}+SS_{\\text{within}}$$\n\nDivide each component by its degrees of freedom to obtain its mean square (MS):\n\n$$F=\\frac{MS_{\\text{between}}}{MS_{\\text{within}}}=\\frac{SS_{\\text{between}}/(k-1)}{SS_{\\text{within}}/(N-k)}$$\n\nHere $k$ is the number of groups and $N$ the total sample size. Under the classical model and null hypothesis, compare F with the F distribution with $\\nu_1=k-1$ and $\\nu_2=N-k$ degrees of freedom.\n\n:::howto\n**Reading the plot.** Change the separation between the three generating means. The point clouds and their observed means move, while within-group variation is unchanged for the same simulated sample. The between-group component generally increases with separation, and F may cross the 5% cutoff. At zero separation, random sampling still produces different observed group means; F is not necessarily 1. Resample to see this variability.\n:::"
+    },
+    {
+      "title": "A numerical example",
+      "body": "Consider illustrative CRP measurements (mg/L) under three doses, five independent patients per group:\n\n- Low dose: mean 12.\n- Medium dose: mean 9.\n- High dose: mean 6.\n- Grand mean: 9.\n\nThese summaries give $SS_{\\text{between}}=90$. Suppose $SS_{\\text{within}}=72$, with $k=3$ and $N=15$.\n\n$$MS_{\\text{between}}=\\frac{90}{k-1}=\\frac{90}{2}=45\\qquad MS_{\\text{within}}=\\frac{72}{N-k}=\\frac{72}{12}=6$$\n\n$$F=\\frac{45}{6}=7.5$$\n\nWith $\\nu_1=2$ and $\\nu_2=12$, the 5% critical value is about **3.89**. Since $7.5>3.89$, reject equality of the three means ($p\\approx0.00771$), assuming independent observations, a common variance and normal errors. This is a global result."
+    },
+    {
+      "title": "What ANOVA does and does not tell us",
+      "body": "A significant omnibus test provides evidence against the hypothesis that all means are equal. It does **not** identify which groups differ. It also does not establish a causal dose effect without an appropriate study design.\n\nFor all-pair comparisons, consider Tukey's method under its assumptions, or use multiplicity-adjusted tests such as Holm or Bonferroni for a defined family of contrasts. Examine effect estimates and confidence intervals.\n\n:::key\nPrespecify the scientific contrasts and error-control strategy. A global ANOVA followed by adjusted post-hoc comparisons is one strategy. An omnibus rejection is not a universal prerequisite for prespecified contrasts or procedures that already control the relevant familywise error rate. Do not select unadjusted pairs after seeing the results.\n:::\n\nClassical one-way ANOVA assumes independent observations, normal within-group errors and common population variance for exact finite-sample inference. When variances differ, consider Welch ANOVA. Repeated measures require an analysis accounting for dependence."
+    },
+    {
+      "title": "Key points",
+      "body": "- Multiple unadjusted comparisons can inflate the familywise error rate; the 14% and 40% illustrations assume independent tests.\n- **ANOVA** tests the global hypothesis that all population means are equal.\n- Decompose variation: $SS_{\\text{total}}=SS_{\\text{between}}+SS_{\\text{within}}$.\n- Use $F=MS_{\\text{between}}/MS_{\\text{within}}$, with degrees of freedom $k-1$ and $N-k$ under the classical model.\n- A significant F does not identify particular differences. Prespecify contrasts, multiplicity control and assumptions."
+    }
+  ]
+}

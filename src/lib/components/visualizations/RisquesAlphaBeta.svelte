@@ -1,4 +1,10 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+  $: fmt=(/** @type {number} */ n,d=1)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+
   // @ts-nocheck
   // Risques α et β : deux distributions se recouvrent — celle sous H0 (pas de
   // différence) et celle sous H1 (différence réelle). Un seuil de décision sépare
@@ -11,12 +17,16 @@
   $: iW = W - m.left - m.right;
   $: iH = H - m.top - m.bottom;
   const XMIN = -3.6, XMAX = 7;
-  $: xOf = (z) => ((z - XMIN) / (XMAX - XMIN)) * iW;
-  const phi = (z) => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+  $: xOf = (/** @type {number} */ z) => ((z - XMIN) / (XMAX - XMIN)) * iW;
+  const phi = (/** @type {number} */ z) => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
   const peak = phi(0);
-  $: yOf = (d) => iH - (d / (peak * 1.12)) * iH;
+  $: yOf = (/** @type {number} */ d) => iH - (d / (peak * 1.12)) * iH;
   const N = 260;
 
+  /** @param {number} center
+ * @param {number} fromZ
+ * @param {number} toZ
+ * @param {boolean} close */
   function pathFor(center, fromZ, toZ, close) {
     const pts = [];
     for (let i = 0; i <= N; i++) {
@@ -34,7 +44,7 @@
   $: alphaArea = pathFor(0, seuil, XMAX, true);   // H0 à droite du seuil
   $: betaArea = pathFor(sep, XMIN, seuil, true);  // H1 à gauche du seuil
 
-  const normCdf = (z) => { // approximation
+  const normCdf = (/** @type {number} */ z) => { // approximation
     const t = 1 / (1 + 0.2316419 * Math.abs(z));
     const d = 0.3989423 * Math.exp(-z * z / 2);
     let p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
@@ -46,7 +56,7 @@
 </script>
 
 <div class="viz">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Distributions sous H0 et H1 avec risques alpha et bêta">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Distributions sous H0 et H1 avec risques alpha et bêta","Distributions under H0 and H1 with type I and II errors")}>
     <g transform={`translate(${m.left},${m.top})`}>
       <line x1="0" x2={iW} y1={yOf(0)} y2={yOf(0)} class="axis" />
       <path d={betaArea} class="beta" />
@@ -54,25 +64,25 @@
       <path d={curveH0} class="c0" />
       <path d={curveH1} class="c1" />
       <line x1={xOf(seuil)} x2={xOf(seuil)} y1="0" y2={yOf(0)} class="seuil" />
-      <text x={xOf(seuil)} y="10" class="seuillbl">seuil</text>
+      <text x={xOf(seuil)} y="10" class="seuillbl">{t('seuil','cutoff')}</text>
       <text x={xOf(0)} y={yOf(peak)-4} class="clbl h0">H0</text>
       <text x={xOf(sep)} y={yOf(peak)-4} class="clbl h1">H1</text>
     </g>
   </svg>
 
   <div class="stats">
-    <span class="pill a">α = {(alpha*100).toFixed(1)} %</span>
-    <span class="pill b">β = {(beta*100).toFixed(1)} %</span>
-    <span class="pill p">puissance = {(power*100).toFixed(1)} %</span>
+    <span class="pill a">α = {fmt(alpha*100)} %</span>
+    <span class="pill b">β = {fmt(beta*100)} %</span>
+    <span class="pill p">{t('puissance','power')} = {fmt(power*100)} %</span>
   </div>
 
   <div class="controls">
-    <label>Taille de l'effet (écart H0↔H1) <span>{sep.toFixed(1)} σ</span>
+    <label>{t('Séparation standardisée H0↔H1','Standardized H0–H1 separation')} <span>{fmt(sep)} σ</span>
       <input type="range" min="0.5" max="5" step="0.1" bind:value={sep} /></label>
-    <label>Seuil de décision <span>{seuil.toFixed(2)} σ</span>
+    <label>{t('Seuil de décision','Decision cutoff')} <span>{fmt(seuil,2)} σ</span>
       <input type="range" min="0" max="5" step="0.01" bind:value={seuil} /></label>
   </div>
-  <p class="hint">Déplacez le seuil : baisser α (moins de faux positifs) <em>augmente</em> β (plus de faux négatifs). Pour gagner sur les deux, il faut <strong>écarter les courbes</strong> — plus d'effet ou un plus grand échantillon.</p>
+  <p class="hint">{t('Illustration unilatérale : déplacer le seuil change α et β en sens opposés. À seuil fixé, augmenter la séparation laisse α inchangé et diminue β. Un nouveau seuil peut ensuite réduire les deux.','One-sided illustration: moving the cutoff changes α and β in opposite directions. At a fixed cutoff, increasing separation leaves α unchanged and reduces β. A new cutoff can then reduce both.')}</p>
 </div>
 
 <style>
@@ -90,10 +100,10 @@
   .clbl.h1 { fill: var(--accent-pk); }
   .stats { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; margin: var(--space-3) 0 var(--space-2); }
   .pill { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; padding: 3px 10px; border-radius: 999px; }
-  .pill.a { background: color-mix(in srgb, #c0392b 18%, var(--bg-primary)); color: #c0392b; }
-  .pill.b { background: color-mix(in srgb, var(--accent-pd) 18%, var(--bg-primary)); color: var(--accent-pd); }
-  .pill.p { background: color-mix(in srgb, var(--accent-pk) 16%, var(--bg-primary)); color: var(--accent-pk); }
-  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
+  .pill.a { background: color-mix(in srgb, #c0392b 18%, var(--bg-primary)); color: var(--text-primary); }
+  .pill.b { background: color-mix(in srgb, var(--accent-pd) 18%, var(--bg-primary)); color: var(--text-primary); }
+  .pill.p { background: color-mix(in srgb, var(--accent-pk) 16%, var(--bg-primary)); color: var(--text-primary); }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,200px), 1fr)); gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
   label { font-size: var(--text-xs); color: var(--text-secondary); display: flex; flex-direction: column; gap: 2px; font-family: var(--font-mono); }
   label span { color: var(--accent-pk); font-weight: 700; }
   input[type=range] { width: 100%; accent-color: var(--accent-pk); }

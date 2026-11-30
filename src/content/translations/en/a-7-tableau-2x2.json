@@ -1,0 +1,59 @@
+{
+  "title": "The 2 × 2 table and comparison of proportions",
+  "description": "The one-degree-of-freedom contingency table, its equivalence to the two-proportion z-test and continuity correction.",
+  "quiz": [
+    {
+      "prompt": "How many degrees of freedom does a chi-square test for a 2 × 2 table have?",
+      "options": [
+        "1",
+        "2",
+        "4"
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "What is the relationship between the pooled z statistic for two proportions (A-4) and the corresponding uncorrected Pearson chi-square?",
+      "options": [
+        "χ² = z²",
+        "χ² = 2z",
+        "χ² = √z"
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "Yates's continuity correction for a 2 × 2 table has the effect of:",
+      "options": [
+        "increasing chi-square and making rejection easier",
+        "reducing (or leaving unchanged) chi-square and making the test more conservative",
+        "changing the degrees of freedom"
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "The most common contingency table",
+      "body": "The **2 × 2** table — two rows and two columns — is widely used: exposed/unexposed by disease/no disease, or treatment/control by success/failure.\n\nConsider an illustrative cohort study of a risk factor:\n\n| | Disease | No disease | Total |\n|---|---|---|---|\n| Exposed | 40 | 60 | 100 |\n| Unexposed | 25 | 75 | 100 |\n| **Total** | **65** | **135** | **200** |\n\nThe disease proportion is **40% among exposed** versus **25% among unexposed** subjects. We test whether exposure is **associated** with disease. This is the chi-square independence test from the preceding chapter, applied to the simplest contingency table."
+    },
+    {
+      "title": "One degree of freedom",
+      "body": "Apply the degrees-of-freedom formula:\n\n$$\\text{df}=(l-1)(c-1)=(2-1)(2-1)=1$$\n\nWith fixed margins, only **one** cell is free. Once the margins and one cell count are known, the other three counts follow by subtraction.\n\nCalculate the expected counts under independence using the margins. For the exposed/disease cell:\n\n$$C=\\dfrac{100\\times65}{200}=32.5$$\n\nThe four expected counts are 32.5, 67.5, 32.5 and 67.5. Each observed count differs from its expected value by $\\pm7.5$."
+    },
+    {
+      "title": "Calculating chi-square and the direct formula",
+      "body": ":::howto\n**Reading the example.** All four cells differ from their expected count by 7.5, but their contributions $(O-C)^2/C$ differ. Disease cells (expected 32.5) contribute more than no-disease cells (expected 67.5). The accompanying generic goodness-of-fit plot illustrates the principle, not these exact counts; use the 2 × 2 calculator in Tools for this table.\n:::\n\n$$\\chi^2=\\dfrac{(40-32.5)^2}{32.5}+\\dfrac{(60-67.5)^2}{67.5}+\\dfrac{(25-32.5)^2}{32.5}+\\dfrac{(75-67.5)^2}{67.5}$$\n\n$$\\chi^2=1.73+0.83+1.73+0.83\\approx5.13$$\n\nFor a 2 × 2 table with cells $a,b,c,d$, a **direct formula** avoids computing each expected count:\n\n$$\\chi^2=\\dfrac{N\\,(ad-bc)^2}{(a+b)(c+d)(a+c)(b+d)}$$\n\nHere $a=40,\\ b=60,\\ c=25,\\ d=75$ and $N=200$, so $ad-bc=3000-1500=1500$.\n\n$$\\chi^2=\\dfrac{200\\times1500^2}{100\\times100\\times65\\times135}=\\dfrac{450\\,000\\,000}{87\\,750\\,000}\\approx5.13$$\n\nFor one degree of freedom, the 5% critical value is **3.84**. Because $5.13>3.84$, the test is statistically significant under the usual assumptions."
+    },
+    {
+      "title": "Connection with the comparison of two proportions",
+      "body": "The uncorrected Pearson test here is **exactly equivalent** to the pooled two-proportion z-test in A-4. The proportions are $f_1=0.40$ (exposed) and $f_2=0.25$ (unexposed), with pooled proportion $p_c=65/200=0.325$.\n\n$$z=\\dfrac{0.40-0.25}{\\sqrt{0.325\\times0.675\\times(\\tfrac{1}{100}+\\tfrac{1}{100})}}=\\dfrac{0.15}{0.0662}\\approx2.26$$\n\nSquaring the unrounded z statistic gives $z^2\\approx5.13=\\chi^2$. This is not a coincidence:\n\n:::key\nFor a 2 × 2 table, the uncorrected Pearson chi-square statistic (1 df) is the **square of the pooled z statistic** for two independent proportions: $\\chi^2=z^2$. The corresponding two-sided z-test and upper-tail chi-square test have the same p-value. The cutoff 3.84 is approximately $1.96^2$.\n:::"
+    },
+    {
+      "title": "Continuity correction and paired data",
+      "body": "The chi-square distribution is continuous, whereas the counts are discrete. **Yates's continuity correction** moves each absolute discrepancy toward zero by at most half a count. In the common capped convention:\n\n$$\\chi^2_{\\text{c}}=\\dfrac{N\\,\\big[\\max(0,|ad-bc|-\\tfrac{N}{2})\\big]^2}{(a+b)(c+d)(a+c)(b+d)}$$\n\nFor our table, $|ad-bc|-N/2=1500-100=1400$:\n\n$$\\chi^2_{\\text{c}}=\\dfrac{200\\times1400^2}{87\\,750\\,000}\\approx4.47$$\n\nThe corrected statistic (4.47) is smaller than the uncorrected one (5.13), but both exceed 3.84. The correction may change the decision near the critical value.\n\n:::pitfall\nYates's correction usually has little impact in large samples and is not guaranteed to fix poor approximations in very sparse tables. For small expected counts, consider **Fisher's exact test** (A-8) and specify the test before looking at p-values.\n:::\n\n:::pitfall\n**Paired observations require a different test.** The methods above assume independent groups. For measurements before and after in the same patients, or two tests applied to each patient, use **McNemar's test**, which uses discordant pairs (the patients who change status). The uncorrected statistic is $\\chi^2=(b-c)^2/(b+c)$ when there are discordant pairs; the exact binomial version is particularly useful when there are few. Use the paired-proportion calculator in Tools rather than treating paired observations as independent.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- The **2 × 2** chi-square independence test has **one degree of freedom**.\n- Direct formula: $\\chi^2=N(ad-bc)^2/[(a+b)(c+d)(a+c)(b+d)]$; 5% critical value: **3.84**.\n- The uncorrected test is **equivalent** to the two-sided pooled z-test for independent proportions: $\\chi^2=z^2$.\n- The capped **Yates correction** reduces or leaves unchanged the statistic.\n- Small expected counts (e.g. below 5) can make the approximation unreliable; consider Fisher's exact test.\n- **Paired measurements** (same subjects before/after) require **McNemar's test** on the discordant pairs."
+    }
+  ]
+}

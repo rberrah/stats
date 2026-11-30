@@ -1,0 +1,50 @@
+{
+  "title": "The regression line: estimation and prediction",
+  "description": "Least squares, slope and intercept, prediction uncertainty and limits of extrapolation.",
+  "quiz": [
+    {
+      "prompt": "The fitted SBP-on-age line is y = 0.80x + 97 (age in years, SBP in mmHg). What does the slope mean?",
+      "options": [
+        "Fitted mean SBP is 0.80 mmHg higher per additional year of age.",
+        "Age accounts for 80% of observed SBP variation.",
+        "Each additional mmHg of SBP corresponds to 0.80 years of age."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "Why is the method called least squares?",
+      "options": [
+        "It minimizes squared vertical residuals.",
+        "It minimizes squared horizontal residuals.",
+        "It minimizes squared perpendicular distances to the line."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "A line to summarize the trend",
+      "body": "The age and SBP example yielded a Pearson correlation of about 0.91. We now fit a line describing the mean response as a function of age. A high sample correlation does not guarantee useful prediction in new patients.\n\nWhat makes a fitted line the best one? Ordinary least squares specifies a criterion for fitting the linear model:\n\n$$\\hat y=ax+b$$\n\nHere $a$ is the **slope** (change in fitted mean response per unit increase in $x$) and $b$ the **intercept** (fitted value at $x=0$)."
+    },
+    {
+      "title": "The least-squares line",
+      "body": "The vertical difference $y_i-\\hat y_i$ is the **residual**, an in-sample discrepancy rather than independently evaluated prediction error. Least squares minimizes the sum of squared residuals. Squaring prevents positive and negative discrepancies cancelling and penalizes large deviations.\n\nWith an intercept and nonconstant $x$, the line passes through $(\\bar x,\\bar y)$, and its coefficients are\n\n$$a=\\dfrac{\\sum(x_i-\\bar x)(y_i-\\bar y)}{\\sum(x_i-\\bar x)^2},\\qquad b=\\bar y-a\\bar x$$\n\n:::howto\n**Reading the plot.** The correlation explorer displays simulated observations and their fitted regression line. Change the correlation setting to see the line and scatter change. It does not allow independent dragging of the line or display residual sums of squares; the formula above defines the least-squares fit.\n:::"
+    },
+    {
+      "title": "Calculating the slope and intercept",
+      "body": "For the five adults the cross-product is 800, the centered age sum of squares is 1000, and the means are 50 years and 137 mmHg:\n\n$$a=\\dfrac{800}{1000}=0.80\\qquad b=137-0.80\\times50=97$$\n\nThus\n\n$$\\hat y=0.80x+97$$\n\nThe fitted mean SBP is 0.80 mmHg higher per additional year of age. This cross-sectional contrast is not a causal effect of aging or an individual longitudinal change. The intercept of 97 mmHg is a formal extrapolation to age zero.\n\n:::note\nSlope has units (mmHg/year) and depends on measurement scales; correlation is dimensionless. A large numerical slope need not correspond to strong correlation.\n:::"
+    },
+    {
+      "title": "Prediction and uncertainty",
+      "body": "For a person aged 45, the fitted mean is\n\n$$\\hat y=0.80\\times45+97=133\\text{ mmHg}$$\n\nIndividual outcomes vary around the fitted mean. Estimate the residual standard deviation:\n\n$$s_{\\text{res}}=\\sqrt{\\dfrac{\\sum(y_i-\\hat y_i)^2}{n-2}}=\\sqrt{\\dfrac{136}{3}}\\approx6.73\\text{ mmHg}$$\n\nAssuming independent normal errors with common variance and a correctly specified linear mean, the 95% confidence interval for the mean at $x_0$ has half-width $t_{0.975,n-2}s_{\\text{res}}\\sqrt{h}$, with $h=1/n+(x_0-\\bar x)^2/S_{xx}$. The individual prediction interval uses $t_{0.975,n-2}s_{\\text{res}}\\sqrt{1+h}$.\n\nAt age 45, $h=0.225$, with three degrees of freedom and critical t≈3.182. The mean CI is **[122.84; 143.16] mmHg**; the individual prediction interval is **[109.28; 156.72] mmHg**. Taking ± two residual standard deviations would ignore coefficient uncertainty and the small sample.\n\n:::key\nDistinguish uncertainty about the **conditional mean** from uncertainty about a **new observation**. Both increase with residual spread and distance from the predictor center under the model; the prediction interval additionally includes individual variation. These illustrative intervals are not clinically validated.\n:::"
+    },
+    {
+      "title": "Pitfall: extrapolation",
+      "body": "The line was fitted between ages 30 and 70. At age zero it predicts 97 mmHg; at age 120 it predicts 193 mmHg. The arithmetic works, but the data do not directly support these predictions. Even inside the observed range, linearity and generalizability require assessment.\n\n:::pitfall\n**Extrapolation extends a model beyond the predictor range supported by the observations.** It may be defensible with scientific justification, but its assumptions and uncertainty must be explicit. A numerical prediction does not demonstrate that the relationship holds there.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- OLS minimizes squared vertical residuals.\n- With an intercept it passes through $(\\bar x,\\bar y)$; the slope describes the fitted mean contrast per predictor unit.\n- Slope and correlation differ in interpretation and units.\n- Distinguish the conditional-mean CI from an individual prediction interval; residual SD alone is not a prediction interval.\n- Assess model assumptions and validation; identify extrapolation explicitly."
+    }
+  ]
+}

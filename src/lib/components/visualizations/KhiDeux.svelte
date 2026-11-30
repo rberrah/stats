@@ -1,4 +1,10 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {string} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+  $: fmt=(/** @type {number} */ n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+
   // @ts-nocheck
   // Test du χ² (ajustement). On compare des effectifs OBSERVÉS à des effectifs
   // ATTENDUS sous l'hypothèse testée. Ici 4 catégories, N fixé, effectifs attendus
@@ -29,18 +35,18 @@
   $: iW = W - m.left - m.right;
   $: iH = H - m.top - m.bottom;
   const YMAX = 90;
-  $: yOf = (v) => iH - (v / YMAX) * iH;
+  $: yOf = (/** @type {number} */ v) => iH - (v / YMAX) * iH;
   const bw = 34, gap = 10;
   $: groupW = iW / K;
   const cats = ['A', 'B', 'C', 'D'];
 </script>
 
 <div class="viz">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Effectifs observés contre attendus (test du khi-deux)">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Effectifs observés et attendus (test du χ²)","Observed and expected counts (chi-square test)")}>
     <g transform={`translate(${m.left},${m.top})`}>
       <line x1="0" x2={iW} y1={yOf(0)} y2={yOf(0)} class="axis" />
       <line x1="0" x2={iW} y1={yOf(N/K)} y2={yOf(N/K)} class="ref" />
-      <text x={iW-2} y={yOf(N/K)-3} class="reflbl">attendu {N/K}</text>
+      <text x={iW-2} y={yOf(N/K)-3} class="reflbl">{t("attendu","expected")} {N/K}</text>
       {#each cats as c, i}
         {@const cx = i * groupW + groupW/2}
         <rect x={cx - bw - gap/2} y={yOf(expected[i])} width={bw} height={iH - yOf(expected[i])} class="exp" />
@@ -51,17 +57,17 @@
     </g>
   </svg>
 
-  <div class="legend"><span class="sw exp"></span>attendu (C) <span class="sw obs"></span>observé (O)</div>
+  <div class="legend"><span class="sw exp"></span>{t("attendu","expected")} (C) <span class="sw obs"></span>{t("observé","observed")} (O)</div>
 
   <div class="stats">
-    <span class="pill chi" class:sig={signif}>χ² = {chi2.toFixed(2)}</span>
-    <span class="pill">seuil 5 % (3 ddl) = {seuil}</span>
-    <span class="verdict" class:sig={signif}>{signif ? 'χ² > seuil → répartition ≠ attendue (significatif)' : 'χ² < seuil → compatible avec l\'attendu'}</span>
+    <span class="pill chi" class:sig={signif}>χ² = {fmt(chi2)}</span>
+    <span class="pill">{t("seuil 5 % (3 ddl)","5% cutoff (3 df)")} = {fmt(seuil)}</span>
+    <span class="verdict" class:sig={signif}>{signif?t('χ² > seuil → rejet de H₀','χ² > cutoff → reject H₀'):t('χ² ≤ seuil → H₀ non rejetée','χ² ≤ cutoff → do not reject H₀')}</span>
   </div>
 
-  <label class="ctrl">Écart observé ↔ attendu <span>{(ecart*100).toFixed(0)} %</span>
+  <label class="ctrl">{t("Écart observé ↔ attendu","Observed–expected discrepancy")} <span>{(ecart*100).toFixed(0)} %</span>
     <input type="range" min="0" max="0.6" step="0.01" bind:value={ecart} /></label>
-  <p class="hint">À écart nul, O = C et χ² ≈ 0. Le χ² additionne les écarts <strong>au carré, relatifs à l'attendu</strong> : quelques grosses différences pèsent lourd. Il ne devient « significatif » qu'au-delà du seuil lu dans la table (ici 7,81 pour 3 ddl).</p>
+  <p class="hint">{t("À écart nul, O = C et χ² = 0. Le χ² additionne les écarts au carré divisés par les effectifs attendus. Au-delà du seuil (7,81 pour 3 ddl), on rejette H₀ au niveau de 5 %.","At zero discrepancy, O = C and χ² = 0. Chi-square sums squared differences divided by expected counts. Above the cutoff (7.81 for 3 df), reject H₀ at the 5% level.")}</p>
 </div>
 
 <style>

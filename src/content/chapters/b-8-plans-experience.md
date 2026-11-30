@@ -22,7 +22,7 @@ quiz:
     options:
       - "Il isole proprement l'effet de chaque facteur en le faisant varier seul, tous les autres restant fixés."
       - "Il réduit le nombre total de combinaisons expérimentales à tester lorsque les facteurs sont nombreux."
-      - "Il estime l'effet de chaque facteur ET leurs interactions, pour un meilleur rendement des sujets."
+      - "Il permet d'estimer les effets et les interactions des facteurs à partir de la même expérience."
     correct: 2
 ---
 
@@ -35,7 +35,7 @@ Comment organiser une expérience pour démêler ces influences croisées ? C'es
 <!-- step:title="Le vocabulaire de base" -->
 Fixons trois mots :
 
-- **Facteur** : une variable que l'expérimentateur fait varier (la dose, la température, le sexe…).
+- **Facteur** : une variable explicative du plan (dose, température, sexe observé…). Certains facteurs sont assignés, d'autres observés.
 - **Niveau** ou **modalité** : les valeurs prises par un facteur (dose = faible / forte ; repas = à jeun / nourri).
 - **Effet** : de combien la réponse change quand on passe d'un niveau à l'autre d'un facteur.
 
@@ -46,24 +46,24 @@ Un plan à deux facteurs, ayant chacun deux niveaux, est un plan « **2 × 2** �
 Le concept qui justifie à lui seul les plans à plusieurs facteurs est l'**interaction**.
 
 :::key
-Il y a **interaction** lorsque l'effet d'un facteur **dépend du niveau de l'autre**. Autrement dit, les facteurs ne s'additionnent pas simplement : ils se modifient mutuellement.
+Il y a **interaction** lorsque l'effet d'un facteur **dépend du niveau de l'autre**. Autrement dit, les effets ne sont pas additifs sur l'échelle de réponse choisie.
 :::
 
 Exemple parlant. Un antibiotique gagne 5 points d'efficacité quand on double la dose *chez le patient à jeun* — mais seulement 1 point *chez le patient nourri*. L'effet de la dose **n'est pas le même** selon l'état digestif : dose et repas **interagissent**.
 
-Sans interaction, les effets sont **additifs** : l'effet de la dose est le même quel que soit le repas, on peut les étudier séparément. Avec interaction, étudier un facteur en ignorant l'autre donne une image fausse — la moyenne masque le fait que la réponse change de nature selon le contexte.
+Sans interaction, les effets sont **additifs** : l'effet de la dose est le même quel que soit le repas, on peut les étudier séparément. Avec interaction, ignorer l'autre facteur peut masquer des contrastes conditionnels importants — la moyenne masque le fait que la réponse change de nature selon le contexte.
 <!-- /step -->
 
 <!-- step:title="Pourquoi croiser les facteurs (plan factoriel)" -->
 Deux stratégies s'opposent pour étudier deux facteurs.
 
-**Un facteur à la fois** : on fixe le repas « à jeun », on fait varier la dose ; puis on fixe la dose et on fait varier le repas. Simple, mais **on ne teste jamais les combinaisons croisées** — impossible de voir une interaction, et les sujets d'une phase ne servent pas à l'autre.
+**Un facteur à la fois** : on fixe le repas « à jeun », on fait varier la dose ; puis on fixe la dose et on fait varier le repas. Simple, mais **on ne teste pas toutes les combinaisons** — l'interaction n'est généralement pas identifiable sans hypothèses supplémentaires, et les sujets d'une phase ne servent pas à l'autre.
 
 **Plan factoriel** : on teste **toutes les combinaisons** des niveaux (les 4 cases du 2 × 2). Trois bénéfices majeurs :
 
 1. On estime l'effet de **chaque** facteur.
-2. On estime leur **interaction** — impossible autrement.
-3. **Meilleur rendement** : chaque sujet contribue à l'estimation des deux effets à la fois. Pour une précision donnée, un plan factoriel demande moins de sujets que deux études séparées.
+2. On estime leur **interaction** si le modèle est identifiable.
+3. **Meilleur rendement** : chaque sujet contribue à l'estimation des deux effets à la fois. Un plan factoriel peut être plus efficace selon les contrastes, la répartition, les interactions et la variance.
 <!-- /step -->
 
 <!-- step:title="Un mini-exemple 2 × 2" -->
@@ -79,21 +79,21 @@ Lisons les effets :
 - Effet de la dose à jeun : $30 - 20 = 10$.
 - Effet de la dose nourri : $24 - 19 = 5$.
 
-Ces deux effets diffèrent (10 contre 5) : c'est le signe d'une **interaction** dose × prise. La dose est plus efficace à jeun. Un plan « un facteur à la fois » aurait rapporté un unique « effet dose » moyen (~7,5) en cachant totalement ce contraste cliniquement essentiel.
+Le contraste d'interaction observé vaut 5 points (10 − 5) sur l'échelle additive. Le contraste moyen à pondérations égales vaut 7,5, mais masque les contrastes spécifiques. Quatre moyennes seules ne permettent pas d'établir la significativité de l'interaction.
 
-L'analyse de la variance à deux facteurs (extension de B-7) fournit un test $F$ **pour chaque facteur** et un test $F$ **pour l'interaction**, quantifiant la part de variabilité imputable à chacun.
+L'analyse de la variance à deux facteurs (extension de B-7) fournit un test $F$ **pour chaque facteur** et un test $F$ **pour l'interaction**, si le modèle est identifiable et la variance résiduelle estimable. L'interprétation dépend du codage, de l'équilibre du plan et des contrastes choisis.
 <!-- /step -->
 
 <!-- step:title="Piège classique" -->
 :::pitfall
-Deux écueils symétriques. D'un côté, **conclure sur un facteur en présence d'une interaction forte** : dire « la forte dose est meilleure » est trompeur si ce n'est vrai qu'à jeun. Toujours examiner l'interaction **avant** d'interpréter les effets principaux. De l'autre côté, l'**explosion combinatoire** : 5 facteurs à 3 niveaux, c'est déjà $3^5 = 243$ conditions. Au-delà de quelques facteurs, on recourt à des plans **fractionnaires**, qui ne testent qu'une fraction bien choisie des combinaisons.
+Deux écueils symétriques. D'un côté, **conclure sur un facteur en présence d'une interaction forte** : un effet moyen peut masquer l'hétérogénéité, même si les deux contrastes sont positifs comme ici. Rapporter les contrastes conditionnels et leurs IC ; un test d'interaction non significatif ne démontre pas son absence. De l'autre côté, l'**explosion combinatoire** : 5 facteurs à 3 niveaux, c'est déjà $3^5 = 243$ conditions. Au-delà de quelques facteurs, on recourt à des plans **fractionnaires**, qui réduisent le nombre de combinaisons au prix d'effets confondus (aliasing), à préciser dans le plan.
 :::
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- Un **facteur** est une variable contrôlée ; ses valeurs sont ses **niveaux** ; son **effet** est la variation de réponse qu'il induit.
+- Un **facteur** est une variable explicative ; ses valeurs sont ses **niveaux** ; son **effet** est la variation de réponse qu'il induit.
 - **Interaction** : l'effet d'un facteur **dépend du niveau** d'un autre facteur (les effets ne sont pas additifs).
-- Un **plan factoriel** teste toutes les combinaisons de niveaux : il estime chaque effet **et** les interactions, avec un meilleur rendement des sujets qu'une étude « un facteur à la fois ».
+- Un **plan factoriel** teste toutes les combinaisons de niveaux : il estime chaque effet **et** les interactions, si le plan est identifiable, avec un gain d'efficacité potentiel.
 - L'ANOVA à plusieurs facteurs donne un test $F$ par facteur **et** un test $F$ pour l'interaction.
 - Pièges : interpréter un effet principal en ignorant une interaction ; l'explosion du nombre de conditions (→ plans fractionnaires).
 <!-- /step -->

@@ -1,5 +1,8 @@
 <script>
   // @ts-nocheck
+  import {language} from '$lib/preferences.js';
+  $: t=(fr,en)=>$language==='en'?en:fr;
+  $: fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   // Corrélation & régression : un nuage de points dont on règle le coefficient r.
   // Les points sont générés de façon déterministe (même rendu au serveur et au
   // client) : x tiré d'une normale, y = r·x + √(1−r²)·bruit. On trace la droite
@@ -26,7 +29,8 @@
   const W = 380, H = 300, m = { top: 16, right: 16, bottom: 30, left: 30 };
   $: iW = W - m.left - m.right;
   $: iH = H - m.top - m.bottom;
-  const S = 3.2; // demi-étendue affichée (en σ)
+  // Stable axis covering every simulated point at every target correlation.
+  const S = Math.max(3.2,...base.xs.map((x,i)=>Math.hypot(x,base.es[i])))+.1;
   $: xPix = (x) => ((x + S) / (2 * S)) * iW;
   $: yPix = (y) => iH - ((y + S) / (2 * S)) * iH;
 
@@ -46,13 +50,15 @@
     return { a, b, robs };
   })();
   $: line = (() => {
-    const x1 = -S, x2 = S;
-    return `M${xPix(x1)},${yPix(reg.a * x1 + reg.b)} L${xPix(x2)},${yPix(reg.a * x2 + reg.b)}`;
+    let x1=-S,x2=S;
+    if(Math.abs(reg.a)>1e-12){const limits=[(-S-reg.b)/reg.a,(S-reg.b)/reg.a].sort((a,b)=>a-b);x1=Math.max(x1,limits[0]);x2=Math.min(x2,limits[1]);}
+    if(x1>x2)return '';
+    return `M${xPix(x1)},${yPix(reg.a*x1+reg.b)} L${xPix(x2)},${yPix(reg.a*x2+reg.b)}`;
   })();
 </script>
 
 <div class="viz">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Nuage de points et droite de régression">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Nuage de points et droite de régression","Scatter plot and regression line")}>
     <g transform={`translate(${m.left},${m.top})`}>
       <rect x="0" y="0" width={iW} height={iH} class="frame" />
       <line x1={xPix(0)} x2={xPix(0)} y1="0" y2={iH} class="grid" />
@@ -61,19 +67,19 @@
       {#each data as d}
         <circle cx={xPix(d.x)} cy={yPix(d.y)} r="3.4" class="pt" />
       {/each}
-      <text x={iW/2} y={iH+22} class="axlbl">variable X</text>
+      <text x={iW/2} y={iH+22} class="axlbl">{t('variable X','variable X')}</text>
       <text transform={`translate(-20,${iH/2}) rotate(-90)`} class="axlbl">variable Y</text>
     </g>
   </svg>
 
   <div class="stats">
-    <span class="pill">r = {reg.robs.toFixed(2)}</span>
-    <span class="pill r2">r² = {(reg.robs*reg.robs*100).toFixed(0)} % de variance liée</span>
+    <span class="pill">{t('r observé','Observed r')} = {fmt(reg.robs)}</span>
+    <span class="pill r2">r² = {fmt(reg.robs*reg.robs*100,1)} % {t('de variation ajustée','of variation fitted')}</span>
   </div>
 
-  <label class="ctrl">Corrélation visée r <span>{r.toFixed(2)}</span>
+  <label class="ctrl">{t('Corrélation génératrice ρ','Generating correlation ρ')} <span>{fmt(r)}</span>
     <input type="range" min="-1" max="1" step="0.05" bind:value={r} /></label>
-  <p class="hint">À r = 0 le nuage est rond (aucune liaison). Vers ±1 il s'aplatit sur la droite. Notez que r² chute vite : à r = 0,5, seule <strong>un quart</strong> de la variance est liée.</p>
+  <p class="hint">{t('Données simulées : ρ est le paramètre générateur, r est calculé sur 60 observations. À ρ = 0, r peut être non nul par fluctuation. Vers ±1 les points s’alignent. En régression simple avec constante, r² décrit la part de variation centrée ajustée dans cet échantillon, pas une causalité ni une performance externe.','Simulated data: ρ is the generating parameter; r is calculated from 60 observations. At ρ = 0, r may be nonzero through sampling variation. Near ±1, points align. In simple regression with an intercept, r² describes the fraction of centered variation fitted in this sample, not causation or external prediction performance.')}</p>
 </div>
 
 <style>

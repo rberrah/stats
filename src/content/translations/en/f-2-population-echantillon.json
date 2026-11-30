@@ -1,0 +1,50 @@
+{
+  "title": "Population and sample: the urn model",
+  "description": "Define a target population, understand repeated sampling and distinguish sampling precision from representativeness.",
+  "quiz": [
+    {
+      "prompt": "For a defined population and time period, the true prevalence of a genetic variant is:",
+      "options": [
+        "A fixed but unknown population parameter.",
+        "An estimate that changes with each sample.",
+        "A random variable without a defined value."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "Why is probability sampling useful?",
+      "options": [
+        "Known selection probabilities support design-based inference and quantification of sampling uncertainty.",
+        "It guarantees an adequate sample size.",
+        "It removes biological variability."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "We want to learn about a population from a part",
+      "body": "Suppose we want to estimate the prevalence of a genetic variant among newborns in a region during a specified period. Testing every eligible newborn may be impractical, so we study a sample of 200.\n\nInference generalizes from the observed sample to a defined target population, under an appropriate sampling design or model. The observed sample need not match the population exactly."
+    },
+    {
+      "title": "Population, parameter and estimate",
+      "body": "The **target population** consists of individuals relevant to the question, defined by eligibility, location and time. A statistical population can also be conceptual, such as future patients eligible for a treatment. The **sample** consists of observed individuals.\n\nIn frequentist inference, the parameter $p$ is fixed but unknown. The estimator $\\hat p$ is a function of the random sample; after observing 24 carriers among 200 newborns, its realized estimate is 0.12.\n\n:::key\nA parameter describes the population. An estimator varies across repeated samples, while its realized estimate is known for the observed sample. Inference uses the estimator's sampling behavior to learn about the parameter.\n:::"
+    },
+    {
+      "title": "The urn model",
+      "body": "Imagine an urn containing red and white balls, with a fixed fraction p red. Draw 200 balls independently with replacement, or use a large-population approximation. Suppose 24 are red, giving $\\hat p=24/200=0.12$.\n\nRepeat the procedure. Possible red counts are 27, 21 or 30, although the true p has not changed. This is **sampling variability**.\n\n:::note\nThe urn is an idealized model. Independent draws with constant probability give a binomial count. Sampling without replacement from a finite population follows a hypergeometric model and may need a finite-population correction. Real surveys can have unequal inclusion probabilities and clusters.\n:::"
+    },
+    {
+      "title": "Measuring fluctuation: standardization",
+      "body": "For independent Bernoulli observations with common probability $p$, the standard error of the sample proportion is\n\n$$\\sigma_{\\hat p}=\\sqrt{\\dfrac{p(1-p)}{n}}$$\n\nAt p=0.12 and n=200, this equals about 0.02298, or 2.30 percentage points. For 0<p<1, standardize the difference:\n\n$$z=\\dfrac{\\hat p-p}{\\sigma_{\\hat p}}$$\n\nA value z=2 means two standard errors above the reference. Its tail probability depends on the reference distribution; a normal approximation requires adequate conditions.\n\n:::recall\nStandardization expresses the discrepancy relative to the sampling variability expected under the specified model. It does not repair selection bias.\n:::"
+    },
+    {
+      "title": "Representativeness and probability sampling",
+      "body": "Simple random sampling gives every individual the same inclusion probability. Other probability designs use unequal but known probabilities; suitable weighting and variance estimation may support inference. Random sampling does not guarantee that any one realized sample is perfectly representative. Coverage, nonresponse and measurement remain important.\n\n:::pitfall\nA survey outside a tobacco shop may overrepresent smokers and bias a prevalence estimate. A large biased sample can produce a misleadingly narrow interval. Sample size addresses sampling precision, not automatically selection bias. Nonprobability samples may support inference only with additional justified modeling or identification assumptions.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Define the target population, eligibility and period.\n- Distinguish population parameter, random estimator and observed estimate.\n- Independent urn draws illustrate binomial sampling variability.\n- Under independent Bernoulli sampling, $\\sigma_{\\hat p}=\\sqrt{p(1-p)/n}$; larger n reduces sampling variability.\n- Probability sampling supports inference, but representativeness and bias also depend on coverage, nonresponse, measurement and design."
+    }
+  ]
+}

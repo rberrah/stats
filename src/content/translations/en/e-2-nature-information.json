@@ -1,0 +1,54 @@
+{
+  "title": "Categorical or quantitative? Observed or assigned?",
+  "description": "Identify measurement scales and distinguish observed predictors from protocol-assigned factors; choose methods according to the scientific question and design.",
+  "quiz": [
+    {
+      "prompt": "Blood groups are coded 1 (O), 2 (A), 3 (B), 4 (AB). Does their arithmetic mean have a meaningful blood-group interpretation?",
+      "options": [
+        "No: these numbers are nominal labels.",
+        "Yes: the codes become quantitative measurements.",
+        "Yes: treat the codes as ordinal ranks."
+      ],
+      "correct": 0
+    },
+    {
+      "prompt": "An experiment assigns doses 10, 20 and 40 mg. To estimate a dose–response curve as a function of numeric dose, which approach directly addresses the question?",
+      "options": [
+        "Correlation alone.",
+        "Regression modeling response conditional on dose.",
+        "ANOVA treating dose only as unrelated categories, without a dose–response function."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "Identify variables before calculating",
+      "body": "Before choosing a test or plotting data, establish what each column represents. Two important questions are:\n\n1. Is it categorical or quantitative, and what measurement scale is meaningful?\n2. Is its value observed, assigned or fixed by the study protocol?\n\nThese questions help determine suitable summaries, models and design assumptions. The distinction between correlation and regression also depends on the scientific aim: both may involve observed predictors."
+    },
+    {
+      "title": "Four measurement types",
+      "body": "A **categorical** variable classifies individuals; a **quantitative** variable expresses a meaningful numerical magnitude.\n\n**Categorical:**\n- **Nominal:** unordered categories, such as blood group or presence/absence of a symptom.\n- **Ordinal:** ordered categories with no guaranteed equal spacing, such as tumor stage I–IV or absent/mild/moderate/severe pain.\n\n**Quantitative:**\n- **Discrete:** counts such as seizures per month or cells in a field.\n- **Continuous:** measurements such as glucose, height, pressure or concentration; recorded values may be rounded.\n\n:::key\nAsk whether the numbers represent meaningful magnitudes, not simply whether digits appear. Patient identifiers are nominal labels even when written as integers.\n:::"
+    },
+    {
+      "title": "The trap of numerical labels",
+      "body": "**Nominal codes.** Encoding blood group as 1/2/3/4 does not make an average of 2.3 biologically interpretable. Frequencies, proportions and categorical models are appropriate. Binary 0/1 indicators are a useful exception: their arithmetic mean equals the proportion coded 1.\n\n**Ordinal scores.** Pain scored 0–4 has meaningful order, but one cannot assume that adjacent categories represent equal pain differences. Rank methods or ordinal regression may be appropriate. A mean score can be a prespecified estimand if its numerical scoring interpretation is justified.\n\n:::pitfall\nDo not silently treat ordinal categories as equally spaced physical measurements. If means of assigned scores are used, explain the scoring, estimand and limitations; results can depend on the coding.\n:::"
+    },
+    {
+      "title": "Observed or assigned: who determines the value?",
+      "body": "- **Observed variables:** patient age, baseline glucose, blood pressure or routinely prescribed dose are recorded rather than assigned by the investigator.\n- **Protocol-fixed or assigned variables:** the study specifies dose levels 10, 20 and 40 mg or sampling times 0, 2 and 6 h. Assignment to a fixed set of levels may itself be randomized; actual exposure or adherence can still vary.\n\nThe same physical quantity can play different roles in different studies. Observing routine doses is different from assigning a dose according to a protocol.\n\n:::note\nThe distinction belongs to the design, not the physical quantity. A fixed set of intervention levels does not automatically imply random allocation or unbiased causal identification.\n:::"
+    },
+    {
+      "title": "Consequence 1: correlation or regression?",
+      "body": "**Correlation** measures a symmetric association between paired variables, such as height and weight. It does not select an outcome.\n\n**Regression** models a response given one or more predictors, whether the predictors are observed or assigned. For example, with assigned dose $x$ and measured response $y$, fit an appropriate dose–response model, perhaps $\\hat y=ax+b$ over a justified range. Regression is equally possible for predicting weight from observed height.\n\n:::pitfall\nA correlation computed over chosen dose levels depends on the selected dose range and allocation; it is not an invariant population association. It can describe that sample, but slope, dose contrasts, uncertainty and model adequacy are usually more informative for dose–response modeling.\n:::"
+    },
+    {
+      "title": "Consequence 2: experimental design",
+      "body": "A planned range of predictor values can improve precision for a slope under a suitable model: comparing 10 and 40 mg rather than only 10 and 12 may provide more information, within ethical and scientific limits. Replication, balanced allocation and randomization can help estimate treatment contrasts.\n\nRandom allocation can support causal identification under assumptions, but does not guarantee freedom from missingness, nonadherence, measurement error or interference. An observational study may be more representative in some settings, while requiring a justified causal model and identification strategy.\n\n:::key\nAssigned interventions and randomization can strengthen causal inference. Observational studies can also support causal estimates under defensible assumptions. Neither simply controlling a factor nor adjusting a regression proves causality.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Identify nominal, ordinal, discrete and continuous variables.\n- Numerical labels are not necessarily measurements. Binary 0/1 means are proportions; ordinal score means need a justified interpretation.\n- Distinguish observed predictors from protocol-fixed levels and randomized assignment.\n- Correlation summarizes symmetric association; regression models a response with observed or assigned predictors.\n- Causal inference requires design and identification assumptions, not just a regression or an assigned dose."
+    }
+  ]
+}

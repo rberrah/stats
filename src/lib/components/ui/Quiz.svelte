@@ -1,7 +1,14 @@
 <script>
+  import {language} from '$lib/preferences.js';
+  /** @param {'fr'|'en'|undefined} locale */
+  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
+  $: t=translator($language==='en'?'en':'fr');
+
   export let title = 'Quiz';
   /** @type {{prompt:string, options:string[], correct:number}[]} */
   export let questions = [];
+  /** Stable source key list, optional for existing callers. @type {string[]} */
+  export let questionKeys = [];
   /** @type {Record<number, number>} */
   let answers = {};
 
@@ -21,7 +28,7 @@
     for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
     return idx;
   }
-  $: orders = questions.map((q) => shuffleOrder(q.prompt, q.options.length));
+  $: orders = questions.map((q,i) => shuffleOrder(questionKeys[i] ?? q.prompt, q.options.length));
 
   function choose(/** @type {number} */ qi, /** @type {number} */ oi) {
     answers = { ...answers, [qi]: oi };
@@ -49,8 +56,8 @@
             on:click={() => choose(i, j)}
           >
             <span class="dot"></span>{opt}
-            {#if answers[i] !== undefined && isCorrect}<span class="tag ok">Bonne réponse</span>{/if}
-            {#if picked && !isCorrect}<span class="tag no">Incorrect</span>{/if}
+            {#if answers[i] !== undefined && isCorrect}<span class="tag ok">{t('Bonne réponse','Correct answer')}</span>{/if}
+            {#if picked && !isCorrect}<span class="tag no">{t('Incorrect','Incorrect')}</span>{/if}
           </button>
         {/each}
       </div>
@@ -58,7 +65,7 @@
   {/each}
 
   {#if answeredCount === questions.length && questions.length}
-    <p class="score" role="status" aria-live="polite">Score : {score} / {questions.length}</p>
+    <p class="score" role="status" aria-live="polite">{t('Score :','Score:')} {score} / {questions.length}</p>
   {/if}
 </div>
 
@@ -69,9 +76,9 @@
   .q:last-of-type { margin-bottom: 0; }
   .prompt { margin: 0 0 var(--space-3); font-weight: 600; }
   .qn { font-family: var(--font-mono); color: var(--accent-ai); margin-right: 6px; }
-  .options { display: grid; gap: var(--space-2); }
+  .options { display: grid; grid-template-columns:minmax(0,1fr); gap: var(--space-2); }
   .opt {
-    display: flex; align-items: center; gap: var(--space-3); width: 100%; text-align: left;
+    display: flex; align-items: center; gap: var(--space-3); width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; text-align:left;
     padding: var(--space-3) var(--space-4); background: var(--bg-tertiary);
     border: 1px solid var(--border-subtle); border-radius: 6px; cursor: pointer;
     font: inherit; color: var(--text-primary); transition: all 0.15s ease;

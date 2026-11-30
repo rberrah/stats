@@ -16,7 +16,7 @@ quiz:
     options:
       - "95 % des patients de la population ont une valeur comprise entre 4,3 et 4,9 mmol/L : l'intervalle décrit la dispersion réelle des individus."
       - "Il y a 95 % de chances que la mesure du prochain patient tombe entre 4,3 et 4,9 mmol/L : c'est une prédiction individuelle."
-      - "La vraie moyenne de la population est plausiblement dans cet intervalle ; le procédé capture cette moyenne dans 95 % des échantillons."
+      - "L'intervalle estime la vraie moyenne ; sous les hypothèses, le procédé la contient dans 95 % des échantillons répétés."
     correct: 2
   - prompt: "Pour diviser par deux la largeur d'un intervalle de confiance d'une moyenne, il faut :"
     options:
@@ -37,10 +37,10 @@ On sait (chapitre B-1) que la moyenne observée $\bar{x}$ fluctue autour de $\mu
 
 $$\bar{x} \pm t \cdot \frac{s}{\sqrt{n}}$$
 
-Le coefficient $t$ vient de la table de Student, avec $n-1$ degrés de liberté. Pour un grand échantillon, $t \approx 2$ (précisément 1,96) ; pour un petit échantillon, $t$ est un peu plus grand (par exemple 2,26 pour $n = 10$).
+Le coefficient $t$ est le quantile à 97,5 % de Student, avec $n-1$ degrés de liberté. La couverture nominale est exacte sous échantillonnage indépendant normal. Pour un grand échantillon, $t \approx 2$ (précisément 1,96) ; pour un petit échantillon, $t$ est un peu plus grand (par exemple 2,26 pour $n = 10$).
 
 :::howto
-**Comment lire le schéma.** Chaque trait horizontal est l'intervalle de confiance d'un échantillon différent. La ligne verticale marque la vraie moyenne $\mu$. Observez que la plupart des intervalles la traversent, mais pas tous : en moyenne, **1 sur 20** la manque. C'est exactement ce que signifie « 95 % ».
+**Comment lire le schéma.** Le graphique illustre les intervalles de Wald d'une **proportion** (A-3), pas les intervalles de Student d'une moyenne. Chaque trait représente un échantillon distinct, la ligne verticale le vrai paramètre. Pour la moyenne, utilisez la formule de Student ci-dessus : sous les hypothèses, 5 % des intervalles répétés manquent le vrai paramètre.
 :::
 <!-- /step -->
 
@@ -57,7 +57,7 @@ L'intervalle de confiance à 95 % est donc :
 
 $$5{,}2 \pm 0{,}25 \;\Rightarrow\; [\,4{,}95\;;\;5{,}45\,] \text{ mmol/L}$$
 
-On peut affirmer, avec 95 % de confiance, que la vraie glycémie moyenne de cette population est comprise entre 4,95 et 5,45 mmol/L.
+L'IC à 95 % de la moyenne de population est [4,95 ; 5,45] mmol/L. Le niveau de confiance décrit la couverture du procédé sous ses hypothèses, non une probabilité attachée à cet intervalle.
 <!-- /step -->
 
 <!-- step:title="Comparer à une valeur théorique" -->
@@ -66,10 +66,10 @@ Souvent, on veut savoir si une moyenne s'écarte d'une **valeur de référence**
 La règle est simple et se lit directement sur l'intervalle de confiance :
 
 :::key
-Si la valeur de référence $\mu_0$ **tombe à l'intérieur** de l'intervalle de confiance, l'écart observé est compatible avec le hasard : rien ne prouve une différence. Si $\mu_0$ **tombe en dehors**, l'écart est significatif au risque de 5 %.
+Si la valeur de référence $\mu_0$ **tombe à l'intérieur** de l'intervalle de confiance, le test bilatéral correspondant ne rejette pas l'égalité à 5 % ; cela ne démontre ni égalité ni équivalence. Si $\mu_0$ **tombe en dehors**, l'écart est significatif au risque de 5 %.
 :::
 
-Suite de l'exemple : la valeur de référence de glycémie à jeun est $\mu_0 = 5{,}0$ mmol/L. Elle **appartient** à l'intervalle [4,95 ; 5,45]. Conclusion : la glycémie moyenne de cet échantillon ne diffère pas significativement de la norme. Formellement, cela revient à calculer $t = (\bar{x}-\mu_0)/(s/\sqrt{n})$ et à le comparer à la table — les deux approches donnent toujours la même décision.
+Suite de l'exemple : prenons comme référence illustrative de glycémie à jeun $\mu_0 = 5{,}0$ mmol/L. Elle **appartient** à l'intervalle [4,95 ; 5,45]. Conclusion : la glycémie moyenne de cet échantillon ne diffère pas significativement de cette référence. Formellement, cela revient à calculer $t = (\bar{x}-\mu_0)/(s/\sqrt{n})$ et à le comparer à la table — les deux approches donnent toujours la même décision.
 <!-- /step -->
 
 <!-- step:title="Combien de sujets faut-il ?" -->
@@ -81,7 +81,7 @@ Exemple : vous visez une glycémie moyenne connue à ±0,10 mmol/L près (donc $
 
 $$n \approx \left(\frac{2 \times 0{,}6}{0{,}10}\right)^2 = 12^2 = 144 \text{ sujets}$$
 
-Remarquez le carré : viser une précision **deux fois** plus fine (passer de 0,20 à 0,10) exige **quatre fois** plus de sujets. La précision d'une moyenne est un luxe coûteux — c'est encore le $\sqrt{n}$ à l'œuvre.
+Remarquez le carré : viser une précision **deux fois** plus fine (passer de 0,20 à 0,10) exige **quatre fois** plus de sujets. C'est une approximation de dimensionnement : le quantile de Student dépend de n et il faut anticiper la variance, arrondir au supérieur et tenir compte des pertes et du plan d'étude.
 <!-- /step -->
 
 <!-- step:title="Piège classique" -->

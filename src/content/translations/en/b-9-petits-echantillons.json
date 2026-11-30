@@ -1,0 +1,54 @@
+{
+  "title": "Small samples and assumptions",
+  "description": "When n is small: distributional assumptions, Student's t distribution, power and limitations of parametric tests.",
+  "quiz": [
+    {
+      "prompt": "Why can normality matter more for a small than for a large sample?",
+      "options": [
+        "Small samples necessarily have a larger population variance.",
+        "Under central limit theorem conditions, a large sample mean may be approximately normal even when the data are not; this approximation may be poor in small samples.",
+        "The sample mean is biased in small samples, and only a large sample removes that bias."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "Why does the Student t distribution have heavier tails than the normal distribution?",
+      "options": [
+        "To correct a biased sample mean.",
+        "To account for uncertainty from estimating variance under the normal sampling model, giving larger critical values at small degrees of freedom.",
+        "To replace the normal distribution when population variance is already known."
+      ],
+      "correct": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "When samples are small",
+      "body": "Clinical research cannot always recruit hundreds of patients. Rare diseases, expensive experiments and ethical constraints may leave only **6, 8 or 10 observations**.\n\nLarge samples can support useful approximations under suitable assumptions, but do not repair bias, dependence or an inappropriate study design. In small samples, approximations may be especially unreliable. This chapter explains how assumptions and uncertainty affect inference."
+    },
+    {
+      "title": "Normality and the limits of the central limit theorem",
+      "body": "Recall B-1: under independent identically distributed sampling with finite nonzero variance, the standardized sample mean approaches the normal distribution as sample size increases. There is no universal sample size that guarantees a good approximation.\n\nAt $n=6$, the normal approximation to the sampling distribution may be poor when the population is strongly skewed or heavy-tailed. Under independent normal sampling, the mean is exactly normal even in small samples.\n\n:::key\nIn large samples, a normal approximation may be adequate for the mean under central limit theorem conditions. In small samples, the finite-sample distribution and model assumptions matter more. A small sample cannot reliably establish normality merely through a nonsignificant normality test.\n:::\n\nConsider biological knowledge and inspect the observations for skewness and outliers. Concentrations, antibody titres and survival times can be strongly asymmetric. The appropriate model depends on the outcome and scientific question; normality should not be assumed solely because of the variable's name."
+    },
+    {
+      "title": "Student's t distribution and variance uncertainty",
+      "body": "In a small sample, the mean and the variance estimate $s^2$ can both be imprecise. Treating an estimated scale as known may underestimate uncertainty.\n\nFor independent normal observations, the Student t distribution accounts exactly for estimating the variance from the same sample in the one-sample t statistic. It has heavier tails than the standard normal, particularly for small degrees of freedom. Its two-sided 5% critical values are:\n\n- $\\nu=4\\rightarrow2.78$.\n- $\\nu=9\\rightarrow2.26$.\n- $\\nu=30\\rightarrow2.04$.\n- $\\nu\\to\\infty\\rightarrow1.96$ (normal limit).\n\nFor a one-sample test with five subjects ($\\nu=4$), reject at 5% when $|t|>2.78$, not 1.96. Student's distribution does not, however, correct for arbitrary nonnormality or dependent data."
+    },
+    {
+      "title": "The hidden cost: limited power",
+      "body": "For comparable variance and design, small samples generally have larger standard errors $s/\\sqrt{n}$, wider confidence intervals and larger t critical values. A meaningful effect may therefore remain undetected.\n\n:::pitfall\nA nonsignificant result in eight patients does **not** establish absence of an effect. It may reflect low power or imprecision. Absence of evidence is not evidence of absence. Equivalence requires a clinically justified margin and appropriate inference, not merely a nonsignificant superiority test.\n:::"
+    },
+    {
+      "title": "When assumptions are doubtful",
+      "body": "If the data are strongly skewed or contain extreme observations, ordinary t inference may be unreliable in a small sample. Possible approaches include:\n\n1. **Transforming the data**, such as taking logarithms of positive measurements, when this matches the scientific question. A mean contrast on the log scale is not a difference of arithmetic means on the original scale.\n2. Using an appropriate **rank-based test** (Mann–Whitney, Wilcoxon), or a design-based randomization test when justified.\n3. **Increasing the sample size** when feasible, which can improve precision and support approximations under appropriate conditions.\n\n:::note\nRank tests do not require normality but have their own assumptions and generally test different hypotheses from equality of means. Mann–Whitney can reflect distributional differences other than location; signed-rank inference about a location shift requires symmetry of differences. Relative power depends on the distributions and alternatives, and very small samples can yield coarse exact p-values.\n:::"
+    },
+    {
+      "title": "A common pitfall",
+      "body": ":::pitfall\nAvoid overinterpreting small studies in either direction: a large observed effect may be imprecise, while a nonsignificant result may be compatible with clinically important effects. Report the observations or appropriate summaries, effect estimates and confidence intervals. Check assumptions in light of the design and outcome. Select a method that answers the intended scientific question, not simply the one yielding a smaller p-value.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Large samples may support approximations, but do not cure design problems or bias.\n- In small samples, **distributional assumptions** can be particularly important; there is no universal sample-size threshold.\n- Student's heavier tails account for variance estimation under the normal model; the two-sided 5% cutoff is 2.78 at four degrees of freedom.\n- Small samples often imply limited precision and **power**; nonsignificance does not establish absence or equivalence.\n- Transformations, rank-based or design-based methods, and larger samples may be appropriate, depending on assumptions and the target estimand."
+    }
+  ]
+}

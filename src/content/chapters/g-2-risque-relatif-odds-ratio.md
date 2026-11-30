@@ -18,7 +18,7 @@ quiz:
       - "33 %"
       - "50 %"
     correct: 1
-  - prompt: "Le nombre de sujets à traiter (NNT) se calcule comme :"
+  - prompt: "Pour une réduction absolue du risque positive, le NNT se calcule comme :"
     options:
       - "1 divisé par la réduction absolue du risque"
       - "1 divisé par la réduction relative du risque"
@@ -33,84 +33,80 @@ quiz:
 ---
 
 <!-- step:title="Deux groupes, combien d'événements ?" -->
-Comparer un risque, c'est d'abord dresser un tableau 2 × 2 : un groupe **exposé** (ou traité), un groupe de référence, et pour chacun le nombre de sujets qui subissent l'événement.
-
-Prenons un essai fictif d'un traitement préventif de l'infarctus, suivi 5 ans :
+**Question scientifique :** une intervention réduit-elle suffisamment le risque d'infarctus pour que son effet soit pertinent, et comment communiquer ce résultat ? Commençons par un essai fictif sur cinq ans, avec suivi complet et issue binaire. L'objectif est de distinguer l'ampleur de l'effet de sa significativité. Dans un essai réel, définir d'abord population, comparateur, critère et horizon.
 
 | | Infarctus | Pas d'infarctus | Total |
 |---|---|---|---|
 | Traitement | 80 | 920 | 1 000 |
 | Placebo | 120 | 880 | 1 000 |
 
-Le **risque** dans un groupe est simplement la proportion de sujets qui subissent l'événement :
+Les risques cumulés observés sont
 
-$$R_{\text{trait}} = \dfrac{80}{1\,000} = 0{,}08 \quad ; \quad R_{\text{plac}} = \dfrac{120}{1\,000} = 0{,}12$$
+$$R_T=\dfrac{80}{1000}=0{,}08,\qquad R_C=\dfrac{120}{1000}=0{,}12$$
 
-Soit **8 % sous traitement contre 12 % sous placebo**. Tout le reste — risque relatif, odds ratio, NNT — n'est qu'une façon de résumer l'écart entre ces deux chiffres.
+soit 8 % et 12 % à cinq ans. Une proportion brute d'événements n'est pas toujours une estimation adaptée du risque à échéance fixe en présence de suivi incomplet ou d'événements concurrents.
 <!-- /step -->
 
 <!-- step:title="Risque relatif et odds ratio" -->
-Le **risque relatif** (RR) est le rapport des deux risques : combien de fois l'événement est-il plus (ou moins) fréquent sous traitement ?
+Le **risque relatif** est
 
-$$\text{RR} = \dfrac{R_{\text{trait}}}{R_{\text{plac}}} = \dfrac{0{,}08}{0{,}12} \approx 0{,}67$$
+$$RR=\dfrac{R_T}{R_C}=\dfrac{0{,}08}{0{,}12}\approx0{,}667$$
 
-Un RR de 0,67 signifie que le risque sous traitement vaut les deux tiers du risque sous placebo. Un $\text{RR} = 1$ signifierait « aucun effet » ; $\text{RR} > 1$, un facteur de risque ; $\text{RR} < 1$, un facteur protecteur.
+Le risque observé sous traitement vaut environ deux tiers du risque de référence. RR=1 indique l'égalité des risques, RR>1 un risque supérieur, RR<1 un risque inférieur. L'interprétation causale requiert un plan et des hypothèses appropriés.
 
-L'**odds ratio** (OR) compare non pas les risques mais les *cotes* (odds), c'est-à-dire le rapport « événements / non-événements » dans chaque groupe :
+La **cote** est le rapport probabilité d'événement / probabilité de non-événement :
 
-$$\text{cote}_{\text{trait}} = \dfrac{80}{920} \approx 0{,}087 \quad ; \quad \text{cote}_{\text{plac}} = \dfrac{120}{880} \approx 0{,}136$$
+$$\text{cote}_T=\dfrac{80}{920}\approx0{,}087,\qquad\text{cote}_C=\dfrac{120}{880}\approx0{,}136$$
 
-$$\text{OR} = \dfrac{80/920}{120/880} = \dfrac{80 \times 880}{120 \times 920} \approx 0{,}64$$
+$$OR=\dfrac{80/920}{120/880}=\dfrac{80\times880}{120\times920}\approx0{,}638$$
 
-Le raccourci « produit en croix » $\text{OR} = ad/bc$ tombe directement à partir des quatre cases du tableau.
+Pour les cases a,b,c,d lues par ligne, OR=ad/bc. Les rapports requièrent des dénominateurs non nuls ; des cellules nulles peuvent imposer une inférence adaptée.
 <!-- /step -->
 
-<!-- step:title="Réduction absolue et réduction relative" -->
-Deux façons d'exprimer le bénéfice, souvent confondues à dessein dans la communication.
+<!-- step:title="Réduction absolue et réduction relative" viz="RiskContrast" -->
+La **réduction relative du risque** vaut
 
-La **réduction relative du risque** (RRR) est la part de risque supprimée :
+$$RRR=1-RR\approx0{,}333=33{,}3\,\%$$
 
-$$\text{RRR} = 1 - \text{RR} = 1 - 0{,}67 = 0{,}33 = 33\,\%$$
+La **réduction absolue du risque** vaut
 
-La **réduction absolue du risque** (RRA) est la simple différence des deux risques :
+$$RRA=R_C-R_T=0{,}12-0{,}08=0{,}04$$
 
-$$\text{RRA} = R_{\text{plac}} - R_{\text{trait}} = 0{,}12 - 0{,}08 = 0{,}04 = 4 \text{ points}$$
-
-Les deux décrivent le *même* essai. « Le traitement réduit le risque de 33 % » (relatif) impressionne bien plus que « il fait gagner 4 points » (absolu) — pourtant c'est la même chose.
+soit quatre points de pourcentage. Dans le graphique, fixez le RR à 0,50 puis faites passer le risque de référence de 2 % à 40 %. Les réductions absolues sont respectivement de 1 et 20 points : le même effet relatif ne garantit pas le même bénéfice absolu.
 
 :::pitfall
-La réduction **relative** est presque toujours mise en avant car elle paraît spectaculaire, mais elle masque le niveau de risque de départ. Passer de 2 % à 1 % ou de 40 % à 20 % donne la même RRR de 50 %, alors que le bénéfice réel (RRA de 1 point contre 20 points) n'a rien de comparable. Exigez toujours la réduction **absolue**.
+Passer de 2 % à 1 % ou de 40 % à 20 % donne une RRR de 50 %, mais une RRA de 1 et 20 points. Rapporter les deux mesures avec incertitude, horizon et risque de base.
 :::
 <!-- /step -->
 
 <!-- step:title="Le nombre de sujets à traiter (NNT)" -->
-La réduction absolue se traduit en une grandeur très parlante au lit du patient : le **nombre de sujets à traiter** (NNT), c'est-à-dire combien de personnes il faut traiter pour éviter *un* événement.
+Lorsque la réduction absolue estimée est positive,
 
-$$\text{NNT} = \dfrac{1}{\text{RRA}} = \dfrac{1}{0{,}04} = 25$$
+$$NNT=\dfrac{1}{RRA}=\dfrac{1}{0{,}04}=25$$
 
-Autrement dit : il faut traiter **25 patients pendant 5 ans** pour éviter un infarctus. Plus le NNT est petit, plus le traitement est efficace en pratique. Un NNT de 25 est correct pour une prévention ; certaines interventions ont un NNT de 3 (très efficaces), d'autres de plusieurs centaines (bénéfice marginal).
+Cela estime un infarctus de moins en moyenne pour 25 personnes assignées au traitement plutôt qu'au placebo sur cinq ans, sous l'interprétation causale et dans la population de cet essai fictif. Ce n'est pas une garantie pour 25 individus. Arrondir un NNT positif non entier au supérieur pour la communication, en conservant l'estimation non arrondie pour l'analyse.
 
 :::key
-Le NNT est l'inverse de la réduction **absolue** du risque : $\text{NNT} = 1/\text{RRA}$. Il exprime l'effort clinique à consentir pour un bénéfice, et remet la RRR spectaculaire à sa juste échelle.
+Le NNT dépend du risque de base, du suivi, du comparateur et de l'effet. Un NNT plus faible indique un bénéfice absolu supérieur pour cette issue dans des conditions comparables, pas une supériorité thérapeutique universelle. Tenir compte des risques, coûts et incertitudes. Si l'IC de la différence traverse zéro, son inverse est discontinu via l'infini : ne pas rapporter un IC fini unique trompeur. Une augmentation du risque peut être exprimée par le nombre nécessaire pour nuire.
 :::
 <!-- /step -->
 
 <!-- step:title="Quand l'odds ratio colle au risque relatif" -->
-Sur notre exemple, $\text{RR} = 0{,}67$ et $\text{OR} = 0{,}64$ : très proches. Ce n'est pas un hasard.
+Pour un événement rare dans les deux groupes, cotes et risques sont proches, donc OR et RR bruts aussi. Pour des risques de 60 % et 40 % :
 
-Quand l'événement est **rare**, le nombre de non-événements est presque égal au total, donc la cote $\approx$ le risque, et l'OR $\approx$ le RR. À l'inverse, quand l'événement est **fréquent**, l'OR s'écarte du RR et l'**exagère** systématiquement (il s'en éloigne toujours de 1).
+$$RR=\dfrac{0{,}60}{0{,}40}=1{,}5,\qquad OR=\dfrac{0{,}60/0{,}40}{0{,}40/0{,}60}=2{,}25$$
 
-Vérifions sur un événement fréquent : risques 60 % et 40 %.
+Lorsque les deux risques sont strictement entre zéro et un, l'OR brut est plus éloigné de 1 que le RR brut, sauf égalité. Cela ne s'étend pas à la comparaison d'effets ajustés différents.
 
-$$\text{RR} = \dfrac{0{,}60}{0{,}40} = 1{,}5 \quad \text{mais} \quad \text{OR} = \dfrac{0{,}60/0{,}40}{0{,}40/0{,}60} = \dfrac{1{,}5}{0{,}667} = 2{,}25$$
-
-L'OR (2,25) est bien plus grand que le RR (1,5). Pourquoi alors utiliser l'OR ? Parce qu'il se calcule même quand on ne connaît pas les risques — notamment dans les études **cas-témoins** (chapitre G-5), où le RR est inaccessible.
+Une étude cas-témoins classique ne permet pas directement d'estimer les risques absolus, car la fraction de cas est fixée par le plan. L'OR peut estimer un rapport de cotes exposition-maladie sous un échantillonnage approprié ; l'échantillonnage par densité d'incidence peut viser un rapport de taux sans hypothèse de maladie rare. Les OR ajustés sont également non collapsibles.
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- Tout part des deux **risques**, $R = $ événements $/$ total dans chaque groupe.
-- **Risque relatif** $\text{RR} = R_1/R_2$ (rapport des risques) ; **odds ratio** $\text{OR} = ad/bc$ (rapport des cotes). $=1$ : pas d'effet.
-- **RRR** $= 1 - \text{RR}$ (impressionnante mais trompeuse) ; **RRA** $=$ différence des risques (honnête, dépend du risque de base).
-- **NNT** $= 1/\text{RRA}$ : nombre de patients à traiter pour éviter un événement — la mesure la plus clinique.
-- $\text{OR} \approx \text{RR}$ **quand l'événement est rare** ; sur événement fréquent, l'OR exagère. L'OR reste indispensable dans les études cas-témoins.
+**Transfert vers une étude réelle :** RECOVERY a publié 482 décès sur 2 104 patients assignés à la dexaméthasone et 1 110 sur 4 321 assignés aux soins usuels, à 28 jours ([article, PMID 32678530](https://pubmed.ncbi.nlm.nih.gov/32678530/)). À partir de ces effectifs, le RR brut est ≈ 0,892 et la différence traitement − contrôle ≈ −2,78 points. Le rapport de taux ajusté sur l'âge publié est 0,83 [0,75–0,93] : il ne s'agit pas du même estimand. Les effectifs ne reconstruisent ni les temps d'événements ni la censure. Vérifiez le calcul et l'incertitude dans le Game et l'outil 2 × 2 ; distinguez résultat global, sous-groupes et pertinence clinique.
+
+- Définir issue, horizon temporel, comparateur et population cible.
+- RR compare les risques, OR les cotes ; 1 indique l'égalité sur l'échelle considérée, pas la preuve d'une absence d'effet causal.
+- RRR=1−RR ; RRA=risque de référence moins risque traité. Rapporter les deux avec incertitude.
+- NNT positif=1/RRA, bénéfice absolu moyen sur l'horizon spécifié.
+- OR brut et RR brut sont proches pour un événement rare dans les deux groupes ; l'interprétation cas-témoins dépend du plan.
 <!-- /step -->

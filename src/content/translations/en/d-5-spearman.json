@@ -1,0 +1,54 @@
+{
+  "title": "Spearman rank correlation",
+  "description": "Compute Pearson correlation on ranks to describe monotone association and distinguish it from linear correlation.",
+  "quiz": [
+    {
+      "prompt": "Which type of relationship is Spearman correlation designed to summarize?",
+      "options": [
+        "Only a strictly linear relationship.",
+        "A monotone relationship, including a nonlinear curve.",
+        "Every relationship, including a symmetric U shape."
+      ],
+      "correct": 1
+    },
+    {
+      "prompt": "How is Spearman correlation computed?",
+      "options": [
+        "Apply Pearson's formula to the ranks of both variables.",
+        "Apply Pearson's formula to raw values.",
+        "Count concordant minus discordant pairs divided by n."
+      ],
+      "correct": 0
+    }
+  ],
+  "steps": [
+    {
+      "title": "When a relationship is not a straight line",
+      "body": "Pearson correlation $r$ describes linear association. It can be calculated without normality, although the classical exact significance test assumes an appropriate model.\n\nBiological relationships may be curved: pollutant accumulation can rise nonlinearly with exposure, and a drug dose–response curve can level off. Two variables may increase together without following a straight line. Pearson correlation describes linearity, not every aspect of the dependence.\n\nSpearman rank correlation $r_s$ summarizes **monotone association**: tendency to increase or decrease together, without requiring a straight-line relationship."
+    },
+    {
+      "title": "Pearson correlation on ranks",
+      "body": "Rank X and Y separately, using midranks for ties, then calculate Pearson correlation on the two rank vectors. For a strictly increasing relationship with distinct observations the ranks coincide; for a strictly decreasing relationship the ranks are reversed.\n\nWhen there are **no ties**, Pearson correlation on ranks simplifies to the formula based on each pair's rank difference $d$:\n\n$$r_s=1-\\frac{6\\sum d^2}{n(n^2-1)}$$\n\nThe coefficient ranges from −1 to +1 when both rank vectors vary. A zero value means zero correlation of ranks, not necessarily independence or absence of nonlinear structure. With ties, calculate Pearson correlation of midranks instead of using the shortcut unmodified."
+    },
+    {
+      "title": "A complete numerical example",
+      "body": "Consider illustrative bioaccumulation measurements at seven sites: pollutant concentration in water ($X$, µg/L) and in fish liver ($Y$, mg/kg).\n\n| Site | X (water) | Y (liver) | Rank X | Rank Y | d | d² |\n|---|---|---|---|---|---|---|\n| 1 | 2 | 3.1 | 1 | 1 | 0 | 0 |\n| 2 | 4 | 5.0 | 2 | 3 | −1 | 1 |\n| 3 | 5 | 3.8 | 3 | 2 | +1 | 1 |\n| 4 | 8 | 9.5 | 4 | 4 | 0 | 0 |\n| 5 | 11 | 22 | 5 | 5 | 0 | 0 |\n| 6 | 15 | 60 | 6 | 6 | 0 | 0 |\n| 7 | 20 | 150 | 7 | 7 | 0 | 0 |\n\nOnly sites 2 and 3 reverse their ordering.\n\n$$\\sum d^2=0+1+1+0+0+0+0=2$$\n\n$$r_s=1-\\frac{6\\times2}{7(7^2-1)}=1-\\frac{12}{336}\\approx0.9643$$\n\nThe rank association is strongly positive.\n\n:::howto\n**Reading the plot.** The accompanying correlation explorer uses simulated linear data and reports Pearson r, not Spearman or this seven-site dataset. To verify this example, follow the rank table above. A strictly increasing transformation preserves ranks, but can change Pearson r.\n:::"
+    },
+    {
+      "title": "Spearman and Pearson: different summaries",
+      "body": "On the seven original pairs, Pearson r is approximately **0.90935**, compared with Spearman 0.96429. The statistics measure different aspects of the relationship. Curvature or an influential value can change Pearson correlation in either direction. Spearman ignores changes of magnitude that preserve the ordering, but it can still be influenced by observations whose ranks change.\n\n| | Pearson r | Spearman rₛ |\n|---|---|---|\n| Measures | Linear association | Rank/monotone association |\n| Computed on | Raw values | Ranks |\n| Extreme magnitudes | Can be highly influential | Unchanged if ordering is unchanged |\n| Normality | Not needed for calculation; classical test has assumptions | Not needed for calculation; reference distribution has assumptions |\n\n:::key\nUse Pearson to describe linear association and Spearman to describe association of ranks. Neither coefficient alone identifies causality or a useful predictive model. Select the measure according to the scientific question and inspect the scatter plot.\n:::"
+    },
+    {
+      "title": "Testing Spearman correlation",
+      "body": "A high sample rank correlation can arise by chance. Under independent identically distributed paired observations and the null of independence of X and Y, permutation of one rank vector gives an exact reference distribution. With seven distinct ranks, there are $7!=5040$ possible permutations.\n\nFor the observed $r_s=0.9642857$, 14 permutations have absolute correlation at least as large. The exact two-sided p-value is **14/5040≈0.002778**. The two-sided 5% critical absolute correlation for seven untied pairs is 0.785714; reject at or above this attainable value. A zero population Spearman coefficient alone is a weaker condition than independence, so this exact permutation test should not be described as valid for every zero-correlation distribution.\n\nLarger samples may use approximate reference distributions; ties and sampling dependence need appropriate methods. The common t approximation is not exact in this small example.\n\n:::note\nMagnitude and significance are different. A coefficient near 0.96 describes strong positive rank association in this sample; the p-value is conditional on the null and sampling assumptions. Report sample size and uncertainty.\n:::"
+    },
+    {
+      "title": "Pitfall: monotone does not mean causal",
+      "body": "A symmetric U-shaped relationship can have Spearman correlation zero, even when Y is determined by X. Spearman does not summarize every nonmonotone pattern.\n\n:::pitfall\nRank correlation does not establish a causal direction. Shared causes or selection can generate association. A near-zero coefficient does not rule out a strong nonmonotone relationship. Inspect the observations and their design before interpreting the coefficient.\n:::"
+    },
+    {
+      "title": "Key points",
+      "body": "- Spearman is Pearson correlation applied to ranks, with midranks for ties.\n- It summarizes monotone rather than linear association and is insensitive to magnitude changes preserving order.\n- Without ties, $r_s=1-6\\sum d^2/[n(n^2-1)]$.\n- The seven-site example gives $r_s\\approx0.9643$ and exact permutation p≈0.002778 under independence.\n- Pearson and Spearman answer different descriptive questions. Neither establishes causality or excludes nonlinear dependence when zero."
+    }
+  ]
+}
