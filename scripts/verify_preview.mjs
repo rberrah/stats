@@ -24,7 +24,27 @@ try {
   console.log('Qualifying viewport',width);
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const open=async(route,language='en')=>{const target=new URL(origin+route);target.searchParams.set('lang',language);const r=await page.goto(target.href);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);await page.locator('[data-mirror-ready=true]').waitFor();};
-  const overflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow at '+page.url());
+  const overflow=async()=>{
+    const diagnostic=await page.evaluate(()=>{
+      if(document.documentElement.scrollWidth<=innerWidth+2)return null;
+      const outside=[...document.querySelectorAll('body *')].flatMap(e=>{
+        const r=e.getBoundingClientRect();
+        if(!r.width||r.right<=innerWidth+2)return [];
+        // Ignore descendants whose excess is contained by a local scroll/clip region.
+        for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){
+          if(p.getBoundingClientRect().right<=innerWidth+2&&['auto','scroll','hidden','clip'].includes(getComputedStyle(p).overflowX))return [];
+        }
+        return [{tag:e.tagName,cls:e.getAttribute('class')?.slice(0,120),text:e.textContent?.trim().slice(0,80),right:Math.round(r.right),width:Math.round(r.width)}];
+      }).sort((a,b)=>b.right-a.right).slice(0,12);
+      return {viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,outside};
+    });
+    if(diagnostic){
+      console.error('Overflow diagnostic',JSON.stringify(diagnostic));
+      fs.mkdirSync('visual-evidence',{recursive:true});
+      await page.screenshot({path:'visual-evidence/overflow-'+width+'-'+new URL(page.url()).pathname.replaceAll('/','-')+'.png',fullPage:true});
+      assert.fail('horizontal overflow at '+page.url()+' '+JSON.stringify(diagnostic));
+    }
+  };
   const revealPreferences=async target=>{await target.locator('[data-mirror-ready=true]').waitFor();const burger=target.locator('.mirror-burger');if(await burger.isVisible()&&await burger.getAttribute('aria-expanded')!=='true')await burger.click();await target.locator('.mirror-theme').waitFor({state:'visible'});};
   const hidePreferences=async target=>{const burger=target.locator('.mirror-burger');if(await burger.isVisible()&&await burger.getAttribute('aria-expanded')==='true')await burger.click();};
   const setLang=async l=>{await revealPreferences(page);await page.locator('.mirror-language').getByRole('button',{name:l.toUpperCase(),exact:true}).click();await page.waitForFunction(v=>document.documentElement.lang===v,l);await page.locator('[data-mirror-language="'+l+'"][aria-pressed=true]').waitFor({state:'attached'});await page.locator('[data-mirror-ready=true]').waitFor();await hidePreferences(page);};
@@ -297,6 +317,8 @@ try {
     assert.equal(await page.locator('.translation-note').count(),0);
     await overflow();
   }
+  await open('chapitres/c-5-correlations-partielles/','fr');await overflow();
+  assert.equal(await page.locator('.step[data-index]').count(),6);
   console.log('Chapter titles and mobile overflow passed at',width);
   await open('chapitres/b-1-loi-normale-moyenne/');
   await page.getByRole('img',{name:'Normal distribution curve',exact:true}).waitFor();

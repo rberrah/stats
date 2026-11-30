@@ -51,7 +51,7 @@ La corrélation partielle mesure la liaison résiduelle après **ajustement lin�
 <!-- step:title="Le calcul sur l'exemple café–tabac" -->
 Posons $x$ = café, $y$ = risque cardiovasculaire, $z$ = tabac, avec les corrélations simples suivantes :
 
-$$r_{xy} = 0{,}50 \quad (\text{café–risque}), \qquad r_{xz} = 0{,}70 \quad (\text{café–tabac}), \qquad r_{yz} = 0{,}70 \quad (\text{tabac–risque})$$
+$\begin{aligned}r_{xy}&=0{,}50 &&(\text{café–risque})\\r_{xz}&=0{,}70 &&(\text{café–tabac})\\r_{yz}&=0{,}70 &&(\text{tabac–risque})\end{aligned}$
 
 La corrélation partielle café–risque, à tabac constant, vaut :
 
