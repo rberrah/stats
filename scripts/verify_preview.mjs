@@ -50,6 +50,17 @@ try {
   const setLang=async l=>{await revealPreferences(page);await page.locator('.mirror-language').getByRole('button',{name:l.toUpperCase(),exact:true}).click();await page.waitForFunction(v=>document.documentElement.lang===v,l);await page.locator('[data-mirror-language="'+l+'"][aria-pressed=true]').waitFor({state:'attached'});await page.locator('[data-mirror-ready=true]').waitFor();await hidePreferences(page);};
   const changeTheme=async(target,m)=>{for(let i=0;i<3;i++){await revealPreferences(target);const button=target.locator('.mirror-theme'),before=await button.getAttribute('data-theme-mode');if(before===m)break;await button.click();await target.waitForFunction(v=>document.querySelector('.mirror-theme')?.dataset.themeMode!==v,before);await target.locator('[data-mirror-ready=true]').waitFor();}await target.waitForFunction(v=>document.documentElement.dataset.theme===v,m);await hidePreferences(target);};
   const setTheme=m=>changeTheme(page,m);
+  const captureWorkshop=async(locator,name)=>{
+    if(width<920){await locator.screenshot({path:'visual-evidence/'+width+'-'+name+'.png'});return;}
+    // An element taller than the desktop sticky scroll region cannot be reliably
+    // captured as one element image. Record the actual viewport at both ends.
+    const panel=page.locator('.viz-panel');
+    await panel.evaluate(e=>{e.scrollTop=0;});
+    await page.screenshot({path:'visual-evidence/'+width+'-'+name+'.png'});
+    await panel.evaluate(e=>{e.scrollTop=e.scrollHeight;});
+    await page.screenshot({path:'visual-evidence/'+width+'-'+name+'-bottom.png'});
+    await panel.evaluate(e=>{e.scrollTop=0;});
+  };
   await open('');
   const toggle=page.locator('.mirror-header .mirror-burger');
   if(await toggle.isVisible())await toggle.click();
@@ -459,6 +470,7 @@ try {
   if(width>=920)await page.locator('.step[data-index="4"]').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
   const dw=page.getByTestId('diagnostic-decision-workshop');
   await dw.waitFor({state:'visible'});
+  await dw.and(page.locator('[data-workshop-ready="true"]')).waitFor();
   if(width>=920){
     const picker=page.getByRole('combobox',{name:'Displayed illustration',exact:true});
     await picker.selectOption('DiagnosticDecision');
@@ -471,9 +483,10 @@ try {
   assert.match(await dw.getByTestId('decision-optimum').innerText(),/17\.01/);
   await dw.getByRole('button',{name:'Apply this cutoff'}).click();
   assert.match(await dw.getByTestId('decision-auc').innerText(),/0\.9375/);
-  await overflow();await dw.screenshot({path:'visual-evidence/'+width+'-wisconsin-decision-en.png'});
+  await overflow();await captureWorkshop(dw,'wisconsin-decision-en');
   await setLang('fr');
   await dw.getByRole('combobox',{name:'Objectif diagnostique',exact:true}).waitFor();
+  await dw.and(page.locator('[data-workshop-ready="true"]')).waitFor();
   assert.equal(await dw.getByRole('combobox',{name:'Objectif diagnostique',exact:true}).inputValue(),'loss');
   assert.equal(await dw.getByRole('slider',{name:'Prévalence hypothétique',exact:true}).inputValue(),'1');
   assert.match(await dw.getByTestId('decision-optimum').innerText(),/17,010/);
@@ -488,7 +501,7 @@ try {
     assert.equal(await dw.getByRole('slider',{name:'Prévalence hypothétique',exact:true}).inputValue(),'1');
     assert.match(await dw.getByTestId('decision-optimum').innerText(),/17,010/);
   }
-  await dw.screenshot({path:'visual-evidence/'+width+'-wisconsin-decision-fr.png'});
+  await captureWorkshop(dw,'wisconsin-decision-fr');
   await setLang('en');
   await open('chapitres/g-8-survie-kaplan-meier/');
   const kmViz=page.locator('.viz').filter({has:page.getByRole('img',{name:'Kaplan–Meier survival curves',exact:true})});
@@ -662,6 +675,7 @@ try {
   await open('chapitres/g-9-modele-cox/');
   const partial=page.getByTestId('cox-partial-workshop');
   await partial.waitFor({state:'visible'});
+  await partial.and(page.locator('[data-workshop-ready="true"]')).waitFor();
   if(width>=920)await page.getByRole('combobox',{name:'Displayed illustration',exact:true}).selectOption('CoxPartialLikelihood');
   assert.match(await partial.getByTestId('cox-trial').innerText(),/U\(β\) = 18\.680/);
   assert.match(await partial.getByTestId('cox-optimum').innerText(),/HR = 1\.992/);
@@ -671,12 +685,13 @@ try {
   assert.equal(await partial.getByRole('slider',{name:'Trial coefficient β'}).inputValue(),'0.69');
   await partial.getByRole('slider',{name:'Event day'}).fill('12');
   await overflow();
-  await partial.screenshot({path:'visual-evidence/'+width+'-cox-partial-en.png'});
+  await captureWorkshop(partial,'cox-partial-en');
   await setLang('fr');
   await partial.getByRole('slider',{name:'Coefficient β testé'}).waitFor();
+  await partial.and(page.locator('[data-workshop-ready="true"]')).waitFor();
   assert.equal(await partial.getByRole('slider',{name:'Coefficient β testé'}).inputValue(),'0.69');
   assert.match(await partial.getByTestId('cox-optimum').innerText(),/HR = 1,992/);
-  await partial.screenshot({path:'visual-evidence/'+width+'-cox-partial-fr.png'});
+  await captureWorkshop(partial,'cox-partial-fr');
   await setLang('en');
   // Desktop course illustration changes when its associated section reaches the reading band.
   if(width>=920){
@@ -685,14 +700,16 @@ try {
   }
   const ph=page.locator('.viz').filter({has:page.getByTestId('ph-state')});
   await ph.waitFor({state:'visible'});
+  await ph.and(page.locator('[data-workshop-ready="true"]')).waitFor();
   if(width>=920)await page.getByRole('combobox',{name:'Displayed illustration',exact:true}).selectOption('HazardMechanism');
   await ph.getByRole('slider',{name:/HR from day 180/}).fill('0.5');
   assert.match(await ph.getByTestId('ph-state').innerText(),/Non-PH/);
-  await ph.screenshot({path:'visual-evidence/'+width+'-ncctg-nonph-en.png'});
+  await captureWorkshop(ph,'ncctg-nonph-en');
   await ph.getByRole('button',{name:'Make hazards proportional'}).click();
   assert.match(await ph.getByTestId('ph-state').innerText(),/PH: constant ratio/);
   await setLang('fr');
   await ph.getByRole('button',{name:'Rendre les hazards proportionnels'}).waitFor();
+  await ph.and(page.locator('[data-workshop-ready="true"]')).waitFor();
   assert.match(await ph.getByTestId('ph-state').innerText(),/PH : rapport constant/);
   if(width>=920){
     await page.getByRole('combobox',{name:'Illustration affichée',exact:true}).selectOption('CoxPartialLikelihood');

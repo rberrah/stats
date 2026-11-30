@@ -1,5 +1,7 @@
 <script>
  import {language} from '$lib/preferences.js';
+ import {onMount} from 'svelte';
+ import {readWorkshopState,rememberWorkshopState,workshopNumber} from '$lib/content/workshopState.js';
  import data from '$lib/game/ncctg-aggregate.json';
  import {logrankTrace} from '$lib/game/survivalMethods.js';
  import {coxEvent,coxAt,fitBinaryCox} from '$lib/game/coxTeaching.js';
@@ -12,7 +14,14 @@
  const trace=logrankTrace(data.groups[0].counts,data.groups[1].counts,'full');
  const rows=trace.rows,fit=fitBinaryCox(rows);
  const min=-1.5,max=2;
- let beta=0,index=0;
+ let beta=0,index=0,ready=false;
+ onMount(()=>{
+  const saved=readWorkshopState('cox-partial');
+  beta=workshopNumber(saved?.beta,beta,min,max);
+  index=workshopNumber(saved?.index,index,0,rows.length-1,true);
+  ready=true;
+ });
+ $: if(ready)rememberWorkshopState('cox-partial',{beta,index});
  $: row=rows[index];
  $: event=coxEvent(row,beta);
  $: trial=coxAt(rows,beta);
@@ -25,7 +34,7 @@
  const y=ll=>14+128*(ll-peak)/(bottom||-1);
  const path=curve.map((p,i)=>(i?'L':'M')+x(p.beta)+' '+y(p.logLik)).join(' ');
 </script>
-<div class="viz" data-testid="cox-partial-workshop">
+<div class="viz" data-testid="cox-partial-workshop" data-workshop-ready={ready}>
  <p class="eyebrow">{t('NCCTG · données agrégées réelles · modèle ECOG seul','NCCTG · real aggregate data · ECOG-only model')}</p>
  <h3>{t('Comment Cox estime β','How Cox estimates β')}</h3>
  <p>{t('À chaque décès, le modèle attribue aux sujets encore à risque un poids exp(βx). Le poids du groupe ECOG 2–3 est exp(β), celui de la référence vaut 1.','At each death, the model assigns weight exp(βx) to participants still at risk. ECOG 2–3 has weight exp(β), the reference has weight 1.')}</p>

@@ -33,3 +33,12 @@ for(let i=0;i<=1000;i++){
  assert.equal(decimalWithin(n.toFixed(1).replace('.',','),n,.01,0,100),true);
 }
 console.log('Strict bilingual decimal input and domain boundaries passed');
+
+// Tab-local workshop restoration rejects malformed or out-of-domain stored controls.
+import {workshopNumber} from '../src/lib/content/workshopState.js';
+for(const value of [null,undefined,'1',NaN,Infinity,-1,51,1.2,{},[]])assert.equal(workshopNumber(value,10,1,50,true),10);
+assert.equal(workshopNumber(1,10,1,50,true),1);
+assert.equal(workshopNumber(50,10,1,50,true),50);
+assert.equal(workshopNumber(.69,0,-1.5,2),.69);
+assert.equal(workshopNumber(2.1,0,-1.5,2),0);
+console.log('Workshop restoration bounds passed');

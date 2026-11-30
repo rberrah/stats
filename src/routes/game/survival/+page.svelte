@@ -120,7 +120,7 @@
   <p data-testid="survival-difference"><strong>{t('S(ECOG 0–1) − S(ECOG 2–3)','S(ECOG 0–1) − S(ECOG 2–3)')} = {fmt(contrast.differencePP,2)} {t('points','pp')}</strong></p>
   {#if contrast.smallRiskSet}<p class="feedback" data-testid="sparse-risk">{t('Moins de 10 personnes à risque dans au moins un groupe. Cette alerte pédagogique n’est pas un seuil universel de validité.','Fewer than 10 people at risk in at least one group. This teaching alert is not a universal validity threshold.')}</p>{/if}
   <p>{t('Les estimations Kaplan–Meier ci-dessus utilisent le suivi complet jusqu’au jour affiché. Seul le log-rank ci-dessous change de fenêtre ; un jour descriptif peut être au-delà de cette fenêtre.','The Kaplan–Meier estimates above use full follow-up through the displayed day. Only the log-rank below changes analysis window; a descriptive day may lie beyond that window.')}</p>
-  <LogrankWorkshop bind:cutoff onWindowChange={changeWindow}/>
+  <LogrankWorkshop bind:cutoff onWindowChange={changeWindow} rememberState={false}/>
   <section id="survival-review">
     <h3>{t('Relecture indépendante : du résultat à la conclusion','Independent review: from results to conclusion')}</h3>
     <div class="actions"><progress max="3" value={progress} aria-label={t('Décisions justifiées','Justified decisions')}></progress><strong>{progress}/3</strong><button class="btn btn-outline" onclick={resetReview}>{t('Réinitialiser la relecture','Reset review')}</button></div>

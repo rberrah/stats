@@ -7,6 +7,7 @@
   import { base } from '$app/paths';
   import { onMount, onDestroy, tick } from 'svelte';
   import { page } from '$app/stores';
+  import {readWorkshopState,rememberWorkshopState} from '$lib/content/workshopState.js';
   import chapters,{localizeChapter} from '$lib/content/loadChapters';
   import { localizedTrack } from '$lib/content/tracks';
   import { recoverySequence } from '$lib/content/curriculum.js';
@@ -135,6 +136,8 @@
 
   onMount(async () => {
     media=window.matchMedia('(max-width: 919px)');updateNarrow();media.addEventListener('change',updateNarrow);
+    const saved=readWorkshopState('course-panel')?.pinned;
+    if(typeof saved==='string' && illustrationOptions.some(option=>option.key===saved))pinnedViz=saved;
     await tick();
     setupObserver();
     onScroll();
@@ -265,7 +268,7 @@
         {#if displayedViz && vizMap[displayedViz]}
           {#if illustrationOptions.length>1}
             <label class="viz-selector">{t('Illustration affichée','Displayed illustration')}
-              <select aria-label={t('Illustration affichée','Displayed illustration')} bind:value={pinnedViz}>
+              <select aria-label={t('Illustration affichée','Displayed illustration')} value={pinnedViz} onchange={e=>{pinnedViz=e.currentTarget.value;rememberWorkshopState('course-panel',{pinned:pinnedViz});}}>
                 <option value="">{t('Suivre la lecture','Follow reading')}</option>
                 {#each illustrationOptions as option (option.key)}
                   <option value={option.key}>{option.title}</option>

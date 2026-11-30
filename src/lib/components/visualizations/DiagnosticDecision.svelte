@@ -1,5 +1,7 @@
 <script>
  import {language} from '$lib/preferences.js';
+ import {onMount} from 'svelte';
+ import {readWorkshopState,rememberWorkshopState,workshopNumber} from '$lib/content/workshopState.js';
  import data from '$lib/game/wisconsin-roc.json';
  import {roc,atThreshold} from '$lib/game/roc.js';
  import {decisionProjection,chooseThreshold,wilson95} from '$lib/game/diagnosticDecision.js';
@@ -13,13 +15,24 @@
  let index=r.points.indexOf(atThreshold(r,15)), prevalence=10, cost=10;
  /** @type {'sensitivity'|'specificity'|'loss'} */
  let objective='sensitivity';
+ let ready=false;
+ onMount(()=>{
+  const saved=readWorkshopState('diagnostic-decision');
+  index=workshopNumber(saved?.index,index,0,r.points.length-1,true);
+  prevalence=workshopNumber(saved?.prevalence,prevalence,1,50,true);
+  cost=workshopNumber(saved?.cost,cost,1,50,true);
+  const goal=saved?.objective;
+  if(goal==='sensitivity'||goal==='specificity'||goal==='loss')objective=goal;
+  ready=true;
+ });
+ $: if(ready)rememberWorkshopState('diagnostic-decision',{index,prevalence,cost,objective});
  $: point=r.points[index];
  $: projection=decisionProjection(point,prevalence/100,cost);
  $: optimum=chooseThreshold(r.points,objective,prevalence/100,cost);
  $: seCI=wilson95(point.tp,r.P);
  $: spCI=wilson95(point.tn,r.N);
 </script>
-<div class="viz" data-testid="diagnostic-decision-workshop">
+<div class="viz" data-testid="diagnostic-decision-workshop" data-workshop-ready={ready}>
  <p class="eyebrow">{t('Wisconsin · données agrégées réelles / scénarios fictifs','Wisconsin · real aggregate data / hypothetical scenarios')}</p>
  <h3>{t('Un même score, plusieurs décisions','One score, several decisions')}</h3>
  <label>{t('Objectif défini avant le choix du seuil','Objective defined before cutoff selection')}<select aria-label={t('Objectif diagnostique','Diagnostic objective')} bind:value={objective}><option value="sensitivity">{t('Se ≥ 90 %, puis maximiser Sp','Se ≥ 90%, then maximize Sp')}</option><option value="specificity">{t('Sp ≥ 95 %, puis maximiser Se','Sp ≥ 95%, then maximize Se')}</option><option value="loss">{t('Minimiser la perte attendue','Minimize expected loss')}</option></select></label>

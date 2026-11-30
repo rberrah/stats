@@ -1,5 +1,7 @@
 <script>
  import {language} from '$lib/preferences.js';
+ import {onMount} from 'svelte';
+ import {readWorkshopState,rememberWorkshopState,workshopNumber} from '$lib/content/workshopState.js';
  import data from '$lib/game/ncctg-aggregate.json';
  import {logrankTrace,analysisWindow} from '$lib/game/survivalMethods.js';
  /** @param {'fr'|'en'|undefined} locale */
@@ -12,13 +14,24 @@
  export let cutoff='full';
  /** @type {(value:'full'|'180'|'365'|'730')=>void} */
  export let onWindowChange=()=>{};
- let index=0;
+ export let rememberState=true;
+ let index=0,ready=false;
+ onMount(()=>{
+  if(rememberState){
+   const saved=readWorkshopState('logrank');
+   cutoff=analysisWindow(saved?.cutoff??cutoff);
+   const max=logrankTrace(data.groups[0].counts,data.groups[1].counts,cutoff).rows.length-1;
+   index=workshopNumber(saved?.index,index,0,max,true);
+  }
+  ready=true;
+ });
+ $: if(ready&&rememberState)rememberWorkshopState('logrank',{index,cutoff});
  $: trace=logrankTrace(data.groups[0].counts,data.groups[1].counts,cutoff);
  $: if(index>=trace.rows.length)index=Math.max(0,trace.rows.length-1);
  $: point=trace.rows[Math.min(index,trace.rows.length-1)];
  $: scale=Math.max(1,point?.d1??0,point?.e??0);
 </script>
-<div class="viz" data-testid="logrank-workshop">
+<div class="viz" data-testid="logrank-workshop" data-workshop-ready={ready}>
  <p class="eyebrow">{t('NCCTG · données agrégées réelles','NCCTG · real aggregate data')}</p>
  <h3>{t('Construire le log-rank, événement par événement','Build the log-rank, event by event')}</h3>
  <label>{t('Fenêtre d’analyse du log-rank','Log-rank analysis window')}<select bind:value={cutoff} on:change={e=>{index=0;onWindowChange(analysisWindow(e.currentTarget.value));}}><option value="full">{t('Suivi complet','Full follow-up')}</option><option value="180">180 {t('jours','days')}</option><option value="365">365 {t('jours','days')}</option><option value="730">730 {t('jours','days')}</option></select></label>

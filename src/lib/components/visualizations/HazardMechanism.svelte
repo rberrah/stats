@@ -1,5 +1,7 @@
 <script>
  import {language} from '$lib/preferences.js';
+ import {onMount} from 'svelte';
+ import {readWorkshopState,rememberWorkshopState,workshopNumber} from '$lib/content/workshopState.js';
  import {piecewiseSurvival} from '$lib/game/survivalMethods.js';
  /** @param {'fr'|'en'|undefined} locale */
  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
@@ -7,7 +9,15 @@
  /** @param {string} locale */
  function formatter(locale){return (/** @type {number} */ n,d=2)=>n.toLocaleString(locale,{minimumFractionDigits:d,maximumFractionDigits:d});}
  $: fmt=formatter($language==='en'?'en-US':'fr-FR');
- let early=1.8,late=1.8,day=365;
+ let early=1.8,late=1.8,day=365,ready=false;
+ onMount(()=>{
+  const saved=readWorkshopState('hazard-mechanism');
+  early=workshopNumber(saved?.early,early,.5,3);
+  late=workshopNumber(saved?.late,late,.5,3);
+  day=workshopNumber(saved?.day,day,0,730,true);
+  ready=true;
+ });
+ $: if(ready)rememberWorkshopState('hazard-mechanism',{early,late,day});
  const days=Array.from({length:74},(_,i)=>i*10);
  const x= (/** @type {number} */ d)=>35+d/730*288;
  const y= (/** @type {number} */ s)=>12+(1-s)*136;
@@ -16,7 +26,7 @@
  $: expPath=points.map((p,i)=>(i?'L':'M')+x(days[i])+' '+y(p.s1)).join(' ');
  $: selected=piecewiseSurvival(day,early,late);
 </script>
-<div class="viz">
+<div class="viz" data-workshop-ready={ready}>
  <p class="eyebrow">{t('Expérience mécanistique fictive · pas NCCTG','Fictional mechanistic experiment · not NCCTG')}</p>
  <h3>{t('Quand le rapport des hazards varie dans le temps','When the hazard ratio changes over time')}</h3>
  <label>{t('HR avant 180 jours','HR before day 180')} : {fmt(early)}<input type="range" min="0.5" max="3" step="0.1" bind:value={early}/></label>
