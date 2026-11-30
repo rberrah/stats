@@ -8,7 +8,8 @@
 .mirror-intro>a:first-child:hover{text-decoration:underline}
 .mirror-track,.mirror-objectives a,.mirror-btn{transition:none}
 .mirror-track:hover{border-color:var(--ex-accent)}
-.mirror-news h2{margin:.5rem 0}
+/* Restore the compact shared Mirror news title above the general PMx heading rule. */
+.explain-shell[data-ex-visual="pmx"] .mirror-news h2{margin:.5rem 0;font-size:1rem;line-height:1.35;overflow-wrap:normal;text-wrap:pretty}
 .mirror-news .mirror-btn{border:0;justify-content:flex-start;padding:0;color:var(--ex-accent)}
 .mirror-map h2{margin-top:0}
 .mirror-resource-band{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:var(--space-5) 0;border-block:1px solid var(--border-subtle);margin-bottom:var(--space-12)}
