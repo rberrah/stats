@@ -35,7 +35,9 @@
 </div>
 
 <style>
-  .memo { width: 100%; }
+  .memo { width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+  .synth { min-width:0; max-width:100%; }
+  .synth :global(.math-rendered) { max-width:100%; overflow-x:auto; }
   .banner { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-4) 0 var(--space-3); background: color-mix(in srgb, var(--a) 8%, var(--bg-tertiary)); border-radius: 10px; margin-bottom: var(--space-4); }
   .banner svg { width: 92px; height: auto; }
   .sheet { fill: var(--bg-tertiary); stroke: var(--a); stroke-width: 2.5; }

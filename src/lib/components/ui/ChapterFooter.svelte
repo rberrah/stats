@@ -64,7 +64,7 @@
 </footer>
 
 <style>
-  .chfoot { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--border-subtle); max-width: 760px; }
+  .chfoot { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--border-subtle); max-width: 760px; min-width:0; overflow-wrap:anywhere; }
   .sources h3 { font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 0 0 var(--space-3); }
   .sources ul { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-2); }
   .sources li { font-size: var(--text-sm); line-height: 1.5; color: var(--text-secondary); padding-left: 1em; position: relative; }
@@ -72,7 +72,7 @@
   .sources a { color: var(--text-primary); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--border-strong); }
   .sources a:hover { color: var(--accent-pk); border-color: var(--accent-pk); }
   .au, .wh { color: var(--text-muted); font-size: var(--text-xs); }
-  .id { display: inline-block; margin-left: 6px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.02em; color: var(--accent-pk); background: color-mix(in srgb, var(--accent-pk) 10%, transparent); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+  .id { display: inline-block; margin-left: 6px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.02em; color: var(--accent-pk); background: color-mix(in srgb, var(--accent-pk) 10%, transparent); border-radius: 999px; padding: 1px 7px; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: var(--text-xs); }
   .badge { padding: 2px 8px; border-radius: 999px; font-weight: 700; }
   .badge.ok { background: color-mix(in srgb, var(--accent-pk) 16%, var(--bg-primary)); color: var(--accent-pk); }

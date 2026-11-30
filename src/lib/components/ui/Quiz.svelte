@@ -76,9 +76,9 @@
   .q:last-of-type { margin-bottom: 0; }
   .prompt { margin: 0 0 var(--space-3); font-weight: 600; }
   .qn { font-family: var(--font-mono); color: var(--accent-ai); margin-right: 6px; }
-  .options { display: grid; gap: var(--space-2); }
+  .options { display: grid; grid-template-columns:minmax(0,1fr); gap: var(--space-2); }
   .opt {
-    display: flex; align-items: center; gap: var(--space-3); width: 100%; text-align: left;
+    display: flex; align-items: center; gap: var(--space-3); width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; text-align:left;
     padding: var(--space-3) var(--space-4); background: var(--bg-tertiary);
     border: 1px solid var(--border-subtle); border-radius: 6px; cursor: pointer;
     font: inherit; color: var(--text-primary); transition: all 0.15s ease;

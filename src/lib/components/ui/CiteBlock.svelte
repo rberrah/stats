@@ -89,7 +89,7 @@
   .row { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-3); }
   .ref { flex: 1; margin: 0; font-size: var(--text-sm); line-height: 1.55; color: var(--text-secondary); overflow-wrap: anywhere; }
   .bib {
-    flex: 1; margin: 0; padding: var(--space-3) var(--space-4);
+    flex: 1; min-width:0; max-width:100%; margin: 0; padding: var(--space-3) var(--space-4);
     background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius);
     font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.6;
     color: var(--text-secondary); overflow-x: auto; white-space: pre;
