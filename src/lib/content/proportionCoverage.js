@@ -36,3 +36,21 @@ export function coverageComparison(n,p){
 export function recoveryReportContext(method,level,threshold){
  return JSON.stringify([method,level,threshold]);
 }
+
+/** Fixed teaching sample sizes. Independent SciPy t.ppf(.975,n-1) and 2*t.cdf(z,n-1)-1.
+ * @type {Record<number,{critical:number,normalCoverage:number}>} */
+export const studentReference={
+ 5:{critical:2.7764451051977934,normalCoverage:.8784403402128016},
+ 10:{critical:2.262157162798205,normalCoverage:.9183508682693184},
+ 25:{critical:2.0638985616280245,normalCoverage:.9382895310589268},
+ 50:{critical:2.0095752371292392,normalCoverage:.9443000597301001},
+ 100:{critical:1.9842169515864174,normalCoverage:.9471886139096877},
+ 200:{critical:1.9719565442517533,normalCoverage:.948603924752498}
+};
+/** Fixed-summary experiment, not newly sampled data. @param {number} n @param {number} mean @param {number} sd */
+export function meanIntervals(n,mean,sd){
+ const ref=studentReference[n];
+ if(!ref||!Number.isFinite(mean)||!Number.isFinite(sd)||sd<=0)throw new RangeError('Outside teaching domain');
+ const se=sd/Math.sqrt(n),z=1.959963984540054,t=ref.critical;
+ return {se,t,student:[mean-t*se,mean+t*se],normal:[mean-z*se,mean+z*se],normalCoverage:ref.normalCoverage};
+}

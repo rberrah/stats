@@ -27,12 +27,12 @@ quiz:
 ---
 
 <!-- step:title="Une moyenne sans sa précision ne veut rien dire" -->
-Un laboratoire annonce que la CRP moyenne de son échantillon de patients est de 8 mg/L. Question immédiate : **à quel point peut-on s'y fier ?** Si l'échantillon comptait 4 patients, cette moyenne est fragile ; s'il en comptait 900, elle est solide.
+Un laboratoire annonce que la CRP moyenne de son échantillon de patients est de 8 mg/L. Question immédiate : **à quel point peut-on s'y fier ?** À dispersion et plan comparables, une moyenne calculée sur 4 patients est généralement moins précise que sur 900. Un grand effectif ne corrige pas un biais de sélection.
 
 Donner une moyenne sans indiquer sa précision, c'est donner une adresse sans le numéro de rue. L'outil qui exprime cette précision est l'**intervalle de confiance** : une fourchette de valeurs plausibles pour la vraie moyenne $\mu$ de la population.
 <!-- /step -->
 
-<!-- step:title="Construire l'intervalle de confiance" viz="IntervalleConfiance" -->
+<!-- step:title="Construire l'intervalle de confiance" viz="MeanConfidence" -->
 On sait (chapitre B-1) que la moyenne observée $\bar{x}$ fluctue autour de $\mu$ avec une erreur-standard $s/\sqrt{n}$. L'intervalle de confiance à 95 % encadre $\bar{x}$ de part et d'autre :
 
 $$\bar{x} \pm t \cdot \frac{s}{\sqrt{n}}$$
@@ -40,7 +40,7 @@ $$\bar{x} \pm t \cdot \frac{s}{\sqrt{n}}$$
 Le coefficient $t$ est le quantile à 97,5 % de Student, avec $n-1$ degrés de liberté. La couverture nominale est exacte sous échantillonnage indépendant normal. Pour un grand échantillon, $t \approx 2$ (précisément 1,96) ; pour un petit échantillon, $t$ est un peu plus grand (par exemple 2,26 pour $n = 10$).
 
 :::howto
-**Comment lire le schéma.** Le graphique illustre les intervalles de Wald d'une **proportion** (A-3), pas les intervalles de Student d'une moyenne. Chaque trait représente un échantillon distinct, la ligne verticale le vrai paramètre. Pour la moyenne, utilisez la formule de Student ci-dessus : sous les hypothèses, 5 % des intervalles répétés manquent le vrai paramètre.
+**Comment lire le schéma.** Le graphique reprend le résumé fictif de glycémie de l'exemple suivant (moyenne 5,2 mmol/L et écart-type 0,6). Modifiez l'effectif et l'écart-type : comparez l'intervalle de Student à celui obtenu en remplaçant son quantile par 1,96. Pour n=5, utiliser 1,96 avec un écart-type estimé ne couvre la vraie moyenne que dans environ 87,84 % des études normales indépendantes ; Student couvre 95 %. La dispersion individuelle n'est pas l'erreur-standard. L'illustration tient la moyenne fixe : ce ne sont pas des échantillons supplémentaires observés.
 :::
 <!-- /step -->
 

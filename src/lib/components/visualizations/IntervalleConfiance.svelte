@@ -1,20 +1,24 @@
 <script>
   import {language} from '$lib/preferences.js';
+  import {onMount} from 'svelte';
+  import {readWorkshopState,rememberWorkshopState,workshopNumber} from '$lib/content/workshopState.js';
   import {proportionInterval,coverageComparison} from '$lib/content/proportionCoverage.js';
   /** @param {string} locale */
   function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
   $: t=translator($language==='en'?'en':'fr');
-  $: fmt=(/** @type {number} */ n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  /** @param {string} locale */
+  function formatter(locale){return (/** @type {number} */ n,d=2)=>n.toLocaleString(locale,{minimumFractionDigits:d,maximumFractionDigits:d});}
+  $: fmt=formatter($language==='en'?'en-US':'fr-FR');
 
   // @ts-nocheck
-  // Intervalle de confiance à 95 %. On simule de nombreux échantillons ; pour chacun
-  // on calcule l'IC f ± 1,96·√(f(1−f)/n). En moyenne 95 % de ces intervalles
-  // contiennent la vraie valeur p — les autres la manquent (surlignés).
+  // Same simulated counts for both nominal 95% methods; actual coverage separately enumerated.
   let ptrue = 0.4;
   let n = 80;
   let seed = 7;
   /** @type {'wald'|'wilson'} */
-  let method='wald';
+  let method='wald',ready=false;
+  onMount(()=>{const saved=readWorkshopState('proportion-coverage');ptrue=workshopNumber(saved?.ptrue,ptrue,.01,.99);n=workshopNumber(saved?.n,n,10,400,true);seed=workshopNumber(saved?.seed,seed,0,100000000,true);if(saved?.method==='wald'||saved?.method==='wilson')method=saved.method;ready=true;});
+  $: if(ready)rememberWorkshopState('proportion-coverage',{ptrue,n,seed,method});
   $: coverage=coverageComparison(n,ptrue);
   $: zeroWald=proportionInterval(0,n,'wald');
   $: zeroWilson=proportionInterval(0,n,'wilson');
@@ -32,8 +36,9 @@
       let succ = 0;
       for (let i = 0; i < n; i++) if (rng() < ptrue) succ++;
       const f = succ / n;
-      const [lo,hi]=proportionInterval(succ,n,method);
-      out.push({ f, lo, hi, covers: lo <= ptrue && ptrue <= hi });
+      const wald=proportionInterval(succ,n,'wald'),wilson=proportionInterval(succ,n,'wilson');
+      const [lo,hi]=method==='wald'?wald:wilson;
+      out.push({ f, lo, hi, wald, wilson, covers: lo <= ptrue+1e-14 && ptrue-1e-14 <= hi });
     }
     return out;
   })();
@@ -42,13 +47,13 @@
   const W = 460, H = 300, m = { top: 14, right: 14, bottom: 28, left: 14 };
   $: iW = W - m.left - m.right;
   $: iH = H - m.top - m.bottom;
-  $: XMIN = Math.min(0,...samples.map(s=>s.lo));
-  $: XMAX = Math.max(1,...samples.map(s=>s.hi));
+  $: XMIN = Math.min(0,...samples.map(s=>Math.min(s.wald[0],s.wilson[0])));
+  $: XMAX = Math.max(1,...samples.map(s=>Math.max(s.wald[1],s.wilson[1])));
   $: xOf = ((lo,hi,w)=>(/** @type {number} */ v)=>((v-lo)/(hi-lo))*w)(XMIN,XMAX,iW);
   $: rowY = (/** @type {number} */ k) => (k + 0.5) * (iH / K);
 </script>
 
-<div class="viz" data-testid="coverage-workshop">
+<div class="viz" data-testid="coverage-workshop" data-workshop-ready={ready}>
   <p class="hint">{t('Expérience binomiale fictive · mêmes 25 tirages pour les deux méthodes','Fictional binomial experiment · same 25 samples for both methods')}</p>
   <label>{t('Méthode affichée','Displayed method')}<select aria-label={t('Méthode affichée','Displayed method')} bind:value={method}><option value="wald">Wald</option><option value="wilson">Wilson</option></select></label>
   <div class="coverage-results">
@@ -62,7 +67,8 @@
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("Intervalles de confiance de plusieurs échantillons","Confidence intervals from repeated samples")}>
     <g transform={`translate(${m.left},${m.top})`}>
       <line x1={xOf(ptrue)} x2={xOf(ptrue)} y1="0" y2={iH} class="truth" />
-      <text x={Math.max(58,Math.min(iW-58,xOf(ptrue)))} y={iH+18} class="truthlbl">{t("vraie valeur","true value")} p = {fmt(ptrue)}</text>
+      <text x={Math.max(58,Math.min(iW-58,xOf(ptrue)))} y={-3} class="truthlbl">{t("vraie valeur","true value")} p = {fmt(ptrue)}</text>
+      {#each [0,.25,.5,.75,1] as v}<line x1={xOf(v)} x2={xOf(v)} y1="0" y2={iH} class="grid"/><text x={xOf(v)} y={iH+15} class="axis">{fmt(100*v,0)}%</text>{/each}
       {#each samples as s, k}
         <line x1={xOf(s.lo)} x2={xOf(s.hi)} y1={rowY(k)} y2={rowY(k)} class="ci" class:miss={!s.covers} />
         <circle cx={xOf(s.f)} cy={rowY(k)} r="2.6" class="dot" class:miss={!s.covers} />
@@ -91,7 +97,7 @@
   svg { width: 100%; height: auto; display: block; }
   .truth { stroke: var(--accent-pk); stroke-width: 2; stroke-dasharray: 4 3; }
   .truthlbl { font-size: 10px; fill: var(--accent-pk); text-anchor: middle; font-family: var(--font-mono); font-weight: 700; }
-  .ci { stroke: var(--accent-ai); stroke-width: 2.4; }
+  .axis{fill:var(--text-secondary);font:10px var(--font-mono);text-anchor:middle}.grid{stroke:var(--border-subtle);stroke-width:1} .ci { stroke: var(--accent-ai); stroke-width: 2.4; }
   .ci.miss { stroke: #c0392b; stroke-dasharray: 4 2; }
   .dot { fill: var(--accent-ai); }
   .dot.miss { fill: #c0392b; }

@@ -573,7 +573,7 @@ try {
   await setLang('en');
 
   await open('chapitres/a-3-intervalle-confiance-pourcentage/');
-  const cov=page.getByTestId('coverage-workshop');await cov.waitFor({state:'visible'});
+  const cov=page.getByTestId('coverage-workshop');await cov.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
   await cov.getByRole('slider',{name:/p \(true value\)/}).fill('0.01');
   await cov.getByRole('slider',{name:/n \(sample size\)/}).fill('20');
   assert.match(await cov.getByTestId('coverage-wald').innerText(),/18\.21/);
@@ -584,9 +584,23 @@ try {
   await overflow();await captureWorkshop(cov,'coverage-en');
   await setLang('fr');
   await cov.getByRole('combobox',{name:'Méthode affichée'}).waitFor();
+  await cov.and(page.locator('[data-workshop-ready="true"]')).waitFor();
+  assert.equal(await cov.getByRole('combobox',{name:'Méthode affichée'}).inputValue(),'wilson');
   assert.match(await cov.getByTestId('coverage-wilson').innerText(),/98,31/);
   await captureWorkshop(cov,'coverage-fr');
   await setLang('en');
+  await open('chapitres/b-3-precision-moyenne/');
+  const mc=page.getByTestId('mean-confidence-workshop');await mc.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  assert.match(await mc.getByTestId('mean-student').innerText(),/4\.95.*5\.45/);
+  await mc.getByRole('combobox',{name:'Sample size'}).selectOption('5');
+  assert.match(await mc.getByTestId('mean-normal-coverage').innerText(),/87\.84/);
+  await mc.getByRole('combobox',{name:'Sample size'}).selectOption('100');
+  assert.match(await mc.getByTestId('mean-decision').innerText(),/reject equality/);
+  await overflow();await captureWorkshop(mc,'mean-ci-en');
+  await setLang('fr');await mc.getByRole('combobox',{name:'Nombre de sujets'}).waitFor();await mc.and(page.locator('[data-workshop-ready="true"]')).waitFor();
+  assert.equal(await mc.getByRole('combobox',{name:'Nombre de sujets'}).inputValue(),'100');
+  assert.match(await mc.getByTestId('mean-normal-coverage').innerText(),/94,72/);
+  await captureWorkshop(mc,'mean-ci-fr');await setLang('en');
   await open('chapitres/a-4-comparaison-deux-pourcentages/');
   const binaryPlot=page.getByRole('img',{name:'Observed proportions on a common scale'});
   await binaryPlot.waitFor();

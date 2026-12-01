@@ -37,7 +37,7 @@ Les chapitres précédents partaient d'une proportion vraie connue ($p$ ou $p_0$
 
 Un exemple. Un service teste la tolérance d'un nouveau médicament : sur **300 patients**, **45 signalent un effet indésirable**, soit $f = 0{,}15$, c'est-à-dire 15 %.
 
-Annoncer « 15 % » tout court serait malhonnête : ce chiffre repose sur un échantillon et aurait été un peu différent avec 300 autres patients. La vraie question n'est pas « combien exactement ? » mais **« dans quelle fourchette se trouve raisonnablement la vraie proportion ? »**. Cette fourchette est l'*intervalle de confiance*.
+Annoncer « 15 % » sans préciser son incertitude serait incomplet : ce chiffre repose sur un échantillon et aurait été un peu différent avec 300 autres patients. La vraie question n'est pas « combien exactement ? » mais **« dans quelle fourchette se trouve raisonnablement la vraie proportion ? »**. Cette fourchette est l'*intervalle de confiance*.
 <!-- /step -->
 
 <!-- step:title="Construire l'intervalle à 95 %" -->
