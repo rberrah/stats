@@ -108,6 +108,7 @@
   {#each estimates as e,i}
     <section class="summary"><h3>{label(i)} (n = {curves[i].total})</h3><p>S({day}) = {fmt(e.s*100)} % · {t('IC95 % ponctuel','Pointwise 95% CI')} [{fmt(e.lo*100)} ; {fmt(e.hi*100)}] %</p><p>{t('Complément brut des décès observés','Crude complement of observed deaths')} : {fmt(e.naive*100)} % · {t('médiane de survie','median survival')} : {curves[i].median} {t('jours','days')}</p></section>
   {/each}
+  <p><a href={base+'/chapitres/a-3-intervalle-confiance-pourcentage/?lang='+$language}>{t('Comparer avec les IC binomiaux (sans censure)','Compare with binomial CIs (without censoring)')}</a></p>
   <p>{t('Les IC sont des intervalles ponctuels Greenwood sur l’échelle log-log, pas des bandes simultanées. Un log-rank significatif ne donne pas une taille d’effet ni un effet causal. Vérifier la censure, les facteurs de confusion et les hypothèses du modèle avant une analyse ajustée.','CIs are pointwise Greenwood log–log intervals, not simultaneous bands. A significant log-rank test does not provide an effect size or establish causality. Check censoring, confounding and model assumptions before adjusted analysis.')}</p>
   <h3>{t('Vérifier le support des estimations','Check the support for the estimates')}</h3>
   <div class="risk-table"><table><caption>{t('Effectifs à l’horizon sélectionné','Counts at the selected horizon')} · {day} {t('jours','days')}</caption><thead><tr><th scope="col">{t('Indicateur','Measure')}</th>{#each horizon as v,i}<th scope="col">{label(i)}</th>{/each}</tr></thead><tbody>

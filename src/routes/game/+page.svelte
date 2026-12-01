@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { base } from '$app/paths';
   import { language } from '$lib/preferences.js';
+  import {recoveryReportContext} from '$lib/content/proportionCoverage.js';
   import { recovery, effects, published, benefitThreshold } from '$lib/game/recovery.js';
   import {contingency} from '$lib/tools/contingency.js';
   import {checkedSteps,invalidateStep,canVisitStep,decimalWithin} from '$lib/game/journeyProgress.js';
@@ -13,7 +14,8 @@
   let step=$state(0), design=$state(''), method=$state(''), p1=$state(''), p0=$state(''), rr=$state(''), rd=$state(''), checked=$state(false), hint=$state(false);
   let interpretation=$state(''), level=$state('95'), ready=$state(false), validated=$state([]);
   let hypothesis=$state(''), population=$state(''), qc=$state('');
-  let report=$state(''), threshold=$state(3), free=$state(false);
+  let report=$state(''), threshold=$state(3), free=$state(false),draftContext=$state('');
+  let reportContext=$derived(recoveryReportContext(method,level,threshold));
   const levels={'90':1.644853626951,'95':1.959963984540054,'99':2.575829303549};
   let interval=$derived(effects(levels[level]));
   let benefit=$derived(benefitThreshold(interval,threshold));
@@ -32,14 +34,14 @@
   let validSteps=$derived([designValid, qc==='observed'&&close(p1,e.p*100,.1,0,100)&&close(p0,e.q*100,.1,0,100), chosenP!==null&&hypothesis==='equal', close(rr,e.rr,.015,0,Infinity)&&close(rd,e.rd*100,.12,-100,100)]);
   let correct=$derived(step===4||validSteps[step]);
   let currentValidated=$derived(checkedSteps(validated,validSteps));
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&Number.isInteger(d.step)&&d.step>=0&&d.step<=4){step=d.step;design=d.design||'';method=d.method||'';p1=d.p1||'';p0=d.p0||'';rr=d.rr||'';rd=d.rd||'';interpretation=d.interpretation||'';population=d.population||'';hypothesis=d.hypothesis||'';qc=d.qc==='observed'||d.qc==='complete'||d.qc==='reconstruct'?d.qc:'';report=d.report||'';free=d.free===true;threshold=[0.5,3,6].includes(d.threshold)?d.threshold:3;level=['90','95','99'].includes(d.level)?d.level:'95';validated=Array.isArray(d.validated)?d.validated.filter(x=>Number.isInteger(x)&&x>=0&&x<4):[];}}catch{}if(!free&&!canVisitStep(step,currentValidated,false))step=[0,1,2,3].find(i=>!currentValidated.includes(i))??4;ready=true;});
-  $effect(()=>{const snapshot={step,design,method,p1,p0,rr,rd,interpretation,population,hypothesis,qc,report,validated,level,threshold,free};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&Number.isInteger(d.step)&&d.step>=0&&d.step<=4){step=d.step;design=d.design||'';method=d.method||'';p1=d.p1||'';p0=d.p0||'';rr=d.rr||'';rd=d.rd||'';interpretation=d.interpretation||'';population=d.population||'';hypothesis=d.hypothesis||'';qc=d.qc==='observed'||d.qc==='complete'||d.qc==='reconstruct'?d.qc:'';report=typeof d.report==='string'?d.report:'';draftContext=typeof d.draftContext==='string'?d.draftContext:'';free=d.free===true;threshold=[0.5,3,6].includes(d.threshold)?d.threshold:3;level=['90','95','99'].includes(d.level)?d.level:'95';validated=Array.isArray(d.validated)?d.validated.filter(x=>Number.isInteger(x)&&x>=0&&x<4):[];}}catch{}if(!free&&!canVisitStep(step,currentValidated,false))step=[0,1,2,3].find(i=>!currentValidated.includes(i))??4;ready=true;});
+  $effect(()=>{const snapshot={step,design,method,p1,p0,rr,rd,interpretation,population,hypothesis,qc,report,validated,level,threshold,free,draftContext};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
   function move(n){if(!canVisitStep(n,currentValidated,free))return;step=n;checked=false;hint=false;}
   function changed(){validated=invalidateStep(validated,step);checked=false;}
   function setFree(v){free=v;if(!v&&!canVisitStep(step,currentValidated,false)){step=[0,1,2,3].find(i=>!currentValidated.includes(i))??4;checked=false;hint=false;}}
-  function reset(){design=method=p1=p0=rr=rd=interpretation=population=hypothesis=qc=report='';validated=[];level='95';threshold=3;free=false;move(0);}
+  function reset(){design=method=p1=p0=rr=rd=interpretation=population=hypothesis=qc=report='';validated=[];level='95';threshold=3;free=false;draftContext='';move(0);}
   function verify(){checked=true;if(correct&&!validated.includes(step))validated=[...validated,step];}
-  let reportReady=$derived(currentValidated.length===4 && designValid && qc==='observed' && hypothesis==='equal' && chosenP!==null);
+  let reportReady=$derived(currentValidated.length===4 && designValid && qc==='observed' && hypothesis==='equal' && chosenP!==null && report.trim().length>0 && draftContext===reportContext);
   function incorrectFeedback(){
     if(step===0)return design!=='rct'?t('Le traitement est attribué au hasard, et chaque patient appartient à un seul groupe. Une analyse appariée ou observationnelle ne correspond pas au plan.','Treatment is randomly assigned and each participant belongs to one group. A paired or observational analysis does not match the design.'):t('Exclure les patients selon leur observance après randomisation peut rompre la comparabilité. Conservez les groupes d’affectation.','Excluding patients according to post-randomization adherence can undermine comparability. Retain the assigned groups.');
     if(step===1)return qc!=='observed'?t('Il manque les temps et la censure : limitez la question aux décès observés parmi les patients randomisés.','Event times and censoring are missing: restrict the question to observed deaths among randomized patients.'):t('Divisez chaque nombre de décès par son propre dénominateur puis multipliez par 100. Ne mélangez pas les groupes.','Divide each death count by its own denominator, then multiply by 100. Do not mix groups.');
@@ -172,7 +174,9 @@
         <p class="muted">{t('Ce seuil fictif ne définit pas la pertinence clinique réelle. Les risques, autres issues et préférences comptent.','This fictional threshold does not establish real clinical relevance. Harms, other outcomes and preferences matter.')}</p>
       {/if}
       {#if currentValidated.length!==4}<p class="muted">{t('Des missions restent à vérifier : ce compte rendu est provisoire.','Some missions still need checking: this report is provisional.')}</p>{/if}
-      <label>{t('Rédigez votre conclusion : effet, incertitude et limites','Draft your conclusion: effect, uncertainty and limitations')}<textarea rows="3" bind:value={report}></textarea></label>
+      <label>{t('Rédigez votre conclusion : effet, incertitude et limites','Draft your conclusion: effect, uncertainty and limitations')}<textarea rows="3" bind:value={report} oninput={()=>draftContext=reportContext}></textarea></label>
+      {#if report.trim()&&draftContext!==reportContext}<p class="feedback" data-testid="recovery-stale-draft">{t('La méthode, le niveau de confiance ou le seuil a changé. Relisez votre conclusion avant l’export.','Method, confidence level or threshold changed. Review your conclusion before export.')}</p><button class="btn btn-outline" onclick={()=>draftContext=reportContext}>{t('Confirmer la relecture du texte','Confirm text review')}</button>{/if}
+      <p class="muted">{t('Une conclusion personnelle est nécessaire ; le texte libre reste autoévalué, sans notation automatique.','A learner conclusion is required; free text is self-reviewed, not automatically graded.')} <a href={base+'/chapitres/a-3-intervalle-confiance-pourcentage/?lang='+$language}>{t('Comprendre la couverture des IC','Understand CI coverage')}</a>.</p>
       <button class="btn btn-outline" disabled={!reportReady} onclick={exportReport}>{t('Télécharger le compte rendu','Download analysis report')}</button>
       <details><summary>{t('Comparer avec une correction','Compare with a worked answer')}</summary>
       <p>{t('Analyse brute : RR','Crude analysis: RR')} {fmt(e.rr)} ({t('IC95 %','95% CI')} {e.rrCI.map(v=>fmt(v)).join('–')}); {t('différence de risque','risk difference')} {fmt(e.rd*100)} {t('points','percentage points')} ({e.rdCI.map(v=>fmt(v*100)).join('–')}).</p>
