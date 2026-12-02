@@ -8,30 +8,30 @@ Status: A = acceptable on this conceptual review; C = correction implemented in 
 
 | ID | Topic | Status | Scientific finding / action |
 |---|---|---|---|
-| F1 | Variability | R | Sample SD and mean checked independently (2.00; 0.035355 and 0.118110). Opening says ten students but lists five illustrative values; align example wording. |
+| F1 | Variability | C | Sample SD and mean checked independently (2.00; 0.035355 and 0.118110). Opening says ten students but lists five illustrative values; corrected ten to five students in both FR occurrences. |
 | F2 | Population/sample | A | Sampling frame, selection and independence distinguished; random sample does not guarantee representativeness. |
 | F3 | Statistical decision | A | Null and alternatives, p-value and non-rejection separated; not posterior probability. |
 | F4 | Alpha/beta | A | Power conditional on alternative; n=20/100 per arm powers 0.337939/0.940427 for d=0.5, two-sided alpha .05, independently verified using noncentral t. |
 | A1 | Reduced deviation | C | State independent Bernoulli assumptions; normal coverage approximate; five expected counts heuristic; binomial exact for one proportion, not Fisher 2×2. |
-| A2 | Tests | C | Reference p0 assumed fixed; hypothetical context, prespecification, nonrejection, binomial exact p=.025990 vs normal approximation, no causal claim. FR decision p≤alpha; EN boundary notation to harmonize. |
+| A2 | Tests | C | Reference p0 assumed fixed; hypothetical context, prespecification, nonrejection, binomial exact p=.025990 vs normal approximation, no causal claim. FR/EN decision p≤alpha harmonized. |
 | A3 | Proportion CI | A | Wald vs Wilson and nominal coverage distinguished; sample size conditional on design. Add Brown/Cai/DasGupta source in later source pass if desired. |
 | A4 | Two proportions | A | Pooled score statistic under null; unadjusted RECOVERY risks separate from adjusted published rate ratio. |
 | A5 | Chi-square GOF | C | Expected-count heuristic, independence, fixed reference probabilities for k−1 df; estimated probabilities may change df. |
 | A6 | Chi-square independence | A | Expected 30/170 for each group, chi-square=7.843137, p=.019810 independently verified; association not causation. |
-| A7 | 2×2 table | R | Pearson/Yates/Fisher distinction mathematically coherent; clarify that McNemar itself can use a chi-square reference (not generic 'neither chi-square nor Fisher'). |
+| A7 | 2×2 table | C | Pearson/Yates/Fisher distinction mathematically coherent; clarified that McNemar itself can use a chi-square reference (not generic 'neither chi-square nor Fisher'). |
 | A8 | Fisher exact | A | Correct fixed-margin hypergeometric test; two-sided convention, p=.242424 independently verified for [[5,1],[2,4]]. |
 | B1 | Distribution of means | C | SD and SE are measures of spread, not hard bounds; normality/CLT conditions retained. |
-| B2 | Mean/variance estimation | R | n−1 unbiased variance under iid, s not unbiased; refine why n denominator remains appropriate for descriptive variance or normal MLE, df heuristic. |
+| B2 | Mean/variance estimation | C | n−1 unbiased variance under iid, s not unbiased; clarified why n denominator remains appropriate for descriptive variance or normal MLE, df heuristic. |
 | B3 | Precision of mean | A | t CI with unknown variance, nominal coverage and assumptions; no clinical effect inference from non-significance. |
 | B4 | Student/Welch | R | Distinct assumptions and Satterthwaite df, previous independent SciPy verification; inspect formula escaping in new howto and add explicit Satterthwaite expression if useful. |
 | B5 | Paired series | A | Pair-level differences, independence of pairs, paired t and hypothetical correlation separated; no causal claim. |
 | B6 | F variance test | A | F=3, critical 2.963282, two-sided p=.047551 verified; degrees of freedom follow numerator/denominator and non-normality discussed. |
 | B7 | ANOVA | A | F=7.5, df 2/12, p=.007707 verified. Independent-test multiplicity example explicitly conditional. |
-| B8 | Experimental designs | R | Interaction contrast 10−5=5, mean contrast 7.5; clarify causal language for nonrandomized factors. |
-| B9 | Small samples | R | Exact t inference needs distribution assumptions; low power not determined by n alone; avoid universal ranking of tests. |
+| B8 | Experimental designs | C | Interaction contrast 10−5=5, mean contrast 7.5; clarified causal language for nonrandomized factors. |
+| B9 | Small samples | C | Exact t inference needs distribution assumptions; corrected absolute low-power wording; power depends on alternative and design. |
 | C1 | Correlation/regression | A | Symmetry vs directed prediction, association not causality. |
-| C2 | Pearson | R | r measures linear association; near zero means weak linear correlation, not exactly no linear relationship. |
-| C3 | Regression line | R | Earlier independent fit and prediction/mean CI checks retained; age 120 is not a centenarian aged exactly 100; remove suggestion of plausible neonatal prediction. |
+| C2 | Pearson | C | r measures linear association; corrected near-zero interpretation to weak linear correlation, not exactly no linear relationship. |
+| C3 | Regression line | C | Earlier independent fit and prediction/mean CI checks retained; clarified age 120 and removed suggestion of plausible neonatal prediction. |
 | C4 | Explained variance | C | Sum-of-squares decomposition not causal; removed biologically incoherent example of a cause of chronological age. |
 | C5 | Partial correlation | C | Clarify residual linear adjustment vs conditional association and causal identification; synthetic construction not patient data. |
 | D1 | Ranks | R | Midranks, asymptotic relative efficiency and assumptions appropriate; avoid saying all distributional information disappears or measurement errors do not matter. |
@@ -71,3 +71,5 @@ Wolberg WH et al. Computerized breast cancer diagnosis and prognosis from fine-n
 ## Evidence and gate
 
 SciPy 1.17.0 independent noncentral t, exact binomial, Pearson, Fisher, F and rank enumeration; scikit-learn Wisconsin dataset. Prior PR #14 tests passed npm test/check/build/browser journey on exact PR #14 head (run 46885117754); this does not qualify subsequent audit commits. The audit changes are isolated on a separate branch, not published. Remaining tasks: targeted R items, complete English/source-by-source review, references metadata verification where not already checked, browser validation of appraisal disclosures and full native qualification. No independent external scientific certification, no claim of exhaustive source full-text verification.
+
+Follow-up corrections at 63a386c include the seven FR passages listed as C above. Their English counterparts need targeted comparison; all changes remain unqualified. Counts: A=12376, C=12376, R=12376.
