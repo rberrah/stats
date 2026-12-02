@@ -250,6 +250,13 @@
         <p><a href={base+'/game/roc/?lang='+$language}>{t('Construire l’analyse diagnostique','Build the diagnostic analysis')}</a> · <a href={base+'/game/roc/?lang='+$language+'#interpret-results'}>{t('Interprétation indépendante','Independent interpretation')}</a> · <a href={base+'/exercices/?lang='+$language+'#wisconsin-reasoning'}>{t('Relire un rapport diagnostique','Review a diagnostic report')}</a></p>
         </section>
       {/if}
+      {#if slug==='a-3-intervalle-confiance-pourcentage'}
+        <section class="card" id="coverage-transfer"><h2>{t('Transférer le raisonnement aux études réelles','Transfer the reasoning to real studies')}</h2>
+          <p><a href={base+'/game/roc/?lang='+$language+'#interpret-results'}>Wisconsin</a> — {t('IC Wilson de sensibilité et spécificité.','Wilson CIs for sensitivity and specificity.')}</p>
+          <p><a href={base+'/game/?lang='+$language+'#interpret-results'}>RECOVERY</a> — {t('RR et différence de risques, estimands distincts.','RR and risk difference, distinct estimands.')}</p>
+          <p><a href={base+'/game/survival/?lang='+$language+'#interpret-results'}>NCCTG</a> — {t('Survie avec censure, IC ponctuels Greenwood.','Survival with censoring, pointwise Greenwood CIs.')}</p>
+        </section>
+      {/if}
       <ChapterFooter {chapter} {canonical} />
 
       <nav class="chap-nav">
