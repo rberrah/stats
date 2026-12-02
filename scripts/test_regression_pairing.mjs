@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {regressionFit,regressionTrial,regressionPrediction,observedPair,pairingScenario} from '../src/lib/content/regressionPairing.js';
+const near=(x,y,tol=1e-8)=>assert.ok(Math.abs(x-y)<tol,`${x} != ${y}`);
+near(regressionFit.slope,.8);near(regressionFit.intercept,97);near(regressionFit.sse,136);
+const p=regressionPrediction(45);
+near(p.prediction,133);near(p.prediction-p.meanHalf,122.8360815746415);
+near(p.prediction+p.individualHalf,156.71580965916985);
+assert.ok(regressionPrediction(20).extrapolation);assert.ok(!regressionPrediction(30).extrapolation);
+assert.ok(regressionPrediction(90).meanHalf>regressionPrediction(50).meanHalf);
+for(let s=0;s<=30;s++)for(let level=125;level<=149;level++)assert.ok(regressionTrial(s*.05,level).sse>=136-1e-9);
+near(observedPair.mean,-.2);near(observedPair.sdDiff,.11401754250991371);near(observedPair.correlation,.9757147678115276);near(observedPair.t,-4.296689244236603);
+near(pairingScenario(observedPair.correlation).se,observedPair.se);
+for(let i=-20;i<20;i++)assert.ok(pairingScenario(i/20).se>pairingScenario((i+1)/20).se);
+assert.ok(pairingScenario(-1).upper>0);assert.ok(pairingScenario(1).upper<0);
+assert.throws(()=>pairingScenario(1.1));console.log('Regression/pairing mechanisms passed');
