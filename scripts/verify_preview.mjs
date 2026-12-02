@@ -954,7 +954,10 @@ try {
       if(await panel.getAttribute('open')===null)await summary.click();
       assert.equal(await panel.getAttribute('open'),'');
       assert.match(await panel.innerText(),lang==='fr'?fr:en);
-      assert.ok(await panel.locator('a[href^="https://doi.org/"]').count()>=1);
+      const expectedSource={recovery:'https://doi.org/10.1056/NEJMoa2021436',ncctg:'https://doi.org/10.1200/JCO.1994.12.3.601',wisconsin:'https://pubmed.ncbi.nlm.nih.gov/7748089/'}[id];
+      const originalSource=panel.getByRole('link',{name:lang==='fr'?'Publication originale':'Original publication',exact:true});
+      assert.equal(await originalSource.getAttribute('href'),expectedSource,id+' original publication URL');
+      await originalSource.waitFor({state:'visible'});
       await overflow();
       await page.evaluate(()=>document.fonts.ready);
       await panel.evaluate(e=>{const h=document.querySelector('.mirror-header')?.getBoundingClientRect().height||0;window.scrollBy(0,e.getBoundingClientRect().top-h-12);});
