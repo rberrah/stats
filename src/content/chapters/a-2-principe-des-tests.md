@@ -33,7 +33,7 @@ quiz:
 ---
 
 <!-- step:title="Le problème : un chiffre observé s'écarte d'une référence" -->
-Dans une région, la fréquence historique d'une malformation à la naissance est bien établie : **8 %**. Cette année, une maternité enregistre **30 cas sur 250 naissances**, soit **12 %**.
+Dans cet exemple fictif, on suppose que la proportion de référence est fixée à **8 %**, sans incertitude sur cette valeur. Si elle est estimée à partir d'une autre cohorte, son incertitude doit être prise en compte. Cette année, une maternité enregistre **30 cas sur 250 naissances**, soit **12 %**.
 
 Faut-il s'alarmer ? Peut-être qu'un facteur nouveau a fait grimper le risque. Ou peut-être que 12 % n'est qu'une fluctuation d'échantillonnage au-dessus de 8 %, comme au chapitre précédent nos bactéries oscillaient autour de 20 %.
 
@@ -47,7 +47,7 @@ $$H_0 : p = p_0 = 0{,}08$$
 
 Sous $H_0$, la vraie proportion vaut toujours 8 % ; les 12 % observés ne seraient qu'une fluctuation. On lui oppose l'*hypothèse alternative* $H_1 : p \ne p_0$.
 
-La stratégie : **calculer à quel point les données seraient surprenantes si $H_0$ était vraie**. Si elles sont très surprenantes, on abandonne $H_0$. Sinon, on la garde faute de preuve du contraire.
+La stratégie : **calculer à quel point les données seraient surprenantes si $H_0$ était vraie**. Si elles sont très surprenantes, on abandonne $H_0$. Sinon, on ne la rejette pas, sans conclure qu'elle est vraie.
 
 :::note
 On ne « prouve » jamais $H_0$. On la rejette, ou bien on ne parvient pas à la rejeter — nuance capitale, sur laquelle nous reviendrons.
@@ -73,10 +73,10 @@ L'écart observé vaut **2,33 écarts-types**. Sur le graphique des deux risques
 **Comment lire le schéma.** La cloche de gauche est le monde de $H_0$ (rien n'a changé). Le schéma représente un test **unilatéral** : la zone de rejet à droite du seuil a pour aire α. Déplacez le seuil pour observer le compromis entre α et la puissance. Pour le test **bilatéral** décrit ci-dessous, répartissez α entre les deux queues ; à 5 %, les seuils normaux sont ±1,96.
 :::
 
-Avant de regarder les données, on fixe un **seuil de décision** $\alpha$, presque toujours **5 %**. Il représente le risque qu'on s'autorise de rejeter $H_0$ *à tort* — le **risque de première espèce**.
+Avant de regarder les données, on fixe un **seuil de décision** $\alpha$, souvent **5 %**. Il représente le risque qu'on s'autorise de rejeter $H_0$ *à tort* — le **risque de première espèce**.
 
 :::note
-**Pourquoi 5 % ?** Ce seuil n'a rien d'une loi de la nature : c'est une **convention**, popularisée par le statisticien R. A. Fisher dans les années 1920 (« une chance sur vingt » lui semblait un repère commode). Il traduit un compromis : abaisser α (1 %, 0,1 %) réduit les fausses alertes, mais laisse passer davantage de vraies différences — le risque β augmente en retour (voir F‑4). 5 % est donc un point d'équilibre usuel, pas une vérité : un dépistage aux conséquences lourdes exigera 1 %, une étude exploratoire tolérera 10 %. La seule règle stricte est de **fixer α *avant* de regarder les données**.
+**Pourquoi 5 % ?** Ce seuil n'a rien d'une loi de la nature : c'est une **convention**, popularisée par le statisticien R. A. Fisher dans les années 1920 (« une chance sur vingt » lui semblait un repère commode). Il traduit un compromis : abaisser α (1 %, 0,1 %) réduit les fausses alertes, mais laisse passer davantage de vraies différences — le risque β augmente en retour (voir F‑4). 5 % est une convention, pas un optimum universel : le seuil et le plan d'analyse sont à justifier et à spécifier avant les données, selon les conséquences des erreurs, la multiplicité et la question scientifique.
 :::
 
 Pour un test bilatéral à $\alpha = 5\%$, la frontière est notre vieille connaissance **1,96**. La règle :
@@ -84,7 +84,7 @@ Pour un test bilatéral à $\alpha = 5\%$, la frontière est notre vieille conna
 - si $|z| > 1{,}96$ : on **rejette** $H_0$, l'écart est dit *significatif* ;
 - si $|z| \le 1{,}96$ : on **ne rejette pas** $H_0$, l'écart est compatible avec le hasard.
 
-Ici $z = 2{,}33 > 1{,}96$ : on rejette $H_0$. La hausse de 8 % à 12 % est **significative au seuil de 5 %** ; il est raisonnable de chercher une cause.
+Ici $z = 2{,}33 > 1{,}96$ : on rejette $H_0$. La hausse de 8 % à 12 % est **significative au seuil de 5 %** ; sous les hypothèses du test normal. Le test binomial exact bilatéral (somme des probabilités des issues au plus aussi probables que celle observée sous H₀) donne p ≈ 0,02599 ; il conduit ici à la même décision. Aucun des deux ne démontre une cause.
 <!-- /step -->
 
 <!-- step:title="Le degré de signification p" -->
@@ -94,7 +94,7 @@ $$p = \text{probabilité d'un écart-réduit au moins aussi grand que } |z|,\ \t
 
 Pour $z = 2{,}33$, la loi normale donne, en bilatéral, $p \approx 0{,}02$. On l'interprète ainsi : **si la vraie fréquence était bien 8 %, un écart aussi marqué que celui observé ne surviendrait qu'environ 2 fois sur 100.** C'est assez rare pour douter de $H_0$.
 
-La règle de décision devient : rejeter $H_0$ quand $p < \alpha$.
+La règle de décision devient : rejeter $H_0$ quand $p \leq \alpha$.
 
 :::pitfall
 $p$ n'est **pas** la probabilité que $H_0$ soit vraie, ni la probabilité que le résultat soit dû au hasard. C'est une probabilité *conditionnelle à $H_0$* : « en supposant $H_0$ vraie, à quel point ces données sont-elles extrêmes ? ». Confondre les deux est l'erreur d'interprétation la plus répandue en biologie.

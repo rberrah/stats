@@ -41,7 +41,7 @@ Sa formule combine les trois corrélations sur les mêmes observations, si les v
 
 $$r_{xy \cdot z} = \dfrac{r_{xy} - r_{xz}\,r_{yz}}{\sqrt{\left(1 - r_{xz}^2\right)\left(1 - r_{yz}^2\right)}}$$
 
-Lisez le numérateur : on **retranche** de la liaison brute $r_{xy}$ ce que $z$ explique à lui seul ($r_{xz}\,r_{yz}$). Si la covariance résiduelle linéaire est nulle, la corrélation partielle vaut zéro si elle est définie.
+Lisez le numérateur : on **retranche** de la liaison brute $r_{xy}$ la composante de covariance linéaire associée à $z$ ($r_{xz}\,r_{yz}$). Si la covariance résiduelle linéaire est nulle, la corrélation partielle vaut zéro si elle est définie.
 
 :::howto
 L’atelier construit huit points fictifs standardisés à partir de trois vecteurs orthogonaux. La corrélation de x et de y avec z reste 0,70. Faites varier la corrélation résiduelle, puis comparez le nuage brut et les résidus des deux régressions. La valeur initiale approxime l’exemple numérique suivant ; les points ne représentent aucun patient.
@@ -57,7 +57,7 @@ Posons $x$ = café, $y$ = risque cardiovasculaire, $z$ = tabac, avec les corrél
 
 $\begin{aligned}r_{xy}&=0{,}50 &&(\text{café–risque})\\r_{xz}&=0{,}70 &&(\text{café–tabac})\\r_{yz}&=0{,}70 &&(\text{tabac–risque})\end{aligned}$
 
-La corrélation partielle café–risque, à tabac constant, vaut :
+La corrélation partielle café–risque après ajustement linéaire pour le tabac vaut :
 
 $$r_{xy \cdot z} = \dfrac{0{,}50 - 0{,}70 \times 0{,}70}{\sqrt{(1 - 0{,}49)(1 - 0{,}49)}} = \dfrac{0{,}50 - 0{,}49}{0{,}51} \approx 0{,}02$$
 

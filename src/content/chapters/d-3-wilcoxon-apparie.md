@@ -31,7 +31,7 @@ Certaines expériences ne comparent pas deux groupes de sujets, mais deux mesure
 
 Cet appariement est une chance : chaque sujet est **son propre témoin**. Une composante additive stable peut s'annuler dans les différences ; toute variabilité entre sujets ne disparaît pas.
 
-Sur données normales, ce cas relève du **$t$ apparié**. Pour une question de localisation sous hypothèse de symétrie des différences indépendantes, on peut envisager le **test T de Wilcoxon pour séries appariées** — à ne pas confondre avec le Mann-Whitney du chapitre précédent, qui, lui, concerne des groupes indépendants.
+Lorsque les différences intra-paires sont normales et les paires indépendantes, ce cas peut relever du **$t$ apparié**. Pour une question de localisation sous hypothèse de symétrie des différences indépendantes, on peut envisager le **test T de Wilcoxon pour séries appariées** — à ne pas confondre avec le Mann-Whitney du chapitre précédent, qui, lui, concerne des groupes indépendants.
 <!-- /step -->
 
 <!-- step:title="L’idée : ranger les différences signées" viz="SignedRankMechanism" -->
@@ -68,7 +68,7 @@ On mesure la **pression artérielle systolique** (mmHg) chez huit patients hyper
 | 7 | 165 | 165 | 0 | — |
 | 8 | 155 | 150 | −5 | 5 |
 
-Le patient 7 n'a pas bougé : on **l'écarte**. Il reste $n = 7$ paires exploitables.
+La différence du patient 7 est nulle : elle est écartée du classement avec la convention de Wilcox, mais le patient reste dans le descriptif. L'effectif effectif du test est $n = 7$.
 
 **Rangs des valeurs absolues** (de la plus petite à la plus grande) :
 
@@ -119,7 +119,7 @@ Préciser la convention des zéros (Wilcox les omet du classement ; Pratt les in
 <!-- step:title="À retenir" -->
 - Le test **T de Wilcoxon apparié** utilise les différences de deux mesures sur **les mêmes sujets** (avant / après), mais ne teste pas la même hypothèse que le **$t$ apparié**.
 - Méthode : calculer les **différences** $d$, **écarter les nulles**, **ranger les $|d|$**, puis sommer les rangs par signe en $W_+$ et $W_-$ ; la statistique est $T = \min(W_+, W_-)$.
-- Sur notre exemple ($n = 7$ après exclusion d'une paire nulle) : $W_+ = 1$, $W_- = 27$, donc $T = 1$ ; valeur critique $= 2$ à 5 % bilatéral, on **rejette** l'hypothèse nulle.
+- Sur notre exemple ($n = 7$ après exclusion du rang de la différence nulle) : $W_+ = 1$, $W_- = 27$, donc $T = 1$ ; valeur critique $= 2$ à 5 % bilatéral, on **rejette** l'hypothèse nulle.
 - Décision : **rejet si $T \le$ valeur critique** de la table.
 - Il peut être plus puissant que le test des signes sous certaines alternatives ; il suppose des différences indépendantes et une symétrie pour l'interprétation en localisation.
 <!-- /step -->
