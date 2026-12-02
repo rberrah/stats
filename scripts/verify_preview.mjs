@@ -658,6 +658,36 @@ try {
   assert.equal(Number(await pm.getByTestId('partial-rho').inputValue()),-.8);
   assert.match(await pm.getByTestId('partial-adjusted').innerText(),/-0,800/);
   await captureWorkshop(pm,'partial-mechanism-fr');await setLang('en');
+  await open('chapitres/d-2-mann-whitney-wilcoxon/');
+  const rs=page.getByTestId('rank-sum-mechanism');await rs.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  await rs.getByTestId('rank-sum-reset').click();
+  assert.match(await rs.getByTestId('rank-sum-p').innerText(),/0\.02597.*24\/924/);
+  await rs.getByTestId('rank-sum-tie').click();
+  assert.match(await rs.getByTestId('rank-sum-u').innerText(),/3\.5/);
+  assert.match(await rs.getByTestId('rank-sum-p').innerText(),/0\.01732/);
+  await rs.getByTestId('rank-sum-reset').click();await rs.getByTestId('rank-sum-shift').fill('6');
+  assert.match(await rs.getByTestId('rank-sum-p').innerText(),/0\.85498/);
+  await overflow();await captureWorkshop(rs,'rank-sum-en');
+  await setLang('fr');await rs.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  assert.equal(await rs.getByTestId('rank-sum-shift').inputValue(),'6');
+  assert.match(await rs.getByTestId('rank-sum-p').innerText(),/0,85498/);
+  await captureWorkshop(rs,'rank-sum-fr');await setLang('en');
+  await open('chapitres/d-3-wilcoxon-apparie/');
+  const srk=page.getByTestId('signed-rank-mechanism');await srk.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  await srk.getByTestId('signed-rank-reset').click();
+  assert.match(await srk.getByTestId('signed-rank-p').innerText(),/0\.03125.*4\/128/);
+  await srk.getByTestId('signed-rank-d4').fill('0');assert.match(await srk.getByTestId('signed-rank-n').innerText(),/n = 6/);
+  await srk.getByTestId('signed-rank-tie').click();
+  assert.match(await srk.getByTestId('signed-rank-p').innerText(),/0\.23438/);
+  await srk.getByTestId('signed-rank-reverse').click();
+  assert.match(await srk.getByTestId('signed-rank-w').innerText(),/W\+ = 21\.5.*W− = 6\.5/);
+  assert.match(await srk.getByTestId('signed-rank-p').innerText(),/0\.23438/);
+  await overflow();await captureWorkshop(srk,'signed-rank-en');
+  await setLang('fr');await srk.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  assert.match(await srk.getByTestId('signed-rank-w').innerText(),/W\+ = 21,5.*W− = 6,5/);
+  assert.match(await srk.getByTestId('signed-rank-p').innerText(),/0,23438/);
+  await captureWorkshop(srk,'signed-rank-fr');await setLang('en');
+
 
 
   await open('chapitres/a-4-comparaison-deux-pourcentages/');

@@ -28,7 +28,7 @@
     },
     {
       "title": "Rank the signed differences",
-      "body": "1. Calculate each difference $d$ (for example after minus before).\n2. In the usual **Wilcox convention**, omit zero differences from the ranking, leaving effective sample size $n$. Other conventions exist.\n3. Rank absolute differences $|d|$ from smallest to largest; use midranks for ties.\n4. Restore the signs: $W_+$ is the sum of ranks for positive differences, $W_-$ the sum for negative differences.\n\nUnder independent differences symmetric about zero, signs are equally likely conditional on nonzero magnitudes. The two-sided minimum signed-rank statistic is\n\n$$T=\\min(W_+,W_-)$$"
+      "body": "1. Calculate each difference $d$ (for example after minus before).\n2. In the usual **Wilcox convention**, omit zero differences from the ranking, leaving effective sample size $n$. Other conventions exist.\n3. Rank absolute differences $|d|$ from smallest to largest; use midranks for ties.\n4. Restore the signs: $W_+$ is the sum of ranks for positive differences, $W_-$ the sum for negative differences.\n\nUnder independent differences symmetric about zero, signs are equally likely conditional on nonzero magnitudes. The two-sided minimum signed-rank statistic is\n\n$$T=\\min(W_+,W_-)$$\n\n:::howto\nThe workshop uses the eight illustrative pairs below. Change the differences of subjects 4 and 7, create a zero or tied magnitude, and reverse subtraction. For n nonzero magnitudes it enumerates all $2^n$ sign patterns, counting sums at least as far from the center as observed. Modified values are hypothetical.\n:::"
     },
     {
       "title": "A complete numerical example",

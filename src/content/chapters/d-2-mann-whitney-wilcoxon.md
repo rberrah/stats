@@ -34,8 +34,8 @@ L'intuition est limpide. Imaginez que vous mélangiez toutes les valeurs des deu
 Toute la mécanique du test consiste à mesurer ce déséquilibre.
 <!-- /step -->
 
-<!-- step:title="La recette en trois gestes" -->
-1. **Classer ensemble.** On réunit les $n_1 + n_2$ observations en une seule série, et on leur attribue un rang de 1 (la plus petite) à $n_1 + n_2$ (la plus grande).
+<!-- step:title="La recette en trois gestes" viz="RankSumMechanism" -->
+1. **Classer ensemble.** On réunit les $n_1 + n_2$ observations en une seule série, et on leur attribue un rang de 1 (la plus petite) à $n_1 + n_2$ (la plus grande). En cas d’ex æquo, attribuer le rang moyen.
 2. **Sommer les rangs d'un groupe.** On additionne les rangs appartenant à l'un des groupes, disons le groupe A : c'est la somme $R_A$, base historique du test de Wilcoxon.
 3. **Calculer U.** On en déduit la statistique de Mann-Whitney :
 
@@ -48,6 +48,9 @@ On calcule de même $U_B$ pour l'autre groupe, et l'on dispose d'un garde-fou pr
 $$U_A + U_B = n_A \times n_B$$
 
 Pour la table bilatérale traditionnelle, on retient la **plus petite des deux** : $U = \min(U_A, U_B)$.
+:::howto
+L’atelier reprend les douze valeurs illustratives ci-dessous. Modifiez les temps de A ou créez un ex æquo, observez les rangs moyens et les statistiques dirigées. La référence exacte énumère les 924 affectations d’étiquettes A/B aux douze observations (six par groupe), en conservant les valeurs, et compte les résultats au moins aussi éloignés de 18 que le résultat observé. Les valeurs modifiées sont des scénarios hypothétiques, non des résultats expérimentaux.
+:::
 <!-- /step -->
 
 <!-- step:title="Un exemple chiffré, du début à la fin" -->

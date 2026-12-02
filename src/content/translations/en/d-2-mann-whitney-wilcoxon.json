@@ -28,7 +28,7 @@
     },
     {
       "title": "Three calculation steps",
-      "body": "1. Pool and rank the $n_A+n_B$ observations, using midranks for ties.\n2. Sum the ranks of group A to obtain $R_A$.\n3. Calculate\n\n$$U_A=R_A-\\frac{n_A(n_A+1)}2$$\n\nThe subtracted term is the smallest possible rank sum. Equivalently, $U_A$ counts pairwise comparisons where A exceeds B, with half credit for ties. Thus $U_A/(n_A n_B)$ estimates the probability of superiority with half-weighted ties.\n\nFor group B,\n\n$$U_A+U_B=n_A n_B$$\n\nFor the traditional two-sided lower-tail table use $U=\\min(U_A,U_B)$. Software may return the directed statistic instead."
+      "body": "1. Pool and rank the $n_A+n_B$ observations, using midranks for ties.\n2. Sum the ranks of group A to obtain $R_A$.\n3. Calculate\n\n$$U_A=R_A-\\frac{n_A(n_A+1)}2$$\n\nThe subtracted term is the smallest possible rank sum. Equivalently, $U_A$ counts pairwise comparisons where A exceeds B, with half credit for ties. Thus $U_A/(n_A n_B)$ estimates the probability of superiority with half-weighted ties.\n\nFor group B,\n\n$$U_A+U_B=n_A n_B$$\n\nFor the traditional two-sided lower-tail table use $U=\\min(U_A,U_B)$. Software may return the directed statistic instead.\n\n:::howto\nThe workshop starts from the twelve illustrative observations below. Change A's times or create a tie, observe midranks and directed statistics. The exact reference enumerates all 924 assignments of six A labels among twelve observations, keeping values fixed, and counts results at least as far from 18 as observed. Modified values are hypothetical scenarios, not experimental results.\n:::"
     },
     {
       "title": "A complete numerical example",

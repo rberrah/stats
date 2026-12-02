@@ -34,12 +34,12 @@ Cet appariement est une chance : chaque sujet est **son propre témoin**. Une co
 Sur données normales, ce cas relève du **$t$ apparié**. Pour une question de localisation sous hypothèse de symétrie des différences indépendantes, on peut envisager le **test T de Wilcoxon pour séries appariées** — à ne pas confondre avec le Mann-Whitney du chapitre précédent, qui, lui, concerne des groupes indépendants.
 <!-- /step -->
 
-<!-- step:title="L'idée : ranger les différences signées" -->
+<!-- step:title="L’idée : ranger les différences signées" viz="SignedRankMechanism" -->
 Le raisonnement se fait en quatre gestes.
 
 1. **Calculer la différence** $d$ pour chaque paire (par exemple après moins avant).
 2. **Écarter les différences nulles selon la convention Wilcox** : un sujet qui n'a pas bougé n'apporte aucune information sur le sens du changement. On réduit l'effectif $n$ en conséquence.
-3. **Ranger les valeurs absolues** $|d|$, de la plus petite (rang 1) à la plus grande. On oublie provisoirement le signe.
+3. **Ranger les valeurs absolues** $|d|$, de la plus petite (rang 1) à la plus grande. Attribuer le rang moyen aux amplitudes ex æquo. On oublie provisoirement le signe.
 4. **Rattacher le signe à chaque rang**, puis sommer séparément :
    - $W_+$ = somme des rangs des différences **positives**,
    - $W_-$ = somme des rangs des différences **négatives**.
@@ -49,6 +49,9 @@ Sous H₀ de différences indépendantes symétriques autour de zéro, les signe
 La statistique de test est la **plus petite des deux** :
 
 $$T = \min(W_+,\, W_-)$$
+:::howto
+L’atelier reprend les huit paires illustratives ci-dessous. Changez les différences des sujets 4 et 7, créez un zéro ou un ex æquo, puis inversez la soustraction. Pour les n amplitudes non nulles, il énumère exactement les $2^n$ configurations de signes et compte les sommes au moins aussi éloignées du centre que celle observée. Les valeurs modifiées sont hypothétiques.
+:::
 <!-- /step -->
 
 <!-- step:title="Un exemple chiffré complet" -->
