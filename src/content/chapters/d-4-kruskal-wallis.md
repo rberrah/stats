@@ -86,7 +86,7 @@ $$H = \frac{12}{12 \times 13}\times 619{,}5 \;-\; 3 \times 13 = \frac{619{,}5}{1
 On rejette l'hypothèse nulle (« les $K$ groupes ont la même distribution ») lorsque $H$ **dépasse** la valeur critique du khi-deux à $K-1$ degrés de liberté.
 :::
 
-Au risque $\alpha = 0{,}05$, le khi-deux à 2 degrés de liberté vaut **5,99**. Notre $H = 8{,}65 > 5{,}99$ : on **rejette**. La valeur p asymptotique vaut ≈ 0,01321. Avec quatre observations par groupe, prudence sur l'approximation. Le résultat apporte des éléments contre l'hypothèse nulle, sans démontrer un effet causal.
+Au risque $\alpha = 0{,}05$, le khi-deux à 2 degrés de liberté vaut **5,99**. Notre $H = 8{,}65 > 5{,}99$ : on **rejette**. La valeur p asymptotique vaut ≈ 0,01321. Avec quatre observations par groupe, prudence sur l'approximation. Sous l'hypothèse nulle d'observations échangeables et sans ex æquo, une permutation exacte des étiquettes à effectifs fixes donne 48 répartitions au moins aussi extrêmes sur 34 650 : p = 0,001385. La décision à 5 % concorde ici, mais les deux valeurs p diffèrent. Le résultat apporte des éléments contre l'hypothèse nulle, sans démontrer un effet causal.
 <!-- /step -->
 
 <!-- step:title="Ce que H dit et ne dit pas" -->
@@ -113,6 +113,6 @@ Comme tous les tests de rangs, Kruskal-Wallis souffre des **ex æquo** : les val
 - Le test de **Kruskal-Wallis** compare **$K$ groupes indépendants** : c'est un test global de rangs sous l'hypothèse nulle d'identité des distributions.
 - Méthode : **classer ensemble** les $N$ valeurs, calculer les sommes de rangs $R_i$, puis $H = \dfrac{12}{N(N+1)} \sum_i \dfrac{R_i^{\,2}}{n_i} - 3(N+1)$.
 - Sur notre exemple (3 régimes, 4 rats chacun) : $R_A = 11$, $R_B = 26$, $R_C = 41$, d'où $H \approx 8{,}65$.
-- Décision : comparer $H$ à un **khi-deux à $K-1$ degrés de liberté**. Ici $8{,}65 > 5{,}99$ : on **rejette**.
+- Décision : approximation du **khi-deux à $K-1$ degrés de liberté** si appropriée ; ici p ≈ 0,01321, contre p ≈ 0,001385 par permutation exacte sous échangeabilité. Les deux rejettent à 5 %.
 - C'est un test **global** : un résultat significatif appelle des **comparaisons deux à deux corrigées** pour savoir quels groupes diffèrent.
 <!-- /step -->

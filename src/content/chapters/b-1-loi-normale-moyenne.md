@@ -65,7 +65,7 @@ Reprenons la pression artérielle ($\sigma = 16$ mmHg). Pour $n = 64$ sujets :
 
 $$\sigma_{\bar{x}} = \frac{16}{\sqrt{64}} = \frac{16}{8} = 2 \text{ mmHg}$$
 
-Les individus s'étalaient sur ±16 mmHg ; les moyennes d'échantillons de 64 sujets ne s'écartent plus que de ±2 mmHg autour de 125. La précision a été multipliée par 8.
+Les mesures individuelles ont un écart-type de 16 mmHg ; les moyennes d'échantillons de 64 sujets ont une erreur-standard de 2 mmHg autour de 125. La précision a été multipliée par 8.
 
 :::note
 Le $\sqrt{n}$ est décisif : pour **diviser par deux** l'erreur-standard, il ne faut pas doubler l'effectif mais le **quadrupler**. La précision se paie cher.
