@@ -38,7 +38,7 @@ $$y = a\,x + b$$
 où $a$ est la **pente** (de combien $y$ change quand $x$ augmente d'une unité) et $b$ l'**ordonnée à l'origine** (la valeur de $y$ prédite quand $x = 0$).
 <!-- /step -->
 
-<!-- step:title="La droite des moindres carrés" viz="Correlation" -->
+<!-- step:title="La droite des moindres carrés" viz="RegressionMechanism" -->
 Pour chaque individu, l'écart vertical entre son point et la droite s'appelle le **résidu** : c'est l'écart d'ajustement dans l'échantillon, non une erreur prédictive évaluée indépendamment. Une bonne droite rend ces résidus globalement petits.
 
 La méthode des **moindres carrés** choisit la droite qui rend **minimale la somme des carrés des résidus**. Pourquoi les carrés ? Pour que les écarts positifs et négatifs ne s'annulent pas, et pour pénaliser lourdement les grosses erreurs.
@@ -48,7 +48,7 @@ Cette droite a deux propriétés remarquables : elle passe toujours par le point
 $$a = \dfrac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}, \qquad b = \bar{y} - a\,\bar{x}$$
 
 :::howto
-**Comment lire le schéma.** L'explorateur affiche des données simulées et leur droite ajustée. Variez la corrélation pour observer le nuage et la droite. Il ne permet pas de déplacer librement la droite ni d'afficher la somme des carrés résiduels.
+**Comment lire le schéma.** L'atelier conserve les cinq observations illustratives de C-1. Modifiez la pente et la PAS ajustée à 50 ans, puis comparez les résidus verticaux et leur somme des carrés au minimum. Ajustez la droite, puis déplacez l'âge de prédiction pour distinguer IC de la moyenne et intervalle individuel calculés sur l'ajustement optimal.
 :::
 <!-- /step -->
 

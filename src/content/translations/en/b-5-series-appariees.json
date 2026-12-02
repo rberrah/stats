@@ -40,7 +40,7 @@
     },
     {
       "title": "When pairing improves power",
-      "body": "Baseline cholesterol ranges from 1.80 to 2.90 g/L, while within-pair changes range from −0.35 to −0.05 g/L. The variability of the changes is relatively small.\n\nFor random variables before and after, the variance of their difference equals the sum of their variances minus twice their covariance. Positive within-pair covariance can therefore substantially improve precision and power compared with an independent design with comparable numbers of observations. The gain is not guaranteed: with weak or negative correlation, it may be small or absent. Do not analyze the example as independent groups merely to compare significance."
+      "body": "Baseline cholesterol ranges from 1.80 to 2.90 g/L, while within-pair changes range from −0.35 to −0.05 g/L. The variability of the changes is relatively small.\n\nFor random variables before and after, the variance of their difference equals the sum of their variances minus twice their covariance. Positive within-pair covariance can therefore substantially improve precision and power compared with an independent design with comparable numbers of observations. The gain is not guaranteed: with weak or negative correlation, it may be small or absent. Do not analyze the example as independent groups merely to compare significance.\n\n:::howto\nThe workshop preserves the six pairs in this illustrative example. In the hypothetical moment scenario, change correlation while holding marginal means and SDs fixed. Observe the standard error and CI. This does not alter the table or create a new patient test.\n:::"
     },
     {
       "title": "A common pitfall",

@@ -79,10 +79,14 @@ $$t = \frac{-0{,}20}{0{,}04655} \approx -4{,}30$$
 Avec $\nu = 5$ degrés de liberté, le seuil à 5 % est 2,57. Comme $|{-4{,}30}| > 2{,}57$, la baisse de 0,20 g/L est **significative** : p bilatérale ≈ 0,0077. Cela indique une baisse au cours du temps, pas nécessairement un effet causal du régime.
 <!-- /step -->
 
-<!-- step:title="Le gain de puissance, concrètement" -->
+<!-- step:title="Le gain de puissance, concrètement" viz="PairingMechanism" -->
 Frappant : les cholestérols de base allaient de 1,80 à 2,90 g/L — une dispersion colossale. Traiter ces observations comme indépendantes serait une analyse inadaptée.
 
 Les différences $d_i$ s'étendent de −0,35 à −0,05. La variance de la différence est la somme des deux variances moins deux fois la covariance. Une corrélation positive peut améliorer la précision et la puissance, mais le gain n'est pas garanti si la corrélation est faible ou négative.
+
+:::howto
+L'atelier conserve les six paires observées dans cet exemple illustratif. Dans un second panneau, faites varier la corrélation hypothétique à moyennes et écarts-types marginaux fixés : observez l'erreur-standard et l'IC. Cette expérience de moments ne change pas les données du tableau et ne constitue pas un nouveau test sur des patients.
+:::
 <!-- /step -->
 
 <!-- step:title="Piège classique" -->
