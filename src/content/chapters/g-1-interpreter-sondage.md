@@ -9,7 +9,7 @@ duration: "12 min"
 programItem: "G-1"
 tags: ["sondage", "marge d'erreur", "intervalle de confiance", "taille d'échantillon", "biais de sélection"]
 level: "beginner"
-sources: ["cochran-sampling", "wilson-1927", "sackett-bias"]
+sources: ["cochran-sampling", "wilson-1927", "sackett-bias", "brown-cai-dasgupta-2001"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Un sondage donne 52 % sur 1 000 personnes, avec marge approximative à 95 % de ± 3 points. Cela signifie que :"
