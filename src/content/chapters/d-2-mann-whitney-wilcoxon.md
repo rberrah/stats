@@ -2,7 +2,7 @@
 id: "d-2-mann-whitney-wilcoxon"
 slug: "d-2-mann-whitney-wilcoxon"
 title: "Deux groupes indépendants : Mann-Whitney et Wilcoxon"
-description: "Classer toutes les valeurs ensemble, sommer les rangs d'un groupe, en déduire la statistique U (ou W) : l'équivalent non paramétrique du t de Student sur deux échantillons."
+description: "Classer toutes les valeurs ensemble, sommer les rangs d'un groupe, en déduire la statistique U (ou W) : un test de rangs pour comparer deux distributions indépendantes."
 track: "section-D"
 order: 42
 duration: "12 min"
@@ -27,7 +27,7 @@ quiz:
 ---
 
 <!-- step:title="La question et l'intuition" -->
-Vous voulez comparer **deux groupes indépendants** : un traitement contre un témoin, des hommes contre des femmes, une souche bactérienne contre une autre. Sur des données normales, vous utiliseriez le $t$ de Student. Mais si les effectifs sont petits ou la distribution douteuse, il vous faut son cousin non paramétrique : le test de **Mann-Whitney** (aussi appelé test de la somme des rangs de **Wilcoxon** — c'est le même test, sous deux noms historiques).
+Vous voulez comparer **deux groupes indépendants** : un traitement contre un témoin, des hommes contre des femmes, une souche bactérienne contre une autre. Pour comparer des moyennes, on peut envisager un test t sous des hypothèses adaptées. Pour comparer les distributions par les rangs, on peut utiliser le test de **Mann-Whitney** (aussi appelé test de la somme des rangs de **Wilcoxon** — c'est le même test, sous deux noms historiques).
 
 L'intuition est limpide. Imaginez que vous mélangiez toutes les valeurs des deux groupes et que vous les rangiez de la plus petite à la plus grande. Sous l'hypothèse de distributions identiques et d'observations indépendantes, les étiquettes sont échangeables ; les valeurs tendent à être **entrelacées** : petits et grands rangs se répartissent équitablement entre les deux. Mais si un groupe a systématiquement des valeurs plus élevées, il **monopolisera les grands rangs**, et l'autre les petits.
 
@@ -85,14 +85,14 @@ Que signifie $U = 4$ ? Un $U$ **petit** traduit un fort déséquilibre : l'un de
 Pour trancher sur petits effectifs, on compare $U$ à une **valeur critique** lue dans la table de Mann-Whitney. La règle de décision est :
 
 :::key
-On rejette l'hypothèse nulle (« les deux groupes ont la même distribution ») lorsque le $U$ observé est **inférieur ou égal** à la valeur critique de la table.
+Sous l’hypothèse de distributions identiques et d’observations indépendantes, on rejette lorsque le minimum $U$ observé est **inférieur ou égal** à la valeur critique de la table bilatérale sans ex æquo. Avec des ex æquo, utiliser une référence adaptée.
 :::
 
 Pour $n_A = n_B = 6$, au risque bilatéral $\alpha = 0{,}05$, la table donne une valeur critique de **5**. Or notre $U = 4 \le 5$ : on **rejette** l'hypothèse nulle. La valeur p bilatérale exacte est ≈ 0,02597. Les rangs apportent des éléments contre l'égalité des distributions, avec des temps plus courts dans A. Une interprétation causale requiert un plan approprié ; l'interprétation en différence de médianes requiert notamment un modèle de décalage de forme commune.
 <!-- /step -->
 
 <!-- step:title="Grands effectifs : l'approximation normale" -->
-Les tables s'arrêtent vers $n = 20$. Au-delà, on n'en a plus besoin : pour des effectifs suffisants, la statistique dirigée $U_A$ (pas son minimum) est approximativement normale sous H₀ sans ex æquo. On la centre et on la réduit :
+Pour des effectifs suffisants (sans seuil universel ; les méthodes exactes restent parfois possibles), la statistique dirigée $U_A$ (pas son minimum) est approximativement normale sous H₀ sans ex æquo. On la centre et on la réduit :
 
 $$Z = \frac{U_A - \mu_U}{\sigma_U}, \qquad \mu_U = \frac{n_A\,n_B}{2}, \qquad \sigma_U = \sqrt{\frac{n_A\,n_B\,(n_A+n_B+1)}{12}}$$
 
@@ -110,7 +110,7 @@ Le nom de Wilcoxon recouvre **deux tests distincts**, et les mélanger est l'err
 - Le test **T de Wilcoxon pour séries appariées** (chapitre suivant) s'applique quand les deux mesures portent sur **les mêmes individus** (avant / après).
 
 :::pitfall
-Avant / après chez les mêmes patients ? → Wilcoxon **apparié**. Deux groupes de patients **différents** ? → Mann-Whitney. Appliquer Mann-Whitney à des données appariées ignore la dépendance et peut invalider l'inférence.
+Avant / après chez les mêmes patients ? → Wilcoxon **apparié**. Deux groupes de patients **différents** ? → Mann-Whitney. Appliquer Mann-Whitney à des données appariées ignore la dépendance et peut invalider l'inférence. Choisir d’abord selon le plan, l’estimand et les hypothèses, non sur la seule normalité des observations.
 :::
 <!-- /step -->
 

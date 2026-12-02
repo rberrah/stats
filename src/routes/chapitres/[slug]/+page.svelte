@@ -257,6 +257,18 @@
           <p><a href={base+'/game/survival/?lang='+$language+'#interpret-results'}>NCCTG</a> — {t('Survie avec censure, IC ponctuels Greenwood.','Survival with censoring, pointwise Greenwood CIs.')}</p>
         </section>
       {/if}
+      {#if slug==='g-6-biais'||slug==='g-10-regression-logistique'}
+        <section class="card" id="causal-transfer"><h2>{t('Relier les mécanismes aux études réelles','Connect mechanisms to real studies')}</h2>
+          {#if slug==='g-6-biais'}
+            <p><a href={base+'/chapitres/g-10-regression-logistique/?lang='+$language}>{t('Régression logistique : non-collapsibilité','Logistic regression: noncollapsibility')}</a> — {t('Un changement d’OR ne démontre pas une confusion.','A change in OR does not establish confounding.')}</p>
+          {:else}
+            <p><a href={base+'/chapitres/g-6-biais/?lang='+$language}>{t('Biais : standardisation','Bias: standardization')}</a> — {t('Distinguer déséquilibre des groupes et échelle du contraste.','Distinguish group imbalance from contrast scale.')}</p>
+          {/if}
+          <p><a href={base+'/game/?lang='+$language+'#interpret-results'}>RECOVERY</a> — {t('Examiner ce que protège la randomisation et distinguer RR, différence de risques et rate ratio publié. Le Game ne refait pas une régression logistique ajustée.','Examine what randomization protects against and distinguish RR, risk difference and the published rate ratio. The Game does not refit an adjusted logistic regression.')}</p>
+          <p><a href={base+'/game/cox/?lang='+$language}>NCCTG</a> — {t('Examiner les coefficients conditionnels d’un modèle de survie et ses hypothèses ; un hazard ratio n’est ni un OR ni un RR.','Examine conditional coefficients of a survival model and its assumptions; a hazard ratio is neither an OR nor a risk ratio.')}</p>
+          <p><a href={base+'/game/roc/?lang='+$language}>Wisconsin</a> — {t('Distinguer performance diagnostique et identification d’un effet causal ; examiner la population et les limites de validation.','Distinguish diagnostic performance from identifying a causal effect; examine the population and validation limits.')}</p>
+        </section>
+      {/if}
       <ChapterFooter {chapter} {canonical} />
 
       <nav class="chap-nav">
