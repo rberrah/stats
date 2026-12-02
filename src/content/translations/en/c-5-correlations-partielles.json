@@ -40,7 +40,7 @@
     },
     {
       "title": "Pitfall: correlation is not causation",
-      "body": ":::pitfall\nAn association may reflect a causal effect from x to y, reverse causation, common causes, selection mechanisms (including conditioning on a collider), or chance. Pearson r alone cannot distinguish these explanations. Adjusting for every available variable is not a solution.\n:::\n\nCausal inference requires a well-defined question, appropriate design and defensible identification assumptions. Randomization can support causal identification under its assumptions. Observational analyses need justified adjustment sets and attention to unmeasured confounding, measurement and selection. Temporality, biological plausibility and replication help evaluate the interpretation."
+      "body": ":::pitfall\nAn association may reflect a causal effect from x to y, reverse causation, common causes, selection mechanisms (including conditioning on a collider), or chance. Pearson r alone cannot distinguish these explanations. Adjusting for every available variable is not a solution.\n:::\n\nCausal inference requires a well-defined question, appropriate design and defensible identification assumptions. Randomization can support causal identification under its assumptions. Observational analyses need justified adjustment sets and attention to unmeasured confounding, measurement and selection. Temporality, biological plausibility and replication help evaluate the interpretation. See Hernán and Robins, *Causal Inference: What If*, chapters 6 and 7."
     },
     {
       "title": "Key points",

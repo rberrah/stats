@@ -9,7 +9,7 @@ duration: "11 min"
 programItem: "D-3"
 tags: ["Wilcoxon apparié", "séries appariées", "avant-après", "rangs signés", "T"]
 level: "intermediate"
-sources: ["wilcoxon-1945", "hodges-lehmann-1956", "altman"]
+sources: ["wilcoxon-1945", "hodges-lehmann-1956", "altman", "pratt-1959"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Dans le test T de Wilcoxon pour séries appariées, sur quoi porte le classement en rangs ?"
@@ -112,7 +112,7 @@ Deux précautions valent d'être soulignées.
 **Le sens de la soustraction ne change pas la décision bilatérale** : que vous calculiez « après − avant » ou « avant − après », vous ne faites qu'échanger $W_+$ et $W_-$. Or $T$ est le **minimum** des deux : il ne change pas. En revanche, pour *interpréter* le résultat (le traitement fait-il baisser ou monter ?), gardez en tête la convention choisie.
 
 :::pitfall
-Préciser la convention des zéros (Wilcox les omet du classement ; Pratt les traite autrement) et des ex æquo. Les tables sans ex æquo ne sont pas automatiquement valides pour les amplitudes liées. À l'inverse, méfiez-vous d'un test appliqué à des différences fortement **asymétriques** — le T de Wilcoxon suppose une distribution des différences à peu près symétrique autour de sa médiane. Si cette symétrie manque manifestement, le test des signes, plus modeste mais plus sûr, reprend l'avantage.
+Préciser la convention des zéros (Wilcox les omet du classement ; Pratt les inclut dans le classement, puis retire leurs rangs des sommes signées (Pratt, 1959, DOI 10.1080/01621459.1959.10501526)) et des ex æquo. Les tables sans ex æquo ne sont pas automatiquement valides pour les amplitudes liées. À l'inverse, méfiez-vous d'un test appliqué à des différences fortement **asymétriques** — le T de Wilcoxon suppose une distribution des différences à peu près symétrique autour de sa médiane. Si cette symétrie manque manifestement, un test des signes peut être adapté si la question porte sur la probabilité d’un changement positif parmi les différences non nulles ; il ne teste pas automatiquement le même paramètre.
 :::
 <!-- /step -->
 

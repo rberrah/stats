@@ -9,7 +9,7 @@ duration: "12 min"
 programItem: "D-2"
 tags: ["Mann-Whitney", "Wilcoxon", "rangs", "deux groupes", "U", "test non paramétrique"]
 level: "intermediate"
-sources: ["mann-whitney-1947", "wilcoxon-1945", "altman", "schwartz"]
+sources: ["mann-whitney-1947", "wilcoxon-1945", "altman", "schwartz", "fay-proschan-2010"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Pour le test de Mann-Whitney, sur quel ensemble effectue-t-on le classement des observations ?"
@@ -49,7 +49,7 @@ $$U_A + U_B = n_A \times n_B$$
 
 Pour la table bilatérale traditionnelle, on retient la **plus petite des deux** : $U = \min(U_A, U_B)$.
 :::howto
-L’atelier reprend les douze valeurs illustratives ci-dessous. Modifiez les temps de A ou créez un ex æquo, observez les rangs moyens et les statistiques dirigées. La référence exacte énumère les 924 affectations d’étiquettes A/B aux douze observations (six par groupe), en conservant les valeurs, et compte les résultats au moins aussi éloignés de 18 que le résultat observé. Les valeurs modifiées sont des scénarios hypothétiques, non des résultats expérimentaux.
+L’atelier reprend les douze valeurs illustratives ci-dessous. Modifiez les temps de A ou créez un ex æquo, observez les rangs moyens et les statistiques dirigées. La référence exacte énumère les 924 affectations d’étiquettes A/B aux douze observations (six par groupe), en conservant les valeurs, et compte les résultats au moins aussi éloignés de 18 que le résultat observé. Les valeurs modifiées sont des scénarios hypothétiques, non des résultats expérimentaux. Pour distinguer les hypothèses associées aux décisions des tests t et de Mann-Whitney, voir Fay et Proschan (2010), DOI 10.1214/09-SS051.
 :::
 <!-- /step -->
 
@@ -80,7 +80,7 @@ Contrôle : $U_A + U_B = 4 + 32 = 36 = 6 \times 6$. ✓ On retient $U = \min(4,\
 <!-- /step -->
 
 <!-- step:title="La décision : lire la table" -->
-Que signifie $U = 4$ ? Un $U$ **petit** traduit un fort déséquilibre : l'un des groupes accapare les petits rangs, l'autre les grands. Un $U$ **grand** (proche de $\frac{n_A n_B}{2} = 18$ ici) traduirait au contraire un mélange harmonieux, sans démontrer l'identité des distributions.
+Que signifie $U = 4$ ? Un $U$ **petit** traduit un fort déséquilibre : l'un des groupes accapare les petits rangs, l'autre les grands. Un minimum $U$ **proche de $\frac{n_A n_B}{2}=18$** indique des rangs moyens proches ; des distributions de formes différentes peuvent toutefois avoir le même rang moyen.
 
 Pour trancher sur petits effectifs, on compare $U$ à une **valeur critique** lue dans la table de Mann-Whitney. La règle de décision est :
 

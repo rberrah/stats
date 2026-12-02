@@ -44,7 +44,7 @@
     },
     {
       "title": "Pitfall: symmetry, zeros and subtraction direction",
-      "body": "Reversing the subtraction swaps $W_+$ and $W_-$, so the two-sided minimum T is unchanged; the interpretation and one-sided alternative reverse.\n\n:::pitfall\nSpecify zero and tie conventions before analysis. The Wilcox convention omits zeros, while Pratt-type methods treat them differently. Exact no-tie tables are not automatically valid with tied magnitudes. Independent differences symmetric about zero justify the classical sign randomization; a symmetric location model supports a location interpretation. For asymmetric differences, a sign test may suit a question about positive versus negative changes, with appropriate handling of zeros.\n:::"
+      "body": "Reversing the subtraction swaps $W_+$ and $W_-$, so the two-sided minimum T is unchanged; the interpretation and one-sided alternative reverse.\n\n:::pitfall\nSpecify zero and tie conventions before analysis. The Wilcox convention omits zeros, while Pratt ranks zeros along with other magnitudes, then omits their ranks from the signed sums (Pratt, 1959, DOI 10.1080/01621459.1959.10501526). Exact no-tie tables are not automatically valid with tied magnitudes. Independent differences symmetric about zero justify the classical sign randomization; a symmetric location model supports a location interpretation. For asymmetric differences, a sign test may suit a question about the probability of positive change among nonzero differences; the null hypothesis need not be the same.\n:::"
     },
     {
       "title": "Key points",
