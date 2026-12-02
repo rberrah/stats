@@ -60,7 +60,7 @@ soit environ ±3,1 points de pourcentage. C'est une approximation pour un échan
 
 <!-- step:title="Ce que « ± 3 points » veut vraiment dire" viz="IntervalleConfiance" -->
 :::howto
-Le graphique simule des échantillons répétés et des IC de Wald. Chaque trait représente un échantillon ; la ligne verticale est la vraie proportion simulée. Compter les intervalles qui la contiennent : la fraction réalisée fluctue et la couverture réelle peut s'écarter de 95 %, notamment près de 0 ou 1. Augmenter n pour observer la réduction typique des largeurs.
+Le graphique simule les mêmes échantillons répétés pour les IC de Wald et Wilson ; sélectionnez la méthode affichée. La couverture exacte sous le modèle binomial est calculée séparément de la fraction observée sur 25 simulations. Chaque trait représente un échantillon ; la ligne verticale est la vraie proportion simulée. Compter les intervalles qui la contiennent : la fraction réalisée fluctue et la couverture réelle peut s'écarter de 95 %, notamment près de 0 ou 1. Augmenter n pour observer la réduction typique des largeurs.
 :::
 
 Pour f=0,52 et n=1 000, l'IC de Wald est environ [48,90 % ; 55,10 %], arrondi à [49 % ; 55 %]. Le niveau de confiance concerne la couverture du procédé, pas une probabilité a posteriori du paramètre fixe.

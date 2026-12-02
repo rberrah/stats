@@ -92,6 +92,7 @@ export const referenceGroups = [
       { id: 'hill-criteria', kind: 'article', title: 'The Environment and Disease: Association or Causation? (critères de Bradford Hill)', authors: 'Hill A.B.', where: 'Proc. R. Soc. Med., 1965', doi: '10.1177/003591576505800503', pmid: '14283879', url: 'https://doi.org/10.1177/003591576505800503' },
       { id: 'strobe', kind: 'guideline', title: 'STROBE statement — guidelines for reporting observational studies', authors: 'von Elm E., Altman D.G., Egger M. et al.', where: 'The Lancet, 2007', doi: '10.1016/S0140-6736(07)61602-X', pmid: '18064739', url: 'https://doi.org/10.1016/S0140-6736(07)61602-X' },
       { id: 'consort', kind: 'guideline', title: 'CONSORT 2010 Statement — updated guidelines for reporting parallel group randomised trials', authors: 'Schulz K.F., Altman D.G. & Moher D.', where: 'BMJ, 2010', doi: '10.1136/bmj.c332', pmid: '20332509', url: 'https://doi.org/10.1136/bmj.c332' },
+      { id: 'consort-2025', kind: 'guideline', title: 'CONSORT 2025 statement: updated guideline for reporting randomised trials', authors: 'Hopewell S. et al.', where: 'BMJ, 2025', doi: '10.1136/bmj-2024-081123', pmid: '40228833', url: 'https://doi.org/10.1136/bmj-2024-081123' },
       { id: 'cochrane', kind: 'guideline', title: 'Cochrane Handbook for Systematic Reviews of Interventions', authors: 'Higgins J.P.T., Thomas J. et al. (dir.)', where: 'Cochrane', url: 'https://training.cochrane.org/handbook' }
     ]
   },

@@ -9,7 +9,7 @@ duration: "14 min"
 programItem: "G-5"
 tags: ["cohorte", "cas-témoins", "essai randomisé", "facteur de confusion", "niveaux de preuve"]
 level: "intermediate"
-sources: ["rothman", "bouyer", "consort", "strobe", "cochrane"]
+sources: ["rothman", "bouyer", "consort", "consort-2025", "strobe", "cochrane"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Dans une étude cas-témoins classique, le recrutement est fondé sur :"
@@ -65,7 +65,7 @@ Un ensemble d'ajustement justifié, des mesures adéquates, l'échangeabilité c
 <!-- /step -->
 
 <!-- step:title="L'essai randomisé contrôlé" -->
-L'allocation aléatoire rend l'assignation indépendante des facteurs pronostiques initiaux en espérance, y compris non mesurés. Elle ne garantit pas un équilibre exact dans chaque échantillon.
+CONSORT 2025 fournit une grille pour la transparence des rapports d'essais randomisés ; la conformité du rapport ne garantit pas un faible risque de biais. L'allocation aléatoire rend l'assignation indépendante des facteurs pronostiques initiaux en espérance, y compris non mesurés. Elle ne garantit pas un équilibre exact dans chaque échantillon.
 
 :::key
 Un essai randomisé bien conduit soutient l'inférence causale d'un contraste d'assignation sous hypothèses explicites. La dissimulation de l'allocation protège le recrutement ; adhésion, données manquantes, interférence et choix d'analyse influencent encore l'interprétation. L'intention de traiter vise l'assignation, non nécessairement le traitement reçu.
