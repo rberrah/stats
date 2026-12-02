@@ -632,6 +632,33 @@ try {
   assert.equal(await pair.getByTestId('pairing-rho').inputValue(),'1');
   assert.match(await pair.getByTestId('pairing-decision').innerText(),/exclut zéro/);
   await captureWorkshop(pair,'pairing-mechanism-fr');await setLang('en');
+  await open('chapitres/b-4-test-t-student/');
+  const wm=page.getByTestId('welch-mechanism');await wm.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  await wm.getByTestId('welch-balanced').click();
+  assert.match(await wm.getByTestId('welch-result-student').innerText(),/0\.0083/);
+  assert.match(await wm.getByTestId('welch-result-welch').innerText(),/0\.0086/);
+  await wm.getByTestId('welch-unequal').click();
+  assert.match(await wm.getByTestId('welch-result-student').innerText(),/Reject equality/);
+  assert.match(await wm.getByTestId('welch-result-welch').innerText(),/Do not reject equality/);
+  await overflow();await captureWorkshop(wm,'welch-mechanism-en');
+  await setLang('fr');await wm.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  assert.equal(await wm.getByTestId('welch-n1').inputValue(),'5');
+  assert.match(await wm.getByTestId('welch-result-welch').innerText(),/Non-rejet/);
+  await captureWorkshop(wm,'welch-mechanism-fr');await setLang('en');
+  await open('chapitres/c-5-correlations-partielles/');
+  const pm=page.getByTestId('partial-mechanism');await pm.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  await pm.getByTestId('partial-rho').fill('0.02');
+  assert.match(await pm.getByTestId('partial-marginal').innerText(),/0\.500/);
+  assert.match(await pm.getByTestId('partial-adjusted').innerText(),/0\.020/);
+  await pm.getByTestId('partial-rho').fill('-0.8');
+  assert.match(await pm.getByTestId('partial-marginal').innerText(),/0\.082/);
+  assert.match(await pm.getByTestId('partial-adjusted').innerText(),/-0\.800/);
+  await overflow();await captureWorkshop(pm,'partial-mechanism-en');
+  await setLang('fr');await pm.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  assert.equal(Number(await pm.getByTestId('partial-rho').inputValue()),-.8);
+  assert.match(await pm.getByTestId('partial-adjusted').innerText(),/-0,800/);
+  await captureWorkshop(pm,'partial-mechanism-fr');await setLang('en');
+
 
   await open('chapitres/a-4-comparaison-deux-pourcentages/');
   const binaryPlot=page.getByRole('img',{name:'Observed proportions on a common scale'});

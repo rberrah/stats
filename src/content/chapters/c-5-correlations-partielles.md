@@ -34,7 +34,7 @@ Pas si vite. Les gros buveurs de café **fument aussi davantage**, et le tabac, 
 Un facteur de confusion dépend de la structure causale, pas seulement d'une corrélation avec exposition et issue. Ajuster sur un médiateur ou un collider peut modifier l'estimand ou introduire un biais. Il est le grand ennemi de l'interprétation des corrélations : il fabrique des liaisons qui n'existent pas, ou en cache qui existent.
 <!-- /step -->
 
-<!-- step:title="La corrélation partielle : neutraliser z" -->
+<!-- step:title="La corrélation partielle : neutraliser z" viz="PartialMechanism" -->
 Comment savoir si le café garde un lien avec le risque **une fois le tabac mis hors jeu** ? L'idéal serait de ne comparer que des fumeurs identiques entre eux. La **corrélation partielle**, notée $r_{xy \cdot z}$, est la corrélation des résidus de deux régressions linéaires de x et y sur z avec constante.
 
 Sa formule combine les trois corrélations sur les mêmes observations, si les variances résiduelles sont non nulles :
@@ -42,6 +42,10 @@ Sa formule combine les trois corrélations sur les mêmes observations, si les v
 $$r_{xy \cdot z} = \dfrac{r_{xy} - r_{xz}\,r_{yz}}{\sqrt{\left(1 - r_{xz}^2\right)\left(1 - r_{yz}^2\right)}}$$
 
 Lisez le numérateur : on **retranche** de la liaison brute $r_{xy}$ ce que $z$ explique à lui seul ($r_{xz}\,r_{yz}$). Si la covariance résiduelle linéaire est nulle, la corrélation partielle vaut zéro si elle est définie.
+
+:::howto
+L’atelier construit huit points fictifs standardisés à partir de trois vecteurs orthogonaux. La corrélation de x et de y avec z reste 0,70. Faites varier la corrélation résiduelle, puis comparez le nuage brut et les résidus des deux régressions. La valeur initiale approxime l’exemple numérique suivant ; les points ne représentent aucun patient.
+:::
 
 :::key
 La corrélation partielle mesure la liaison résiduelle après **ajustement linéaire** pour z. Elle n'identifie pas un effet causal ni nécessairement une corrélation conditionnelle (l'égalité vaut notamment sous normalité multivariée).

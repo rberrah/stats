@@ -43,7 +43,7 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{s_d}$$
 Une grande valeur absolue de t est plus inhabituelle sous H₀. La décision dépend des degrés de liberté et du seuil α choisi, pas d'un seuil universel de 2.
 <!-- /step -->
 
-<!-- step:title="Le dénominateur : erreur-standard de la différence" viz="LoiNormale" -->
+<!-- step:title="Le dénominateur : erreur-standard de la différence" viz="WelchMechanism" -->
 On combine d'abord la dispersion des deux groupes en une **variance commune** $s^2$ (moyenne pondérée par les degrés de liberté) :
 
 $$s^2 = \frac{(n_1-1)\,s_1^2 + (n_2-1)\,s_2^2}{n_1 + n_2 - 2}$$
@@ -55,7 +55,7 @@ $$s_d = \sqrt{s^2\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}$$
 La statistique $t$ se compare à la **loi de Student** à $\nu = n_1 + n_2 - 2$ degrés de liberté. Cette loi ressemble à la loi normale mais avec des queues un peu plus épaisses, d'autant plus marquées que $\nu$ est petit.
 
 :::howto
-**Comment lire le schéma.** L'explorateur normal illustre la zone centrale à 95 % et les seuils limites ±1,96. Ce n'est pas une loi de Student à nombre fini de degrés de liberté. Utilisez la table de Student ou le calculateur de moyennes dans Outils.
+**Comment lire le schéma.** L’atelier reprend les résumés illustratifs du cours et compare Student à Welch. Modifiez effectifs et écarts-types à différence de moyennes constante. Welch utilise $SE_W=\\sqrt{s_1^2/n_1+s_2^2/n_2}$ et les degrés de liberté approchés de Satterthwaite ; Student agrège les variances. Avec des effectifs égaux, les deux erreurs-standard coïncident, mais leurs degrés de liberté peuvent différer. Essayez un petit groupe très dispersé : les conclusions peuvent diverger. Ne choisissez pas la méthode pour obtenir p < 0,05.
 :::
 <!-- /step -->
 
