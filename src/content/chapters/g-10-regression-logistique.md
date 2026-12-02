@@ -9,7 +9,7 @@ duration: "14 min"
 programItem: "G-10"
 tags: ["régression logistique", "odds ratio", "logit", "variable binaire", "ajustement"]
 level: "advanced"
-sources: ["hosmer-lemeshow", "rothman"]
+sources: ["hosmer-lemeshow", "rothman", "greenland-noncollapsibility-2021"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Quelle limite de la régression linéaire ordinaire pour prédire une probabilité binaire ?"
@@ -76,12 +76,16 @@ Avec interaction, l'OR conditionnel dépend de la covariable interagissant ; ave
 :::
 <!-- /step -->
 
-<!-- step:title="Ajustement et non-collapsibilité" -->
+<!-- step:title="Ajustement et non-collapsibilité" viz="LogisticMechanism" -->
 Un OR conditionnel compare les cotes modélisées aux autres covariables fixées. Supposons un OR fictif du tabac passant de 2,10 brut à 1,80 après inclusion du diabète :
 
 $$OR_{\text{brut}}=2{,}10\longrightarrow OR_{\text{ajusté}}=1{,}80$$
 
 La variation ne quantifie pas la confusion supprimée : l'OR est non collapsible, et les estimands marginal et conditionnel diffèrent même sans confusion. Un ajustement requiert une structure causale justifiée et des hypothèses pour l'inférence causale. Un IC95 % correspondant excluant 1 soutient la significativité sous modèle, non l'utilité clinique.
+
+:::howto
+L’atelier construit deux strates de risque initial différent, équilibrées à 50/50 dans chaque groupe d’exposition, avec le même coefficient 0,59 dans les deux strates. Il calcule les probabilités conditionnelles puis les probabilités marginales en les moyennant. Les OR peuvent différer sans confusion : c’est la non-collapsibilité (Greenland, 2021, DOI 10.1016/j.jclinepi.2021.06.004). Rendez les risques initiaux identiques pour vérifier la disparition de cet écart. Il s’agit d’un modèle théorique, pas d’un ajustement de données.
+:::
 
 :::note
 La logistique modélise les cotes binaires ; Cox les risques instantanés. Pour la prédiction, valider discrimination, calibration et performance sur des données indépendantes et évaluer l'utilité décisionnelle. Pour un contraste causal marginal de risques, envisager la standardisation ou une méthode adaptée sous hypothèses d'identification.

@@ -9,7 +9,7 @@ duration: "12 min"
 programItem: "C-5"
 tags: ["corrélation partielle", "facteur de confusion", "régression multiple", "causalité"]
 level: "advanced"
-sources: ["rothman", "hill-criteria", "armitage-berry"]
+sources: ["rothman", "hill-criteria", "armitage-berry", "hernan-robins-whatif"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "On observe une corrélation r = 0,50 entre café et risque cardiovasculaire. Après avoir tenu compte du tabac, la corrélation partielle chute à 0,02. Que conclure ?"
@@ -27,14 +27,14 @@ quiz:
 ---
 
 <!-- step:title="Une troisième variable qui brouille tout" -->
-Une étude observe que les gros buveurs de café ont plus d'accidents cardiovasculaires. La corrélation est nette, disons $r = 0{,}50$. Faut-il incriminer le café ?
+Dans un exemple fictif, une mesure quantitative du risque cardiovasculaire augmente chez les gros buveurs de café. La corrélation est nette, disons $r = 0{,}50$. Faut-il incriminer le café ?
 
 Pas si vite. Les gros buveurs de café **fument aussi davantage**, et le tabac, lui, est un facteur de risque cardiovasculaire établi. Le tabac est corrélé au café (les deux habitudes vont ensemble) **et** au risque (il l'augmente). Il pourrait donc créer, à lui seul, une liaison apparente entre café et risque — sans que le café y soit pour rien.
 
 Un facteur de confusion dépend de la structure causale, pas seulement d'une corrélation avec exposition et issue. Ajuster sur un médiateur ou un collider peut modifier l'estimand ou introduire un biais. Il est le grand ennemi de l'interprétation des corrélations : il fabrique des liaisons qui n'existent pas, ou en cache qui existent.
 <!-- /step -->
 
-<!-- step:title="La corrélation partielle : neutraliser z" -->
+<!-- step:title="La corrélation partielle : neutraliser z" viz="PartialMechanism" -->
 Comment savoir si le café garde un lien avec le risque **une fois le tabac mis hors jeu** ? L'idéal serait de ne comparer que des fumeurs identiques entre eux. La **corrélation partielle**, notée $r_{xy \cdot z}$, est la corrélation des résidus de deux régressions linéaires de x et y sur z avec constante.
 
 Sa formule combine les trois corrélations sur les mêmes observations, si les variances résiduelles sont non nulles :
@@ -42,6 +42,10 @@ Sa formule combine les trois corrélations sur les mêmes observations, si les v
 $$r_{xy \cdot z} = \dfrac{r_{xy} - r_{xz}\,r_{yz}}{\sqrt{\left(1 - r_{xz}^2\right)\left(1 - r_{yz}^2\right)}}$$
 
 Lisez le numérateur : on **retranche** de la liaison brute $r_{xy}$ ce que $z$ explique à lui seul ($r_{xz}\,r_{yz}$). Si la covariance résiduelle linéaire est nulle, la corrélation partielle vaut zéro si elle est définie.
+
+:::howto
+L’atelier construit huit points fictifs standardisés à partir de trois vecteurs orthogonaux. La corrélation de x et de y avec z reste 0,70. Faites varier la corrélation résiduelle, puis comparez le nuage brut et les résidus des deux régressions. La valeur initiale approxime l’exemple numérique suivant ; les points ne représentent aucun patient.
+:::
 
 :::key
 La corrélation partielle mesure la liaison résiduelle après **ajustement linéaire** pour z. Elle n'identifie pas un effet causal ni nécessairement une corrélation conditionnelle (l'égalité vaut notamment sous normalité multivariée).
@@ -79,13 +83,13 @@ C'est **le** piège de toute cette partie. Une corrélation entre $x$ et $y$ peu
 La sélection, notamment le conditionnement sur un collider, peut aussi créer une association. Le coefficient $r$ seul ne distingue pas ces mécanismes. Il mesure une coïncidence de variation, rien de plus.
 :::
 
-Corrélation partielle et régression multiple peuvent réduire certains biais avec un ensemble d'ajustement justifié, mais peuvent aussi en introduire. L'identification causale exige un plan et des hypothèses explicites. Celle-ci se construit autrement : par l'expérimentation contrôlée (randomisation), la cohérence temporelle (la cause précède l'effet), la plausibilité biologique et la reproductibilité. La statistique **suggère**, l'expérience et le raisonnement **tranchent**.
+Corrélation partielle et régression multiple peuvent réduire certains biais avec un ensemble d'ajustement justifié, mais peuvent aussi en introduire. L'identification causale exige un plan et des hypothèses explicites. La randomisation peut contribuer à l’identification sous des hypothèses explicites ; les études observationnelles exigent notamment un ensemble d’ajustement justifié et une analyse des biais. La temporalité, la plausibilité biologique et la reproductibilité éclairent l’interprétation, sans suffire à identifier l’effet. Voir Hernán et Robins, *Causal Inference: What If*, chapitres 6 et 7.
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- Un **facteur de confusion** $z$, lié à la fois à $x$ et à $y$, peut fabriquer ou masquer une corrélation apparente entre $x$ et $y$.
+- Une cause commune $z$ peut créer ou masquer une association entre $x$ et $y$ ; les seules corrélations ne suffisent pas à identifier un facteur de confusion.
 - La **corrélation partielle** $r_{xy \cdot z}$ mesure la liaison $x$–$y$ après **ajustement linéaire** pour z, sans identification causale (café–risque : $0{,}50 \to 0{,}02$).
 - La **régression multiple** généralise l'idée : chaque coefficient est un contraste conditionnel du modèle, **les autres étant maintenues constantes** — d'où les résultats « ajustés ».
 - **Corrélation ≠ causalité** : une liaison peut venir de $x \to y$, de $y \to x$, d'un facteur commun ou du hasard ; $r$ ne les distingue pas.
-- La causalité se démontre par l'**expérimentation** et le raisonnement, jamais par un coefficient de corrélation seul.
+- L’identification causale exige une question, un plan et des hypothèses explicites, jamais un coefficient de corrélation seul.
 <!-- /step -->
