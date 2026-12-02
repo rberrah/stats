@@ -14,7 +14,7 @@ Status: A = acceptable on this conceptual review; C = correction implemented in 
 | F4 | Alpha/beta | A | Power conditional on alternative; n=20/100 per arm powers 0.337939/0.940427 for d=0.5, two-sided alpha .05, independently verified using noncentral t. |
 | A1 | Reduced deviation | C | State independent Bernoulli assumptions; normal coverage approximate; five expected counts heuristic; binomial exact for one proportion, not Fisher 2×2. |
 | A2 | Tests | C | Reference p0 assumed fixed; hypothetical context, prespecification, nonrejection, binomial exact p=.025990 vs normal approximation, no causal claim. FR/EN decision p≤alpha harmonized. |
-| A3 | Proportion CI | A | Wald vs Wilson and nominal coverage distinguished; sample size conditional on design. Add Brown/Cai/DasGupta source in later source pass if desired. |
+| A3 | Proportion CI | A | Wald vs Wilson and nominal coverage distinguished; sample size conditional on design. Added Brown/Cai/DasGupta (2001). |
 | A4 | Two proportions | A | Pooled score statistic under null; unadjusted RECOVERY risks separate from adjusted published rate ratio. |
 | A5 | Chi-square GOF | C | Expected-count heuristic, independence, fixed reference probabilities for k−1 df; estimated probabilities may change df. |
 | A6 | Chi-square independence | A | Expected 30/170 for each group, chi-square=7.843137, p=.019810 independently verified; association not causation. |
@@ -23,7 +23,7 @@ Status: A = acceptable on this conceptual review; C = correction implemented in 
 | B1 | Distribution of means | C | SD and SE are measures of spread, not hard bounds; normality/CLT conditions retained. |
 | B2 | Mean/variance estimation | C | n−1 unbiased variance under iid, s not unbiased; clarified why n denominator remains appropriate for descriptive variance or normal MLE, df heuristic. |
 | B3 | Precision of mean | A | t CI with unknown variance, nominal coverage and assumptions; no clinical effect inference from non-significance. |
-| B4 | Student/Welch | R | Distinct assumptions and Satterthwaite df, previous independent SciPy verification; inspect formula escaping in new howto and add explicit Satterthwaite expression if useful. |
+| B4 | Student/Welch | C | Distinct assumptions and Satterthwaite df, previous independent SciPy verification; corrected formula escaping and added explicit Welch–Satterthwaite df in FR/EN. |
 | B5 | Paired series | A | Pair-level differences, independence of pairs, paired t and hypothetical correlation separated; no causal claim. |
 | B6 | F variance test | A | F=3, critical 2.963282, two-sided p=.047551 verified; degrees of freedom follow numerator/denominator and non-normality discussed. |
 | B7 | ANOVA | A | F=7.5, df 2/12, p=.007707 verified. Independent-test multiplicity example explicitly conditional. |
@@ -34,23 +34,23 @@ Status: A = acceptable on this conceptual review; C = correction implemented in 
 | C3 | Regression line | C | Earlier independent fit and prediction/mean CI checks retained; clarified age 120 and removed suggestion of plausible neonatal prediction. |
 | C4 | Explained variance | C | Sum-of-squares decomposition not causal; removed biologically incoherent example of a cause of chronological age. |
 | C5 | Partial correlation | C | Clarify residual linear adjustment vs conditional association and causal identification; synthetic construction not patient data. |
-| D1 | Ranks | R | Midranks, asymptotic relative efficiency and assumptions appropriate; avoid saying all distributional information disappears or measurement errors do not matter. |
+| D1 | Ranks | C | Midranks, asymptotic relative efficiency and assumptions appropriate; corrected those overstatements and clarified ordinal-score estimands. |
 | D2 | Mann–Whitney | A | Independent/exchangeable observations; not generally a median test or omnibus test with power against every alternative; previous exact permutation check retained. |
 | D3 | Wilcoxon paired | C | Wilcox omits zero difference from ranks, not patient from descriptive sample; t normality applies to differences; exact p=.03125 previously verified. |
 | D4 | Kruskal–Wallis | C | H=8.653846; chi-square p=.013208; independent exact enumeration of 34,650 allocations yields 48 extreme, p=.001385. Both reject 5%; substantial approximation difference explicitly taught. |
 | D5 | Spearman | A | Rank correlation, ties/independence and nonmonotone limitations; no general causality or exact test without exchangeability. |
-| E1 | Choose a test | R | Estimand-first guide and assumptions; binary mean is proportion, refine 'never means' wording. |
-| E2 | Nature of information | R | Fixed vs observed design distinction; refine random assignment vs fixed levels, not synonymous with random variables being uncontrolled. |
+| E1 | Choose a test | C | Estimand-first guide and assumptions; binary mean is a proportion; corrected wording. |
+| E2 | Nature of information | C | Fixed vs observed design distinction; clarified observed vs assigned predictors, random assignment vs fixed levels. |
 | E3 | Normality/Henry | A | QQ plot, test power and absence of universal n cutoff; no automatic test selection from normality pretest. |
-| E4 | Alpha/beta/power | A | TOST with matching 90% CI at 5% one-sided levels; effect, alpha and variance matter; add primary equivalence-test source on next source pass. |
-| G1 | Survey | R | Wald margin under simple random sampling, nonresponse, complex survey cautions; text describing visualization should mention current Wald/Wilson choice. |
+| E4 | Alpha/beta/power | A | TOST with matching 90% CI at 5% one-sided levels; effect, alpha and variance matter; Added Schuirmann (1987). |
+| G1 | Survey | C | Wald margin under simple random sampling, nonresponse, complex survey cautions; text now describes Wald/Wilson choice and exact coverage separately from simulation. |
 | G2 | RR/OR | A | Distinguishes conditional odds, absolute risk and NNT; horizon matters; no extrapolated benefit claim. |
-| G3 | Diagnostic test | A | Se/Sp conditional, predictive values prevalence-dependent, transport not guaranteed; add STARD when source pass completed. |
+| G3 | Diagnostic test | A | Se/Sp conditional, predictive values prevalence-dependent, transport not guaranteed; Added STARD 2015. |
 | G4 | ROC | A | Ranking interpretation, ties, threshold selection on same data, no calibration or external validation; Wisconsin AUC independently confirmed. |
-| G5 | Study designs | R | Study types/causal assumptions suitable; add CONSORT 2025 and distinguish reporting from risk-of-bias assessment. |
+| G5 | Study designs | C | Study types/causal assumptions suitable; added CONSORT 2025 and distinguished reporting from risk-of-bias assessment. |
 | G6 | Bias | A | Confounding and standardization, target population and causal assumptions; synthetic example explicit. |
-| G7 | Immortal time | A | Incorrect assignment of risk time, target trial/time-varying approach; time-dependent confounding not solved automatically. Add primary target-trial source later. |
-| G8 | KM/log-rank | R | KM risk sets, censure, log-rank and restricted mean; verify exact widget instruction 'manipulate event times' against actual UI. |
+| G7 | Immortal time | A | Incorrect assignment of risk time, target trial/time-varying approach; time-dependent confounding not solved automatically. Added Hernán/Robins (2016). |
+| G8 | KM/log-rank | C | KM risk sets, censure, log-rank and restricted mean; corrected instruction to traverse event times rather than modify the data. |
 | G9 | Cox | C | Distinguish cumulative hazard H from cumulative event probability 1−S; PH/functional form diagnostics and noncausal conditional HR. |
 | G10 | Logistic regression | A | Conditional log-odds and marginal risks, noncollapsibility with no confounding, not a fitted clinical model. |
 
@@ -70,6 +70,9 @@ Wolberg WH et al. Computerized breast cancer diagnosis and prognosis from fine-n
 
 ## Evidence and gate
 
-SciPy 1.17.0 independent noncentral t, exact binomial, Pearson, Fisher, F and rank enumeration; scikit-learn Wisconsin dataset. Prior PR #14 tests passed npm test/check/build/browser journey on exact PR #14 head (run 46885117754); this does not qualify subsequent audit commits. The audit changes are isolated on a separate branch, not published. Remaining tasks: targeted R items, complete English/source-by-source review, references metadata verification where not already checked, browser validation of appraisal disclosures and full native qualification. No independent external scientific certification, no claim of exhaustive source full-text verification.
+SciPy 1.17.0 independent noncentral t, exact binomial, Pearson, Fisher, F and rank enumeration; scikit-learn Wisconsin dataset. Prior PR #14 tests passed npm test/check/build/browser journey on exact PR #14 head (run 46885117754); this does not qualify subsequent audit commits. The audit changes are isolated on a separate branch, not published. Remaining tasks: full independent English-language and reference-full-text review, external expert review if required, browser validation of appraisal disclosures and full native qualification. No independent external scientific certification, no claim of exhaustive source full-text verification.
 
-Follow-up corrections at 63a386c include the seven FR passages listed as C above. Their English counterparts need targeted comparison; all changes remain unqualified. Counts: A=12376, C=12376, R=12376.
+
+## Final audit disposition
+
+All 45 chapters reviewed; 23 received substantive clarifications/corrections, 22 acceptable on initial conceptual review. Additional source attachments: Brown/Cai/DasGupta 2001 DOI 10.1214/ss/1009213286 (A3/G1), Schuirmann 1987 DOI 10.1007/BF01068419 (E4), STARD 2015 DOI 10.1136/bmj.h5527 (G3/G4), CONSORT 2025 DOI 10.1136/bmj-2024-081123 (G5), Hernán/Robins 2016 DOI 10.1093/aje/kwv254 (G7). These five metadata records and relevance verified against publisher, PubMed or scholarly index. Prior reference pool's existing metadata was not all independently re-resolved today. Final readback at af47ef3: 45/45 chapter pairs, 297/297 steps with matching callout order and display-math delimiter counts, 108/108 quiz correct-index pairs, all attached reference IDs resolved among 59 records. F1/B2 English edits following that readback preserve structure. Structural parity is not translation-quality proof. No added chapters/games; no external certification. Audit candidate still requires native compilation/browser qualification and coordinator publication.
