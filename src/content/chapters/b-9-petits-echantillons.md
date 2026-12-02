@@ -60,7 +60,7 @@ Avec 5 sujets ($\nu = 4$), il faut $|t| > 2{,}78$ ; avec un grand échantillon, 
 <!-- /step -->
 
 <!-- step:title="Le prix caché : le manque de puissance" -->
-Un petit échantillon a une conséquence redoutable et souvent oubliée : sa **faible puissance**. L'erreur-standard $s/\sqrt{n}$ est grande, l'intervalle de confiance large, le seuil de Student élevé. Résultat : même un effet réel et important a de bonnes chances de **passer inaperçu**.
+Toutes choses égales par ailleurs, un petit échantillon peut réduire la **puissance** ; celle-ci dépend aussi de l'effet, de la variance, du seuil et du plan. L'erreur-standard $s/\sqrt{n}$ est grande, l'intervalle de confiance large, le seuil de Student élevé. Résultat : même un effet réel et important a de bonnes chances de **passer inaperçu**.
 
 :::pitfall
 Un résultat « non significatif » sur 8 patients ne prouve **pas** l'absence d'effet : il peut simplement refléter un manque de puissance. « Absence de preuve » n'est pas « preuve d'absence ». Conclure « les deux traitements sont équivalents » à partir d'un petit essai non significatif est une faute d'interprétation classique.
@@ -89,6 +89,6 @@ Le piège suprême du petit échantillon est de **surinterpréter**. Deux excès
 - Les grands échantillons peuvent améliorer les approximations, sans réparer biais ou plan inadéquat.
 - Sur petit $n$, les **hypothèses de distribution** comptent davantage ; pas de seuil d'effectif universel.
 - La **loi de Student**, à queues épaisses, compense l'incertitude sur la variance estimée sous le modèle normal : elle exige un $t$ plus grand (2,78 pour $\nu=4$ contre 1,96 pour $n$ grand).
-- Petit $n$ = **faible puissance** : un résultat non significatif ne prouve pas l'absence d'effet (« absence de preuve » ≠ « preuve d'absence »).
+- Petit $n$ peut signifier **faible puissance**, selon l'alternative et le plan : un résultat non significatif ne prouve pas l'absence d'effet (« absence de preuve » ≠ « preuve d'absence »).
 - Si la normalité est douteuse : **transformer** les données, employer un **test non paramétrique**, ou **augmenter l'effectif**, selon les hypothèses et l'estimand.
 <!-- /step -->

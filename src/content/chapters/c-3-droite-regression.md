@@ -87,7 +87,7 @@ Distinguer **IC de la moyenne conditionnelle** et **intervalle de prédiction in
 <!-- step:title="Piège : l'extrapolation" -->
 La droite $y = 0{,}80\,x + 97$ a été ajustée entre 30 et 70 ans. Rien n'autorise à l'utiliser en dehors.
 
-Prédisons la PAS d'un nouveau-né ($x = 0$) : le modèle annonce $97$ mmHg — plausible par accident. Prédisons celle d'un centenaire ($x = 120$) : $0{,}80 \times 120 + 97 = 193$ mmHg, ou pour un âge de 200 ans, une valeur absurde. Les données ne soutiennent pas directement la relation hors de la plage observée ; même dans cette plage, la linéarité doit être évaluée.
+Prédisons la PAS d'un nouveau-né ($x = 0$) : le modèle annonce $97$ mmHg — une extrapolation sans validité démontrée. Prédisons celle d'une personne âgée de 120 ans ($x = 120$) : $0{,}80 \times 120 + 97 = 193$ mmHg, ou pour un âge de 200 ans, une valeur absurde. Les données ne soutiennent pas directement la relation hors de la plage observée ; même dans cette plage, la linéarité doit être évaluée.
 
 :::pitfall
 **Extrapoler, c'est prolonger la droite là où aucune donnée ne la soutient.** C'est l'erreur la plus fréquente et la plus grave de la régression : le calcul reste possible, il donne un nombre, mais ce nombre n'a aucune garantie. Ne prédisez jamais hors du domaine des $x$ observés sans le dire explicitement.

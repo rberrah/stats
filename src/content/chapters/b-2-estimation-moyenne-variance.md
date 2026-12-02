@@ -49,7 +49,7 @@ La variance mesure la dispersion : la moyenne des carrés des écarts à la moye
 
 $$\frac{1}{n}\sum_{i=1}^{n}(x_i - \bar{x})^2$$
 
-Pour des observations indépendantes de même loi à variance finie, **cette formule sous-estime en moyenne** la vraie variance. La bonne estimation utilise $(n-1)$ au dénominateur :
+Pour des observations indépendantes de même loi à variance finie, **cette formule sous-estime en moyenne** la vraie variance. L'estimateur sans biais de la variance de population utilise $(n-1)$ au dénominateur :
 
 $$s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2$$
 
@@ -69,10 +69,10 @@ $$\sum (x_i - \bar{x}) = 0$$
 
 Conséquence : une fois que vous connaissez $n-1$ de ces écarts, le dernier est entièrement déterminé — il n'a plus aucune liberté. Sur $n$ écarts, seuls $n-1$ sont réellement « libres » : c'est le nombre de **degrés de liberté**.
 
-$\bar{x}$ est, par définition, le point le plus proche possible de *toutes* les données de l'échantillon. Les écarts à $\bar{x}$ sont donc un peu plus petits que les écarts à $\mu$. Diviser par $n-1$ au lieu de $n$ compense exactement ce rétrécissement.
+$\bar{x}$ est, par définition, la valeur qui minimise la somme des carrés des écarts aux observations. Les écarts à $\bar{x}$ sont donc un peu plus petits que les écarts à $\mu$. Diviser par $n-1$ au lieu de $n$ compense exactement ce rétrécissement.
 
 :::note
-Retenez l'image : un **degré de liberté** est « dépensé » à chaque quantité déjà estimée sur les données. Ici, on a dépensé $\bar{x}$, il reste $n-1$ degrés pour la variance. Ce comptage réapparaîtra dans tous les tests $t$, $F$ et $\chi^2$.
+Retenez l'image : un **degré de liberté** est « dépensé » à chaque quantité déjà estimée sur les données. Ici, on a dépensé $\bar{x}$, il reste $n-1$ degrés pour la variance. Ce comptage correspond ici à une contrainte linéaire ; il n'est pas une règle universelle pour tous les modèles.
 :::
 <!-- /step -->
 
@@ -94,7 +94,7 @@ Quand $n$ est **grand**, diviser par $n$ ou par $n-1$ ne change presque rien (99
 
 <!-- step:title="À retenir" -->
 - Un estimateur naturel de $\mu$ est la moyenne observée $\bar{x}$ : estimateur **sans biais**.
-- La variance de la population s'estime par $s^2 = \dfrac{1}{n-1}\sum (x_i-\bar{x})^2$ : le dénominateur est $(n-1)$, pas $n$.
+- La variance de la population s'estime par $s^2 = \dfrac{1}{n-1}\sum (x_i-\bar{x})^2$ : le dénominateur est $(n-1)$ pour cet estimateur sans biais. Diviser par $n$ est pertinent pour la variance descriptive de la distribution empirique ou l'estimateur du maximum de vraisemblance sous un modèle normal.
 - Raison : les écarts sont pris autour de $\bar{x}$, dont la somme est nulle ; il ne reste que $n-1$ **degrés de liberté**.
 - Diviser par $n$ **sous-estime** la variance (estimateur biaisé) ; le biais est surtout sensible quand $n$ est petit.
 - **Sans biais** = juste en moyenne sur tous les échantillons, ce qui n'implique pas exact sur un échantillon donné.
