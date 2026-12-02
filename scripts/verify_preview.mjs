@@ -687,6 +687,29 @@ try {
   assert.match(await srk.getByTestId('signed-rank-w').innerText(),/W\+ = 21,5.*W− = 6,5/);
   assert.match(await srk.getByTestId('signed-rank-p').innerText(),/0,23438/);
   await captureWorkshop(srk,'signed-rank-fr');await setLang('en');
+  await open('chapitres/g-6-biais/');
+  const cm=page.getByTestId('confounding-mechanism');await cm.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  await cm.getByTestId('confounding-reset').click();
+  assert.match(await cm.getByTestId('confounding-rr').innerText(),/Crude RR = 4\.000.*Standardized RR = 1\.000/);
+  await cm.getByTestId('confounding-balance').click();
+  assert.match(await cm.getByTestId('confounding-rr').innerText(),/Crude RR = 1\.000.*Standardized RR = 1\.000/);
+  await cm.getByTestId('confounding-reset').click();
+  await overflow();await captureWorkshop(cm,'confounding-mechanism-en');
+  await setLang('fr');await cm.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  assert.match(await cm.getByTestId('confounding-rr').innerText(),/RR brut = 4,000.*RR standardisé = 1,000/);
+  await captureWorkshop(cm,'confounding-mechanism-fr');await setLang('en');
+  await open('chapitres/g-10-regression-logistique/');
+  const lm=page.getByTestId('logistic-mechanism');await lm.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  await lm.getByTestId('logistic-reset').click();
+  assert.match(await lm.getByTestId('logistic-or').innerText(),/conditional = 1\.804.*marginal = 1\.434/);
+  await lm.getByTestId('logistic-equal').click();
+  assert.match(await lm.getByTestId('logistic-or').innerText(),/conditional = 1\.804.*marginal = 1\.804/);
+  await lm.getByTestId('logistic-reset').click();
+  await overflow();await captureWorkshop(lm,'logistic-mechanism-en');
+  await setLang('fr');await lm.and(page.locator('[data-workshop-ready="true"]')).waitFor({state:'visible'});
+  assert.match(await lm.getByTestId('logistic-or').innerText(),/conditionnel = 1,804.*marginal = 1,434/);
+  await captureWorkshop(lm,'logistic-mechanism-fr');await setLang('en');
+
 
 
 
