@@ -9,7 +9,7 @@ duration: "12 min"
 programItem: "G-7"
 tags: ["biais de temps immortel", "études observationnelles", "survie", "exposition dépendante du temps"]
 level: "advanced"
-sources: ["suissa-immortal", "cox-1972", "collett-survival"]
+sources: ["suissa-immortal", "cox-1972", "collett-survival", "hernan-robins-target-trial-2016"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Qu'est-ce que le temps immortel en analyse de survie ?"

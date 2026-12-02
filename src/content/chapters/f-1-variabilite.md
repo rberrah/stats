@@ -27,7 +27,7 @@ quiz:
 ---
 
 <!-- step:title="Les mesures biologiques varient" -->
-Dosez la glycémie à jeun de dix étudiants en bonne santé. Des valeurs illustratives sont 4,6 ; 5,2 ; 4,9 ; 5,5 ; 4,8 mmol/L. Elles varient autour d'un niveau central ; certaines peuvent coïncider, notamment après arrondi.
+Dosez la glycémie à jeun de cinq étudiants en bonne santé. Des valeurs illustratives sont 4,6 ; 5,2 ; 4,9 ; 5,5 ; 4,8 mmol/L. Elles varient autour d'un niveau central ; certaines peuvent coïncider, notamment après arrondi.
 
 La variation appartient au vivant et ne constitue pas nécessairement un défaut de mesure. Une différence observée ne suffit pas à établir une différence de population. Il faut caractériser ses sources et son incertitude.
 <!-- /step -->
@@ -37,7 +37,7 @@ La variation appartient au vivant et ne constitue pas nécessairement un défaut
 
 **2. Variabilité de mesure.** Deux dosages du même tube donnent 4,9 puis 5,1 mmol/L. Appareil, réactif, opérateur, manipulation et stabilité de l'échantillon peuvent intervenir. Un biais systématique est une question distincte.
 
-**3. Variabilité d'échantillonnage.** Un autre groupe de dix étudiants peut donner une autre moyenne sous le même plan de sondage.
+**3. Variabilité d'échantillonnage.** Un autre groupe de cinq étudiants peut donner une autre moyenne sous le même plan de sondage.
 
 :::pitfall
 Ne pas attribuer toute différence observée à la biologie. Examiner les conditions de mesure, le plan d'échantillonnage et les sources de variation avant d'interpréter un effet.

@@ -72,7 +72,7 @@ Un χ² proche de 0 signifie que l'observé colle à l'attendu ; plus il grandit
 <!-- /step -->
 
 <!-- step:title="Degrés de liberté et lecture de la table" -->
-Pour juger si $\chi^2 = 2{,}00$ est grand, il faut savoir combien de catégories étaient **libres de varier**. Avec $k$ catégories dont le total est fixé, une fois $k-1$ effectifs connus, le dernier est imposé. Le nombre de **degrés de liberté** est donc :
+Pour juger si $\chi^2 = 2{,}00$ est grand, il faut savoir combien de catégories étaient **libres de varier**. Avec $k$ catégories dont le total est fixé, une fois $k-1$ effectifs connus, le dernier est imposé. Si les probabilités sont spécifiées à l'avance, le nombre de **degrés de liberté** est donc :
 
 $$\text{ddl} = k - 1 = 4 - 1 = 3$$
 
@@ -94,7 +94,7 @@ Notre $\chi^2 = 2{,}00$ est **très inférieur** au seuil de 7,81. On **ne rejet
 
 <!-- step:title="Pièges du χ²" -->
 :::pitfall
-Le χ² se calcule sur des **effectifs**, pas sur des pourcentages : appliquer la formule à des « 45, 40, 10, 5 » (les %) au lieu des vrais comptages donne n'importe quoi. De plus, l'approximation n'est fiable que si **tous les effectifs attendus dépassent 5** ; en dessous, la valeur p asymptotique peut être inexacte dans les deux sens. Vérifiez aussi l'indépendance des observations et envisagez une méthode exacte ou simulée, ou un regroupement scientifiquement justifié et prévu à l'avance.
+Le χ² se calcule sur des **effectifs**, pas sur des pourcentages : appliquer la formule à des « 45, 40, 10, 5 » (les %) au lieu des vrais comptages donne n'importe quoi. De plus, le repère de cinq observations attendues par catégorie est une heuristique prudente et non une condition universelle ; avec de petits effectifs attendus, la valeur p asymptotique peut être inexacte dans les deux sens. Vérifiez aussi l'indépendance des observations et envisagez une méthode exacte ou simulée, ou un regroupement scientifiquement justifié et prévu à l'avance.
 :::
 
 :::note
@@ -107,5 +107,5 @@ Le seuil 3,84 pour 1 ddl n'est pas un hasard : c'est **1,96²**. Le χ² à 1 de
 - On travaille sur des **effectifs** : $\chi^2 = \sum (O - C)^2 / C$, où $C$ est l'effectif attendu sous $H_0$.
 - Le carré évite les compensations ; la division par $C$ relativise chaque écart.
 - Degrés de liberté : $\text{ddl} = k - 1$ ; on compare le χ² au seuil de la table (3,84 pour 1 ddl, 5,99 pour 2, 7,81 pour 3…).
-- Conditions : effectifs **attendus** tous supérieurs à 5 ; un χ² non significatif signifie « compatible avec la théorie ».
+- Conditions : observations indépendantes, approximation adéquate (repère heuristique : cinq observations attendues par catégorie). Si les probabilités sont estimées, les degrés de liberté peuvent changer ; un χ² non significatif ne démontre pas l'identité à la théorie.
 <!-- /step -->

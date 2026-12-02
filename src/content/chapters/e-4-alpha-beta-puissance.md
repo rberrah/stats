@@ -9,7 +9,7 @@ duration: "12 min"
 programItem: "E-4"
 tags: ["risque alpha", "risque beta", "puissance", "nombre de sujets", "taille d'échantillon"]
 level: "intermediate"
-sources: ["neyman-pearson-1933", "fisher-1925", "altman-bland-nonsig", "altman"]
+sources: ["neyman-pearson-1933", "fisher-1925", "altman-bland-nonsig", "altman", "schuirmann-1987"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Le risque β (deuxième espèce) dépend de plusieurs facteurs. Lequel N'influence PAS β ?"

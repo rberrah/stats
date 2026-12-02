@@ -108,7 +108,7 @@ La correction de Yates a généralement peu d'effet sur les grands tableaux. Pou
 :::
 
 :::pitfall
-**Données appariées : le χ² 2×2 est faux.** Tout ceci suppose **deux groupes indépendants**. Si le même sujet est compté deux fois — un pourcentage mesuré **avant puis après** chez les mêmes patients, ou deux tests appliqués à chaque malade — les lignes ne sont plus indépendantes. On utilise alors le **test de McNemar**, qui ne regarde que les **paires discordantes** (les sujets qui ont changé de statut) : $\chi^2 = (b-c)^2/(b+c)$ sur ces seules cases. Cette statistique n'est définie que si b + c > 0. Pour peu de discordances, le test binomial exact est particulièrement utile. Utilisez le calculateur apparié dans Outils.
+**Données appariées : le χ² de Pearson pour groupes indépendants est inadapté.** Tout ceci suppose **deux groupes indépendants**. Si le même sujet est compté deux fois — un pourcentage mesuré **avant puis après** chez les mêmes patients, ou deux tests appliqués à chaque malade — les lignes ne sont plus indépendantes. On utilise alors le **test de McNemar**, qui ne regarde que les **paires discordantes** (les sujets qui ont changé de statut) : $\chi^2 = (b-c)^2/(b+c)$ sur ces seules cases. Cette statistique n'est définie que si b + c > 0. Pour peu de discordances, le test binomial exact est particulièrement utile. Utilisez le calculateur apparié dans Outils.
 :::
 <!-- /step -->
 
@@ -118,5 +118,5 @@ La correction de Yates a généralement peu d'effet sur les grands tableaux. Pou
 - Sans correction, il est **équivalent** à la comparaison de deux pourcentages : $\chi^2 = z^2$, mêmes conclusions.
 - La **correction de continuité** (Yates) diminue le χ² et rend le test plus prudent pour les effectifs modestes.
 - Effectifs attendus trop faibles (< 5) : l'approximation peut être fragile, même avec Yates ; envisager Fisher.
-- **Mesures appariées** (mêmes sujets avant/après) : ni χ² ni Fisher, mais **McNemar** sur les paires discordantes.
+- **Mesures appariées** (mêmes sujets avant/après) : ni Pearson ni Fisher pour groupes indépendants, mais **McNemar** sur les paires discordantes.
 <!-- /step -->

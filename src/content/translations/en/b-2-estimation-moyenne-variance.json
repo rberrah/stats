@@ -40,7 +40,7 @@
     },
     {
       "title": "The notion of bias",
-      "body": "An estimator is **unbiased** if its expected value over repeated samples equals the target parameter.\n\n- $\\bar{x}$ is unbiased for $\\mu$.\n- $s^2$ with denominator $n-1$ is unbiased for $\\sigma^2$.\n- The version with denominator $n$ is biased downward.\n\nUnbiased does not mean exact in a particular sample. Moreover, the square root $s$ of an unbiased variance estimator is not generally itself an unbiased estimator of $\\sigma$. Bias and consistency are distinct concepts."
+      "body": "An estimator is **unbiased** if its expected value over repeated samples equals the target parameter.\n\n- $\\bar{x}$ is unbiased for $\\mu$.\n- $s^2$ with denominator $n-1$ is unbiased for $\\sigma^2$.\n- The version with denominator $n$ is biased downward as an estimator of population variance. It is appropriate for the descriptive variance of the empirical distribution or the maximum likelihood estimator under a normal model.\n\nUnbiased does not mean exact in a particular sample. Moreover, the square root $s$ of an unbiased variance estimator is not generally itself an unbiased estimator of $\\sigma$. Bias and consistency are distinct concepts."
     },
     {
       "title": "A common pitfall",

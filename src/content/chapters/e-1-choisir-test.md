@@ -51,7 +51,7 @@ Nature et estimand → comparaisons → plan et dépendance → hypothèses et i
 <!-- /step -->
 
 <!-- step:title="Branche A — comparer des fréquences (variables qualitatives)" -->
-Vos données sont des **effectifs** dans des catégories : combien de guéris et de non-guéris dans chaque groupe. On travaille alors sur des pourcentages, jamais sur des moyennes.
+Vos données sont des **effectifs** dans des catégories : combien de guéris et de non-guéris dans chaque groupe. On travaille sur des effectifs et proportions ; une moyenne d'indicateurs codés 0/1 est précisément une proportion.
 
 - **Comparer un pourcentage observé à une valeur théorique**, ou **deux pourcentages** issus de grands échantillons : c'est l'**écart-réduit** (comparaison de proportions). Exemple : le taux de complications de 8 % de votre service diffère-t-il du taux national de 5 % ?
 - **Comparer des répartitions dans un tableau de contingence** (deux variables qualitatives croisées) : c'est le **test du χ²**. Exemple : la répartition guéri/non-guéri dépend-elle du traitement reçu ? Le χ² d'indépendance répond.

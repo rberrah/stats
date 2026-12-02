@@ -88,7 +88,7 @@ D'où deux lectures équivalentes : « $r^2 = 0{,}82$ » et « la droite réduit
 
 <!-- step:title="Piège : « expliquée » ne veut pas dire « causée »" -->
 :::pitfall
-Le mot **variance « expliquée »** est un piège de vocabulaire. Il signifie seulement « statistiquement liée à $x$ », **jamais** « causée par $x$ ». Dire que l'âge explique 82 % de la variance de la PAS ne prouve pas que l'âge en soit la cause : un facteur commun (par exemple la rigidification des artères) pourrait agir sur les deux. « Expliquée » est un terme comptable, pas causal.
+Le mot **variance « expliquée »** est un piège de vocabulaire. Il signifie seulement « statistiquement liée à $x$ », **jamais** « causée par $x$ ». Dire que l'âge explique 82 % de la variance de la PAS ne prouve pas que l'âge en soit la cause : la sélection des participants, des différences de cohorte ou d'autres facteurs associés à l'âge peuvent modifier la relation observée. « Expliquée » est un terme comptable, pas causal.
 :::
 
 Second garde-fou : un $r^2$ élevé sur un **petit** échantillon est facilement gonflé par le hasard. Ajouter des prédicteurs à des modèles emboîtés sur les mêmes observations ne peut pas diminuer le R² ordinaire, même si les variables sont inutiles. Ajouter des observations peut l'augmenter ou le diminuer. La validation externe répond à une autre question. La solidité de $r^2$ se juge avec $n$, jamais dans l'absolu.

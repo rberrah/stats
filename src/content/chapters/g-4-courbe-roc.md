@@ -9,7 +9,7 @@ duration: "13 min"
 programItem: "G-4"
 tags: ["courbe ROC", "AUC", "seuil", "sensibilité", "spécificité"]
 level: "intermediate"
-sources: ["hanley-mcneil-1982", "youden-1950", "altman"]
+sources: ["hanley-mcneil-1982", "youden-1950", "altman", "stard-2015"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Pour un score positif à partir du seuil, abaisser le seuil de positivité a pour effet de :"

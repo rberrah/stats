@@ -32,7 +32,7 @@ Avant de choisir un test, avant même de tracer un graphique, il faut savoir **d
 Deux questions suffisent à cadrer chaque variable :
 
 1. Est-elle **qualitative** ou **quantitative** ?
-2. Est-elle **aléatoire** (subie, observée) ou **contrôlée** (fixée par l'expérimentateur) ?
+2. Ses niveaux sont-ils **observés** ou **fixés/assignés par le protocole** ? La distinction concerne le plan d'étude, non la définition mathématique d'une variable aléatoire.
 
 La première commande le choix du test. La seconde concerne le plan d'étude. Le choix corrélation/régression dépend de la question, pas du seul statut du prédicteur. Prenons-les l'une après l'autre.
 <!-- /step -->
@@ -68,10 +68,10 @@ Faire la moyenne d'une variable ordinale (un stade, un score de satisfaction) es
 <!-- step:title="Aléatoire ou contrôlé : qui décide de la valeur ?" -->
 Passons à la seconde question, plus fine. Pour une variable donnée, demandez-vous : sa valeur est-elle **subie** (le hasard de la nature la fixe) ou **imposée** par l'expérimentateur ?
 
-- Une variable **aléatoire** est observée telle qu'elle vient : la glycémie d'un patient, sa pression, son âge. L'expérimentateur ne la choisit pas, il la constate. Elle fluctue d'un sujet à l'autre selon le hasard biologique.
+- Une variable **observée** est mesurée telle qu'elle vient : la glycémie d'un patient, sa pression, son âge. L'expérimentateur ne la choisit pas, il la constate. Elle peut varier d'un sujet à l'autre pour des raisons biologiques, environnementales ou de mesure.
 - Une variable **contrôlée** (ou fixée) est décidée d'avance par le protocole : les doses 10, 20 et 40 mg d'un médicament que *vous* administrez, les temps de prélèvement 0 h, 2 h, 6 h que *vous* planifiez. Les niveaux sont fixés, mais l'allocation peut être randomisée et l'exposition effective peut varier.
 
-Une même grandeur peut être aléatoire dans une étude et contrôlée dans une autre. La dose est aléatoire si vous observez ce que des patients prennent spontanément ; elle est contrôlée si vous l'assignez vous-même.
+Une même grandeur peut être observée dans une étude et assignée dans une autre. La dose est aléatoire si vous observez ce que des patients prennent spontanément ; elle est contrôlée si vous l'assignez vous-même.
 
 :::note
 Le caractère aléatoire ou contrôlé n'est pas une propriété de la grandeur physique, mais du **rôle qu'elle joue dans votre protocole**. C'est vous qui, en concevant l'étude, rendez une variable contrôlée ou la laissez aléatoire.
@@ -95,7 +95,7 @@ Fixer une variable au lieu de la subir change aussi la puissance et la portée d
 
 En **contrôlant** un facteur, l'expérimentateur gagne deux choses. D'abord il peut **écarter les valeurs** (tester 10 et 40 mg plutôt que 10 et 12) pour rendre un effet plus visible. Ensuite il peut **équilibrer** les groupes et, par tirage au sort de l'affectation, favoriser l'équilibre des facteurs pronostiques en espérance : c'est l'essai contrôlé randomisé.
 
-À l'inverse, une étude purement **observationnelle** (tout est aléatoire, on ne fait que constater) peut être plus représentative dans certains contextes mais nécessite une stratégie d'identification causale : les liens observés peuvent venir d'un facteur tiers non maîtrisé. La randomisation soutient l'identification causale sous hypothèses ; l'observation peut aussi soutenir une estimation causale si les hypothèses sont justifiées.
+À l'inverse, une étude **observationnelle** (l'intervention d'intérêt n'est pas assignée par l'investigateur) peut être plus représentative dans certains contextes mais nécessite une stratégie d'identification causale : les liens observés peuvent venir d'un facteur tiers non maîtrisé. La randomisation soutient l'identification causale sous hypothèses ; l'observation peut aussi soutenir une estimation causale si les hypothèses sont justifiées.
 
 :::key
 Assignation et randomisation peuvent renforcer l'inférence causale, sans éliminer tous les biais (données manquantes, non-adhésion, mesure, interférence). Une analyse observationnelle peut aussi identifier un effet sous hypothèses défendables.
@@ -105,7 +105,7 @@ Assignation et randomisation peuvent renforcer l'inférence causale, sans élimi
 <!-- step:title="À retenir" -->
 - Avant tout calcul, **qualifiez chaque variable** : qualitative (nominale / ordinale) ou quantitative (discrète / continue).
 - Des chiffres ne font pas une variable quantitative : codes numériques et scores ordinaux restent **qualitatifs** ; n'en faites pas la moyenne à la légère.
-- Distinguez le **contrôlé** (valeur fixée par l'expérimentateur) de l'**aléatoire** (valeur subie) : c'est un rôle dans le protocole, pas une propriété de la grandeur.
+- Distinguez le **contrôlé** (valeur fixée par l'expérimentateur) de l'**observé** (valeur non assignée) : c'est un rôle dans le protocole, pas une propriété de la grandeur.
 - Association symétrique → corrélation ; modélisation d'une réponse → régression avec prédicteurs observés ou assignés.
 - Contrôler un facteur (doses fixées, randomisation) renforce la preuve **causale** ; l'observation nécessite des hypothèses d'identification explicites pour une interprétation causale.
 <!-- /step -->
