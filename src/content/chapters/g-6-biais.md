@@ -9,7 +9,7 @@ duration: "13 min"
 programItem: "G-6"
 tags: ["biais", "confusion", "sélection", "classement", "validité interne"]
 level: "intermediate"
-sources: ["sackett-bias", "rothman", "bouyer"]
+sources: ["sackett-bias", "rothman", "bouyer", "hernan-robins-whatif"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Quelle différence entre biais et faible puissance ?"
@@ -52,8 +52,12 @@ Exposition, issue et covariables peuvent être mal mesurées ou classées. Un ex
 Une erreur non différentielle se définit relativement aux variables et au processus de mesure. Dans certaines situations simples d'exposition binaire avec erreurs non différentielles indépendantes, l'association est souvent atténuée. Ce n'est pas une règle générale : catégories multiples, confusion, erreurs corrélées et estimand peuvent modifier le sens. Une erreur différentielle peut également biaiser dans les deux sens.
 <!-- /step -->
 
-<!-- step:title="La confusion" -->
-Une cause commune à l'exposition et à l'issue peut ouvrir un chemin non causal. Supposons des risques illustratifs de cancer du poumon de 20 pour 1 000 chez les buveurs de café et 5 pour 1 000 sinon (RR brut=4). Dans un modèle causal fictif, le tabac explique le contraste et les comparaisons par strate de tabagisme donnent un RR proche de 1.
+<!-- step:title="La confusion" viz="ConfoundingMechanism" -->
+Une cause commune à l'exposition et à l'issue peut ouvrir un chemin non causal. Supposons des risques illustratifs de cancer du poumon de 20 pour 1 000 chez les buveurs de café et 5 pour 1 000 sinon (RR brut=4). Dans ce modèle fictif, les risques sont fixés à 2/1 000 chez les non-fumeurs et 26/1 000 chez les fumeurs, indépendamment du café. Avec 75 % de fumeurs parmi les buveurs et 12,5 % parmi les non-buveurs, on retrouve exactement les risques bruts 20/1 000 et 5/1 000. Le RR est 1 dans chacune des strates.
+
+:::howto
+Modifiez la composition des groupes. Calculez les risques bruts par moyenne pondérée des risques de strate, puis appliquez les mêmes poids aux deux groupes (standardisation directe). Ici les risques standardisés sont égaux par construction. Voir Hernán et Robins, *Causal Inference: What If*, chapitres 2, 7 et 13 (standardisation et confusion). Ces nombres ne proviennent pas d’une étude.
+:::
 
 :::pitfall
 Ces nombres illustrent un mécanisme, sans établir l'effet causal du café. Un estimateur ajusté plus proche de 1 ne prouve pas la suppression de la confusion ; sélection, confusion résiduelle et propriétés du modèle peuvent intervenir. Ne pas ajuster sur un médiateur ou collider simplement parce qu'il est corrélé aux deux variables.

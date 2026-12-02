@@ -9,7 +9,7 @@ duration: "14 min"
 programItem: "B-4"
 tags: ["test t", "Student", "comparaison de moyennes", "degrés de liberté"]
 level: "beginner"
-sources: ["student-1908", "welch-1947", "armitage-berry"]
+sources: ["student-1908", "welch-1947", "armitage-berry", "fay-proschan-2010"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "Dans le test t de comparaison de deux moyennes, que représente le dénominateur s_d ?"
@@ -43,7 +43,7 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{s_d}$$
 Une grande valeur absolue de t est plus inhabituelle sous H₀. La décision dépend des degrés de liberté et du seuil α choisi, pas d'un seuil universel de 2.
 <!-- /step -->
 
-<!-- step:title="Le dénominateur : erreur-standard de la différence" viz="LoiNormale" -->
+<!-- step:title="Le dénominateur : erreur-standard de la différence" viz="WelchMechanism" -->
 On combine d'abord la dispersion des deux groupes en une **variance commune** $s^2$ (moyenne pondérée par les degrés de liberté) :
 
 $$s^2 = \frac{(n_1-1)\,s_1^2 + (n_2-1)\,s_2^2}{n_1 + n_2 - 2}$$
@@ -55,7 +55,7 @@ $$s_d = \sqrt{s^2\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}$$
 La statistique $t$ se compare à la **loi de Student** à $\nu = n_1 + n_2 - 2$ degrés de liberté. Cette loi ressemble à la loi normale mais avec des queues un peu plus épaisses, d'autant plus marquées que $\nu$ est petit.
 
 :::howto
-**Comment lire le schéma.** L'explorateur normal illustre la zone centrale à 95 % et les seuils limites ±1,96. Ce n'est pas une loi de Student à nombre fini de degrés de liberté. Utilisez la table de Student ou le calculateur de moyennes dans Outils.
+**Comment lire le schéma.** L’atelier reprend les résumés illustratifs du cours et compare Student à Welch. Modifiez effectifs et écarts-types à différence de moyennes constante. Welch utilise $SE_W=\\sqrt{s_1^2/n_1+s_2^2/n_2}$ et les degrés de liberté approchés de Satterthwaite ; Student agrège les variances. Avec des effectifs égaux, les deux erreurs-standard coïncident, mais leurs degrés de liberté peuvent différer. Essayez un petit groupe très dispersé : les conclusions peuvent diverger. Ne choisissez pas la méthode pour obtenir p < 0,05.
 :::
 <!-- /step -->
 
@@ -103,7 +103,7 @@ Le test $t$ classique repose sur trois hypothèses :
 3. **Égalité des variances** (homoscédasticité) : les deux groupes ont des dispersions comparables, ce qui justifie de les fondre en un $s^2$ commun.
 
 :::pitfall
-Si les variances sont franchement différentes, le calcul du $s^2$ commun n'est plus légitime : on emploie alors une variante (test de Welch) qui n'agrège pas les variances et ajuste les degrés de liberté. Une valeur p non significative au test F ne démontre pas l'égalité des variances. Ne choisissez pas Student ou Welch uniquement selon ce prétest : spécifiez la méthode a priori. Welch est souvent un choix raisonnable pour des groupes indépendants. Et n'oubliez pas la condition la plus élémentaire : le test compare des **groupes indépendants** — pour des mesures appariées, c'est le test des couples (B-5) qu'il faut.
+Si les variances sont franchement différentes, le calcul du $s^2$ commun n'est plus légitime : on emploie alors une variante (test de Welch) qui n'agrège pas les variances et ajuste les degrés de liberté. Une valeur p non significative au test F ne démontre pas l'égalité des variances. Ne choisissez pas Student ou Welch uniquement selon ce prétest : spécifiez la méthode a priori. Welch est souvent un choix raisonnable pour des groupes indépendants. Pour approfondir les hypothèses et le choix entre tests de moyennes et tests de rangs : Fay et Proschan (2010), DOI 10.1214/09-SS051. Et n'oubliez pas la condition la plus élémentaire : le test compare des **groupes indépendants** — pour des mesures appariées, c'est le test des couples (B-5) qu'il faut.
 :::
 <!-- /step -->
 

@@ -28,7 +28,7 @@
     },
     {
       "title": "Rank the signed differences",
-      "body": "1. Calculate each difference $d$ (for example after minus before).\n2. In the usual **Wilcox convention**, omit zero differences from the ranking, leaving effective sample size $n$. Other conventions exist.\n3. Rank absolute differences $|d|$ from smallest to largest; use midranks for ties.\n4. Restore the signs: $W_+$ is the sum of ranks for positive differences, $W_-$ the sum for negative differences.\n\nUnder independent differences symmetric about zero, signs are equally likely conditional on nonzero magnitudes. The two-sided minimum signed-rank statistic is\n\n$$T=\\min(W_+,W_-)$$"
+      "body": "1. Calculate each difference $d$ (for example after minus before).\n2. In the usual **Wilcox convention**, omit zero differences from the ranking, leaving effective sample size $n$. Other conventions exist.\n3. Rank absolute differences $|d|$ from smallest to largest; use midranks for ties.\n4. Restore the signs: $W_+$ is the sum of ranks for positive differences, $W_-$ the sum for negative differences.\n\nUnder independent differences symmetric about zero, signs are equally likely conditional on nonzero magnitudes. The two-sided minimum signed-rank statistic is\n\n$$T=\\min(W_+,W_-)$$\n\n:::howto\nThe workshop uses the eight illustrative pairs below. Change the differences of subjects 4 and 7, create a zero or tied magnitude, and reverse subtraction. For n nonzero magnitudes it enumerates all $2^n$ sign patterns, counting sums at least as far from the center as observed. Modified values are hypothetical.\n:::"
     },
     {
       "title": "A complete numerical example",
@@ -44,7 +44,7 @@
     },
     {
       "title": "Pitfall: symmetry, zeros and subtraction direction",
-      "body": "Reversing the subtraction swaps $W_+$ and $W_-$, so the two-sided minimum T is unchanged; the interpretation and one-sided alternative reverse.\n\n:::pitfall\nSpecify zero and tie conventions before analysis. The Wilcox convention omits zeros, while Pratt-type methods treat them differently. Exact no-tie tables are not automatically valid with tied magnitudes. Independent differences symmetric about zero justify the classical sign randomization; a symmetric location model supports a location interpretation. For asymmetric differences, a sign test may suit a question about positive versus negative changes, with appropriate handling of zeros.\n:::"
+      "body": "Reversing the subtraction swaps $W_+$ and $W_-$, so the two-sided minimum T is unchanged; the interpretation and one-sided alternative reverse.\n\n:::pitfall\nSpecify zero and tie conventions before analysis. The Wilcox convention omits zeros, while Pratt ranks zeros along with other magnitudes, then omits their ranks from the signed sums (Pratt, 1959, DOI 10.1080/01621459.1959.10501526). Exact no-tie tables are not automatically valid with tied magnitudes. Independent differences symmetric about zero justify the classical sign randomization; a symmetric location model supports a location interpretation. For asymmetric differences, a sign test may suit a question about the probability of positive change among nonzero differences; the null hypothesis need not be the same.\n:::"
     },
     {
       "title": "Key points",
