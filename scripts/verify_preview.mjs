@@ -819,6 +819,43 @@ try {
   await inv.getByTestId('investigation-observe').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-observation-fr.png'});
   await inv.getByTestId('investigation-plan').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-plan-fr.png'});
   await inv.getByTestId('investigation-conclude').click();
+  // Actual viewport evidence: no element screenshot, scroll adjustment, header hiding,
+  // or style override. Capture immediately after the real keyboard stage transition.
+  const ncctgViewportEvidence=[];
+  const captureNCCTGViewport=async(name,expectedId)=>{
+    await page.waitForFunction(id=>document.activeElement?.id===id,expectedId);
+    // Allow native scroll/focus to settle without altering the viewport.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const geometry=await page.evaluate(()=>{
+      const e=document.activeElement,r=e.getBoundingClientRect();
+      const header=document.querySelector('.mirror-header')?.getBoundingClientRect();
+      const points=[.2,.5,.8].map(f=>({x:r.left+r.width*f,y:r.top+r.height*.5}));
+      const hits=points.map(({x,y})=>{const h=document.elementFromPoint(x,y);return {x,y,ok:h===e||e.contains(h),hit:h?.tagName,cls:h?.getAttribute('class')?.slice(0,100)};});
+      return {id:e.id,lang:document.documentElement.lang,theme:document.documentElement.dataset.theme,scrollY:window.scrollY,viewport:{width:innerWidth,height:innerHeight},rect:{top:r.top,bottom:r.bottom,left:r.left,right:r.right},header:header?{top:header.top,bottom:header.bottom,left:header.left,right:header.right}:null,hits,fullyVisible:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth};
+    });
+    ncctgViewportEvidence.push({name,...geometry});
+    fs.mkdirSync('visual-evidence',{recursive:true});
+    await page.screenshot({path:'visual-evidence/'+width+'-ncctg-viewport-'+name+'.png',fullPage:false,animations:'disabled'});
+    fs.writeFileSync('visual-evidence/'+width+'-ncctg-viewport-geometry.json',JSON.stringify(ncctgViewportEvidence,null,2));
+    assert.ok(geometry.fullyVisible&&geometry.hits.every(h=>h.ok), 'NCCTG focus viewport obstruction '+JSON.stringify(geometry));
+    await overflow();
+  };
+  for(const locale of ['fr','en']){
+    await setLang(locale);
+    for(const theme of ['light','dark']){
+      await setTheme(theme);
+      for(const stage of ['plan','observe','conclude']){
+        await inv.getByTestId('investigation-'+stage).focus();
+        await page.keyboard.press('Enter');
+        await captureNCCTGViewport(locale+'-'+theme+'-'+stage,'ncctg-'+stage+'-heading');
+      }
+    }
+  }
+  // Restore the existing test context; the captured journey remains frozen.
+  await setLang('fr');await setTheme('light');
+  await inv.getByTestId('investigation-conclude').click();
+  assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
+  console.log('NCCTG actual viewport stage geometry passed at',width,ncctgViewportEvidence.length);
   await inv.getByTestId('investigation-limits').fill('Revised limitations');
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),false);
   await setLang('en');await setTheme('dark');await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-investigation-en.png'});
