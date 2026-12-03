@@ -6,6 +6,7 @@
   import { km,atDay } from '$lib/game/survival.js';
   import { onMount } from 'svelte';
   import {page} from '$app/stores';
+  import NCCTGInvestigation from '$lib/components/NCCTGInvestigation.svelte';
   import LogrankWorkshop from '$lib/components/visualizations/LogrankWorkshop.svelte';
   import {canVisitStep} from '$lib/game/journeyProgress.js';
   import {analysisWindow,logrankTrace} from '$lib/game/survivalMethods.js';
@@ -14,6 +15,8 @@
   const fmt=(n,d=1)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const curves=data.groups.map(g=>km(g.counts));
   const key='stats-survival-v1';
+  let referenceOpen=$state(false);
+  $effect(()=>{if($page.url.hash==='#interpret-results'||$page.url.hash==='#survival-review')referenceOpen=true;});
   let cutoff=$state('full');
   let selectedTest=$derived(logrankTrace(data.groups[0].counts,data.groups[1].counts,cutoff));
   let step=$state(0),group=$state(0),idx=$state(0),day=$state(365),censor=$state(true),answer=$state(''),guess=$state(''),checked=$state(false),done=$state([]),ready=$state(false),hint=$state(false);
@@ -57,7 +60,8 @@
 <p><a href="https://pubmed.ncbi.nlm.nih.gov/8120560/">Loprinzi et al. J Clin Oncol. 1994;12:601–607</a> · <a href={data.source.upstream}>{t('Dictionnaire des données','Data dictionary')}</a></p>
   <details class="card"><summary>{t('Lecture critique de la publication source','Critical appraisal of the source publication')}</summary><p>{t("Étude prospective de facteurs pronostiques : la publication décrit 1 115 patients avec cancer pulmonaire ou colorectal avancé. Le jeu public lung contient 228 observations ; les 227 cas avec ECOG disponible ne constituent pas une reproduction de l’ensemble de la population originale. La filiation exacte patient par patient n’est pas établie par le dictionnaire public.","Prospective prognostic-factor study: the paper describes 1,115 patients with advanced lung or colorectal cancer. The public lung dataset contains 228 observations; its 227 cases with ECOG data do not reproduce the entire original study population. The public dictionary does not establish exact patient-level correspondence.")}</p><p>{t("L’ECOG est une mesure clinique pronostique, non une intervention. Sélection, mesure, données manquantes, censure et autres facteurs pronostiques peuvent influencer l’association. Aucun résultat de cette réanalyse ne démontre un effet causal ni une validation externe.","ECOG is a clinical prognostic measure, not an intervention. Selection, measurement, missing data, censoring and other prognostic factors may influence the association. This reanalysis establishes neither causality nor external validation.")}</p><p><a href="https://doi.org/10.1200/JCO.1994.12.3.601">{t('Publication originale','Original publication')}</a></p></details>
 <p>{t('228 patients dans le jeu public, 227 avec ECOG renseigné. Analyse pédagogique secondaire non ajustée, groupes 0–1 et 2–3 choisis pour l’exercice ; ce n’est pas une reproduction du modèle multivarié de l’article. Seuls les comptes par jour sont utilisés, sans lignes individuelles.','228 patients in the public dataset, 227 with recorded ECOG. Secondary unadjusted teaching analysis; groups 0–1 and 2–3 are chosen for the exercise, not a reproduction of the paper’s multivariable model. Only counts by day are used, not individual records.')}</p>
-<section class="card">
+<NCCTGInvestigation/>
+<details class="card"><summary>{t("Entraînement guidé facultatif (corrections)","Optional guided practice (corrections)")}</summary>
   <div class="actions"><strong>{t('Missions validées','Completed missions')} : {done.length}/4</strong><progress max="4" value={done.length} aria-label={t('Progression','Progress')}></progress><button class="btn btn-outline" onclick={reset}>{t('Recommencer','Reset')}</button></div>
   <label><input type="checkbox" checked={free} onchange={e=>setFree(e.currentTarget.checked)}/> {t('Navigation libre (sans imposer la validation des étapes)','Free navigation (without requiring step validation)')}</label>
   <p class="muted">{t('En mode guidé, vérifiez une étape avant d’avancer. Les modifications invalident les étapes concernées ; la relecture des résultats reste accessible indépendamment.','In guided mode, check a step before proceeding. Edits invalidate affected steps; results review remains independently accessible.')}</p>
@@ -91,8 +95,8 @@
   <div class="actions"><button class="btn btn-outline" onclick={()=>hint=!hint}>{t('Indice facultatif','Optional hint')}</button><button class="btn btn-primary" onclick={verify}>{t('Vérifier','Check')}</button></div>
   {#if hint}<p>{[t('Censuré ne veut pas dire décédé.','Censored does not mean dead.'),t('S(t) = S(t−) × (1 − décès / à risque).','S(t) = S(t−) × (1 − deaths / at risk).'),t('Les ensembles à risque diminuent après chaque censure.','Risk sets shrink after censoring.'),t('ECOG n’est pas assigné aléatoirement.','ECOG is not randomly assigned.')][step]}</p>{/if}
   {#if checked}<p role="status" class="feedback">{correct?[t('Exact : le temps observé est une borne du temps de survie.','Correct: observed time is a lower bound for survival time.'),t('Exact : seule la fraction des décès parmi les sujets à risque fait chuter S(t).','Correct: only the fraction dying among those at risk decreases S(t).'),t('Exact : sous les hypothèses de censure, Kaplan–Meier utilise les risques successifs.','Correct: under appropriate censoring assumptions, Kaplan–Meier uses successive risk sets.'),t('Exact : cette analyse ne contrôle ni l’âge ni les autres facteurs pronostiques.','Correct: this analysis does not adjust for age or other prognostic factors.')][step]:step===0&&qc!=='exclude'?t('Justifiez l’exclusion du seul ECOG manquant. Les censures restent dans l’analyse et une imputation arbitraire est injustifiée.','Justify exclusion of the single missing ECOG. Censored participants remain in the analysis and arbitrary imputation is unjustified.'):t('Réexaminez les données et le raisonnement.','Revisit the data and reasoning.')}</p>{/if}
-</section>
-<section class="card" id="interpret-results">
+</details>
+<details class="card" id="interpret-results" bind:open={referenceOpen}><summary>{t("Interpréter les résultats directement · atelier de référence","Interpret results directly · reference workshop")}</summary>
   <h2>{t('Explorer les courbes et interpréter','Explore and interpret the curves')}</h2>
   <label>{t('Jour de suivi','Follow-up day')}: {day} <input aria-label={t('Jour de suivi','Follow-up day')} type="range" min="0" max="730" bind:value={day} oninput={changeDay}/></label>
   <label><input type="checkbox" bind:checked={censor}/> {t('Afficher les marques de censure','Show censoring marks')}</label>
@@ -149,7 +153,7 @@
   </section>
   <a href={base+'/chapitres/g-8-survie-kaplan-meier/?lang='+$language}>{t('Cours : Kaplan–Meier','Course: Kaplan–Meier')}</a> · <a href={base+'/learn/?lang='+$language+'#survival'}>{t('Revoir les méthodes de survie','Review survival methods')}</a>
   <p><a class="btn btn-outline" href={base+'/game/cox/?lang='+$language+'&horizon='+day+'&window='+cutoff}>{t('Poursuivre : modèle de Cox multivariable','Continue: multivariable Cox model')}</a></p>
-</section>
+</details>
 <style>
   .card{max-width:950px;margin:1.2rem 0;scroll-margin:1rem}.actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}
   .actions button[aria-current]{border:2px solid var(--accent-pk)}progress{accent-color:var(--accent-pk)}label{display:block;margin:.7rem 0}fieldset{border:1px solid var(--border-strong);padding:.8rem;border-radius:var(--radius)}input:not([type=range]),select{font:inherit;color:var(--text-primary);background:var(--bg-primary);padding:.5rem;border:1px solid var(--border-strong);border-radius:var(--radius);max-width:100%}input[type=radio],input[type=checkbox]{accent-color:var(--accent-pk);width:20px;height:20px;vertical-align:middle;padding:0}
