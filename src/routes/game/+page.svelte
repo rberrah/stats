@@ -1,6 +1,7 @@
 <script>
   // @ts-nocheck
   import { onMount } from 'svelte';
+  import RecoveryInvestigation from '$lib/components/RecoveryInvestigation.svelte';
   import { base } from '$app/paths';
   import { language } from '$lib/preferences.js';
   import {recoveryReportContext} from '$lib/content/proportionCoverage.js';
@@ -93,6 +94,8 @@
   <p><a href="https://pubmed.ncbi.nlm.nih.gov/32678530/">RECOVERY Collaborative Group. NEJM 2021;384:693–704. PMID 32678530</a> · <a href="#interpret-results">{t('Interpréter les résultats directement','Go directly to interpreting results')}</a></p>
   <details class="card"><summary>{t('Lecture critique de la publication source','Critical appraisal of the source publication')}</summary><p>{t("Essai randomisé ouvert, multicentrique : l’assignation aléatoire soutient la comparabilité initiale et la mortalité est un critère objectif. L’absence d’aveugle peut néanmoins modifier les co-interventions et la prise en charge. La conclusion porte sur l’assignation à la dexaméthasone dans le contexte clinique de 2020, et non sur tous les patients atteints de COVID-19.","Open-label multicentre randomized trial: random allocation supports baseline comparability and mortality is an objective outcome. Lack of masking can nevertheless affect co-interventions and care. Conclusions concern assignment to dexamethasone in the 2020 clinical context, not all patients with COVID-19.")}</p><p>{t("Les effectifs publiés permettent de recalculer les risques bruts et leur différence ; le rapport de taux ajusté sur l’âge et l’analyse temporelle des auteurs ne peuvent pas être reconstruits à partir des quatre cases. Les sous-groupes respiratoires sont des résultats publiés, non des essais indépendants.","Published counts allow crude risks and their difference to be recalculated; the age-adjusted rate ratio and time-to-event analysis cannot be reconstructed from four cells. Respiratory-support subgroups are published results, not independent trials.")}</p><p><a href="https://doi.org/10.1056/NEJMoa2021436">{t('Publication originale','Original publication')}</a></p></details>
   <p class="muted">{t('Effectifs publiés, sans données individuelles. Les calculs bruts sont pédagogiques et ne reproduisent pas l’analyse de survie ajustée. Les formulaires de suivi étaient complets pour 98,8 % et 99,0 % des groupes : les risques calculés décrivent les décès observés, sans reconstruire la censure. Pas de recommandation thérapeutique.','Published counts, no individual data. Crude calculations are educational and do not reproduce the adjusted survival analysis. Follow-up forms were complete for 98.8% and 99.0% of the groups: calculated risks describe observed deaths, without reconstructing censoring. Not treatment advice.')}</p>
+  <RecoveryInvestigation/>
+  <details id="recovery-guided" class="card"><summary>{t("Exercices guidés facultatifs (corrections)","Optional guided practice (corrections)")}</summary>
   <section class="card journey">
     <div class="topline"><strong>{t('Mission','Mission')} {step+1}/5</strong><progress max="4" value={currentValidated.length} aria-label={t('Missions vérifiées','Checked missions')}></progress><span>{currentValidated.length}/4 {t('validées','checked')}</span><button class="btn btn-outline" onclick={reset}>{t('Recommencer','Reset')}</button></div>
     <label class="navigation-mode"><input type="checkbox" checked={free} onchange={ev=>setFree(ev.currentTarget.checked)}/> {t('Navigation libre (sans validation automatique)','Free navigation (no automatic validation)')}</label>
@@ -194,6 +197,7 @@
     {/if}
     <div class="actions"><button class="btn btn-outline" disabled={step===0} onclick={()=>move(step-1)}>{t('Précédent','Back')}</button><button class="btn btn-outline" disabled={step===4||!canVisitStep(step+1,currentValidated,free)} onclick={()=>move(step+1)}>{t('Suivant','Next')}</button></div>
   </section>
+  </details>
   <section class="card journey" id="interpret-results">
     <p class="eyebrow">{t('Parcours indépendant','Independent path')}</p>
     <h2>{t('Interpréter les résultats','Interpret results')}</h2>
