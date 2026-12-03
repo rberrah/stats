@@ -91,7 +91,7 @@ Deux écueils symétriques. D'un côté, **conclure sur un facteur en présence 
 <!-- /step -->
 
 <!-- step:title="À retenir" -->
-- Un **facteur** est une variable explicative ; ses valeurs sont ses **niveaux** ; son **effet** est la variation de réponse qu'il induit.
+- Un **facteur** est une variable explicative ; ses valeurs sont ses **niveaux** ; son **effet** est le contraste de réponse associé à ses niveaux ; une interprétation causale requiert un plan et des hypothèses appropriés.
 - **Interaction** : l'effet d'un facteur **dépend du niveau** d'un autre facteur (les effets ne sont pas additifs).
 - Un **plan factoriel** teste toutes les combinaisons de niveaux : il estime chaque effet **et** les interactions, si le plan est identifiable, avec un gain d'efficacité potentiel.
 - L'ANOVA à plusieurs facteurs donne un test $F$ par facteur **et** un test $F$ pour l'interaction.

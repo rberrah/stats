@@ -939,6 +939,36 @@ try {
   assert.equal(await exercise.getByRole('textbox',{name:'1. Plan, contraste et choix de méthode'}).inputValue(),'');
   await open('chapitres/a-6-chi2-independance/');
   assert.ok((await page.locator('#recovery-next a.btn-primary').getAttribute('href')).includes('a-8-test-exact-fisher'));
+  // Open the source appraisal itself, not just the surrounding Game viewport.
+  for(const [route,id,fr,en] of [
+    ['game/','recovery',/rapport de taux ajusté sur l’âge/,/age-adjusted rate ratio/],
+    ['game/survival/','ncctg',/1 115 patients/,/1,115 patients/],
+    ['game/roc/','wisconsin',/118 nouveaux cas/,/118 new cases/]
+  ]){
+    for(const lang of ['fr','en']){
+      await open(route,lang);
+      await setTheme(lang==='fr'?'light':'dark');
+      const summary=page.getByText(lang==='fr'?'Lecture critique de la publication source':'Critical appraisal of the source publication',{exact:true});
+      await summary.waitFor({state:'visible'});
+      const panel=summary.locator('..');
+      if(await panel.getAttribute('open')===null)await summary.click();
+      assert.equal(await panel.getAttribute('open'),'');
+      assert.match(await panel.innerText(),lang==='fr'?fr:en);
+      const expectedSource={recovery:'https://doi.org/10.1056/NEJMoa2021436',ncctg:'https://doi.org/10.1200/JCO.1994.12.3.601',wisconsin:'https://pubmed.ncbi.nlm.nih.gov/7748089/'}[id];
+      const originalSource=panel.getByRole('link',{name:lang==='fr'?'Publication originale':'Original publication',exact:true});
+      assert.equal(await originalSource.getAttribute('href'),expectedSource,id+' original publication URL');
+      await originalSource.waitFor({state:'visible'});
+      await overflow();
+      await page.evaluate(()=>document.fonts.ready);
+      await panel.evaluate(e=>{const h=document.querySelector('.mirror-header')?.getBoundingClientRect().height||0;window.scrollBy(0,e.getBoundingClientRect().top-h-12);});
+      await page.screenshot({path:'visual-evidence/'+width+'-source-appraisal-'+id+'-'+lang+'.png',animations:'disabled'});
+      const height=await panel.evaluate(e=>e.getBoundingClientRect().height);
+      if(height>650){
+        await panel.evaluate(e=>window.scrollBy(0,e.getBoundingClientRect().bottom-innerHeight+24));
+        await page.screenshot({path:'visual-evidence/'+width+'-source-appraisal-'+id+'-'+lang+'-bottom.png',animations:'disabled'});
+      }
+    }
+  }
   // Explicit system dark/light, not only the runner's default.
   await open('', 'en');await setTheme('system');
   for(const scheme of ['dark','light']){

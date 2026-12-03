@@ -28,7 +28,7 @@
     },
     {
       "title": "Three sources of variability",
-      "body": "**Biological variability:** individuals differ in age, diet, physiology and other characteristics; a single individual's state may also change over time.\n\n**Measurement variability:** repeat the assay on the same tube and obtain 4.9 and 5.1 mmol/L. The instrument, reagents and operator may contribute to variation. Sample handling and instability may also matter. Systematic measurement bias is a separate concern.\n\n**Sampling variability:** another sample of ten students may give a different mean even under the same sampling scheme.\n\n:::pitfall\nDo not attribute every observed difference to biology. Consider measurement conditions, sampling design and the relevant sources of variation before interpreting an effect.\n:::"
+      "body": "**Biological variability:** individuals differ in age, diet, physiology and other characteristics; a single individual's state may also change over time.\n\n**Measurement variability:** repeat the assay on the same tube and obtain 4.9 and 5.1 mmol/L. The instrument, reagents and operator may contribute to variation. Sample handling and instability may also matter. Systematic measurement bias is a separate concern.\n\n**Sampling variability:** another sample of five students may give a different mean even under the same sampling scheme.\n\n:::pitfall\nDo not attribute every observed difference to biology. Consider measurement conditions, sampling design and the relevant sources of variation before interpreting an effect.\n:::"
     },
     {
       "title": "A numerical example",

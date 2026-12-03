@@ -41,7 +41,7 @@ Le hazard est le taux instantané d'événement conditionnellement à l'absence 
 
 $$h(t)=\lim_{\Delta t\downarrow0}\dfrac{P(t\le T<t+\Delta t\mid T\ge t)}{\Delta t}$$
 
-Pour des délais continus, c'est une intensité par unité de temps, non une probabilité ; elle peut dépasser un. Le risque cumulé détermine la survie par S(t)=exp(−H(t)). La comparaison conditionne sur l'ensemble à risque, dont la composition évolue.
+Pour des délais continus, c'est une intensité par unité de temps, non une probabilité ; elle peut dépasser un. Le hazard cumulé H(t), intégrale du taux instantané, détermine la survie par S(t)=exp(−H(t)). Il ne faut pas le confondre avec la probabilité cumulée de l'événement, 1−S(t). La comparaison conditionne sur l'ensemble à risque, dont la composition évolue.
 <!-- /step -->
 
 <!-- step:title="Le modèle à risques proportionnels" viz="CoxPartialLikelihood" -->
@@ -49,7 +49,7 @@ Pour des prédicteurs fixes x,
 
 $$h(t\mid x)=h_0(t)\exp(\beta_1x_1+\cdots+\beta_kx_k)$$
 
-Le risque de base est non spécifié ; les coefficients sont estimés par vraisemblance partielle avec une méthode pour les événements simultanés. On peut ensuite estimer le risque cumulé de base pour prédire la survie. Les covariables continues nécessitent une forme fonctionnelle adaptée.
+Le risque de base est non spécifié ; les coefficients sont estimés par vraisemblance partielle avec une méthode pour les événements simultanés. On peut ensuite estimer le hazard cumulé de base pour prédire la survie. Les covariables continues nécessitent une forme fonctionnelle adaptée.
 
 :::key
 Pour deux profils fixes, leur rapport des risques instantanés est constant dans le temps sous ce modèle. Le risque de base peut varier. Covariables ou coefficients dépendants du temps nécessitent un modèle étendu et modifient l'interprétation.

@@ -36,7 +36,7 @@
     },
     {
       "title": "The standard error: σ/√n",
-      "body": "The standard deviation of the sampling distribution of the mean is called the **standard error of the mean** (SE). For independent observations with common variance:\n\n$$\\sigma_{\\bar{x}}=\\frac{\\sigma}{\\sqrt{n}}$$\n\nHere $\\sigma$ is the population standard deviation and $n$ is the sample size.\n\nFor blood pressure ($\\sigma=16$ mmHg), with $n=64$:\n\n$$\\sigma_{\\bar{x}}=\\frac{16}{\\sqrt{64}}=\\frac{16}{8}=2\\text{ mmHg}$$\n\nIndividual measurements have standard deviation 16 mmHg; sample means from 64 subjects have standard error 2 mmHg around 125. The standard error has decreased eightfold.\n\n:::note\nThe $\\sqrt{n}$ matters: to **halve** the standard error, **quadruple** the sample size rather than doubling it.\n:::"
+      "body": "The standard deviation of the sampling distribution of the mean is called the **standard error of the mean** (SE). For independent observations with common variance:\n\n$$\\sigma_{\\bar{x}}=\\frac{\\sigma}{\\sqrt{n}}$$\n\nHere $\\sigma$ is the population standard deviation and $n$ is the sample size.\n\nFor blood pressure ($\\sigma=16$ mmHg), with $n=64$:\n\n$$\\sigma_{\\bar{x}}=\\frac{16}{\\sqrt{64}}=\\frac{16}{8}=2\\text{ mmHg}$$\n\nIndividual measurements have standard deviation 16 mmHg; sample means from 64 subjects have standard error 2 mmHg around 125. Neither standard deviation nor standard error is a hard bound on possible observations. The standard error has decreased eightfold.\n\n:::note\nThe $\\sqrt{n}$ matters: to **halve** the standard error, **quadruple** the sample size rather than doubling it.\n:::"
     },
     {
       "title": "The central limit theorem",

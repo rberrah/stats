@@ -49,7 +49,7 @@
     },
     {
       "title": "Randomized controlled trials",
-      "body": "Random allocation makes assignment independent of baseline prognostic factors in expectation, including unmeasured ones. It does not guarantee exact balance in each finite sample.\n\n:::key\nAn appropriately conducted randomized trial supports causal inference for an assignment contrast under explicit assumptions. Allocation concealment protects recruitment; adherence, missing outcomes, interference and analysis choices can still affect interpretation. Intention-to-treat targets assignment, not necessarily receipt.\n:::\n\nBlinding where feasible can reduce differential care or assessment. Randomization may be ethically or practically impossible for some exposures. Well-designed observational studies remain important."
+      "body": "Random allocation makes assignment independent of baseline prognostic factors in expectation, including unmeasured ones. It does not guarantee exact balance in each finite sample.\n\n:::key\nCONSORT 2025 provides a reporting checklist for randomized trials; reporting completeness does not establish a low risk of bias. An appropriately conducted randomized trial supports causal inference for an assignment contrast under explicit assumptions. Allocation concealment protects recruitment; adherence, missing outcomes, interference and analysis choices can still affect interpretation. Intention-to-treat targets assignment, not necessarily receipt.\n:::\n\nBlinding where feasible can reduce differential care or assessment. Randomization may be ethically or practically impossible for some exposures. Well-designed observational studies remain important."
     },
     {
       "title": "Evidence depends on the question",

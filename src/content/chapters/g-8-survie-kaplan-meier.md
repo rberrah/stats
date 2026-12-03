@@ -88,7 +88,7 @@ $$\chi^2_{\text{log-rank}}=\dfrac{(O_1-E_1)^2}{V}$$
 :::note
 Le log-rank est particulièrement efficace sous risques proportionnels ; la proportionnalité n'est pas une condition supplémentaire de calibration sous H₀ d'égalité des risques. Croisement ou effet retardé peuvent réduire sa puissance. Préspécifier des mesures pertinentes (différence de survie à horizon fixe, contraste de moyenne restreinte ou HR) et rapporter l'incertitude.
 :::
-Dans la réanalyse pédagogique NCCTG (Loprinzi et al., JCO 1994, PMID 8120560), les 227 observations avec ECOG renseigné donnent deux groupes (176 et 51). Manipulez les temps d'événement de l'illustration : la part attendue évolue après les décès et censures. Comparez ensuite le suivi complet et une troncature administrative à 365 jours. Ce ne sont pas les mêmes fenêtres de comparaison ; ne choisissez pas la fenêtre à partir de la valeur p. Le Game poursuit avec l'estimation de l'effet et l'ajustement de Cox.
+Dans la réanalyse pédagogique NCCTG (Loprinzi et al., JCO 1994, PMID 8120560), les 227 observations avec ECOG renseigné donnent deux groupes (176 et 51). Parcourez les temps d'événement observés dans l'illustration : la part attendue évolue après les décès et censures. Comparez ensuite le suivi complet et une troncature administrative à 365 jours. Ce ne sont pas les mêmes fenêtres de comparaison ; ne choisissez pas la fenêtre à partir de la valeur p. Le Game poursuit avec l'estimation de l'effet et l'ajustement de Cox.
 <!-- /step -->
 
 <!-- step:title="À retenir" -->

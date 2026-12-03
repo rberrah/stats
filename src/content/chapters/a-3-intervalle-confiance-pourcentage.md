@@ -9,7 +9,7 @@ duration: "12 min"
 programItem: "A-3"
 tags: ["intervalle de confiance", "précision", "nombre de sujets", "estimation"]
 level: "beginner"
-sources: ["wilson-1927", "cochran-sampling", "altman"]
+sources: ["wilson-1927", "cochran-sampling", "altman", "brown-cai-dasgupta-2001"]
 reviewed_on: "2026-07-09"
 quiz:
   - prompt: "L'intervalle de confiance à 95 % d'un pourcentage f observé sur n sujets est environ :"

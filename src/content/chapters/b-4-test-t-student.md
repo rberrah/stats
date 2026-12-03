@@ -55,7 +55,7 @@ $$s_d = \sqrt{s^2\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}$$
 La statistique $t$ se compare à la **loi de Student** à $\nu = n_1 + n_2 - 2$ degrés de liberté. Cette loi ressemble à la loi normale mais avec des queues un peu plus épaisses, d'autant plus marquées que $\nu$ est petit.
 
 :::howto
-**Comment lire le schéma.** L’atelier reprend les résumés illustratifs du cours et compare Student à Welch. Modifiez effectifs et écarts-types à différence de moyennes constante. Welch utilise $SE_W=\\sqrt{s_1^2/n_1+s_2^2/n_2}$ et les degrés de liberté approchés de Satterthwaite ; Student agrège les variances. Avec des effectifs égaux, les deux erreurs-standard coïncident, mais leurs degrés de liberté peuvent différer. Essayez un petit groupe très dispersé : les conclusions peuvent diverger. Ne choisissez pas la méthode pour obtenir p < 0,05.
+**Comment lire le schéma.** L’atelier reprend les résumés illustratifs du cours et compare Student à Welch. Modifiez effectifs et écarts-types à différence de moyennes constante. Welch utilise $SE_W=\sqrt{s_1^2/n_1+s_2^2/n_2}$ et les degrés de liberté approchés de Welch–Satterthwaite, $\nu=(s_1^2/n_1+s_2^2/n_2)^2/[(s_1^2/n_1)^2/(n_1-1)+(s_2^2/n_2)^2/(n_2-1)]$ ; Student agrège les variances. Avec des effectifs égaux, les deux erreurs-standard coïncident, mais leurs degrés de liberté peuvent différer. Essayez un petit groupe très dispersé : les conclusions peuvent diverger. Ne choisissez pas la méthode pour obtenir p < 0,05.
 :::
 <!-- /step -->
 

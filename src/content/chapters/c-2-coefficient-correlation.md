@@ -48,7 +48,7 @@ $$r = \dfrac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2 \
 Quand un point est « haut en $x$ » et « haut en $y$ » en même temps, il pousse $r$ vers le positif ; s'il est « haut en $x$ » mais « bas en $y$ », il le tire vers le négatif. Le dénominateur normalise le tout entre $-1$ et $+1$.
 
 :::howto
-**Comment lire le schéma.** Déformez le nuage : un $r$ élevé correspond à des points collés à une droite. Le graphique ne propose pas de mode en U. Contre-exemple théorique : si x a une distribution symétrique et y=x², la covariance est nulle alors que la liaison est déterministe. La leçon : $r \approx 0$ ne veut pas dire « aucune liaison », mais « aucune liaison linéaire ».
+**Comment lire le schéma.** Déformez le nuage : un $r$ élevé correspond à des points collés à une droite. Le graphique ne propose pas de mode en U. Contre-exemple théorique : si x a une distribution symétrique et y=x², la covariance est nulle alors que la liaison est déterministe. La leçon : $r \approx 0$ ne veut pas dire « aucune liaison », mais « faible corrélation linéaire observée ».
 :::
 <!-- /step -->
 

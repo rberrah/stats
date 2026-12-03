@@ -37,7 +37,7 @@
     },
     {
       "title": "The hazard",
-      "body": "The hazard is the instantaneous event rate conditional on remaining event-free up to time t:\n\n$$h(t)=\\lim_{\\Delta t\\downarrow0}\\dfrac{P(t\\le T<t+\\Delta t\\mid T\\ge t)}{\\Delta t}$$\n\nFor a continuous event-time distribution this is an intensity per time unit, not a probability; it may exceed one. The cumulative hazard determines survival through S(t)=exp(−H(t)). Comparisons condition on the risk set, whose composition can change over time."
+      "body": "The hazard is the instantaneous event rate conditional on remaining event-free up to time t:\n\n$$h(t)=\\lim_{\\Delta t\\downarrow0}\\dfrac{P(t\\le T<t+\\Delta t\\mid T\\ge t)}{\\Delta t}$$\n\nFor a continuous event-time distribution this is an intensity per time unit, not a probability; it may exceed one. The cumulative hazard H(t), the integral of the instantaneous hazard, determines survival through S(t)=exp(−H(t)). It is distinct from cumulative event probability, 1−S(t). Comparisons condition on the risk set, whose composition can change over time."
     },
     {
       "title": "The proportional-hazards model",

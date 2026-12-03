@@ -33,7 +33,7 @@ Trois situations reviennent sans cesse en biologie et en médecine :
 
 - **Petits effectifs.** Avec six souris par groupe, impossible de vérifier sérieusement la forme de la distribution. La supposer gaussienne relève de l'acte de foi.
 - **Distributions manifestement asymétriques.** Concentrations d'un toxique, charges virales, temps de survie : ces grandeurs s'étalent vers le haut et n'ont rien d'une cloche symétrique.
-- **Variables ordinales.** Un score de douleur de 0 à 4, un stade tumoral, une échelle « faible / moyen / fort » : on peut les *ordonner*, mais la distance entre deux échelons n'a pas de sens numérique. Calculer une moyenne y serait absurde.
+- **Variables ordinales.** Un score de douleur de 0 à 4, un stade tumoral, une échelle « faible / moyen / fort » : on peut les *ordonner*, mais la distance entre deux échelons n'a pas de sens numérique. Une moyenne de scores attribués nécessite une justification de leur codage et de l'estimand ; les rangs ou un modèle ordinal sont souvent appropriés.
 
 Dans tous ces cas, on peut envisager un test de rangs sans hypothèse de normalité, si son estimand et ses hypothèses propres conviennent.
 <!-- /step -->
@@ -41,7 +41,7 @@ Dans tous ces cas, on peut envisager un test de rangs sans hypothèse de normali
 <!-- step:title="L'idée centrale : remplacer les valeurs par leur rang" -->
 L'astuce est d'une simplicité désarmante. Au lieu de travailler sur les valeurs mesurées, on les **classe de la plus petite à la plus grande**, et on ne garde que leur **rang** : 1 pour la plus petite, 2 pour la suivante, et ainsi de suite.
 
-Une fois cette transformation faite, on raisonne uniquement sur ces rangs. Toute l'information de forme, d'unité, d'échelle disparaît : il ne reste que l'**ordre** des observations.
+Une fois cette transformation faite, on raisonne uniquement sur ces rangs. On abandonne les distances numériques et l'unité au profit de l'**ordre** des observations (y compris les ex æquo). Les rangs communs peuvent encore refléter certaines différences de distribution entre groupes.
 
 C'est pour cela qu'on parle de tests « non paramétriques » : ils n'imposent pas nécessairement une famille paramétrique de distributions ; ils peuvent néanmoins estimer des contrastes ou probabilités de comparaison. Ils se contentent de comparer des positions dans un classement.
 
@@ -55,7 +55,7 @@ Prenons sept dosages d'une enzyme hépatique (en UI/L) chez sept sujets :
 
 $$3{,}2 \quad 3{,}5 \quad 3{,}8 \quad 4{,}1 \quad 4{,}4 \quad 4{,}6 \quad 28{,}0$$
 
-Le dernier sujet a une valeur aberrante : peut-être une hépatite aiguë, peut-être une erreur de pipetage. Peu importe. Regardez ce que devient la série une fois transformée en rangs :
+Le dernier sujet a une valeur aberrante : peut-être une hépatite aiguë, peut-être une erreur de pipetage. Une erreur de mesure doit être recherchée et traitée selon un protocole justifié, indépendamment du choix du test. Regardez ce que devient la série une fois transformée en rangs :
 
 | Valeur | 3,2 | 3,5 | 3,8 | 4,1 | 4,4 | 4,6 | 28,0 |
 |---|---|---|---|---|---|---|---|

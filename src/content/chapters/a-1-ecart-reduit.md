@@ -43,7 +43,7 @@ La question de tout ce chapitre est simple : **de combien $f$ a-t-elle le droit 
 <!-- /step -->
 
 <!-- step:title="L'écart-type d'une fréquence" -->
-La théorie donne une réponse remarquablement nette. Si l'on répétait le tirage un très grand nombre de fois, les fréquences observées se répartiraient autour de $p$ avec un écart-type :
+Sous un modèle de $n$ observations de Bernoulli indépendantes de même probabilité $0<p<1$ (ou un échantillonnage assimilable à ce modèle), la théorie donne une réponse. Si l'on répétait le tirage un très grand nombre de fois, les fréquences observées se répartiraient autour de $p$ avec un écart-type :
 
 $$\sigma_f = \sqrt{\dfrac{p\,(1-p)}{n}}$$
 
@@ -101,12 +101,12 @@ C'est pourquoi « **95 % de confiance** » et « **risque de 5 %** » sont les d
 
 Plus on veut être sûr de ne pas se tromper, plus on doit **élargir** l'intervalle : le seuil grimpe. Vous pouvez le vérifier sur le schéma du chapitre B‑1 (loi normale) en amenant les bornes à $\pm 1{,}96$ : l'aire hachurée affiche bien 95 %.
 
-Conséquence : si $f$ n'est qu'une fluctuation autour de $p$, son écart-réduit ne dépasse 1,96 en valeur absolue qu'**une fois sur vingt**. Nos $z = 2{,}5$ franchit ce repère : l'écart entre 25 % et 20 % est difficile à mettre sur le seul compte du hasard — c'est exactement ce raisonnement que le chapitre suivant transformera en **test**.
+Conséquence : si $f$ n'est qu'une fluctuation autour de $p$, son écart-réduit ne dépasse 1,96 en valeur absolue qu'**environ une fois sur vingt**, si l'approximation normale est adéquate. Nos $z = 2{,}5$ franchit ce repère : l'écart entre 25 % et 20 % est difficile à mettre sur le seul compte du hasard — c'est exactement ce raisonnement que le chapitre suivant transformera en **test**.
 <!-- /step -->
 
 <!-- step:title="Le piège du petit échantillon" -->
 :::pitfall
-L'approximation normale n'est bonne que si l'échantillon est assez grand *et* que $p$ n'est pas trop proche de 0 ou de 1. La règle usuelle : $n\,p$ **et** $n(1-p)$ tous deux supérieurs à 5. Sur 12 sujets avec $p = 0{,}05$, on attend moins d'un cas : l'écart-réduit et le seuil 1,96 n'ont plus de sens, et il faudra un calcul exact (voir A-8).
+L'approximation normale exige un effectif suffisant relativement à $p$. Un repère heuristique, non une garantie de calibration : $n\,p$ **et** $n(1-p)$ tous deux supérieurs à 5. Sur 12 sujets avec $p = 0{,}05$, on attend moins d'un cas : l'écart-réduit reste défini mais le seuil normal de 1,96 est peu fiable ; préférer un test binomial exact pour une proportion. Le test de Fisher (A-8) concerne, lui, un tableau 2 × 2.
 :::
 
 Autre confusion fréquente : ne pas mélanger l'écart-type de la fréquence, $\sqrt{p(1-p)/n}$, avec l'écart-type des individus. Ici chaque bactérie ne prend que deux états (résistante ou non) ; ce qui nous intéresse est la dispersion de la **fréquence**, pas celle d'une mesure continue.
@@ -116,6 +116,6 @@ Autre confusion fréquente : ne pas mélanger l'écart-type de la fréquence, $\
 - Une fréquence observée $f$ **fluctue** autour de la vraie proportion $p$ ; c'est la fluctuation d'échantillonnage, pas une erreur.
 - L'écart-type de $f$ vaut $\sqrt{p(1-p)/n}$ : la précision augmente comme $\sqrt{n}$ (quatre fois plus de sujets pour deux fois plus de précision).
 - L'**écart-réduit** $z = (f - p)/\sqrt{p(1-p)/n}$ exprime l'écart en nombre d'écarts-types.
-- $z$ suit approximativement une **loi normale** ; **95 %** des fluctuations tiennent entre −1,96 et +1,96.
-- Un $|z| > 1{,}96$ signale un écart peu compatible avec le seul hasard — à condition que $np$ et $n(1-p)$ dépassent 5.
+- $z$ suit approximativement une **loi normale** ; **environ 95 %** des fluctuations tiennent entre −1,96 et +1,96.
+- Un $|z| > 1{,}96$ signale un écart peu compatible avec le seul hasard — si l'approximation normale est adéquate ; le repère des 5 effectifs attendus n'est qu'heuristique.
 <!-- /step -->
