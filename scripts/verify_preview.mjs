@@ -23,7 +23,7 @@ try {
   const context=await browser.newContext({viewport:{width,height:900}});
   console.log('Qualifying viewport',width);
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const open=async(route,language='en')=>{const target=new URL(origin+route);target.searchParams.set('lang',language);const r=await page.goto(target.href);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);await page.locator('[data-mirror-ready=true]').waitFor();};
+  const open=async(route,language='en')=>{const target=new URL(origin+route);target.searchParams.set('lang',language);let r=await page.goto(target.href);if(r===null&&page.url()===target.href)r=await page.reload();assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);await page.locator('[data-mirror-ready=true]').waitFor();};
   const overflow=async()=>{
     const diagnostic=await page.evaluate(()=>{
       if(document.documentElement.scrollWidth<=innerWidth+2)return null;
@@ -757,9 +757,11 @@ try {
   assert.match(await inv.getByTestId('investigation-result').innerText(),/53\.41%/);
   assert.match(await inv.getByTestId('investigation-result').innerText(),/25\.49%/);
   assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
+  await inv.getByTestId('investigation-plan').click();
   await inv.getByTestId('investigation-day').selectOption('730');
   await inv.getByTestId('investigation-run').click();
   assert.match(await inv.getByTestId('investigation-result').innerText(),/35\.23%/);
+  await inv.getByTestId('investigation-plan').click();
   await inv.getByTestId('investigation-day').selectOption('365');
   await inv.locator('[name="investigation-method"][value="km"]').check();
   await inv.getByTestId('investigation-run').click();
@@ -770,13 +772,16 @@ try {
   const eventBefore=await inv.getByTestId('investigation-risk').innerText();
   await inv.getByTestId('investigation-event').fill('10');
   assert.notEqual(await inv.getByTestId('investigation-risk').innerText(),eventBefore);
+  await inv.getByTestId('investigation-conclude').click();
   await inv.getByTestId('investigation-reason').fill('KM estimates a 26.08 pp unadjusted survival difference at day 365.');
   await inv.getByTestId('investigation-limits').fill('Independent censoring is assumed; observational prognosis is not a causal effect.');
+  await inv.getByTestId('investigation-observe').click();
   await inv.getByTestId('investigation-gap').fill('0');
   await inv.getByTestId('investigation-check-gap').click();
   assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
   await inv.getByTestId('investigation-gap').fill('6.31');
   await inv.getByTestId('investigation-check-gap').click();
+  await inv.getByTestId('investigation-conclude').click();
   assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
   await inv.getByTestId('investigation-freeze').click();
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
@@ -791,9 +796,14 @@ try {
   await setTheme('light');
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
   await overflow();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-investigation-fr.png'});
+  await inv.getByTestId('investigation-observe').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-observation-fr.png'});
+  await inv.getByTestId('investigation-plan').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-plan-fr.png'});
+  await inv.getByTestId('investigation-conclude').click();
   await inv.getByTestId('investigation-limits').fill('Revised limitations');
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),false);
   await setLang('en');await setTheme('dark');await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-investigation-en.png'});
+  await inv.getByTestId('investigation-observe').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-observation-en.png'});
+  await inv.getByTestId('investigation-plan').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-plan-en.png'});
   await inv.getByTestId('investigation-reset').click();
   assert.equal(await inv.getByTestId('investigation-result').count(),0);
   // A second defensible route: KM first, then inspect the naive alternative at 180 days.
@@ -803,17 +813,21 @@ try {
   await inv.getByTestId('investigation-run').click();
   assert.match(await inv.getByTestId('investigation-result').innerText(),/78\.36%/);
   assert.match(await inv.getByTestId('investigation-result').innerText(),/51\.64%/);
+  await inv.getByTestId('investigation-plan').click();
   await inv.locator('[name="investigation-method"][value="crude"]').check();
   await inv.getByTestId('investigation-run').click();
   assert.match(await inv.getByTestId('investigation-result').innerText(),/78\.41%/);
   await inv.getByRole('button',{name:/#1.*Kaplan/}).click();
+  await inv.getByTestId('investigation-conclude').click();
   await inv.getByTestId('investigation-reason').fill('At 180 days the KM difference is about 26.71 pp.');
   await inv.getByTestId('investigation-limits').fill('Early estimates remain observational and censoring assumptions matter.');
+  await inv.getByTestId('investigation-observe').click();
   await inv.getByTestId('investigation-gap').fill('0');
   await inv.getByTestId('investigation-check-gap').click();
   assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
   await inv.getByTestId('investigation-gap').fill('0.05');
   await inv.getByTestId('investigation-check-gap').click();
+  await inv.getByTestId('investigation-conclude').click();
   await inv.getByTestId('investigation-freeze').click();
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
   const [earlyReport]=await Promise.all([page.waitForEvent('download'),inv.getByTestId('investigation-export').click()]);
