@@ -809,6 +809,9 @@ try {
   await inv.getByRole('button',{name:/#1.*Kaplan/}).click();
   await inv.getByTestId('investigation-reason').fill('At 180 days the KM difference is about 26.71 pp.');
   await inv.getByTestId('investigation-limits').fill('Early estimates remain observational and censoring assumptions matter.');
+  await inv.getByTestId('investigation-gap').fill('0');
+  await inv.getByTestId('investigation-check-gap').click();
+  assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
   await inv.getByTestId('investigation-gap').fill('0.05');
   await inv.getByTestId('investigation-check-gap').click();
   await inv.getByTestId('investigation-freeze').click();
