@@ -768,6 +768,12 @@ try {
   assert.notEqual(await inv.getByTestId('investigation-risk').innerText(),eventBefore);
   await inv.getByTestId('investigation-reason').fill('KM estimates a 26.08 pp unadjusted survival difference at day 365.');
   await inv.getByTestId('investigation-limits').fill('Independent censoring is assumed; observational prognosis is not a causal effect.');
+  await inv.getByTestId('investigation-gap').fill('0');
+  await inv.getByTestId('investigation-check-gap').click();
+  assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
+  await inv.getByTestId('investigation-gap').fill('6.31');
+  await inv.getByTestId('investigation-check-gap').click();
+  assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
   await inv.getByTestId('investigation-freeze').click();
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
   const [investigationReport]=await Promise.all([page.waitForEvent('download'),inv.getByTestId('investigation-export').click()]);
