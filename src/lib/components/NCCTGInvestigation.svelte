@@ -1,0 +1,98 @@
+<script>
+ // @ts-nocheck
+ import {onMount} from 'svelte';
+ import {base} from '$app/paths';
+ import {language} from '$lib/preferences.js';
+ import data from '$lib/game/ncctg-aggregate.json';
+ import {km} from '$lib/game/survival.js';
+ import {horizonSummary} from '$lib/game/survivalReview.js';
+ import {analysisWindow,logrankTrace} from '$lib/game/survivalMethods.js';
+ const t=(fr,en)=>$language==='en'?en:fr;
+ const fmt=(n,d=1)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const curves=data.groups.map(g=>km(g.counts));
+ const labels=['ECOG 0–1','ECOG 2–3'];
+ const horizons=[180,365,730];
+ const key='stats-ncctg-investigation-v1';
+ const methodName=m=>m==='km'?'Kaplan–Meier':t('Complément des décès observés','Complement of observed deaths');
+ let method=$state(''),day=$state(365),prediction=$state(''),history=$state([]),active=$state(-1),group=$state(0),event=$state(0),window=$state('full'),reason=$state(''),limits=$state(''),frozen=$state(''),ready=$state(false);
+ let run=$derived(history[active]??null);
+ let summaries=$derived(run?data.groups.map(g=>horizonSummary(g.counts,run.day)):[]);
+ let value=(s,m)=>m==='km'?s.s:s.crude;
+ let events=$derived(run?curves[group].points.filter(p=>p.t<=run.day):[]);
+ let point=$derived(events[Math.min(event,Math.max(0,events.length-1))]);
+ let peer=$derived(run?history.findLast(r=>r.day===run.day&&r.method!==run.method):null);
+ let peerSummaries=$derived(peer?data.groups.map(g=>horizonSummary(g.counts,peer.day)):[]);
+ let test=$derived(logrankTrace(data.groups[0].counts,data.groups[1].counts,window));
+ let current=$derived(Boolean(run&&method===run.method&&day===run.day&&prediction===run.prediction));
+ let canFreeze=$derived(Boolean(current&&run?.method==='km'&&peer&&reason.trim()&&limits.trim()));
+ let signature=$derived(JSON.stringify([active,window,reason,limits,history.length]));
+ let approved=$derived(canFreeze&&frozen===signature);
+ function execute(){
+  if(!['km','crude'].includes(method)||!horizons.includes(day)||!prediction.trim())return;
+  history=[...history,{method,day,prediction}].slice(-24);active=history.length-1;event=0;frozen='';
+ }
+ function restore(i){const r=history[i];if(!r)return;active=i;method=r.method;day=r.day;prediction=r.prediction;event=0;frozen='';}
+ function reset(){method='';day=365;prediction='';history=[];active=-1;group=0;event=0;window='full';reason='';limits='';frozen='';}
+ function validRun(r){return r&&['km','crude'].includes(r.method)&&horizons.includes(r.day)&&typeof r.prediction==='string'&&r.prediction.trim();}
+ onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){method=['km','crude'].includes(d.method)?d.method:'';day=horizons.includes(d.day)?d.day:365;prediction=typeof d.prediction==='string'?d.prediction:'';history=Array.isArray(d.history)?d.history.filter(validRun).slice(-24):[];active=Number.isInteger(d.active)&&d.active>=0&&d.active<history.length?d.active:history.length-1;group=d.group===1?1:0;event=Number.isInteger(d.event)&&d.event>=0?d.event:0;window=analysisWindow(d.window);reason=typeof d.reason==='string'?d.reason:'';limits=typeof d.limits==='string'?d.limits:'';frozen=typeof d.frozen==='string'?d.frozen:'';}}catch{}ready=true;});
+ $effect(()=>{const snapshot={method,day,prediction,history,active,group,event,window,reason,limits,frozen};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
+ const x=(d,h)=>48+620*d/h,y=s=>20+240*(1-s);
+ function curvePath(c,m,h){let p='M '+x(0,h)+' '+y(1);for(const q of c.points){if(q.t>h)break;p+=' H '+x(q.t,h)+' V '+y(m==='km'?q.s:q.naive);}return p+' H '+x(h,h);}
+ function exportReport(){
+  if(!approved)return;
+  const lines=['NCCTG — '+t('investigation pronostique pédagogique','educational prognostic investigation'),'PMID 8120560 | '+data.source.blob,'228 / 227; ECOG 0–1 / 2–3',...history.map((r,i)=>'#'+(i+1)+' '+methodName(r.method)+' | '+r.day+' d | '+data.groups.map(g=>fmt(100*value(horizonSummary(g.counts,r.day),r.method),2)+'%').join(' / ')+' | '+r.prediction+(r.method==='crude'?' | '+t('exploratoire, non estimateur valide sous censure','exploratory, not a valid survival estimator under censoring'):'')),t('Analyse retenue','Selected analysis')+': #'+(active+1),...summaries.map((s,i)=>labels[i]+': S('+run.day+')='+fmt(s.s*100,2)+'%; CI95 ['+fmt(s.lo*100,2)+'; '+fmt(s.hi*100,2)+']%; n risk='+s.risk), 'ΔS='+fmt(100*(summaries[0].s-summaries[1].s),2)+' pp', 'Log-rank '+window+'; χ²='+fmt(test.chi2,3)+'; p='+fmt(test.p,5),t('Interprétation personnelle','Learner interpretation')+': '+reason,t('Limites personnelles','Learner limitations')+': '+limits,t('Analyse descriptive non ajustée, censure indépendante supposée, IC ponctuels séparés (pas du contraste), horizon et fenêtre exploratoires, pas de causalité ni validation externe. Texte autoévalué, non certifié.','Unadjusted descriptive analysis, independent censoring assumed, separate pointwise CIs (not for contrast), exploratory horizon and window, no causal or external-validation claim. Self-reviewed text, not certified.')];
+  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='NCCTG-investigation-'+$language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+</script>
+<section class="card investigation" id="ncctg-investigation" data-testid="ncctg-investigation" data-ready={ready}>
+ <div class="top"><h2>{t('Votre mission : comparer le pronostic','Your mission: compare prognosis')}</h2><button class="btn btn-outline" onclick={reset} data-testid="investigation-reset">{t('Recommencer l’investigation','Reset investigation')}</button></div>
+ <p>{t('Une équipe souhaite savoir si l’état fonctionnel au début du suivi est associé à la survie à un horizon donné. Comment utiliser les dossiers dont le suivi se termine sans décès enregistré ? Préparez une analyse, puis confrontez-la aux données.','A team wants to know whether baseline performance status is associated with survival at a chosen horizon. How should records ending without a recorded death be handled? Plan an analysis, then confront it with the data.')}</p>
+ <h3>{t('1. Examiner les données disponibles','1. Inspect available data')}</h3>
+ <p>{t('Le fichier public contient 228 observations. Une valeur ECOG manque ; les agrégats disponibles ne permettent pas de l’imputer. Les deux groupes ci-dessous comprennent les 227 autres observations. Le temps est exprimé en jours ; status 1 = censuré, status 2 = décès.','The public file contains 228 observations. One ECOG value is missing; the available aggregates do not allow imputation. The two groups below include the other 227 observations. Time is in days; status 1 = censored, status 2 = death.')}</p>
+ <table><thead><tr><th scope="col">{t('Groupe','Group')}</th><th scope="col">N</th><th scope="col">{t('Décès','Deaths')}</th><th scope="col">{t('Censures','Censorings')}</th></tr></thead><tbody>{#each data.groups as g,i}<tr><th scope="row">{labels[i]}</th><td>{curves[i].total}</td><td>{g.counts.reduce((s,r)=>s+r[1],0)}</td><td>{g.counts.reduce((s,r)=>s+r[2],0)}</td></tr>{/each}</tbody></table>
+ <h3>{t('2. Préparer une stratégie','2. Plan a strategy')}</h3>
+ <label>{t('Horizon de comparaison','Comparison horizon')} <select bind:value={day} data-testid="investigation-day">{#each horizons as h}<option value={h}>{h} {t('jours','days')}</option>{/each}</select></label>
+ <fieldset><legend>{t('Estimateur à essayer','Estimator to try')}</legend>
+ <label><input type="radio" name="investigation-method" value="crude" bind:group={method}/> {t('1 − décès observés / effectif initial','1 − observed deaths / initial sample size')}</label>
+ <label><input type="radio" name="investigation-method" value="km" bind:group={method}/> Kaplan–Meier</label></fieldset>
+ <label>{t('Votre hypothèse : quelle différence attendez-vous, et comment les suivis incomplets pourraient-ils affecter votre résultat ?','Your hypothesis: what difference do you expect, and how might incomplete follow-up affect the result?')}<textarea rows="3" bind:value={prediction} data-testid="investigation-prediction"></textarea></label>
+ <button class="btn btn-primary" disabled={!method||!prediction.trim()} onclick={execute} data-testid="investigation-run">{t('Exécuter cette analyse','Run this analysis')}</button>
+ {#if history.length}
+ <h3>{t('3. Carnet des analyses réalisées','3. Analysis notebook')}</h3>
+ <div class="top">{#each history as r,i}<button class="btn btn-outline" aria-pressed={i===active} onclick={()=>restore(i)}>#{i+1} · {r.day} j/d · {methodName(r.method)}</button>{/each}</div>
+ {/if}
+ {#if run}
+ <section aria-label={t('Résultat de l’analyse sélectionnée','Selected analysis result')}>
+ <h3>{t('Résultat','Result')} #{active+1} · {methodName(run.method)} · {run.day} {t('jours','days')}</h3>
+ {#if !current}<p class="note">{t('Les paramètres ont changé. Exécutez la nouvelle stratégie ; le graphique reste celui de l’analyse archivée.','Parameters changed. Run the new strategy; the plot still shows the archived analysis.')}</p>{/if}
+ <svg viewBox="0 0 700 300" role="img" aria-label={t('Courbes de l’estimateur sélectionné par groupe ECOG','Selected estimator curves by ECOG group')}>
+ {#each [0,.25,.5,.75,1] as p}<line x1="48" x2="668" y1={y(p)} y2={y(p)} stroke="var(--border-subtle)"/><text x="42" y={y(p)+4} text-anchor="end">{p*100}%</text>{/each}
+ {#each [0,run.day/3,2*run.day/3,run.day] as d}<text x={x(d,run.day)} y="282" text-anchor="middle">{Math.round(d)}</text>{/each}
+ {#each curves as c,i}<path d={curvePath(c,run.method,run.day)} fill="none" stroke={i===0?'var(--accent-pk)':'var(--accent-ai)'} stroke-width="2.5" stroke-dasharray={i?'6 3':'none'}/>{#if run.method==='km'}{#each c.points.filter(p=>p.c>0&&p.t<=run.day) as p}<line x1={x(p.t,run.day)} x2={x(p.t,run.day)} y1={y(p.s)-4} y2={y(p.s)+4} stroke={i===0?'var(--accent-pk)':'var(--accent-ai)'}/>{/each}{/if}{/each}
+ </svg>
+ <p>{t('Trait plein : ECOG 0–1 ; tirets : ECOG 2–3. Axe horizontal : jours.','Solid: ECOG 0–1; dashed: ECOG 2–3. Horizontal axis: days.')}</p>
+ <table data-testid="investigation-result"><thead><tr><th scope="col">ECOG</th><th scope="col">{methodName(run.method)}</th><th scope="col">{t('À risque avant','At risk before')}</th><th scope="col">{t('Censures cumulées','Cumulative censorings')}</th></tr></thead><tbody>{#each summaries as s,i}<tr><th scope="row">{labels[i]}</th><td>{fmt(100*value(s,run.method),2)}%{#if run.method==='km'}<small>IC/CI [{fmt(s.lo*100,1)}; {fmt(s.hi*100,1)}]%</small>{/if}</td><td>{s.risk}</td><td>{s.censored}</td></tr>{/each}</tbody></table>
+ <p data-testid="investigation-contrast">Δ = {fmt(100*(value(summaries[0],run.method)-value(summaries[1],run.method)),2)} {t('points de pourcentage','percentage points')}</p>
+ {#if run.method==='crude'}<p class="note">{t('Analyse exploratoire : ce calcul garde l’effectif initial au dénominateur, même après la fin du suivi. Il traite implicitement les décès non observés après censure comme absents. Ce résultat n’est pas une estimation valide de la survie en présence de censure. Essayez l’autre stratégie au même horizon.','Exploratory analysis: the denominator stays fixed even after follow-up ends. It implicitly treats unobserved deaths after censoring as absent. This is not a valid survival estimate in the presence of censoring. Try the other strategy at the same horizon.')}</p>{:else}<p>{t('Kaplan–Meier utilise les ensembles à risque successifs. Les marques indiquent les censures. L’hypothèse de censure indépendante reste nécessaire. IC ponctuels Greenwood log-log, pas un IC de la différence.','Kaplan–Meier uses successive risk sets. Marks indicate censoring. Independent censoring remains necessary. Pointwise Greenwood log–log CIs, not a CI of the difference.')}</p>{/if}
+ {#if peer}<h4>{t('Comparaison avec votre autre analyse au même horizon','Comparison with your other analysis at the same horizon')}</h4><table data-testid="investigation-comparison"><thead><tr><th scope="col">ECOG</th><th scope="col">{methodName(run.method)}</th><th scope="col">{methodName(peer.method)}</th></tr></thead><tbody>{#each summaries as s,i}<tr><th scope="row">{labels[i]}</th><td>{fmt(100*value(s,run.method),2)}%</td><td>{fmt(100*value(peerSummaries[i],peer.method),2)}%</td></tr>{/each}</tbody></table>{:else}<p>{t('Pour comparer les méthodes, réalisez une deuxième analyse au même horizon.','To compare methods, run a second analysis at the same horizon.')}</p>{/if}
+ <h3>{t('4. Inspecter le mécanisme de censure','4. Inspect the censoring mechanism')}</h3>
+ <label>{t('Groupe à inspecter','Group to inspect')} <select bind:value={group} onchange={()=>event=0}>{#each labels as l,i}<option value={i}>{l}</option>{/each}</select></label>
+ <label>{t('Jour observé','Observed day')} {point?.t??'—'} <input type="range" min="0" max={Math.max(0,events.length-1)} bind:value={event} data-testid="investigation-event"/></label>
+ {#if point}<p data-testid="investigation-risk">{t('Avant le jour','Before day')} : {point.risk} · {t('Décès','Deaths')} : {point.d} · {t('Censures','Censorings')} : {point.c} · {t('Après','After')} : {point.remaining}</p>
+ <p>S(t) = {fmt(point.before*100,3)}% × (1 − {point.d}/{point.risk}) = {fmt(point.s*100,3)}%.</p><p>{t('Les décès diminuent S(t) ; les censures diminuent seulement l’ensemble à risque pour la suite. En cas d’ex æquo, les décès précèdent les censures.','Deaths decrease S(t); censoring only reduces the subsequent risk set. At ties, deaths precede censoring.')}</p>{/if}
+ <h3>{t('5. Examiner la robustesse et conclure','5. Examine robustness and conclude')}</h3>
+ <label>{t('Fenêtre du log-rank','Log-rank window')} <select bind:value={window}>{#each ['full','180','365','730'] as w}<option value={w}>{w==='full'?t('Suivi complet','Full follow-up'):w+' j/d'}</option>{/each}</select></label>
+ <p>χ²(1) = {fmt(test.chi2,3)} · p = {fmt(test.p,5)}. {t('Le log-rank compare les courbes sur cette fenêtre, pas la différence à un jour fixé. Le choix après inspection est exploratoire.','Log-rank compares curves over this window, not the difference at a fixed day. Choosing after inspection is exploratory.')}</p>
+ {#if summaries.some(s=>s.risk<10)}<p class="note">{t('Au moins un groupe a moins de 10 sujets à risque à cet horizon : examiner les IC et éviter la surinterprétation. Ce seuil est pédagogique, non universel.','At least one group has fewer than 10 at risk at this horizon: inspect CIs and avoid overinterpretation. This is a teaching alert, not a universal threshold.')}</p>{/if}
+ <label>{t('Argumentez votre choix et interprétez les résultats chiffrés.','Justify your choice and interpret the numerical results.')}<textarea rows="4" bind:value={reason} data-testid="investigation-reason"></textarea></label>
+ <label>{t('Quelles limites empêchent de conclure à un effet causal ? Que faudrait-il examiner ensuite ?','Which limitations prevent a causal conclusion? What should be examined next?')}<textarea rows="3" bind:value={limits} data-testid="investigation-limits"></textarea></label>
+ <details><summary>{t('Repères pour relire votre conclusion','Checks for reviewing your conclusion')}</summary><p>{t('ECOG n’est pas une intervention randomisée. La sélection, les autres facteurs pronostiques, la censure et l’absence de validation externe limitent l’interprétation. Un HR ajusté ne démontre pas à lui seul un effet causal.','ECOG is not a randomized intervention. Selection, other prognostic factors, censoring and lack of external validation limit interpretation. An adjusted HR alone does not establish a causal effect.')}</p></details>
+ <p>{t('Le rapport final exige une analyse KM effectivement réalisée, la comparaison avec le calcul brut au même horizon et une conclusion personnelle. Le texte n’est pas noté automatiquement.','The final report requires an actual KM analysis, comparison with the crude calculation at the same horizon, and a learner conclusion. Text is not automatically graded.')}</p>
+ <div class="top"><button class="btn btn-primary" disabled={!canFreeze} onclick={()=>frozen=signature} data-testid="investigation-freeze">{t('Figer ma conclusion relue','Freeze my reviewed conclusion')}</button><button class="btn btn-outline" disabled={!approved} onclick={exportReport} data-testid="investigation-export">{t('Exporter mon investigation','Export my investigation')}</button></div>
+ {#if approved}<p role="status">{t('Analyse figée. Toute modification du contexte ou du texte nécessite une nouvelle relecture.','Analysis frozen. Any change to context or text requires a new review.')}</p><a class="btn btn-outline" href={base+'/game/cox/?lang='+$language+'&horizon='+run.day+'&window='+window}>{t('Examiner l’ajustement avec Cox','Investigate adjustment with Cox')}</a>{/if}
+ </section>
+ {/if}
+</section>
+<style>
+ .investigation{max-width:950px;margin:1.2rem 0}.top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}.top h2{flex:1;min-width:0}.top button{white-space:normal;overflow-wrap:anywhere}button[aria-pressed=true]{border:2px solid var(--accent-pk)}label{display:block;margin:.7rem 0}fieldset{min-width:0;border:1px solid var(--border-strong);padding:.6rem;border-radius:var(--radius)}textarea,select{font:inherit;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:var(--radius);padding:.5rem;max-width:100%}textarea{display:block;width:100%;box-sizing:border-box}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:var(--text-sm)}th,td{text-align:left;padding:.4rem .2rem;overflow-wrap:anywhere;border-bottom:1px solid var(--border-subtle)}small{display:block}svg{display:block;width:100%;height:auto;background:var(--bg-tertiary);font-size:13px}svg text{fill:var(--text-primary)}.note{padding:.7rem;background:var(--bg-secondary);border-left:3px solid var(--accent-pk)}input[type=range]{width:100%;max-width:100%;display:block}
+</style>
