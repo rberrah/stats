@@ -35,7 +35,12 @@
   if(next!==0&&!run)return;
   stage=next;await tick();
   const heading=[planHeading,observeHeading,concludeHeading][next];
-  if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
+  if(heading){
+   heading.focus({preventScroll:true});
+   // The global smooth scroll leaves keyboard focus offscreen during a stage change.
+   // Explicit instant behavior keeps focus and visible content synchronized.
+   heading.scrollIntoView({block:'start',behavior:'instant'});
+  }
  }
  function invalidateReview(){frozen='';}
  function execute(){
