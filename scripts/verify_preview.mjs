@@ -100,9 +100,9 @@ try {
   await page.locator('#recovery-guided > summary').click();
   await page.getByRole('heading',{name:'Construire les proportions'}).waitFor();
   assert.equal(await page.getByLabel('Dexaméthasone (%)',{exact:true}).inputValue(),'22.9');
-  await page.getByLabel('Niveau de confiance',{exact:true}).selectOption('99');
+  await page.locator('#interpret-results').getByLabel('Niveau de confiance',{exact:true}).selectOption('99');
   await setLang('en');
-  assert.equal(await page.getByLabel('Confidence level',{exact:true}).inputValue(),'99');
+  assert.equal(await page.locator('#interpret-results').getByLabel('Confidence level',{exact:true}).inputValue(),'99');
   await overflow();
   for(const [route,title] of [['learn/','Learn biostatistics'],['practice/','Independent practice'],['tools/','Statistical tools'],['explore/','Interactive explorations']]){
     await open(route);await page.getByRole('heading',{name:title,exact:true}).waitFor();await overflow();
@@ -1128,6 +1128,26 @@ try {
   }
   await ri.getByTestId('rec-reason').fill('Revised');
   assert.equal(await ri.getByTestId('rec-export').isEnabled(),false);
+  await ri.getByTestId('rec-reset').click();
+  // Valid-first route: compare confidence levels without requiring an error.
+  await setLang('en');
+  await ri.locator('[name="rec-invest-method"][value="fisher"]').check();
+  await ri.getByTestId('rec-prediction').fill('Compare a wider interval at fixed effect.');
+  await ri.getByTestId('rec-run').click();
+  assert.match(await ri.getByTestId('rec-p').innerText(),/0\.0163/);
+  await ri.getByTestId('rec-stage-0').click();
+  await ri.getByTestId('rec-level').selectOption('99');
+  await ri.getByTestId('rec-run').click();
+  assert.match(await ri.getByTestId('rec-result').innerText(),/0\.789 ; 1\.008/);
+  assert.match(await ri.getByTestId('rec-p').innerText(),/0\.0163/);
+  await ri.getByTestId('rec-stage-2').click();
+  await ri.getByTestId('rec-reason').fill('Fisher p-value unchanged; 99% interval includes one.');
+  await ri.getByTestId('rec-limits').fill('Aggregate observed outcomes; distinct published rate ratio.');
+  await ri.locator('[name="rec-judgment"][value="distinct"]').check();
+  await ri.getByTestId('rec-check').click();await ri.getByTestId('rec-freeze').click();
+  assert.equal(await ri.getByTestId('rec-export').isEnabled(),true);
+  await page.reload();await ri.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  assert.equal(await ri.getByTestId('rec-export').isEnabled(),true);
   await ri.getByTestId('rec-reset').click();
   await open('chapitres/');
   assert.equal(await page.locator('#catalogue-fr a[lang="en"]').count(),45);

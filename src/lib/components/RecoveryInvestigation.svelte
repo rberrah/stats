@@ -21,7 +21,7 @@
  let wrong=$derived(run?.method==='pooled');
  let total=recovery.nt+recovery.nc;
  let observed=$derived(run&&run.method!=='adjusted'?(wrong?[recovery.treated/total,recovery.control/total]:[estimates.p,estimates.q]):[]);
- let comparison=$derived(history.findLast((r,i)=>i!==active&&['pearson','fisher'].includes(r.method)));
+ let comparison=$derived(history.findLast((r,i)=>i!==active&&['pearson','fisher'].includes(r.method)&&r.level!==run?.level)??history.findLast((r,i)=>i!==active&&['pearson','fisher'].includes(r.method)));
  let revised=$derived(Boolean(valid&&comparison&&comparison.level!==run.level)||Boolean(valid&&history.some(r=>r.method==='pooled'||r.method==='adjusted')));
  let current=$derived(Boolean(run&&method===run.method&&level===run.level&&margin===run.margin&&prediction===run.prediction));
  let pvalue=$derived(valid?(run.method==='pearson'?table.pearsonP:table.fisherP):null);
@@ -51,7 +51,7 @@
  <table><thead><tr><th scope="col">{t('Groupe','Group')}</th><th scope="col">{t('Décès','Deaths')}</th><th scope="col">N</th></tr></thead><tbody><tr><th scope="row">Dex.</th><td>{recovery.treated}</td><td>{recovery.nt}</td></tr><tr><th scope="row">{t('Soins usuels','Usual care')}</th><td>{recovery.control}</td><td>{recovery.nc}</td></tr></tbody></table>
  <fieldset><legend>{t('Analyse à essayer','Analysis to try')}</legend>
  {#each ['pearson','fisher','pooled','adjusted'] as m}<label><input type="radio" name="rec-invest-method" value={m} bind:group={method} onchange={invalidate}/> {methodName(m)}</label>{/each}</fieldset>
- <label>{t('Niveau de confiance','Confidence level')} <select bind:value={level} onchange={invalidate} data-testid="rec-level">{#each ['90','95','99'] as l}<option value={l}>{l}%</option>{/each}</select></label>
+ <label>{t('Niveau de confiance à essayer','Confidence level to try')} <select bind:value={level} onchange={invalidate} data-testid="rec-level">{#each ['90','95','99'] as l}<option value={l}>{l}%</option>{/each}</select></label>
  <label>{t('Bénéfice minimal hypothétique (points)','Hypothetical minimum benefit (pp)')} <select bind:value={margin} onchange={invalidate} data-testid="rec-margin">{#each [.5,3,6] as m}<option value={m}>{fmt(m,1)}</option>{/each}</select></label>
  <p class="muted">{t('Seuil fictif pour l’expérience, pas un critère du protocole ni une recommandation clinique.','Fictional teaching margin, not a trial protocol criterion or clinical recommendation.')}</p>
  <label>{t('Prédisez le sens de l’effet et ce que votre méthode permettra de conclure.','Predict the effect direction and what your method will allow you to conclude.')}<textarea rows="3" bind:value={prediction} oninput={invalidate} data-testid="rec-prediction"></textarea></label>
