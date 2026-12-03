@@ -80,6 +80,7 @@ try {
   await open('game/');
   assert.equal(await page.locator('.journey-choice').count(),3);
   assert.equal(await page.locator('.journey-choice a').count(),7);assert.equal(await page.locator('#planning-resource a').count(),2);
+  await page.locator('#recovery-guided > summary').click();
   await page.getByRole('radio',{name:/Randomized trial/}).check();
   await page.getByRole('radio',{name:/All patients in their randomized groups/}).check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
@@ -96,6 +97,7 @@ try {
   assert.equal(await page.getByLabel('Dexaméthasone (%)',{exact:true}).inputValue(),'22.9');
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
   await page.reload();
+  await page.locator('#recovery-guided > summary').click();
   await page.getByRole('heading',{name:'Construire les proportions'}).waitFor();
   assert.equal(await page.getByLabel('Dexaméthasone (%)',{exact:true}).inputValue(),'22.9');
   await page.getByLabel('Niveau de confiance',{exact:true}).selectOption('99');
@@ -1022,6 +1024,7 @@ try {
   await setLang('en');
   // Full RECOVERY path, including recovery from an incompatible design decision.
   await open('game/');
+  await page.locator('#recovery-guided > summary').click();
   const mission=page.locator('section.journey').first();
   await mission.getByRole('button',{name:'Reset',exact:true}).click();
   assert.equal(await mission.getByRole('button',{name:'Next',exact:true}).isEnabled(),false);
@@ -1070,6 +1073,62 @@ try {
   const [recReport]=await Promise.all([page.waitForEvent('download'),download.click()]);
   const recText=fs.readFileSync(await recReport.path(),'utf8');
   assert.match(recText,/Pearson χ²/);assert.match(recText,/CI 99%/);assert.match(recText,/Crude Pearson analysis/);
+  // Primary RECOVERY investigation: wrong denominator, unavailable fit, then valid estimates.
+  await open('game/');
+  const ri=page.getByTestId('recovery-investigation');
+  await ri.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  await ri.getByTestId('rec-reset').click();
+  assert.equal(await ri.getByTestId('rec-result').count(),0);
+  await ri.locator('[name="rec-invest-method"][value="pooled"]').check();
+  await ri.getByTestId('rec-prediction').fill('Compare deaths using the combined sample.');
+  await ri.getByTestId('rec-run').focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.id==='rec-observe-heading');
+  assert.match(await ri.getByTestId('rec-result').innerText(),/7\.50%/);
+  assert.match(await ri.getByTestId('rec-invalid').innerText(),/0\.434/);
+  await ri.getByTestId('rec-stage-2').click();
+  assert.equal(await ri.getByTestId('rec-freeze').isEnabled(),false);
+  await ri.getByTestId('rec-stage-0').click();
+  await ri.locator('[name="rec-invest-method"][value="adjusted"]').check();
+  await ri.getByTestId('rec-run').click();
+  assert.match(await ri.getByTestId('rec-unavailable').innerText(),/No adjusted rate ratio was fitted/);
+  assert.equal(await ri.getByTestId('rec-result').count(),0);
+  await ri.getByTestId('rec-stage-0').click();
+  await ri.locator('[name="rec-invest-method"][value="pearson"]').check();
+  await ri.getByTestId('rec-run').click();
+  assert.match(await ri.getByTestId('rec-result').innerText(),/22\.91%/);
+  assert.match(await ri.getByTestId('rec-result').innerText(),/0\.892/);
+  assert.match(await ri.getByTestId('rec-p').innerText(),/0\.0154/);
+  await ri.getByTestId('rec-stage-0').click();
+  await ri.getByTestId('rec-level').selectOption('99');
+  await ri.getByTestId('rec-run').click();
+  assert.match(await ri.getByTestId('rec-compare').innerText(),/95%/);
+  assert.match(await ri.getByTestId('rec-p').innerText(),/0\.0154/);
+  await ri.getByTestId('rec-stage-2').click();
+  await ri.getByTestId('rec-reason').fill('Crude RR 0.892, 99% interval includes 1.');
+  await ri.getByTestId('rec-limits').fill('Observed deaths, no reconstructed survival; randomized assignment in context.');
+  await ri.locator('[name="rec-judgment"][value="same"]').check();
+  await ri.getByTestId('rec-check').click();
+  assert.equal(await ri.getByTestId('rec-freeze').isEnabled(),false);
+  await ri.locator('[name="rec-judgment"][value="distinct"]').check();
+  await ri.getByTestId('rec-check').click();
+  await ri.getByTestId('rec-freeze').click();
+  assert.equal(await ri.getByTestId('rec-export').isEnabled(),true);
+  const [recInvReport]=await Promise.all([page.waitForEvent('download'),ri.getByTestId('rec-export').click()]);
+  const recInvText=fs.readFileSync(await recInvReport.path(),'utf8');
+  assert.match(recInvText,/invalid risks/);assert.match(recInvText,/not reconstructible/);assert.match(recInvText,/CI 99%/);
+  for(const locale of ['fr','en']){
+    await setLang(locale);await setTheme(locale==='fr'?'light':'dark');
+    for(const n of [0,1,2]){
+      await ri.getByTestId('rec-stage-'+n).focus();await page.keyboard.press('Enter');
+      await page.waitForFunction(id=>document.activeElement?.id===id,['rec-plan-heading','rec-observe-heading','rec-conclude-heading'][n]);
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      assert.ok(await page.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'RECOVERY stage heading visible');
+      await overflow();await page.screenshot({path:'visual-evidence/'+width+'-recovery-investigation-'+locale+'-'+n+'.png',fullPage:false});
+    }
+  }
+  await ri.getByTestId('rec-reason').fill('Revised');
+  assert.equal(await ri.getByTestId('rec-export').isEnabled(),false);
+  await ri.getByTestId('rec-reset').click();
   await open('chapitres/');
   assert.equal(await page.locator('#catalogue-fr a[lang="en"]').count(),45);
   assert.equal(await page.locator('#reference-chapters a[lang="en"]').count(),16);
