@@ -5,7 +5,7 @@
   import {contingency,MAX_N} from '$lib/tools/contingency.js';
   import {rCode,csvReport} from '$lib/tools/contingency-report.js';
   const t=(fr,en)=>$language==='en'?en:fr;
-  const fmt=(n,d=3)=>n===null?'—':n.toLocaleString($language==='en'?'en-US':'fr-FR',{maximumFractionDigits:d});
+  const fmt=(n,d=3)=>n===null||!Number.isFinite(n)?'—':n!==0&&Math.abs(n)<10**(-d)?n.toExponential(3).replace('.', $language==='fr'?',':'.'):n.toLocaleString($language==='en'?'en-US':'fr-FR',{maximumFractionDigits:d});
   const pFmt=n=>n<1e-300?t('inférieure à 10⁻³⁰⁰','below 10⁻³⁰⁰'):n<.0001?n.toExponential(3).replace('.', $language==='fr'?',':'.'):fmt(n,6);
   const rec=['482','1622','1110','3211'],rare=['1','9','8','2'],zero=['0','10','5','5'];
   let counts=$state([...rec]),preset=$state('recovery');
@@ -26,18 +26,19 @@
 <p><a href={base+'/tools/?lang='+$language}>{t('Retour aux outils','Back to tools')}</a></p>
 <p class="eyebrow">{t('Outil interactif · tableau de contingence','Interactive tool · contingency table')}</p>
 <h1>{t('Comparer deux proportions','Compare two proportions')}</h1>
-<p class="measure">{t('Modifiez quatre effectifs pour comprendre pourquoi le choix du test, la taille de l’effet et son incertitude sont des questions différentes. Deux groupes indépendants, critère binaire. Les calculs restent dans votre navigateur.','Change four counts to see why test selection, effect size and uncertainty are different questions. Two independent groups, binary outcome. Calculations stay in your browser.')}</p>
+<p class="measure">{t('Deux groupes indépendants, critère binaire. Saisissez les effectifs pour comparer les effets et les tests.','Two independent groups, binary outcome. Enter counts to compare effects and tests.')}</p>
 <section class="card inputs">
   <h2>{t('1. Définir les données','1. Define the data')}</h2>
+  <table class="counts"><caption>{t('Effectifs observés','Observed counts')}</caption><thead><tr><th scope="col">{t('Groupe','Group')}</th><th scope="col">{t('Événement','Event')}</th><th scope="col">{t('Sans événement','No event')}</th></tr></thead><tbody>
+  {#each [0,1] as i}<tr><th scope="row">{i+1}</th>{#each [0,1] as j}{@const k=2*i+j}<td><input inputmode="numeric" aria-label={labels[k]} value={counts[k]} oninput={e=>{counts[k]=e.currentTarget.value;if(preset!=='custom')design='unknown';preset='custom';}}/></td>{/each}</tr>{/each}</tbody></table>
   <div class="actions">
     <button class="btn btn-outline" onclick={()=>load('recovery',rec)}>{t('RECOVERY (publié)','RECOVERY (published)')}</button>
     <button class="btn btn-outline" onclick={()=>load('rare',rare)}>{t('Petit effectif (fictif)','Small sample (fictional)')}</button>
     <button class="btn btn-outline" onclick={()=>load('zero',zero)}>{t('Cellule nulle (fictif)','Zero cell (fictional)')}</button>
   </div>
   <p class="muted">{preset==='recovery'?t('RECOVERY : décès à 28 jours, dexaméthasone vs soins usuels. Effectifs agrégés observés, sans reconstruction du suivi.','RECOVERY: 28-day deaths, dexamethasone vs usual care. Observed aggregate counts, no reconstruction of follow-up.'):preset==='custom'?t('Données saisies par l’utilisateur : provenance non vérifiée.','User-entered counts: provenance unverified.'):t('Exemple fictif, uniquement pédagogique.','Fictional example, for teaching only.')}</p>
-  <table class="counts"><caption>{t('Effectifs observés','Observed counts')}</caption><thead><tr><th scope="col">{t('Groupe','Group')}</th><th scope="col">{t('Événement','Event')}</th><th scope="col">{t('Sans événement','No event')}</th></tr></thead><tbody>
-  {#each [0,1] as i}<tr><th scope="row">{i+1}</th>{#each [0,1] as j}{@const k=2*i+j}<td><input inputmode="numeric" aria-label={labels[k]} value={counts[k]} oninput={e=>{counts[k]=e.currentTarget.value;if(preset!=='custom')design='unknown';preset='custom';}}/></td>{/each}</tr>{/each}</tbody></table>
-  <p class="muted">{t('Entiers non négatifs ; total maximal :','Nonnegative integers; maximum total:')} {fmt(MAX_N,0)}. {t('Les lignes et colonnes doivent avoir un total positif. Utilisez uniquement des données publiques ou fictives.','Every row and column must have a positive total. Use public or fictional data only.')}</p>
+
+  <p class="muted">{t('Entiers non négatifs ; total maximal :','Nonnegative integers; maximum total:')} {fmt(MAX_N,0)}. {t('Les lignes et colonnes doivent avoir un total positif. Utilisez uniquement des données publiques ou fictives. Calcul local, sans envoi des effectifs.','Every row and column must have a positive total. Use public or fictional data only. Local calculation, no count upload.')}</p>
   {#if outcome.error}<p role="status" class="feedback">{outcome.error==='counts'?t('Saisissez quatre entiers non négatifs.','Enter four nonnegative integers.'):outcome.error==='limit'?t('Le total dépasse la limite de calcul.','The total exceeds the computation limit.'):t('Une ligne ou une colonne est vide : aucun test calculé.','A row or column is empty: no test calculated.')}</p>{/if}
 </section>
 {#if result}
@@ -68,11 +69,11 @@
     {#each [result.risk1,result.risk2] as value,i}<div class="bar-label">{t('Groupe','Group')} {i+1} : {fmt(value*100,2)} %</div><div class="bar" aria-hidden="true"><span style:width={100*value+'%'}></span></div>{/each}
     <table><caption>{t('Estimations brutes et IC à 95 % approximatifs','Crude estimates and approximate 95% CIs')}</caption><thead><tr><th scope="col">{t('Mesure','Measure')}</th><th scope="col">{t('Estimation','Estimate')}</th><th scope="col">{t('IC 95 %','95% CI')}</th></tr></thead><tbody>
       <tr><th scope="row">{t('Différence (points de %)','Difference (percentage points)')}</th><td>{fmt(result.rd*100,2)}</td><td>{ci(result.rdCI?.map(x=>100*x),2)}</td></tr>
-      <tr><th scope="row">{t('Rapport de proportions (RR)','Proportion ratio (RR)')}</th><td>{fmt(result.rr)}</td><td>{ci(result.rrCI)}</td></tr>
-      <tr><th scope="row">{t('Rapport des cotes (OR)','Odds ratio (OR)')}</th><td>{fmt(result.or)}</td><td>{ci(result.orCI)}</td></tr>
+      <tr><th scope="row">{t('Rapport de proportions (RR)','Proportion ratio (RR)')}</th><td data-testid="rr-estimate">{fmt(result.rr)}</td><td>{ci(result.rrCI)}</td></tr>
+      <tr><th scope="row">{t('Rapport des cotes (OR)','Odds ratio (OR)')}</th><td data-testid="or-estimate">{fmt(result.or)}</td><td>{ci(result.orCI)}</td></tr>
     </tbody></table>
     {#if result.zero}<p class="feedback">{t('Au moins une cellule est nulle : les IC de Wald et log-Wald sont masqués. Un rapport dont le dénominateur est nul est noté « — » (non fini ou indéfini), sans correction automatique de 0,5.','At least one cell is zero: Wald and log-Wald CIs are suppressed. A ratio with zero denominator is shown as “—” (nonfinite or undefined); no automatic 0.5 correction.')}</p>{/if}
-    <p>{t('IC de Wald pour la différence et log-Wald pour les rapports. Ces approximations peuvent être mauvaises avec petits effectifs ou proportions extrêmes ; utiliser une méthode adaptée avant une analyse réelle. Les bornes de Wald ne sont pas tronquées.','Wald CI for the difference and log-Wald CIs for ratios. These approximations can be poor for small samples or extreme proportions; use a suitable method before a real analysis. Wald limits are not clipped.')}</p>
+    <p>{t('IC de Wald pour la différence et log-Wald pour les rapports. Ces approximations peuvent être mauvaises avec petits effectifs ou proportions extrêmes ; utiliser une méthode adaptée avant une analyse réelle. Les bornes de Wald ne sont pas tronquées. Les très petits nombres non nuls sont affichés en notation scientifique ; zéro est un résultat distinct.','Wald CI for the difference and log-Wald CIs for ratios. These approximations can be poor for small samples or extreme proportions; use a suitable method before a real analysis. Wald limits are not clipped. Very small nonzero values are displayed in scientific notation; zero is a distinct result.')}</p>
   </section>
   {/if}
 {/if}

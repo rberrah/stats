@@ -5,7 +5,7 @@
   import {pairedBinary} from '$lib/tools/paired-binary.js';
   import {MAX_N} from '$lib/tools/contingency.js';
   const t=(fr,en)=>$language==='en'?en:fr;
-  const fmt=(n,d=3)=>n===null?'—':n.toLocaleString($language==='en'?'en-US':'fr-FR',{maximumFractionDigits:d});
+  const fmt=(n,d=3)=>n===null||!Number.isFinite(n)?'—':n!==0&&Math.abs(n)<10**(-d)?n.toExponential(3).replace('.', $language==='fr'?',':'.'):n.toLocaleString($language==='en'?'en-US':'fr-FR',{maximumFractionDigits:d});
   const pFmt=n=>n===null?'—':n<1e-300?t('inférieure à 10⁻³⁰⁰','below 10⁻³⁰⁰'):n<.0001?n.toExponential(3).replace('.', $language==='fr'?',':'.'):fmt(n,6);
   const initial=['40','25','10','25'],small=['40','4','0','56'],equal=['8','1','1','10'],none=['50','0','0','50'];
   let counts=$state([...initial]),custom=$state(false);
@@ -21,9 +21,12 @@
 <p><a href={base+'/tools/?lang='+$language}>{t('Retour aux outils','Back to tools')}</a></p>
 <p class="eyebrow">{t('Outil interactif · données appariées','Interactive tool · paired data')}</p>
 <h1>{t('Comparer deux proportions appariées','Compare paired proportions')}</h1>
-<p class="measure">{t('Un même sujet est évalué deux fois : les observations avant et après ne sont pas indépendantes. Le test de McNemar compare les changements dans les deux sens.','Each subject is assessed twice: before and after observations are not independent. McNemar’s test compares changes in the two directions.')}</p>
+<p class="measure">{t('Deux mesures chez les mêmes sujets. Saisissez les transitions avant/après pour comparer les changements.','Two measurements in the same subjects. Enter before/after transitions to compare changes.')}</p>
 <section class="card">
   <h2>{t('1. Définir les paires','1. Define pairs')}</h2>
+  <table><caption>{t('Nombre de sujets dans chaque transition','Number of subjects in each transition')}</caption>
+  <thead><tr><th scope="col">{t('Avant / Après','Before / After')}</th><th scope="col">{t('Négatif','Negative')}</th><th scope="col">{t('Positif','Positive')}</th></tr></thead>
+  <tbody>{#each [0,1] as i}<tr><th scope="row">{i===0?t('Négatif','Negative'):t('Positif','Positive')}</th>{#each [0,1] as j}{@const k=2*i+j}<td class:discordant={i!==j}><input inputmode="numeric" aria-label={labels[k][$language==='en'?1:0]} value={counts[k]} oninput={e=>{counts[k]=e.currentTarget.value;custom=true;}}/></td>{/each}</tr>{/each}</tbody></table>
   <div class="actions">
     <button class="btn btn-outline" onclick={()=>load(initial)}>{t('Exemple initial','Initial example')}</button>
     <button class="btn btn-outline" onclick={()=>load(small)}>{t('Peu de discordances','Few discordances')}</button>
@@ -31,9 +34,7 @@
     <button class="btn btn-outline" onclick={()=>load(none)}>{t('Aucun changement','No change')}</button>
   </div>
   <p class="muted">{custom?t('Effectifs saisis par l’utilisateur, provenance non vérifiée.','User-entered counts, provenance unverified.'):t('Exemple fictif, uniquement pédagogique. Le statut positif n’implique pas un bénéfice clinique.','Fictional teaching example. Positive status does not imply clinical benefit.')}</p>
-  <table><caption>{t('Nombre de sujets dans chaque transition','Number of subjects in each transition')}</caption>
-  <thead><tr><th scope="col">{t('Avant / Après','Before / After')}</th><th scope="col">{t('Négatif','Negative')}</th><th scope="col">{t('Positif','Positive')}</th></tr></thead>
-  <tbody>{#each [0,1] as i}<tr><th scope="row">{i===0?t('Négatif','Negative'):t('Positif','Positive')}</th>{#each [0,1] as j}{@const k=2*i+j}<td class:discordant={i!==j}><input inputmode="numeric" aria-label={labels[k][$language==='en'?1:0]} value={counts[k]} oninput={e=>{counts[k]=e.currentTarget.value;custom=true;}}/></td>{/each}</tr>{/each}</tbody></table>
+
   <p class="muted">{t('Quatre effectifs entiers non négatifs ; total de 1 à','Four nonnegative integer counts; total from 1 to')} {fmt(MAX_N,0)}. {t('Utiliser uniquement des données publiques ou fictives. Calcul local, sans stockage des saisies.','Use public or fictional data only. Local computation, no storage of entered counts.')}</p>
   {#if outcome.error}<p role="status" class="feedback">{outcome.error==='limit'?t('Le total dépasse la limite de calcul.','The total exceeds the computation limit.'):outcome.error==='empty'?t('Au moins une paire est nécessaire.','At least one pair is required.'):t('Saisissez quatre entiers non négatifs.','Enter four nonnegative integers.')}</p>{/if}
 </section>
@@ -62,7 +63,7 @@
   {#each [result.before,result.after] as p,i}<p class="bar-label">{i===0?t('Avant','Before'):t('Après','After')}: {fmt(100*p,2)} %</p><div class="bar" aria-hidden="true"><span style:width={100*p+'%'}></span></div>{/each}
   <p>{t('Différence après − avant','After − before difference')}: <strong data-testid="paired-difference">{fmt(100*result.difference,2)} {t('points de %','percentage points')}</strong>.</p>
   <p>{t('IC 95 % apparié de Wald (approximatif)','Approximate paired Wald 95% CI')}: {result.ci?'['+fmt(100*result.ci[0],2)+' ; '+fmt(100*result.ci[1],2)+']':'—'} {t('points de %','percentage points')}.</p>
-  <p>{t('La différence est (b − c) / N. L’IC utilise la variance des différences individuelles et non celle de deux proportions indépendantes. Il est masqué si une direction de changement est absente ; cette approximation n’est pas un IC associé au test exact. Les bornes ne sont pas tronquées.','The difference is (b − c) / N. The CI uses the variance of individual differences, not that of two independent proportions. It is suppressed if either change direction is absent; this approximation is not a CI matched to the exact test. Limits are not clipped.')}</p>
+  <p>{t('La différence est (b − c) / N. L’IC utilise la variance des différences individuelles et non celle de deux proportions indépendantes. Il est masqué si une direction de changement est absente ; cette approximation n’est pas un IC associé au test exact. Les bornes ne sont pas tronquées. Les petits effets non nuls sont affichés en notation scientifique.','The difference is (b − c) / N. The CI uses the variance of individual differences, not that of two independent proportions. It is suppressed if either change direction is absent; this approximation is not a CI matched to the exact test. Limits are not clipped. Small nonzero effects are displayed in scientific notation.')}</p>
   <p>{t('Même en présence d’une différence statistique, un avant/après sans groupe témoin ne suffit pas à démontrer un effet causal. Une valeur p élevée ne prouve ni équivalence ni accord des mesures.','Even with a statistical difference, a before/after study without a control group does not establish causality. A high p-value proves neither equivalence nor agreement between measurements.')}</p>
 </section>
 {/if}

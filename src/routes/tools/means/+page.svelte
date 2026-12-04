@@ -19,15 +19,9 @@
 <p><a href={base+'/tools/?lang='+$language}>{t('Retour aux outils','Back to tools')}</a></p>
 <p class="eyebrow">{t('Outil interactif · critère quantitatif','Interactive tool · quantitative outcome')}</p>
 <h1>{t('Comparer deux moyennes','Compare two means')}</h1>
-<p class="measure">{t('La méthode dépend du plan d’étude et de la distribution des observations. Comparez les résultats de Student et Welch, ou analysez les différences au sein des paires.','The method depends on study design and the distribution of observations. Compare Student and Welch, or analyze within-pair differences.')}</p>
+<p class="measure">{t('Saisissez deux séries et précisez leur appariement. Comparez les moyennes et leur incertitude.','Enter two samples and specify pairing. Compare means and their uncertainty.')}</p>
 <section class="card">
   <h2>{t('1. Définir les observations','1. Define observations')}</h2>
-  <div class="actions">
-    <button class="btn btn-outline" onclick={()=>load('balanced')}>{t('Variances similaires','Similar variances')}</button>
-    <button class="btn btn-outline" onclick={()=>load('unequal')}>{t('Variances différentes','Different variances')}</button>
-    <button class="btn btn-outline" onclick={()=>load('paired')}>{t('Avant / après','Before / after')}</button>
-    <button class="btn btn-outline" onclick={()=>load('constant')}>{t('Données constantes','Constant data')}</button>
-  </div>
   <fieldset><legend>{t('Plan d’étude','Study design')}</legend>
     <label><input type="radio" name="design" checked={!paired} onchange={()=>{paired=false;custom=true;}}/> {t('Groupes indépendants','Independent groups')}</label>
     <label><input type="radio" name="design" checked={paired} onchange={()=>{paired=true;custom=true;}}/> {t('Mesures appariées','Paired measurements')}</label>
@@ -38,6 +32,13 @@
     <label>{paired?t('Avant','Before'):t('Groupe 1','Group 1')}<textarea rows="7" bind:value={first} oninput={()=>custom=true} spellcheck="false"></textarea></label>
     <label>{paired?t('Après','After'):t('Groupe 2','Group 2')}<textarea rows="7" bind:value={second} oninput={()=>custom=true} spellcheck="false"></textarea></label>
   </div>
+  <div class="actions">
+    <button class="btn btn-outline" onclick={()=>load('balanced')}>{t('Variances similaires','Similar variances')}</button>
+    <button class="btn btn-outline" onclick={()=>load('unequal')}>{t('Variances différentes','Different variances')}</button>
+    <button class="btn btn-outline" onclick={()=>load('paired')}>{t('Avant / après','Before / after')}</button>
+    <button class="btn btn-outline" onclick={()=>load('constant')}>{t('Données constantes','Constant data')}</button>
+  </div>
+
   <p class="muted">{custom?t('Saisie utilisateur : provenance non vérifiée.','User input: provenance unverified.'):t('Exemple fictif, uniquement pédagogique.','Fictional teaching example.')} {t('Utiliser des données publiques ou fictives ; calcul local, sans stockage des saisies.','Use public or fictional data; local calculation, no storage of entered values.')}</p>
   {#if outcome.error}<p role="status" class="feedback">{err(outcome.error)}</p>{/if}
 </section>

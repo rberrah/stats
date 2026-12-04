@@ -405,8 +405,15 @@ try {
     await independent.close();
   }
   await open('tools/');assert.equal(await page.locator('#external-resources a[href="https://www.anastats.fr/telechargements/"]').count(),1);assert.equal(await page.locator('#external-resources a[href="https://biostatgv.sentiweb.fr/?module=tests"]').count(),1);
+  const captureToolEntry=async(name,editor)=>{
+    await editor.waitFor({state:'visible'});
+    const pos=await editor.evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,viewport:innerHeight,header:document.querySelector('.mirror-header')?.getBoundingClientRect().bottom??0};});
+    await page.screenshot({path:'visual-evidence/'+width+'-tool-entry-'+name+'.png',fullPage:false});
+    assert.ok(pos.top<pos.viewport&&pos.bottom>pos.header,'First editable field must intersect opening viewport '+name+' '+JSON.stringify(pos));
+  };
   await open('tools/contingency/');
   await page.getByRole('heading',{name:'Compare two proportions',exact:true}).waitFor();
+  await captureToolEntry('contingency-en',page.getByLabel('Group 1: event',{exact:true}));
   assert.equal(await page.getByTestId('pearson-p').textContent(),'0.015434');
   assert.equal(await page.getByTestId('fisher-p').textContent(),'0.016309');
   await page.getByTestId('binary-design').selectOption('paired');
@@ -420,6 +427,17 @@ try {
   await page.getByText('At least one cell is zero:',{exact:false}).waitFor();
   await page.getByLabel('Group 1: event',{exact:true}).fill('');
   assert.equal(await page.locator('#interpret-results').count(),0);
+  await page.getByLabel('Group 1: event',{exact:true}).fill('1');
+  await page.getByLabel('Group 1: no event',{exact:true}).fill('49998');
+  await page.getByLabel('Group 2: event',{exact:true}).fill('49999');
+  await page.getByLabel('Group 2: no event',{exact:true}).fill('1');
+  await page.getByTestId('binary-design').selectOption('independent');
+  assert.match(await page.getByTestId('rr-estimate').innerText(),/^2\.000e-5$/);
+  assert.match(await page.getByTestId('or-estimate').innerText(),/^4\.000e-10$/);
+  await setLang('fr');
+  assert.match(await page.getByTestId('rr-estimate').innerText(),/^2,000e-5$/);
+  assert.match(await page.getByTestId('or-estimate').innerText(),/^4,000e-10$/);
+  await setLang('en');
   await page.getByRole('button',{name:'RECOVERY (published)'}).click();
   await setLang('fr');
   await page.getByRole('heading',{name:'Comparer deux proportions',exact:true}).waitFor();
@@ -428,6 +446,7 @@ try {
   await overflow();
   await open('tools/paired-binary/');
   await page.getByRole('heading',{name:'Compare paired proportions',exact:true}).waitFor();
+  await captureToolEntry('paired-en',page.getByLabel('Before negative, after negative',{exact:true}));
   assert.equal(await page.getByTestId('exact-p').textContent(),'0.016674');
   assert.equal(await page.getByTestId('discordant-count').textContent(),'35');
   assert.equal(await page.getByTestId('paired-difference').textContent(),'15 percentage points');
@@ -439,6 +458,14 @@ try {
   assert.equal(await page.getByTestId('asymptotic-p').textContent(),'—');
   await page.getByLabel('Before negative, after negative',{exact:true}).fill('');
   assert.equal(await page.locator('#interpret-results').count(),0);
+  await page.getByLabel('Before negative, after negative',{exact:true}).fill('99999');
+  await page.getByLabel('Before negative, after positive',{exact:true}).fill('1');
+  await page.getByLabel('Before positive, after negative',{exact:true}).fill('0');
+  await page.getByLabel('Before positive, after positive',{exact:true}).fill('0');
+  assert.match(await page.getByTestId('paired-difference').innerText(),/^1\.000e-3 percentage points$/);
+  await setLang('fr');
+  assert.match(await page.getByTestId('paired-difference').innerText(),/^1,000e-3 /);
+  await setLang('en');
   await page.getByRole('button',{name:'Initial example'}).click();
   await setLang('fr');
   await page.getByRole('heading',{name:'Comparer deux proportions appariées',exact:true}).waitFor();
@@ -447,6 +474,7 @@ try {
   await overflow();
   await open('tools/means/');
   await page.getByRole('heading',{name:'Compare two means',exact:true}).waitFor();
+  await captureToolEntry('means-en',page.getByRole('textbox',{name:'Group 1',exact:true}));
   assert.equal(await page.getByTestId('p-welch').textContent(),'0.019536');
   assert.equal(await page.getByTestId('delta-welch').textContent(),'3');
   await page.getByRole('button',{name:'Different variances'}).click();
