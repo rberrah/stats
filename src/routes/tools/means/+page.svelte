@@ -26,12 +26,13 @@
     <label><input type="radio" name="design" checked={!paired} onchange={()=>{paired=false;custom=true;}}/> {t('Groupes indépendants','Independent groups')}</label>
     <label><input type="radio" name="design" checked={paired} onchange={()=>{paired=true;custom=true;}}/> {t('Mesures appariées','Paired measurements')}</label>
   </fieldset>
-  <p>{t('Saisissez une valeur par ligne ou séparez les valeurs par des espaces. Virgule ou point décimal acceptés, sans séparateur de milliers ni valeurs manquantes.','Enter one value per line or separate values with spaces. Decimal comma or point accepted, without thousands separators or missing values.')} {t('Maximum par liste :','Maximum per list:')} {fmt(MAX_SAMPLE,0)}.</p>
+  <p>{t('Une valeur par ligne ou séparée par un espace. Décimales : virgule ou point.','One value per line or separated by spaces. Decimals: comma or point.')} </p>
   {#if paired}<p class="feedback">{t('La ligne i de la première liste doit correspondre au même sujet que la ligne i de la seconde. Ne triez pas les listes séparément.','Line i in the first list must match the same subject as line i in the second. Do not sort the lists separately.')}</p>{/if}
   <div class="columns">
     <label>{paired?t('Avant','Before'):t('Groupe 1','Group 1')}<textarea rows="7" bind:value={first} oninput={()=>custom=true} spellcheck="false"></textarea></label>
     <label>{paired?t('Après','After'):t('Groupe 2','Group 2')}<textarea rows="7" bind:value={second} oninput={()=>custom=true} spellcheck="false"></textarea></label>
   </div>
+  <p class="muted">{t("Sans séparateur de milliers ni valeur manquante. Maximum par liste :","No thousands separators or missing values. Maximum per list:")} {fmt(MAX_SAMPLE,0)}.</p>
   <div class="actions">
     <button class="btn btn-outline" onclick={()=>load('balanced')}>{t('Variances similaires','Similar variances')}</button>
     <button class="btn btn-outline" onclick={()=>load('unequal')}>{t('Variances différentes','Different variances')}</button>

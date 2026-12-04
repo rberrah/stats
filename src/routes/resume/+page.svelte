@@ -14,7 +14,7 @@
   <h1>{t('Quel test choisir ?','Which statistical test?')}</h1>
   <p class="lede">{t('Précisez la question, le contraste et le plan. L’assistant propose une méthode candidate et ses hypothèses ; il ne valide pas automatiquement votre analyse.','Specify the question, contrast and design. This assistant suggests a candidate method and assumptions; it does not automatically validate your analysis.')}</p>
 </header>
-<section class="tool"><ChoixTest/></section>
+<section class="tool"><ChoixTest toolMode={true}/></section>
 <section class="ref">
   <h2>{t('Tableau de référence','Reference table')}</h2>
   <div class="scroll" role="region" tabindex="0" aria-label={t('Tableau des méthodes statistiques','Table of statistical methods')}>

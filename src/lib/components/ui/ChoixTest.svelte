@@ -1,6 +1,11 @@
 <script>
   // @ts-nocheck
   import {base} from '$app/paths';
+  import {tick} from 'svelte';
+  export let toolMode=false;
+  let heading;
+  const calculatorLinks={ 'two-prop':['/tools/contingency/','Calculateur 2 × 2','2 × 2 calculator'], fisher:['/tools/contingency/','Calculateur 2 × 2 · choisir Fisher','2 × 2 calculator · select Fisher'], mcnemar:['/tools/paired-binary/','Calculateur apparié','Paired calculator'], welch:['/tools/means/','Calculateur de moyennes indépendantes','Independent means calculator'], 'paired-t':['/tools/means/','Calculateur de moyennes · choisir le plan apparié','Mean calculator · select paired design'], survival:['/game/survival/','Exemple NCCTG · survie','NCCTG example · survival'], cox:['/game/cox/','Exemple NCCTG · Cox','NCCTG example · Cox'], risk:['/game/','Exemple RECOVERY · effets bruts','RECOVERY example · crude effects'], diagnostic:['/game/roc/','Exemple Wisconsin · valeurs prédictives','Wisconsin example · predictive values'], roc:['/game/roc/','Exemple Wisconsin · ROC','Wisconsin example · ROC'] };
+  $: calculator=node?.id?calculatorLinks[node.id]:null;
   import {language} from '$lib/preferences.js';
   import {localizedChooser} from '$lib/content/choixTest.js';
   import chapters,{localizeChapter} from '$lib/content/loadChapters';
@@ -10,9 +15,10 @@
   $: node=stack.at(-1);
   $: crumbs=indices.map((i,k)=>stack[k].options[i].label);
   $: isLeaf=!!node.result;
-  function choose(i){indices=[...indices,i];}
-  function back(){indices=indices.slice(0,-1);}
-  function reset(){indices=[];}
+  async function focusStep(){if(!toolMode)return;await tick();if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'});}}
+  function choose(i){indices=[...indices,i];focusStep();}
+  function back(){indices=indices.slice(0,-1);focusStep();}
+  function reset(){indices=[];focusStep();}
   function chapterLabel(slug,lang){return localizeChapter(chapters.find(c=>c.slug===slug),lang);}
 </script>
 
@@ -29,7 +35,7 @@
   </div>
 
   {#if !isLeaf}
-    <h3 class="q">{node.q}</h3>
+    <h3 class="q" tabindex={toolMode?-1:undefined} bind:this={heading}>{node.q}</h3>
     <div class="options">
       {#each node.options as opt,i}
         <button class="opt" on:click={() => choose(i)}>
@@ -40,8 +46,12 @@
   {:else}
     <div class="result">
       <p class="rlabel">{t('Méthode candidate','Candidate method')}</p>
-      <h3 class="rname">{node.result}</h3>
+      <h3 class="rname" tabindex={toolMode?-1:undefined} bind:this={heading}>{node.result}</h3>
       <p class="detail">{node.detail}</p>
+      {#if toolMode && calculator}
+        <p class="tool-bridge"><a class="btn btn-primary" data-testid="chooser-tool-link" href={base+calculator[0]+'?lang='+$language+(calculator[0].startsWith('/game/')?'#interpret-results':'')}>{t(calculator[1],calculator[2])}</a></p>
+        <p class="detail">{t('Le lien ouvre un outil ou un exemple existant, sans transférer de données ni valider votre plan. Vérifiez le plan et les options dans le calculateur.','This opens an existing tool or example without transferring data or validating your design. Check design and options in the calculator.')}</p>
+      {/if}
       <div class="liens">
         {#each node.liens as l}
           {@const chapter=chapterLabel(l.slug,$language)}
@@ -61,6 +71,7 @@
   .sep { color: var(--text-muted); }
   .mini { margin-left: auto; font-family: var(--font-mono); font-size: var(--text-xs); min-height:44px; padding: 3px 10px; border: 1px solid var(--border-strong); background: var(--bg-primary); border-radius: 999px; cursor: pointer; color: var(--text-secondary); }
   .mini + .mini { margin-left: 6px; }
+  .q[tabindex],.rname[tabindex]{scroll-margin-top:7rem}.tool-bridge a{white-space:normal;overflow-wrap:anywhere;max-width:100%}
   .q { font-size: var(--text-lg); margin: 0 0 var(--space-4); }
   .options { display: grid; gap: var(--space-2); }
   .opt { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height:44px; text-align: left; padding: var(--space-3) var(--space-4); border: 1px solid var(--border-strong); background: var(--bg-primary); border-radius: 10px; cursor: pointer; color: var(--text-primary); font-size: var(--text-sm); line-height: 1.4; transition: border-color .15s, background .15s; }
