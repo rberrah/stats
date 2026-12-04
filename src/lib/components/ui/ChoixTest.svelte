@@ -35,7 +35,7 @@
   </div>
 
   {#if !isLeaf}
-    <h3 class="q" tabindex={toolMode?-1:undefined} bind:this={heading}>{node.q}</h3>
+    {#if toolMode}<h3 class="q" tabindex="-1" bind:this={heading}>{node.q}</h3>{:else}<h3 class="q">{node.q}</h3>{/if}
     <div class="options">
       {#each node.options as opt,i}
         <button class="opt" on:click={() => choose(i)}>
@@ -46,7 +46,7 @@
   {:else}
     <div class="result">
       <p class="rlabel">{t('Méthode candidate','Candidate method')}</p>
-      <h3 class="rname" tabindex={toolMode?-1:undefined} bind:this={heading}>{node.result}</h3>
+      {#if toolMode}<h3 class="rname" tabindex="-1" bind:this={heading}>{node.result}</h3>{:else}<h3 class="rname">{node.result}</h3>{/if}
       <p class="detail">{node.detail}</p>
       {#if toolMode && calculator}
         <p class="tool-bridge"><a class="btn btn-primary" data-testid="chooser-tool-link" href={base+calculator[0]+'?lang='+$language+(calculator[0].startsWith('/game/')?'#interpret-results':'')}>{t(calculator[1],calculator[2])}</a></p>

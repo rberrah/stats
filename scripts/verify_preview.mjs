@@ -439,6 +439,29 @@ try {
   assert.match(await page.getByTestId('or-estimate').innerText(),/^4,000e-10$/);
   await setLang('en');
   await page.getByRole('button',{name:'RECOVERY (published)'}).click();
+  await page.getByTestId('report-method').selectOption('fisher');
+  const [binaryR]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download R code'}).click()]);
+  assert.match(fs.readFileSync(await binaryR.path(),'utf8'),/matrix\(c\(482, 1622, 1110, 3211\), nrow=2, byrow=TRUE\)/);
+  assert.match(fs.readFileSync(await binaryR.path(),'utf8'),/fisher.test\(m, alternative="two.sided"\)/);
+  const [binaryCSV]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export CSV results'}).click()]);
+  const binaryText=fs.readFileSync(await binaryCSV.path(),'utf8');
+  assert.match(binaryText,/p_fisher,0\.016309/);
+  assert.match(binaryText,/log_p_fisher,-/);
+  await page.getByLabel('Group 1: event',{exact:true}).fill('5000');
+  await page.getByLabel('Group 1: no event',{exact:true}).fill('0');
+  await page.getByLabel('Group 2: event',{exact:true}).fill('0');
+  await page.getByLabel('Group 2: no event',{exact:true}).fill('5000');
+  await page.getByTestId('binary-design').selectOption('independent');
+  for(const method of ['pearson','fisher']){
+    await page.getByTestId('report-method').selectOption(method);
+    const [extremeCSV]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export CSV results'}).click()]);
+    const extremeText=fs.readFileSync(await extremeCSV.path(),'utf8');
+    assert.ok(extremeText.includes('p_'+method+',,,'));
+    assert.ok(extremeText.includes('p_'+method+'_underflow,1,,'));
+    assert.ok(extremeText.includes('p_'+method+'_upper_bound,1e-300,,'));
+  }
+  await page.getByRole('button',{name:'RECOVERY (published)'}).click();
+  await page.getByTestId('report-method').selectOption('pearson');
   await setLang('fr');
   await page.getByRole('heading',{name:'Comparer deux proportions',exact:true}).waitFor();
   assert.equal(await page.getByTestId('pearson-p').textContent(),'0,015434');
