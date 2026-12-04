@@ -1,4 +1,5 @@
 // Educational base-R scripts matching existing calculator conventions.
+/** @param {number[]} cells */
 export function pairedRCode(cells){
  return [
  '# Rows: before negative/positive; columns: after negative/positive.',
@@ -27,6 +28,11 @@ export function pairedRCode(cells){
  '# A zero printed p-value may represent numerical underflow, not exact probability zero.'
  ].join('\n')+'\n';
 }
+/**
+ * @param {number[]} a
+ * @param {number[]} b
+ * @param {{tests: {name: "welch"|"student"|"paired", p: number|null}[]}} result
+ */
 export function meansRCode(a,b,result){
  const args={welch:'var.equal=FALSE',student:'var.equal=TRUE',paired:'paired=TRUE'};
  return [
