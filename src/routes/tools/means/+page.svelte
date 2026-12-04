@@ -3,6 +3,7 @@
   import {base} from '$app/paths';
   import {language} from '$lib/preferences.js';
   import {parseValues,compareMeans,histogram,MAX_SAMPLE} from '$lib/tools/means.js';
+  import {meansRCode} from '$lib/tools/reproduction.js';
   const t=(fr,en)=>$language==='en'?en:fr;
   const fmt=(n,d=3)=>n===null?'—':!Number.isFinite(n)?'—':n!==0&&Math.abs(n)<10**(-d)?n.toExponential(3).replace('.', $language==='fr'?',':'.'):n.toLocaleString($language==='en'?'en-US':'fr-FR',{maximumFractionDigits:d});
   const pFmt=n=>n===null?'—':n===0?t('inférieure à 10⁻³⁰⁰','below 10⁻³⁰⁰'):fmt(n,6);
@@ -83,7 +84,7 @@
 </section>
 {/if}
 <section class="card"><h2>{t('4. Reproduire et approfondir','4. Reproduce and learn more')}</h2>
-  {#if result}<pre><code>{'a <- c('+outcome.x.join(', ')+')\nb <- c('+outcome.y.join(', ')+')\n'+(paired?'t.test(b, a, paired=TRUE)':'t.test(b, a, var.equal=FALSE)\nt.test(b, a, var.equal=TRUE)')}</code></pre>{/if}
+  {#if result}<p>{t('Le code conserve l’ordre des observations et le contraste seconde liste − première liste. Un test indéfini n’est pas lancé ; R peut aussi refuser des séries presque constantes selon sa propre tolérance numérique.','The code preserves observation order and the second-minus-first contrast. Undefined tests are not run; R may also reject near-constant samples using its own numerical tolerance.')}</p><details><summary>{t('Code R reproductible','Reproducible R code')}</summary><pre data-testid="means-r-code"><code>{meansRCode(outcome.x,outcome.y,result)}</code></pre></details>{/if}
   <p>{t('Les données très asymétriques, les valeurs extrêmes, les grappes ou les mesures répétées peuvent nécessiter une autre analyse. Un test de rangs ne répond pas nécessairement à la même question sur les moyennes.','Strong skew, outliers, clusters or repeated measurements may require another analysis. A rank test does not necessarily answer the same question about means.')}</p>
   <p><a href={base+'/learn/?lang='+$language+'#tests'}>{t('Cours : choix du test','Lesson: test selection')}</a> · <a href={base+'/practice/?lang='+$language+'#tests'}>{t('Exercice associé','Related exercise')}</a> · <a href="https://biostatgv.sentiweb.fr/?module=tests" hreflang="fr">BiostaTGV (FR)</a> · <a href="https://www.anastats.fr/telechargements/" hreflang="fr">AnaStats (FR)</a></p>
   <p><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html">SciPy · ttest_ind</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_rel.html">SciPy · ttest_rel</a></p>
@@ -100,6 +101,6 @@
   svg{width:100%;height:auto;background:var(--bg-secondary)}svg text{fill:var(--text-primary);font-size:11px}
   .feedback{background:var(--bg-secondary);border-left:3px solid var(--accent-pk);padding:var(--space-3);border-radius:var(--radius)}
   .result{border-top:1px solid var(--border-strong);margin-top:var(--space-4)}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:var(--space-3)}.metrics div{background:var(--bg-secondary);padding:var(--space-3);border-radius:var(--radius);overflow-wrap:anywhere}.metrics p{margin:0}.metrics strong{font-size:var(--text-lg)}
-  pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-secondary);padding:var(--space-3);border-radius:var(--radius)}pre code{padding:0}
+  summary{cursor:pointer;min-height:44px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-secondary);padding:var(--space-3);border-radius:var(--radius)}pre code{padding:0}
   @media(max-width:480px){th,td{padding:5px;font-size:.82rem}}
 </style>

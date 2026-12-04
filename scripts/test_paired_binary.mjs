@@ -1,3 +1,4 @@
+import {pairedRCode} from '../src/lib/tools/reproduction.js';
 import assert from 'node:assert/strict';
 import {pairedBinary} from '../src/lib/tools/paired-binary.js';
 // Independent statsmodels 0.14.6 mcnemar, SciPy 1.17.0; paired Wald CI from NumPy.
@@ -229,3 +230,14 @@ for(let m=1;m<=64;m++){
  }
 }
 console.log('Exhaustive binomial checks: 2144 small discordant-count cases');
+
+for(const cells of [[40,25,10,25],[40,4,0,56],[8,1,1,10],[50,0,0,50]]){
+ const code=pairedRCode(cells);
+ assert.ok(code.includes('matrix(c('+cells.join(', ')+'), nrow=2, byrow=TRUE)'));
+ assert.ok(code.includes('if (m > 0)'));
+ assert.ok(code.includes('exact_p=1, log_exact_p=0'));
+ assert.ok(code.includes('(abs(b-c)-1)^2/m'));
+ assert.ok(code.includes('pbinom(min(b,c), m, 0.5, log.p=TRUE)'));
+ assert.ok(code.includes('if (b > 0 && c > 0)'));
+ assert.ok(code.includes('delta <- (b-c)/N'));
+}

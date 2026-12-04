@@ -3,6 +3,7 @@
   import {base} from '$app/paths';
   import {language} from '$lib/preferences.js';
   import {pairedBinary} from '$lib/tools/paired-binary.js';
+  import {pairedRCode} from '$lib/tools/reproduction.js';
   import {MAX_N} from '$lib/tools/contingency.js';
   const t=(fr,en)=>$language==='en'?en:fr;
   const fmt=(n,d=3)=>n===null||!Number.isFinite(n)?'—':n!==0&&Math.abs(n)<10**(-d)?n.toExponential(3).replace('.', $language==='fr'?',':'.'):n.toLocaleString($language==='en'?'en-US':'fr-FR',{maximumFractionDigits:d});
@@ -69,7 +70,7 @@
 {/if}
 <section class="card"><h2>{t('5. Reproduire et choisir la méthode','5. Reproduce and choose a method')}</h2>
   <p>{t('Pour des groupes indépendants, utiliser l’autre calculateur. McNemar ne s’applique pas à plus de deux mesures, aux données manquantes non traitées ou aux paires corrélées entre elles.','For independent groups, use the other calculator. McNemar is not suitable for more than two measurements, untreated missing data, or correlated pairs.')}</p>
-  {#if result?.m}<pre><code>{'mcnemar.test(matrix(c('+counts.map(Number).join(', ')+'), nrow=2, byrow=TRUE), correct=FALSE)\nbinom.test('+Math.min(result.b,result.c)+', '+result.m+', p=0.5)'}</code></pre>{:else if result}<p>{t('Sans discordance, les statistiques du χ² ne sont pas définies ; p exacte = 1 par convention.','With no discordance, chi-square statistics are undefined; exact p = 1 by convention.')}</p>{/if}
+  {#if result}<p>{t('Le script reproduit le contraste, les tests disponibles et l’IC selon les conventions affichées. Les résultats indéfinis restent indéfinis.','The script reproduces the contrast, available tests and CI using the displayed conventions. Undefined results remain undefined.')}</p><details><summary>{t('Code R reproductible','Reproducible R code')}</summary><pre data-testid="paired-r-code"><code>{pairedRCode(counts.map(Number))}</code></pre></details>{/if}
   <p><a href={base+'/tools/contingency/?lang='+$language}>{t('Proportions indépendantes','Independent proportions')}</a> · <a href={base+'/learn/?lang='+$language+'#tests'}>{t('Cours : choix du test','Lesson: test selection')}</a> · <a href="https://biostatgv.sentiweb.fr/?module=tests" hreflang="fr">BiostaTGV (FR)</a> · <a href="https://www.anastats.fr/telechargements/" hreflang="fr">AnaStats (FR)</a></p>
   <p><a href="https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html">statsmodels · McNemar</a> · <a href="https://stat.ethz.ch/R-manual/R-patched/RHOME/library/stats/html/mcnemar.test.html">R · mcnemar.test</a></p>
   <p class="muted">{t('Calculs comparés à statsmodels et SciPy sur des cas de référence ; les services externes n’ont pas été exécutés. Outil pédagogique, pas de validation clinique.','Calculations cross-checked against statsmodels and SciPy on reference cases; external services were not executed. Educational tool, not clinically validated.')}</p>
@@ -86,6 +87,6 @@
   .feedback{background:var(--bg-secondary);border-left:3px solid var(--accent-pk);padding:var(--space-3);border-radius:var(--radius)}
   .bar{height:20px;background:var(--bg-secondary);border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;margin-bottom:var(--space-3)}.bar span{display:block;height:100%;background:var(--accent-pk)}
   .bar-label{font-size:var(--text-sm);font-weight:600}
-  pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-secondary);padding:var(--space-3);border-radius:var(--radius)}pre code{padding:0}
+  summary{cursor:pointer;min-height:44px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-secondary);padding:var(--space-3);border-radius:var(--radius)}pre code{padding:0}
   @media(max-width:480px){th,td{padding:5px;font-size:.82rem}}
 </style>

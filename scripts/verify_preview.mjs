@@ -478,6 +478,12 @@ try {
   await page.getByTestId('discordant-note').filter({hasText:'Few discordant pairs'}).waitFor();
   await page.getByRole('button',{name:'No change'}).click();
   assert.equal(await page.getByTestId('exact-p').textContent(),'1');
+  await page.getByText('Reproducible R code',{exact:true}).click();
+  assert.match(await page.getByTestId('paired-r-code').innerText(),/matrix\(c\(50, 0, 0, 50\)/);
+  assert.match(await page.getByTestId('paired-r-code').innerText(),/exact_p=1, log_exact_p=0/);
+  await page.getByRole('button',{name:'Initial example'}).click();
+  assert.match(await page.getByTestId('paired-r-code').innerText(),/matrix\(c\(40, 25, 10, 25\)/);
+  await page.getByRole('button',{name:'No change'}).click();
   assert.equal(await page.getByTestId('asymptotic-p').textContent(),'—');
   await page.getByLabel('Before negative, after negative',{exact:true}).fill('');
   assert.equal(await page.locator('#interpret-results').count(),0);
@@ -513,12 +519,28 @@ try {
   assert.equal(await page.locator('#interpret-results').count(),0);
   await page.getByRole('button',{name:'Constant data'}).click();
   assert.equal(await page.getByTestId('p-welch').textContent(),'—');
+  await page.getByText('Reproducible R code',{exact:true}).click();
+  assert.doesNotMatch(await page.getByTestId('means-r-code').innerText(),/t\.test\(/);
+  assert.match(await page.getByTestId('means-r-code').innerText(),/welch: test and CI undefined/);
   await page.getByRole('button',{name:'Before / after',exact:true}).click();
   await setLang('fr');
   await page.getByRole('heading',{name:'Comparer deux moyennes',exact:true}).waitFor();
   assert.equal(await page.getByTestId('p-paired').textContent(),'0,017225');
   assert.equal(await page.getByRole('textbox',{name:'Après',exact:true}).inputValue(),'21\n23\n19\n25\n25\n19');
+  assert.match(await page.getByTestId('means-r-code').innerText(),/t\.test\(b, a, paired=TRUE/);
   await overflow();
+  for(const [route,name] of [['tools/contingency/','contingency'],['tools/paired-binary/','paired'],['tools/means/','means']]){
+    for(const locale of ['fr','en']){
+      await open(route,locale);await setTheme(locale==='fr'?'light':'dark');
+      const heading=page.locator('#interpret-results h2').first();await heading.waitFor({state:'visible'});
+      await heading.evaluate(e=>{const h=document.querySelector('.mirror-header')?.getBoundingClientRect().bottom??0;window.scrollTo({top:window.scrollY+e.getBoundingClientRect().top-h-20,behavior:'instant'});});
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      const visible=await heading.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+      assert.ok(visible,'Tool result heading visible '+route+' '+locale);await overflow();
+      await page.screenshot({path:'visual-evidence/'+width+'-tool-results-'+name+'-'+locale+'.png',fullPage:false,animations:'disabled'});
+    }
+  }
+  await setTheme('light');
   await open('chapitres/a-1-ecart-reduit/');
   await page.getByRole('heading',{name:'Sampling variability of a proportion: the z-score',exact:true}).waitFor();
   assert.equal(await page.locator('main').getAttribute('lang'),'en');
