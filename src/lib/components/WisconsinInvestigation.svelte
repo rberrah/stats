@@ -1,0 +1,97 @@
+<script>
+ // @ts-nocheck
+ import {onMount,tick} from 'svelte';
+ import {language} from '$lib/preferences.js';
+ import data from '$lib/game/wisconsin-roc.json';
+ import {roc,atThreshold} from '$lib/game/roc.js';
+ import {decisionProjection,chooseThreshold,wilson95} from '$lib/game/diagnosticDecision.js';
+ const t=(fr,en)=>$language==='en'?en:fr;
+ const fmt=(n,d=2)=>n===null?'—':n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+ const pct=n=>n===null?'—':fmt(100*n)+'%';
+ const r=roc(data.bins),initial=r.points.indexOf(atThreshold(r,15)),key='stats-wisconsin-investigation-v1';
+ const objectives=['sensitivity','specificity','loss'];
+ const objectiveName=o=>o==='sensitivity'?t('Sensibilité ≥ 90 %, puis maximiser Sp','Sensitivity ≥ 90%, then maximize Sp'):o==='specificity'?t('Spécificité ≥ 95 %, puis maximiser Se','Specificity ≥ 95%, then maximize Se'):t('Minimiser la perte fictive','Minimize hypothetical loss');
+ const cutoff=p=>p.threshold===null?t('Aucun positif','None positive'):fmt(p.threshold,3);
+ const validIndex=i=>Number.isInteger(i)&&i>=0&&i<r.points.length;
+ const validContext=(p,c)=>Number.isInteger(p)&&p>=1&&p<=99&&Number.isInteger(c)&&c>=1&&c<=50;
+ const validRun=v=>v&&validIndex(v.index)&&validContext(v.prevalence,v.cost)&&objectives.includes(v.objective)&&typeof v.prediction==='string'&&v.prediction.trim();
+ let stage=$state(0),index=$state(initial),prevalence=$state(10),cost=$state(10),objective=$state('sensitivity'),prediction=$state(''),history=$state([]),active=$state(-1),reason=$state(''),limits=$state(''),judgment=$state(''),checked=$state(false),frozen=$state(''),ready=$state(false);
+ let h0=$state(null),h1=$state(null),h2=$state(null),showOptimum=$state(false);
+ let run=$derived(history[active]??null);
+ let p=$derived(run?r.points[run.index]:null);
+ let projected=$derived(run?decisionProjection(p,run.prevalence/100,run.cost):null);
+ let best=$derived(run?chooseThreshold(r.points,run.objective,run.prevalence/100,run.cost):null);
+ let matches=$derived(Boolean(run&&best.ties.includes(run.index)));
+ let current=$derived(Boolean(run&&index===run.index&&prevalence===run.prevalence&&cost===run.cost&&objective===run.objective&&prediction===run.prediction));
+ let peerCutoff=$derived(run?history.findLast(v=>v.index!==run.index&&v.prevalence===run.prevalence&&v.cost===run.cost&&v.objective===run.objective):null);
+ let peerPrevalence=$derived(run?history.findLast(v=>v.index===run.index&&v.prevalence!==run.prevalence&&v.cost===run.cost&&v.objective===run.objective):null);
+ let canFreeze=$derived(Boolean(current&&matches&&peerCutoff&&peerPrevalence&&checked&&judgment==='bounded'&&reason.trim()&&limits.trim()));
+ let signature=$derived(JSON.stringify([active,history.length,reason,limits,judgment]));
+ let approved=$derived(canFreeze&&frozen===signature);
+ const x=v=>42+280*v,y=v=>300-280*v;
+ const curve=r.points.map((q,i)=>(i?'L':'M')+x(q.fpr)+' '+y(q.se)).join(' ');
+ async function go(n){if(n&&!run)return;stage=n;await tick();const h=[h0,h1,h2][n];if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'start',behavior:'instant'});}}
+ function invalidate(){frozen='';}
+ function execute(){if(!validIndex(index)||!validContext(prevalence,cost)||!prediction.trim())return;history=[...history,{index,prevalence,cost,objective,prediction}].slice(-24);active=history.length-1;checked=false;judgment='';showOptimum=false;invalidate();go(1);}
+ function restore(i){const v=history[i];if(!v)return;active=i;index=v.index;prevalence=v.prevalence;cost=v.cost;objective=v.objective;prediction=v.prediction;checked=false;judgment='';showOptimum=false;invalidate();}
+ function reset(){index=initial;prevalence=10;cost=10;objective='sensitivity';prediction='';history=[];active=-1;reason='';limits='';judgment='';checked=false;showOptimum=false;invalidate();go(0);}
+ function applyOptimum(){if(!best)return;index=best.index;prevalence=run.prevalence;cost=run.cost;objective=run.objective;prediction='';invalidate();go(0);}
+ onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){history=Array.isArray(d.history)?d.history.filter(validRun).slice(-24):[];active=validIndex(d.active)&&d.active<history.length?d.active:history.length-1;index=validIndex(d.index)?d.index:initial;prevalence=validContext(d.prevalence,d.cost)?d.prevalence:10;cost=validContext(d.prevalence,d.cost)?d.cost:10;objective=objectives.includes(d.objective)?d.objective:'sensitivity';prediction=typeof d.prediction==='string'?d.prediction:'';stage=history.length&&[1,2].includes(d.stage)?d.stage:0;reason=typeof d.reason==='string'?d.reason:'';limits=typeof d.limits==='string'?d.limits:'';judgment=['bounded','external'].includes(d.judgment)?d.judgment:'';checked=d.checked===true;frozen=typeof d.frozen==='string'?d.frozen:'';}}catch{}ready=true;});
+ $effect(()=>{const snapshot={stage,index,prevalence,cost,objective,prediction,history,active,reason,limits,judgment,checked,frozen};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
+ function row(v){const q=r.points[v.index],z=decisionProjection(q,v.prevalence/100,v.cost);return 'Cutoff '+cutoff(q)+' | '+objectiveName(v.objective)+' | prevalence '+v.prevalence+'%; FN cost '+v.cost+' | TP='+q.tp+' FP='+q.fp+' FN='+q.fn+' TN='+q.tn+' | Se '+pct(q.se)+' Sp '+pct(q.sp)+' | projected PPV '+pct(z.ppv)+' NPV '+pct(z.npv)+' | projected loss '+fmt(z.loss)+' | '+v.prediction;}
+ function report(){if(!approved)return;const lines=['Wisconsin — '+t('investigation diagnostique pédagogique','educational diagnostic investigation'),data.article,data.source,data.sourceBlob,'N=569; 212 malignant; 357 benign; mean radius only; AUC='+fmt(r.auc,4),...history.map((v,i)=>'#'+(i+1)+' '+row(v)),'Selected #'+(active+1)+' '+row(run),'Wilson 95% CI Se '+wilson95(p.tp,r.P).map(v=>pct(v)).join(' ; ')+'; Sp '+wilson95(p.tn,r.N).map(v=>pct(v)).join(' ; '),reason,limits,t('Sélection et évaluation sur la cohorte de développement. IC ponctuels non corrigés pour sélection. Projections fictives sous transport inchangé de Se/Sp. Pas de validation externe, de calibration ni de recommandation clinique. Texte autoévalué.','Selected and evaluated on development data. Pointwise CIs not adjusted for selection. Hypothetical projections under unchanged Se/Sp. No external validation, calibration or clinical recommendation. Self-reviewed text.')];const u=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='Wisconsin-investigation-'+$language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+</script>
+<section class="card investigation" data-testid="wisconsin-investigation" data-ready={ready}>
+ <div class="top"><h2>{t('Mission : choisir une règle diagnostique','Mission: choose a diagnostic rule')}</h2><button class="btn btn-outline" onclick={reset} data-testid="wi-reset">{t('Recommencer l’investigation','Reset investigation')}</button></div>
+ <p>{t('Une équipe veut utiliser le rayon nucléaire moyen pour distinguer des prélèvements malins et bénins. Un seuil trop haut manque des cas ; un seuil trop bas multiplie les faux positifs. Quelle règle défendriez-vous pour une population cible ?','A team wants to use mean nuclear radius to distinguish malignant and benign samples. A high cutoff misses cases; a low cutoff increases false positives. Which rule would you defend for a target population?')}</p>
+ <nav class="nav" aria-label={t('Étapes de l’investigation','Investigation stages')}>{#each [t('Préparer','Plan'),t('Observer','Observe'),t('Conclure','Conclude')] as title,i}<button class="btn btn-outline" aria-current={stage===i?'step':undefined} aria-controls={'wi-panel-'+i} disabled={i>0&&!run} onclick={()=>go(i)} data-testid={'wi-stage-'+i}>{i+1}. {title}</button>{/each}</nav>
+ <section hidden={stage!==0} id="wi-panel-0" aria-labelledby="wi-plan-heading">
+ <h3 id="wi-plan-heading" tabindex="-1" bind:this={h0}>{t('Définir la règle et le contexte','Define the rule and context')}</h3>
+ <p>{t('Données de développement : 212 malignes, 357 bénignes, diagnostic fourni distinct du score. Les 456 valeurs distinctes du rayon sont agrégées par diagnostic ; aucun nouveau classifieur n’est ajusté.','Development data: 212 malignant, 357 benign, supplied diagnosis distinct from score. The 456 distinct radius values are grouped by diagnosis; no new classifier is fitted.')}</p>
+ <label>{t('Priorité à explorer','Priority to explore')} <select bind:value={objective} onchange={invalidate} data-testid="wi-objective">{#each objectives as o}<option value={o}>{objectiveName(o)}</option>{/each}</select></label>
+ <label>{t('Règle positive si rayon ≥ seuil','Positive rule if radius ≥ cutoff')} <select bind:value={index} onchange={invalidate} data-testid="wi-cutoff">{#each r.points as q,i}<option value={i}>{cutoff(q)}</option>{/each}</select></label>
+ <label>{t('Prévalence cible fictive (%)','Hypothetical target prevalence (%)')} : {prevalence}<input type="range" min="1" max="99" bind:value={prevalence} oninput={invalidate} data-testid="wi-prevalence"/></label>
+ <label>{t('Coût relatif FN (FP = 1)','Relative FN cost to explore (FP = 1)')} : {cost}<input type="range" min="1" max="50" bind:value={cost} oninput={invalidate} data-testid="wi-cost"/></label>
+ <p class="muted">{t('Contraintes et coûts pédagogiques, non recommandations cliniques.','Teaching constraints and costs, not clinical recommendations.')}</p>
+ <label>{t('Prédisez le compromis et les conséquences de votre choix.','Predict the trade-off and consequences of your choice.')}<textarea rows="3" bind:value={prediction} oninput={invalidate} data-testid="wi-prediction"></textarea></label>
+ <button class="btn btn-primary" disabled={!prediction.trim()} onclick={execute} data-testid="wi-run">{t('Évaluer cette règle','Evaluate this rule')}</button>
+ </section>
+ <section hidden={stage!==1} id="wi-panel-1" aria-labelledby="wi-observe-heading">
+ {#if run}<h3 id="wi-observe-heading" tabindex="-1" bind:this={h1}>{t('Observer les conséquences','Observe consequences')}</h3>
+ <p>{objectiveName(run.objective)} · {t('Seuil','Cutoff')} {cutoff(p)} · {run.prevalence}% · FN ×{run.cost}</p>
+ <details><summary>{t('Carnet des essais','Trial notebook')} ({history.length})</summary><div class="top">{#each history as v,i}<button class="btn btn-outline" aria-pressed={i===active} onclick={()=>restore(i)}>#{i+1} · {cutoff(r.points[v.index])} · {v.prevalence}% · FN ×{v.cost}</button>{/each}</div></details>
+ {#if !current}<p class="note">{t('Paramètres modifiés : résultat archivé.','Parameters changed: archived result.')}</p>{/if}
+ <div class="observed"><svg viewBox="0 0 350 330" role="img" aria-label={t('ROC empirique, point du seuil retenu','Empirical ROC, selected cutoff point')}>
+ {#each [0,.25,.5,.75,1] as v}<line x1="42" x2="322" y1={y(v)} y2={y(v)} stroke="var(--border-subtle)"/><text x="35" y={y(v)+4} text-anchor="end">{fmt(v,2)}</text><text x={x(v)} y="317" text-anchor="middle">{fmt(v,2)}</text>{/each}
+ <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} stroke="var(--text-secondary)" stroke-dasharray="4 4"/><path d={curve} stroke="var(--accent-pk)" fill="none" stroke-width="2"/><circle cx={x(p.fpr)} cy={y(p.se)} r="5" fill="var(--accent-ai)" stroke="var(--text-primary)"/>
+ </svg><div><h4>{t('Cohorte observée','Observed cohort')}</h4><p>AUC = {fmt(r.auc,4)} · {t('abscisse : 1 − Sp ; ordonnée : Se','x: 1 − Sp; y: Se')}</p>
+ <table data-testid="wi-observed"><thead><tr><th></th><th scope="col">{t('Malin','Malignant')}</th><th scope="col">{t('Bénin','Benign')}</th></tr></thead><tbody><tr><th scope="row">Test +</th><td>{p.tp}</td><td>{p.fp}</td></tr><tr><th scope="row">Test −</th><td>{p.fn}</td><td>{p.tn}</td></tr></tbody></table>
+ <p data-testid="wi-accuracy">Se {pct(p.se)} · Sp {pct(p.sp)}</p></div></div>
+ <h4>{t('Projection fictive pour 1 000 personnes','Hypothetical projection per 1,000 people')}</h4>
+ <table><thead><tr><th></th><th scope="col">{t('Malin','Malignant')}</th><th scope="col">{t('Bénin','Benign')}</th></tr></thead><tbody><tr><th scope="row">Test +</th><td>{fmt(projected.tp,1)}</td><td>{fmt(projected.fp,1)}</td></tr><tr><th scope="row">Test −</th><td>{fmt(projected.fn,1)}</td><td>{fmt(projected.tn,1)}</td></tr></tbody></table>
+ <p data-testid="wi-predictive">VPP/PPV {pct(projected.ppv)} · VPN/NPV {pct(projected.npv)}</p><p data-testid="wi-loss">{t('Perte attendue','Expected loss')} = FP + {run.cost} × FN = {fmt(projected.loss)}.</p>
+ <p>{t('Se/Sp supposées inchangées dans la population cible. Ces nombres attendus fractionnaires ne sont pas des patients observés.','Se/Sp assumed unchanged in target population. These fractional expected counts are not observed patients.')}</p>
+ {#if peerCutoff}<p data-testid="wi-compare-cutoff">{t('Autre seuil au même contexte','Other cutoff in same context')} {cutoff(r.points[peerCutoff.index])} : Se {pct(r.points[peerCutoff.index].se)}, Sp {pct(r.points[peerCutoff.index].sp)}.</p>{/if}
+ {#if peerPrevalence}<p data-testid="wi-compare-prevalence">{t('Même seuil à une autre prévalence','Same cutoff at another prevalence')} {peerPrevalence.prevalence}% : VPP/PPV {pct(decisionProjection(p,peerPrevalence.prevalence/100,run.cost).ppv)}. {t('Se/Sp et AUC empiriques inchangées.','Empirical Se/Sp and AUC unchanged.')}</p>{/if}
+ <p class="note" data-testid="wi-match">{matches?t('Votre seuil optimise le critère choisi sur cette cohorte.','Your cutoff optimizes the chosen criterion on this cohort.'):t('Le seuil ne maximise pas le critère choisi sur cette cohorte. Observez les erreurs puis essayez une autre règle.','The cutoff does not optimize the chosen criterion on this cohort. Inspect errors and try another rule.')}</p>
+ <button class="btn btn-outline" onclick={()=>showOptimum=!showOptimum}>{t('Comparer avec l’optimum empirique','Compare with empirical optimum')}</button>
+ {#if showOptimum}<p>{t('Optimum de développement','Development optimum')} : <strong data-testid="wi-best">{cutoff(best.point)}</strong> · Se {pct(best.point.se)} · Sp {pct(best.point.sp)} · {t('perte','loss')} {fmt(best.projection.loss)}.</p><button class="btn btn-outline" onclick={applyOptimum} data-testid="wi-apply">{t('Préparer un essai à ce seuil','Plan a trial at this cutoff')}</button>{/if}
+ <div class="top"><button class="btn btn-outline" onclick={()=>go(0)}>{t('Essayer une autre stratégie','Try another strategy')}</button><button class="btn btn-primary" onclick={()=>go(2)}>{t('Examiner la conclusion','Review conclusion')}</button></div>{/if}
+ </section>
+ <section hidden={stage!==2} id="wi-panel-2" aria-labelledby="wi-conclude-heading">
+ {#if run}<h3 id="wi-conclude-heading" tabindex="-1" bind:this={h2}>{t('Défendre une décision provisoire','Defend a provisional decision')}</h3>
+ <p>{t('Seuil','Cutoff')} {cutoff(p)} · Se {pct(p.se)} · Sp {pct(p.sp)} · {run.prevalence}% · FN ×{run.cost}</p>
+ <p>{t('IC Wilson 95 % descriptifs','Descriptive Wilson 95% CIs')} : Se [{wilson95(p.tp,r.P).map(v=>pct(v)).join(' ; ')}], Sp [{wilson95(p.tn,r.N).map(v=>pct(v)).join(' ; ')}].</p>
+ <p>{t('L’étude originale a évalué un classifieur multivarié sur 118 nouveaux cas, absents du fichier public. Notre seuil est sélectionné et évalué sur les mêmes 569 cas ; les IC ne corrigent pas cette sélection.','The original study evaluated a multivariable classifier on 118 new cases, absent from the public file. Our cutoff is selected and evaluated on the same 569 cases; CIs do not adjust for selection.')}</p>
+ <fieldset><legend>{t('Quelle portée donner à la décision ?','What scope should the decision have?')}</legend><label><input type="radio" name="wi-judgment" value="external" bind:group={judgment} onchange={()=>{checked=false;invalidate();}}/> {t('L’AUC valide le seuil dans la population cible','AUC validates cutoff in the target population')}</label><label><input type="radio" name="wi-judgment" value="bounded" bind:group={judgment} onchange={()=>{checked=false;invalidate();}}/> {t('Décision exploratoire, validation indépendante nécessaire','Exploratory decision, independent validation needed')}</label><button class="btn btn-outline" disabled={!judgment} onclick={()=>checked=true} data-testid="wi-check">{t('Vérifier','Check scope')}</button>{#if checked}<p role="status" class="note">{judgment==='bounded'?t('Exact : discrimination interne et validation externe sont distinctes.','Correct: internal discrimination and external validation differ.'):t('Les données de sélection ne sont pas une validation indépendante.','Selection data are not an independent validation.')}</p>{/if}</fieldset>
+ <label>{t('Justifiez le compromis chiffré','Justify the numerical trade-off')}<textarea rows="3" bind:value={reason} oninput={invalidate} data-testid="wi-reason"></textarea></label>
+ <label>{t('Limites et validation à prévoir','Limitations and validation needed')}<textarea rows="3" bind:value={limits} oninput={invalidate} data-testid="wi-limits"></textarea></label>
+ <p>{t('Pour figer : seuil optimal pour votre critère, comparaison d’un autre seuil à contexte fixe et d’une autre prévalence à seuil fixe, portée correcte et texte personnel.','To freeze: optimal cutoff for your criterion, comparison of another cutoff at fixed context and another prevalence at fixed cutoff, correct scope and personal text.')}</p>
+ <p>{t('Comparaison de seuil','Cutoff comparison')}: {peerCutoff?'✓':'—'} · {t('Comparaison de prévalence','Prevalence comparison')}: {peerPrevalence?'✓':'—'}</p>
+ <div class="top"><button class="btn btn-primary" disabled={!canFreeze} onclick={()=>frozen=signature} data-testid="wi-freeze">{t('Figer ma conclusion','Freeze conclusion')}</button><button class="btn btn-outline" disabled={!approved} onclick={report} data-testid="wi-export">{t('Exporter mon investigation','Export investigation')}</button></div>
+ {/if}
+ </section>
+</section>
+<style>
+ .investigation{max-width:950px;margin:1.2rem 0}.top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}.top h2{flex:1 1 100%;min-width:0}.top button{white-space:normal;overflow-wrap:anywhere}section[hidden]{display:none}.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin:1rem 0}.nav button{min-width:0;white-space:normal;padding:.5rem .3rem;font-size:var(--text-sm)}button[aria-current],button[aria-pressed=true]{border:2px solid var(--accent-pk)}h3[tabindex]{scroll-margin-top:7rem}label{display:block;margin:.7rem 0}fieldset{min-width:0;border:1px solid var(--border-strong);padding:.6rem;border-radius:var(--radius)}textarea,select{font:inherit;background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:var(--radius);padding:.5rem;max-width:100%}select{width:100%;white-space:normal}textarea{display:block;width:100%;box-sizing:border-box}input[type=range]{display:block;width:100%;max-width:100%}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:var(--text-sm)}th,td{text-align:left;padding:.4rem .2rem;overflow-wrap:anywhere;border-bottom:1px solid var(--border-subtle)}svg{width:100%;max-width:400px;height:auto;font-size:11px}svg text{fill:var(--text-primary)}.observed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.6rem;align-items:center}.note{padding:.7rem;background:var(--bg-secondary);border-left:3px solid var(--accent-pk)}
+</style>

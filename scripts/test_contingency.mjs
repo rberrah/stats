@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {contingency} from '../src/lib/tools/contingency.js';
+import {rCode,csvReport} from '../src/lib/tools/contingency-report.js';
 // Independent SciPy 1.17.0 chi2_contingency (both corrections), fisher_exact two-sided.
 const fixtures=[
   [
@@ -151,3 +152,28 @@ for(const v of [[-1,2,3,4],[1.5,2,3,4],[NaN,2,3,4],[0,0,1,2],[0,1,0,2],[100001,1
 const r=contingency([482,1622,1110,3211]);assert.ok(Math.abs(r.rr-.8917899839002501)<1e-12);assert.ok(Math.abs(r.rd-(-.027797527857144733))<1e-12);assert.ok(Math.abs(r.rrCI[0]-.8123020329290411)<1e-10);assert.ok(Math.abs(r.rrCI[1]-.979056241576932)<1e-10);
 const extreme=contingency([50000,0,0,50000]);assert.ok(extreme.logFisher<-60000&&extreme.fisherP===0);assert.equal(extreme.rrCI,null);
 console.log('2x2 calculator: 11 SciPy fixtures, row reversal, boundaries and effect checks passed');
+
+// Verify the actual CSV export, including separation and underflow. The numeric schema is unchanged.
+const rowsOf=csv=>Object.fromEntries(csv.trim().split('\n').slice(1).map(row=>{const [key,...values]=row.split(',');return [key,values]}));
+for(const [cells] of fixtures){
+ const v=contingency(cells);
+ for(const method of ['pearson','fisher']){
+  const rows=rowsOf(csvReport(cells,v,method));
+  assert.equal(Number(rows['p_'+method][0]),method==='pearson'?v.pearsonP:v.fisherP);
+  assert.equal(rows['p_'+method+'_underflow'],undefined);
+  assert.equal(Number(rows.RD[0]),v.rd);
+  assert.equal(Number(rows.group1_event[0]),cells[0]);
+  assert.equal(Number(rows.group2_event[0]),cells[2]);
+  if(method==='fisher')assert.equal(Number(rows.log_p_fisher[0]),v.logFisher);
+  assert.match(rCode(cells,method,v.zero),method==='pearson'?/chisq.test\(m, correct=FALSE\)/:/fisher.test\(m, alternative="two.sided"\)/);
+ }
+}
+for(const method of ['pearson','fisher']){
+ const cells=[5000,0,0,5000],v=contingency(cells),rows=rowsOf(csvReport(cells,v,method));
+ assert.equal(rows['p_'+method][0],'');
+ assert.equal(rows['p_'+method+'_underflow'][0],'1');
+ assert.equal(Number(rows['p_'+method+'_upper_bound'][0]),1e-300);
+ assert.equal(rows.RR[0],'');assert.equal(rows.OR[0],'');
+ if(method==='fisher')assert.equal(Number(rows.log_p_fisher[0]),v.logFisher);
+}
+console.log('2x2 reproducibility: CSV/R contracts, finite probabilities and underflow checked');
