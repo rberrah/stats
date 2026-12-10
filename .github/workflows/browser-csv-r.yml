@@ -9,6 +9,8 @@ jobs:
   browser-csv-r:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      BASE_PATH: /stats
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
