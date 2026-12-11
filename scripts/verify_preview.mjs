@@ -110,6 +110,28 @@ try {
   }
   await open('practice/');
   const section=page.locator('#design');await section.getByRole('radio').first().check();await section.getByRole('button',{name:'Check'}).click();await section.getByRole('status').filter({hasText:'Correct.'}).waitFor();
+  // Exercise-specific explanations are required for BOTH responses in both languages.
+  for(const locale of ['fr','en']){
+    await open('practice/',locale);
+    for(const topic of topics){
+      const drill=page.locator('#'+topic.id),check=drill.getByRole('button',{name:locale==='fr'?'Vérifier':'Check',exact:true});
+      const feedback=drill.getByTestId('primer-feedback-'+topic.id);
+      assert.equal(await check.isEnabled(),false);
+      await drill.getByRole('radio',{name:topic[locale][4],exact:true}).check();
+      assert.equal(await feedback.count(),0);await check.click();
+      await feedback.filter({hasText:topic.wrong[locale]}).waitFor();
+      assert.ok((await feedback.innerText()).includes(locale==='fr'?'À revoir.':'Review your answer.'));
+      assert.ok((await feedback.innerText()).includes(topic[locale][5]));
+      await drill.getByRole('radio',{name:topic[locale][3],exact:true}).check();
+      assert.equal(await feedback.count(),0);await check.click();
+      await feedback.filter({hasText:topic.wrong[locale]}).waitFor();
+      assert.ok((await feedback.innerText()).includes(locale==='fr'?'Exact.':'Correct.'));
+      await overflow();
+    }
+    await page.getByRole('button',{name:locale==='fr'?'Recommencer':'Reset exercises',exact:true}).click();
+    assert.equal(await page.locator('[data-testid^="primer-feedback-"]').count(),0);
+  }
+  await setLang('en');
   await open('game/survival/');
   const guidedSummary=page.getByText('Optional guided practice (corrections)',{exact:true});
   await guidedSummary.click();

@@ -83,7 +83,11 @@
       {/each}
     </fieldset>
     <button class="btn btn-primary" disabled={answers[topic.id]===undefined} onclick={()=>revealed[topic.id]=true}>{t('Vérifier','Check')}</button>
-    {#if revealed[topic.id]}<div role="status" class="feedback"><strong>{answers[topic.id]===3?t('Exact.','Correct.'):t('À revoir.','Review your answer.')}</strong> {topic[lang][5]}</div>{/if}
+    {#if revealed[topic.id]}<div role="status" class="feedback" data-testid={'primer-feedback-'+topic.id}>
+      <strong>{answers[topic.id]===3?t('Exact.','Correct.'):t('À revoir.','Review your answer.')}</strong>
+      <p><b>{t('Pourquoi cette réponse est adaptée :','Why this answer fits:')}</b> {topic[lang][3]} {topic[lang][5]}</p>
+      <p><b>{t('Pourquoi l’autre réponse ne convient pas :','Why the other answer does not fit:')}</b> {topic[lang][4]} {topic.wrong[lang]}</p>
+    </div>{/if}
     <p><a href={base+'/learn/?lang='+lang+'#'+topic.id}>{t('Revoir la méthode','Review the method')}</a></p>
   </section>
 {/each}
