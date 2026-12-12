@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium} from 'playwright';
+import {chapterQuizFeedback} from '../src/lib/content/chapterQuizFeedback.js';
 const origin='http://127.0.0.1:4173/stats/';
 const registry=JSON.parse(fs.readFileSync(new URL('../src/lib/ecosystem.json',import.meta.url),'utf8'));
 const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-basics.json',import.meta.url),'utf8'));
@@ -61,6 +62,26 @@ try {
     await page.screenshot({path:'visual-evidence/'+width+'-'+name+'-bottom.png'});
     await panel.evaluate(e=>{e.scrollTop=0;});
   };
+  // Exercise each authored answer in its original index despite deterministic shuffling.
+  for(const [slug,locales] of Object.entries(chapterQuizFeedback))for(const lang of ['fr','en']){
+    await open('chapitres/'+slug+'/',lang);
+    const block=page.getByTestId('quiz-block');
+    assert.equal(await block.getByTestId('quiz-feedback').count(),0);
+    for(const [qi,q] of locales[lang].entries()){
+      const question=block.locator('.q').nth(qi);
+      for(const oi of [...q.options.keys()].filter(i=>i!==q.correct).concat(q.correct)){
+        const button=question.locator('.opt').filter({hasText:q.options[oi]});
+        assert.equal(await button.count(),1,slug+' '+lang+' '+qi+' '+oi);
+        await button.click();
+        assert.equal(await button.getAttribute('aria-pressed'),'true');
+        const feedback=question.getByTestId('quiz-feedback');
+        await feedback.filter({hasText:q.feedback[oi]}).waitFor();
+        assert.ok((await feedback.innerText()).includes(q.feedback[q.correct]));
+        assert.equal(await feedback.locator('p').count(),oi===q.correct?1:2);
+      }
+    }
+    await overflow();
+  }
   await open('');
   const toggle=page.locator('.mirror-header .mirror-burger');
   if(await toggle.isVisible())await toggle.click();
