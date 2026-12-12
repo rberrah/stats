@@ -1180,7 +1180,7 @@ try {
   await page.getByRole('checkbox',{name:'Age (+10 years)',exact:true}).check();
   await page.getByRole('checkbox',{name:'Recorded sex',exact:true}).check();
   await page.locator('[name="model-purpose"][value="crude"]').check();
-  await page.getByRole('status').filter({hasText:'does not match the chosen contrast'}).waitFor();
+  await page.getByRole('status').filter({hasText:'does not match the unadjusted contrast'}).waitFor();
   await page.locator('[name="model-purpose"][value="conditional"]').check();
   await page.getByRole('textbox',{name:/Calculate exp/}).fill('1.906');
   await page.locator('[name="interpret"][value="conditional"]').check();
