@@ -5,7 +5,7 @@
   $: t=translator($language==='en'?'en':'fr');
 
   export let title = 'Quiz';
-  /** @type {{prompt:string, options:string[], correct:number}[]} */
+  /** @type {{prompt:string, options:string[], correct:number, feedback?:string[]}[]} */
   export let questions = [];
   /** Stable source key list, optional for existing callers. @type {string[]} */
   export let questionKeys = [];
@@ -53,6 +53,7 @@
             class:picked
             class:correct={answers[i] !== undefined && isCorrect}
             class:wrong={picked && !isCorrect}
+            aria-pressed={picked}
             on:click={() => choose(i, j)}
           >
             <span class="dot"></span>{opt}
@@ -61,6 +62,14 @@
           </button>
         {/each}
       </div>
+      {#if answers[i] !== undefined && q.feedback?.[answers[i]]}
+        <div class="quiz-feedback" data-testid="quiz-feedback" role="status" aria-live="polite">
+          <p><strong>{t('Votre choix :','Your choice:')}</strong> {q.feedback[answers[i]]}</p>
+          {#if answers[i] !== q.correct && q.feedback[q.correct]}
+            <p><strong>{t('Pourquoi la bonne réponse ?','Why the correct answer?')}</strong> {q.feedback[q.correct]}</p>
+          {/if}
+        </div>
+      {/if}
     </div>
   {/each}
 
@@ -91,5 +100,8 @@
   .opt.wrong { background: var(--quiz-error-bg); border-color: var(--quiz-error-text); color: var(--quiz-error-text); }
   .opt.wrong .dot { background: var(--quiz-error-text); border-color: var(--quiz-error-text); }
   .tag { margin-left: auto; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .quiz-feedback { margin-top: var(--space-3); padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: 6px; color: var(--text-primary); overflow-wrap: anywhere; }
+  .quiz-feedback p { margin: 0; }
+  .quiz-feedback p + p { margin-top: var(--space-2); }
   .score { margin: var(--space-4) 0 0; font-family: var(--font-mono); font-weight: 600; }
 </style>
