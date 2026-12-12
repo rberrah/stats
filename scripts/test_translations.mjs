@@ -51,3 +51,14 @@ assert.equal(glossary.length,45);
 assert.equal(new Set(glossary.map(x=>x.term)).size,45);
 for(const [i,e] of localizedGlossary('en').entries()){assert.equal(e.key,glossary[i].term);assert.ok(e.term.trim()&&e.def.trim());assert.equal(glossaryLabel(e.key,'en'),e.term);assert.ok(searchGlossary(e.key,'en').some(x=>x.key===e.key));}
 for(const lang of ['fr','en']){const groups=localizedReferenceGroups(lang);assert.deepEqual(groups.map(g=>g.id),referenceGroups.map(g=>g.id));for(let i=0;i<groups.length;i++)assert.deepEqual(groups[i].items.map(r=>[r.id,r.url,r.doi,r.pmid,r.isbn]),referenceGroups[i].items.map(r=>[r.id,r.url,r.doi,r.pmid,r.isbn]));assert.deepEqual(localizedTracks(lang).map(t=>t.id),tracks.map(t=>t.id));}
+
+// All nine primers have an explicit, independently authored explanation of the rejected alternative.
+const primerFeedback=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-basics.json',import.meta.url),'utf8'));
+assert.equal(primerFeedback.length,9);
+for(const topic of primerFeedback)for(const locale of ['fr','en']){
+ assert.equal(topic[locale].length,6);
+ assert.ok(typeof topic.wrong?.[locale]==='string'&&topic.wrong[locale].trim().length>40,topic.id+' '+locale);
+ assert.notEqual(topic.wrong[locale],topic[locale][5]);
+}
+assert.equal(new Set(primerFeedback.flatMap(t=>Object.values(t.wrong))).size,18);
+console.log('Nine bilingual primer distractor explanations verified.');

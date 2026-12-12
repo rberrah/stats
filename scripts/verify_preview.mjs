@@ -23,7 +23,7 @@ try {
   const context=await browser.newContext({viewport:{width,height:900}});
   console.log('Qualifying viewport',width);
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const open=async(route,language='en')=>{const target=new URL(origin+route);target.searchParams.set('lang',language);const r=await page.goto(target.href);assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);await page.locator('[data-mirror-ready=true]').waitFor();};
+  const open=async(route,language='en')=>{const target=new URL(origin+route);target.searchParams.set('lang',language);let r=await page.goto(target.href);if(r===null&&page.url()===target.href)r=await page.reload();assert.ok(r?.ok(),route);await page.waitForFunction(l=>document.documentElement.lang===l,language);await page.locator('[data-mirror-ready=true]').waitFor();};
   const overflow=async()=>{
     const diagnostic=await page.evaluate(()=>{
       if(document.documentElement.scrollWidth<=innerWidth+2)return null;
@@ -80,6 +80,7 @@ try {
   await open('game/');
   assert.equal(await page.locator('.journey-choice').count(),3);
   assert.equal(await page.locator('.journey-choice a').count(),7);assert.equal(await page.locator('#planning-resource a').count(),2);
+  await page.locator('#recovery-guided > summary').click();
   await page.getByRole('radio',{name:/Randomized trial/}).check();
   await page.getByRole('radio',{name:/All patients in their randomized groups/}).check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
@@ -96,11 +97,12 @@ try {
   assert.equal(await page.getByLabel('Dexaméthasone (%)',{exact:true}).inputValue(),'22.9');
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
   await page.reload();
+  await page.locator('#recovery-guided > summary').click();
   await page.getByRole('heading',{name:'Construire les proportions'}).waitFor();
   assert.equal(await page.getByLabel('Dexaméthasone (%)',{exact:true}).inputValue(),'22.9');
-  await page.getByLabel('Niveau de confiance',{exact:true}).selectOption('99');
+  await page.locator('#interpret-results').getByLabel('Niveau de confiance',{exact:true}).selectOption('99');
   await setLang('en');
-  assert.equal(await page.getByLabel('Confidence level',{exact:true}).inputValue(),'99');
+  assert.equal(await page.locator('#interpret-results').getByLabel('Confidence level',{exact:true}).inputValue(),'99');
   await overflow();
   for(const [route,title] of [['learn/','Learn biostatistics'],['practice/','Independent practice'],['tools/','Statistical tools'],['explore/','Interactive explorations']]){
     await open(route);await page.getByRole('heading',{name:title,exact:true}).waitFor();await overflow();
@@ -108,7 +110,31 @@ try {
   }
   await open('practice/');
   const section=page.locator('#design');await section.getByRole('radio').first().check();await section.getByRole('button',{name:'Check'}).click();await section.getByRole('status').filter({hasText:'Correct.'}).waitFor();
+  // Exercise-specific explanations are required for BOTH responses in both languages.
+  for(const locale of ['fr','en']){
+    await open('practice/',locale);
+    for(const topic of topics){
+      const drill=page.locator('#'+topic.id),check=drill.getByRole('button',{name:locale==='fr'?'Vérifier':'Check',exact:true});
+      const feedback=drill.getByTestId('primer-feedback-'+topic.id);
+      assert.equal(await check.isEnabled(),false);
+      await drill.getByRole('radio',{name:topic[locale][4],exact:true}).check();
+      assert.equal(await feedback.count(),0);await check.click();
+      await feedback.filter({hasText:topic.wrong[locale]}).waitFor();
+      assert.ok((await feedback.innerText()).includes(locale==='fr'?'À revoir.':'Review your answer.'));
+      assert.ok((await feedback.innerText()).includes(topic[locale][5]));
+      await drill.getByRole('radio',{name:topic[locale][3],exact:true}).check();
+      assert.equal(await feedback.count(),0);await check.click();
+      await feedback.filter({hasText:topic.wrong[locale]}).waitFor();
+      assert.ok((await feedback.innerText()).includes(locale==='fr'?'Exact.':'Correct.'));
+      await overflow();
+    }
+    await page.getByRole('button',{name:locale==='fr'?'Recommencer':'Reset exercises',exact:true}).click();
+    assert.equal(await page.locator('[data-testid^="primer-feedback-"]').count(),0);
+  }
+  await setLang('en');
   await open('game/survival/');
+  const guidedSummary=page.getByText('Optional guided practice (corrections)',{exact:true});
+  await guidedSummary.click();
   await page.getByRole('heading',{name:'Understand censoring'}).waitFor();
   assert.equal(await page.getByRole('button',{name:'2. Calculate'}).isEnabled(),false);
   await page.locator('[name="survival-qc"][value="impute"]').check();
@@ -117,6 +143,13 @@ try {
   assert.equal(await page.getByRole('button',{name:'2. Calculate'}).isEnabled(),false);
   await page.getByRole('status').filter({hasText:'Justify exclusion'}).waitFor();
   await page.locator('[name="survival-qc"][value="exclude"]').check();
+  await page.locator('[name="mission"][value="death"]').check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Censoring does not mean death'}).waitFor();
+  await page.locator('[name="mission"][value="alive"]').check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'does not guarantee survival'}).waitFor();
+  await page.locator('[name="mission"][value="censored"]').check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
   await page.getByRole('button',{name:'2. Calculate'}).click();
@@ -125,6 +158,7 @@ try {
   await page.getByRole('button',{name:'Check',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
   await overflow();
+  await page.locator('#interpret-results > summary').click();
   await page.getByLabel('Follow-up day',{exact:false}).fill('180');
   await page.getByText('S(180) =',{exact:false}).first().waitFor();
   await page.getByRole('button',{name:'3. Compare'}).click();
@@ -140,6 +174,7 @@ try {
   assert.equal(await page.getByRole('button',{name:'4. Interpret'}).isEnabled(),false);
   await page.reload();
   await page.waitForFunction(()=>document.querySelector('progress[aria-label="Progress"]')?.value===2);
+  await guidedSummary.click();
   await page.getByRole('heading',{name:'Compare estimators'}).waitFor();
   assert.equal(await page.getByRole('button',{name:'4. Interpret'}).isEnabled(),false);
   await page.getByRole('button',{name:'Check',exact:true}).click();
@@ -153,6 +188,9 @@ try {
   await page.getByText('n = 227',{exact:false}).waitFor();
   await page.getByText('Age (+10 years)',{exact:true}).last().waitFor();
   await page.locator('#diagnostics').getByText('Global test: χ²(3) = 7.074 · p = 0.070',{exact:true}).waitFor();
+  await page.locator('[name="diagnostic"][value="prove"]').check();
+  await page.getByRole('button',{name:'Check diagnostics'}).click();
+  await page.locator('#diagnostics').getByRole('status').filter({hasText:'may lack power'}).waitFor();
   await page.getByRole('radio',{name:'Insufficient evidence against the null for this alternative; continue diagnostics.'}).check();
   await page.getByRole('button',{name:'Check diagnostics'}).click();
   await page.locator('#diagnostics').getByRole('status').filter({hasText:'Correct'}).waitFor();
@@ -164,7 +202,12 @@ try {
   assert.ok(await page.getByRole('checkbox',{name:'Sexe enregistré',exact:true}).isChecked());
   await overflow();
   await open('game/roc/');
+  await page.locator('#wisconsin-guided > summary').click();
+  await page.locator('#interpret-results > summary').click();
   await page.getByRole('heading',{name:'Define the reference outcome'}).waitFor();
+  await page.locator('[name="mission"][value="radius"]').check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByTestId('roc-guided-feedback').filter({hasText:'comparison circular'}).waitFor();
   await page.getByRole('radio',{name:'The malignant/benign diagnosis supplied in the dataset'}).check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
@@ -196,6 +239,9 @@ try {
   await page.getByRole('button',{name:'Check',exact:true}).click();
   const wr=page.locator('#wisconsin-review');
   await wr.locator('[name="wisconsin-review"][value="validated"]').check();
+  await wr.getByRole('status').filter({hasText:'not external validity'}).waitFor();
+  await wr.locator('[name="wisconsin-review"][value="auc"]').check();
+  await wr.getByRole('status').filter({hasText:'relative error costs'}).waitFor();
   await wr.getByRole('textbox').fill('Exploratory cutoff; external validation required');
   assert.equal(await wr.getByRole('button',{name:'Download Wisconsin report'}).isEnabled(),false);
   await wr.locator('[name="wisconsin-review"][value="bounded"]').check();
@@ -210,9 +256,96 @@ try {
   await page.getByRole('heading',{name:'Évaluer un test diagnostique'}).waitFor();
   assert.equal(await page.getByLabel('Prévalence',{exact:true}).inputValue(),'25');
   await page.reload();
+  await page.locator('#interpret-results > summary').click();
   await page.getByRole('heading',{name:'Évaluer un test diagnostique'}).waitFor();
   assert.equal(await page.getByLabel('Prévalence',{exact:true}).inputValue(),'25');
   await overflow();
+  // Primary Wisconsin investigation: threshold trial, fixed-cutoff prevalence trial, scoped conclusion.
+  await open('game/roc/');
+  const wi=page.getByTestId('wisconsin-investigation');
+  await wi.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  await wi.getByTestId('wi-reset').click();
+  assert.equal(await wi.getByTestId('wi-observed').count(),0);
+  await wi.getByTestId('wi-prediction').fill('A threshold of 15 may miss cases.');
+  await wi.getByTestId('wi-run').focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.id==='wi-observe-heading');
+  assert.match(await wi.getByTestId('wi-observed').innerText(),/161\s+13/);
+  assert.match(await wi.getByTestId('wi-accuracy').innerText(),/75\.94%.*96\.36%/);
+  assert.match(await wi.getByTestId('wi-match').innerText(),/does not optimize/);
+  await wi.getByTestId('wi-stage-2').click();
+  assert.equal(await wi.getByTestId('wi-freeze').isEnabled(),false);
+  await wi.getByTestId('wi-stage-1').click();
+  await wi.getByRole('button',{name:'Compare with empirical optimum'}).click();
+  assert.equal(await wi.getByTestId('wi-best').innerText(),'13.610');
+  await wi.getByTestId('wi-apply').click();
+  await wi.getByTestId('wi-prediction').fill('Lower cutoff increases sensitivity and false positives.');
+  await wi.getByTestId('wi-run').click();
+  assert.match(await wi.getByTestId('wi-observed').innerText(),/191\s+75/);
+  assert.match(await wi.getByTestId('wi-compare-cutoff').innerText(),/15\.000/);
+  const oldAccuracy=await wi.getByTestId('wi-accuracy').innerText();
+  const oldPPV=await wi.getByTestId('wi-predictive').innerText();
+  await wi.getByTestId('wi-stage-0').click();
+  await wi.getByTestId('wi-prevalence').fill('1');
+  await wi.getByTestId('wi-prediction').fill('Lower prevalence reduces PPV at fixed cutoff.');
+  await wi.getByTestId('wi-run').click();
+  assert.equal(await wi.getByTestId('wi-accuracy').innerText(),oldAccuracy);
+  assert.notEqual(await wi.getByTestId('wi-predictive').innerText(),oldPPV);
+  assert.match(await wi.getByTestId('wi-compare-prevalence').innerText(),/10%/);
+  await wi.getByTestId('wi-stage-1').click();
+  await wi.getByText('Trial notebook (3)',{exact:true}).click();
+  await wi.getByRole('button',{name:/#2.*13\.610/}).click();
+  await wi.getByTestId('wi-stage-2').click();
+  await wi.getByTestId('wi-reason').fill('Sensitivity priority; 191 TP and 75 FP at 13.610.');
+  await wi.getByTestId('wi-limits').fill('Same development cohort, hypothetical transport, no external validation.');
+  await wi.locator('[name="wi-judgment"][value="external"]').check();
+  await wi.getByTestId('wi-check').click();assert.equal(await wi.getByTestId('wi-freeze').isEnabled(),false);
+  await wi.locator('[name="wi-judgment"][value="bounded"]').check();
+  await wi.getByTestId('wi-check').click();await wi.getByTestId('wi-freeze').click();
+  assert.equal(await wi.getByTestId('wi-export').isEnabled(),true);
+  const [wiReport]=await Promise.all([page.waitForEvent('download'),wi.getByTestId('wi-export').click()]);
+  const wiText=fs.readFileSync(await wiReport.path(),'utf8');
+  assert.match(wiText,/TP=191 FP=75 FN=21 TN=282/);
+  assert.match(wiText,/prevalence 1%/);
+  assert.match(wiText,/No external validation/);
+  for(const locale of ['fr','en']){
+    await setLang(locale);await setTheme(locale==='fr'?'light':'dark');
+    for(const n of [0,1,2]){
+      await wi.getByTestId('wi-stage-'+n).focus();await page.keyboard.press('Enter');
+      await page.waitForFunction(id=>document.activeElement?.id===id,['wi-plan-heading','wi-observe-heading','wi-conclude-heading'][n]);
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      assert.ok(await page.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'Wisconsin stage heading visible');
+      await overflow();await page.screenshot({path:'visual-evidence/'+width+'-wisconsin-investigation-'+locale+'-'+n+'.png',fullPage:false});
+    }
+  }
+  await wi.getByTestId('wi-limits').fill('Revised');assert.equal(await wi.getByTestId('wi-export').isEnabled(),false);
+  await wi.getByTestId('wi-reset').click();
+  // Valid-first alternative: loss objective at prevalence 25%, cost 10.
+  await wi.getByTestId('wi-objective').selectOption('loss');
+  await wi.getByTestId('wi-prevalence').fill('25');
+  await wi.getByTestId('wi-cutoff').selectOption({label:'13.110'});
+  await wi.getByTestId('wi-prediction').fill('Minimize hypothetical expected loss.');
+  await wi.getByTestId('wi-run').click();
+  assert.match(await wi.getByTestId('wi-loss').innerText(),/373\.89/);
+  assert.match(await wi.getByTestId('wi-match').innerText(),/optimizes/);
+  await wi.getByTestId('wi-stage-0').click();
+  await wi.getByTestId('wi-cutoff').selectOption({label:'15.000'});
+  await wi.getByTestId('wi-run').click();
+  assert.match(await wi.getByTestId('wi-loss').innerText(),/628\.73/);
+  await wi.getByTestId('wi-stage-0').click();
+  await wi.getByTestId('wi-cutoff').selectOption({label:'13.110'});
+  await wi.getByTestId('wi-prevalence').fill('10');
+  await wi.getByTestId('wi-run').click();
+  await wi.getByText('Trial notebook (3)',{exact:true}).click();
+  await wi.getByRole('button',{name:/#1.*13\.110/}).click();
+  await wi.getByTestId('wi-stage-2').click();
+  await wi.getByTestId('wi-reason').fill('Loss 373.89 at selected 25% scenario.');
+  await wi.getByTestId('wi-limits').fill('Fictional costs, no independent validation.');
+  await wi.locator('[name="wi-judgment"][value="bounded"]').check();
+  await wi.getByTestId('wi-check').click();await wi.getByTestId('wi-freeze').click();
+  assert.equal(await wi.getByTestId('wi-export').isEnabled(),true);
+  await page.reload();await wi.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  assert.equal(await wi.getByTestId('wi-export').isEnabled(),true);
+  await wi.getByTestId('wi-reset').click();
   await open('practice/');
   const we=page.locator('#wisconsin-reasoning');
   await we.getByRole('textbox').first().fill('Define reference outcome and intended use');
@@ -228,6 +361,31 @@ try {
   await page.getByLabel('Evaluable group size',{exact:true}).fill('834');
   await page.getByRole('button',{name:'Check',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  // Every power mission explains why its tempting alternative is wrong.
+  for(const locale of ['fr','en']){
+    await open('game/power/',locale);
+    await page.getByRole('button',{name:locale==='fr'?'Recommencer':'Reset',exact:true}).click();
+    const feedback=page.getByTestId('power-feedback');
+    const check=page.getByRole('button',{name:locale==='fr'?'Vérifier':'Check',exact:true});
+    const cases=[
+      {step:0,wrong:'true',right:'power',fr:'Ce n’est pas une probabilité',en:'It is not the probability'},
+      {step:1,wrong:'836',right:'834',fr:'autre test',en:'different test'},
+      {step:2,wrong:'add',right:'inflate',fr:'0,9975',en:'0.9975'},
+      {step:3,wrong:'ignore',right:'safety',fr:'Il n’annule pas les événements observés',en:'It does not erase observed events'}
+    ];
+    const names=locale==='fr'?['1. Protocole','2. Calculer','3. Majorer','4. Interpréter']:['1. Design','2. Calculate','3. Inflate','4. Interpret'];
+    for(const c of cases){
+      await page.getByRole('button',{name:names[c.step],exact:true}).click();
+      const pick=async v=>{if(c.step===1)await page.getByLabel(locale==='fr'?'Effectif évaluable par groupe':'Evaluable group size',{exact:true}).fill(v);else await page.locator('input[name=mission][value="'+v+'"]').check()};
+      for(const [v,correct] of [[c.wrong,false],[c.right,true]]){
+        await pick(v);assert.equal(await feedback.count(),0);await check.click();
+        await feedback.filter({hasText:c[locale]}).waitFor();
+        assert.ok((await feedback.innerText()).includes(correct?(locale==='fr'?'Exact.':'Correct.'):(locale==='fr'?'À revoir.':'Review your answer.')));
+        await overflow();
+      }
+    }
+  }
+  await open('game/power/','en');
   await page.getByLabel('Target reduction',{exact:true}).fill('5');
   await page.getByText('3,526',{exact:true}).waitFor();
   await setLang('fr');
@@ -310,8 +468,15 @@ try {
     await independent.close();
   }
   await open('tools/');assert.equal(await page.locator('#external-resources a[href="https://www.anastats.fr/telechargements/"]').count(),1);assert.equal(await page.locator('#external-resources a[href="https://biostatgv.sentiweb.fr/?module=tests"]').count(),1);
+  const captureToolEntry=async(name,editor)=>{
+    await editor.waitFor({state:'visible'});
+    const pos=await editor.evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,viewport:innerHeight,header:document.querySelector('.mirror-header')?.getBoundingClientRect().bottom??0};});
+    await page.screenshot({path:'visual-evidence/'+width+'-tool-entry-'+name+'.png',fullPage:false});
+    assert.ok(pos.top<pos.viewport&&pos.bottom>pos.header,'First editable field must intersect opening viewport '+name+' '+JSON.stringify(pos));
+  };
   await open('tools/contingency/');
   await page.getByRole('heading',{name:'Compare two proportions',exact:true}).waitFor();
+  await captureToolEntry('contingency-en',page.getByLabel('Group 1: event',{exact:true}));
   assert.equal(await page.getByTestId('pearson-p').textContent(),'0.015434');
   assert.equal(await page.getByTestId('fisher-p').textContent(),'0.016309');
   await page.getByTestId('binary-design').selectOption('paired');
@@ -325,7 +490,41 @@ try {
   await page.getByText('At least one cell is zero:',{exact:false}).waitFor();
   await page.getByLabel('Group 1: event',{exact:true}).fill('');
   assert.equal(await page.locator('#interpret-results').count(),0);
+  await page.getByLabel('Group 1: event',{exact:true}).fill('1');
+  await page.getByLabel('Group 1: no event',{exact:true}).fill('49998');
+  await page.getByLabel('Group 2: event',{exact:true}).fill('49999');
+  await page.getByLabel('Group 2: no event',{exact:true}).fill('1');
+  await page.getByTestId('binary-design').selectOption('independent');
+  assert.match(await page.getByTestId('rr-estimate').innerText(),/^2\.000e-5$/);
+  assert.match(await page.getByTestId('or-estimate').innerText(),/^4\.000e-10$/);
+  await setLang('fr');
+  assert.match(await page.getByTestId('rr-estimate').innerText(),/^2,000e-5$/);
+  assert.match(await page.getByTestId('or-estimate').innerText(),/^4,000e-10$/);
+  await setLang('en');
   await page.getByRole('button',{name:'RECOVERY (published)'}).click();
+  await page.getByTestId('report-method').selectOption('fisher');
+  const [binaryR]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download R code'}).click()]);
+  assert.match(fs.readFileSync(await binaryR.path(),'utf8'),/matrix\(c\(482, 1622, 1110, 3211\), nrow=2, byrow=TRUE\)/);
+  assert.match(fs.readFileSync(await binaryR.path(),'utf8'),/fisher.test\(m, alternative="two.sided"\)/);
+  const [binaryCSV]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export CSV results'}).click()]);
+  const binaryText=fs.readFileSync(await binaryCSV.path(),'utf8');
+  assert.match(binaryText,/p_fisher,0\.016309/);
+  assert.match(binaryText,/log_p_fisher,-/);
+  await page.getByLabel('Group 1: event',{exact:true}).fill('5000');
+  await page.getByLabel('Group 1: no event',{exact:true}).fill('0');
+  await page.getByLabel('Group 2: event',{exact:true}).fill('0');
+  await page.getByLabel('Group 2: no event',{exact:true}).fill('5000');
+  await page.getByTestId('binary-design').selectOption('independent');
+  for(const method of ['pearson','fisher']){
+    await page.getByTestId('report-method').selectOption(method);
+    const [extremeCSV]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export CSV results'}).click()]);
+    const extremeText=fs.readFileSync(await extremeCSV.path(),'utf8');
+    assert.ok(extremeText.includes('p_'+method+',,,'));
+    assert.ok(extremeText.includes('p_'+method+'_underflow,1,,'));
+    assert.ok(extremeText.includes('p_'+method+'_upper_bound,1e-300,,'));
+  }
+  await page.getByRole('button',{name:'RECOVERY (published)'}).click();
+  await page.getByTestId('report-method').selectOption('pearson');
   await setLang('fr');
   await page.getByRole('heading',{name:'Comparer deux proportions',exact:true}).waitFor();
   assert.equal(await page.getByTestId('pearson-p').textContent(),'0,015434');
@@ -333,6 +532,7 @@ try {
   await overflow();
   await open('tools/paired-binary/');
   await page.getByRole('heading',{name:'Compare paired proportions',exact:true}).waitFor();
+  await captureToolEntry('paired-en',page.getByLabel('Before negative, after negative',{exact:true}));
   assert.equal(await page.getByTestId('exact-p').textContent(),'0.016674');
   assert.equal(await page.getByTestId('discordant-count').textContent(),'35');
   assert.equal(await page.getByTestId('paired-difference').textContent(),'15 percentage points');
@@ -341,9 +541,23 @@ try {
   await page.getByTestId('discordant-note').filter({hasText:'Few discordant pairs'}).waitFor();
   await page.getByRole('button',{name:'No change'}).click();
   assert.equal(await page.getByTestId('exact-p').textContent(),'1');
+  await page.getByText('Reproducible R code',{exact:true}).click();
+  assert.match(await page.getByTestId('paired-r-code').innerText(),/matrix\(c\(50, 0, 0, 50\)/);
+  assert.match(await page.getByTestId('paired-r-code').innerText(),/exact_p=1, log_exact_p=0/);
+  await page.getByRole('button',{name:'Initial example'}).click();
+  assert.match(await page.getByTestId('paired-r-code').innerText(),/matrix\(c\(40, 25, 10, 25\)/);
+  await page.getByRole('button',{name:'No change'}).click();
   assert.equal(await page.getByTestId('asymptotic-p').textContent(),'—');
   await page.getByLabel('Before negative, after negative',{exact:true}).fill('');
   assert.equal(await page.locator('#interpret-results').count(),0);
+  await page.getByLabel('Before negative, after negative',{exact:true}).fill('99999');
+  await page.getByLabel('Before negative, after positive',{exact:true}).fill('1');
+  await page.getByLabel('Before positive, after negative',{exact:true}).fill('0');
+  await page.getByLabel('Before positive, after positive',{exact:true}).fill('0');
+  assert.match(await page.getByTestId('paired-difference').innerText(),/^1\.000e-3 percentage points$/);
+  await setLang('fr');
+  assert.match(await page.getByTestId('paired-difference').innerText(),/^1,000e-3 /);
+  await setLang('en');
   await page.getByRole('button',{name:'Initial example'}).click();
   await setLang('fr');
   await page.getByRole('heading',{name:'Comparer deux proportions appariées',exact:true}).waitFor();
@@ -352,6 +566,10 @@ try {
   await overflow();
   await open('tools/means/');
   await page.getByRole('heading',{name:'Compare two means',exact:true}).waitFor();
+  await captureToolEntry('means-en',page.getByRole('textbox',{name:'Group 1',exact:true}));
+  await open('tools/means/','fr');
+  await captureToolEntry('means-fr',page.getByRole('textbox',{name:'Groupe 1',exact:true}));
+  await open('tools/means/','en');
   assert.equal(await page.getByTestId('p-welch').textContent(),'0.019536');
   assert.equal(await page.getByTestId('delta-welch').textContent(),'3');
   await page.getByRole('button',{name:'Different variances'}).click();
@@ -364,12 +582,28 @@ try {
   assert.equal(await page.locator('#interpret-results').count(),0);
   await page.getByRole('button',{name:'Constant data'}).click();
   assert.equal(await page.getByTestId('p-welch').textContent(),'—');
+  await page.getByText('Reproducible R code',{exact:true}).click();
+  assert.doesNotMatch(await page.getByTestId('means-r-code').innerText(),/t\.test\(/);
+  assert.match(await page.getByTestId('means-r-code').innerText(),/welch: test and CI undefined/);
   await page.getByRole('button',{name:'Before / after',exact:true}).click();
   await setLang('fr');
   await page.getByRole('heading',{name:'Comparer deux moyennes',exact:true}).waitFor();
   assert.equal(await page.getByTestId('p-paired').textContent(),'0,017225');
   assert.equal(await page.getByRole('textbox',{name:'Après',exact:true}).inputValue(),'21\n23\n19\n25\n25\n19');
+  assert.match(await page.getByTestId('means-r-code').innerText(),/t\.test\(b, a, paired=TRUE/);
   await overflow();
+  for(const [route,name] of [['tools/contingency/','contingency'],['tools/paired-binary/','paired'],['tools/means/','means']]){
+    for(const locale of ['fr','en']){
+      await open(route,locale);await setTheme(locale==='fr'?'light':'dark');
+      const heading=page.locator('#interpret-results h2').first();await heading.waitFor({state:'visible'});
+      await heading.evaluate(e=>{const h=document.querySelector('.mirror-header')?.getBoundingClientRect().bottom??0;window.scrollTo({top:window.scrollY+e.getBoundingClientRect().top-h-20,behavior:'instant'});});
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      const visible=await heading.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+      assert.ok(visible,'Tool result heading visible '+route+' '+locale);await overflow();
+      await page.screenshot({path:'visual-evidence/'+width+'-tool-results-'+name+'-'+locale+'.png',fullPage:false,animations:'disabled'});
+    }
+  }
+  await setTheme('light');
   await open('chapitres/a-1-ecart-reduit/');
   await page.getByRole('heading',{name:'Sampling variability of a proportion: the z-score',exact:true}).waitFor();
   assert.equal(await page.locator('main').getAttribute('lang'),'en');
@@ -435,6 +669,22 @@ try {
   await page.locator('.chooser').getByRole('heading',{name:'Welch / Student si variance commune justifiée',exact:true}).waitFor();
   await setLang('en');
   await page.locator('.chooser').getByRole('heading',{name:'Welch / pooled Student if common variance is justified',exact:true}).waitFor();
+  const chooser=page.locator('.chooser');
+  assert.match(await chooser.getByTestId('chooser-tool-link').getAttribute('href'),/tools\/means\/\?lang=en$/);
+  await chooser.getByRole('button',{name:'Restart',exact:true}).focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.textContent==='What is your scientific question?');
+  await chooser.getByRole('button',{name:'Compare proportions or categories',exact:false}).focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.textContent==='What is the design?');
+  await chooser.getByRole('button',{name:'Two paired binary measurements',exact:false}).focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.textContent==="McNemar's test");
+  assert.match(await chooser.getByTestId('chooser-tool-link').getAttribute('href'),/tools\/paired-binary\/\?lang=en$/);
+  assert.ok(await page.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'Chooser focused leaf visible');
+  await page.screenshot({path:'visual-evidence/'+width+'-chooser-mcnemar-en.png',fullPage:false});
+  await setLang('fr');
+  assert.match(await chooser.getByTestId('chooser-tool-link').getAttribute('href'),/tools\/paired-binary\/\?lang=fr$/);
+  await page.screenshot({path:'visual-evidence/'+width+'-chooser-mcnemar-fr.png',fullPage:false});
+  await chooser.getByTestId('chooser-tool-link').click();
+  await page.getByRole('heading',{name:'Comparer deux proportions appariées',exact:true}).waitFor();
   await open('chapitres/f-4-risques-alpha-beta/');
   await page.getByRole('img',{name:'Distributions under H0 and H1 with type I and II errors',exact:true}).waitFor();
   const risk=page.locator('.viz').filter({has:page.getByRole('img',{name:'Distributions under H0 and H1 with type I and II errors',exact:true})});
@@ -741,6 +991,153 @@ try {
   assert.match(await page.getByTestId('fisher-lesson-p').innerText(),/0\.1212/);
   await setLang('fr');assert.match(await page.getByTestId('fisher-lesson-p').innerText(),/0,1212/);await setLang('en');
   console.log('Interactive binary illustrations passed at',width);
+  await open('game/survival/');
+  const inv=page.getByTestId('ncctg-investigation');
+  await inv.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  await inv.getByTestId('investigation-reset').click();
+  assert.equal(await inv.getByTestId('investigation-result').count(),0);
+  assert.equal(await inv.getByTestId('investigation-run').isEnabled(),false);
+  await inv.locator('[name="investigation-method"][value="crude"]').check();
+  await inv.getByTestId('investigation-prediction').fill('I expect incomplete follow-up to affect the denominator.');
+  await inv.getByTestId('investigation-run').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.id==='ncctg-observe-heading');
+  assert.equal(await inv.getByTestId('investigation-plan-panel').isVisible(),false);
+  assert.equal(await inv.getByTestId('investigation-observe-panel').isVisible(),true);
+  assert.match(await inv.getByTestId('investigation-result').innerText(),/53\.41%/);
+  assert.match(await inv.getByTestId('investigation-result').innerText(),/25\.49%/);
+  assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
+  await inv.getByTestId('investigation-plan').click();
+  await inv.getByTestId('investigation-day').selectOption('730');
+  await inv.getByTestId('investigation-run').click();
+  assert.match(await inv.getByTestId('investigation-result').innerText(),/35\.23%/);
+  await inv.getByTestId('investigation-plan').click();
+  await inv.getByTestId('investigation-day').selectOption('365');
+  await inv.locator('[name="investigation-method"][value="km"]').check();
+  await inv.getByTestId('investigation-run').click();
+  assert.match(await inv.getByTestId('investigation-result').innerText(),/47\.10%/);
+  assert.match(await inv.getByTestId('investigation-result').innerText(),/21\.02%/);
+  assert.match(await inv.getByTestId('investigation-comparison').innerText(),/53\.41%/);
+  assert.match(await inv.getByTestId('investigation-contrast').innerText(),/26\.08/);
+  const eventBefore=await inv.getByTestId('investigation-risk').innerText();
+  const eventSlider=inv.getByTestId('investigation-event');
+  await eventSlider.focus();await page.keyboard.press('ArrowRight');
+  assert.equal(await eventSlider.inputValue(),'1');
+  assert.match(await eventSlider.getAttribute('aria-valuetext'),/\d+ days/);
+  await eventSlider.fill('10');
+  assert.notEqual(await inv.getByTestId('investigation-risk').innerText(),eventBefore);
+  await inv.getByTestId('investigation-conclude').focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.id==='ncctg-conclude-heading');
+  assert.equal(await inv.getByTestId('investigation-observe-panel').isVisible(),false);
+  await inv.getByTestId('investigation-reason').fill('KM estimates a 26.08 pp unadjusted survival difference at day 365.');
+  await inv.getByTestId('investigation-limits').fill('Independent censoring is assumed; observational prognosis is not a causal effect.');
+  await inv.getByTestId('investigation-observe').click();
+  await inv.getByTestId('investigation-gap').fill('0');
+  await inv.getByTestId('investigation-check-gap').click();
+  assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
+  await inv.getByTestId('investigation-gap').fill('6.31');
+  await inv.getByTestId('investigation-check-gap').click();
+  await inv.getByTestId('investigation-conclude').click();
+  assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
+  await inv.getByTestId('investigation-freeze').click();
+  assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
+  const originalReason=await inv.getByTestId('investigation-reason').inputValue();
+  await inv.getByTestId('investigation-reason').fill('Temporary edit');
+  await inv.getByTestId('investigation-reason').fill(originalReason);
+  assert.equal(await inv.getByTestId('investigation-export').isEnabled(),false);
+  await inv.getByTestId('investigation-freeze').click();
+  const originalWindow=await inv.getByTestId('investigation-window').inputValue();
+  await inv.getByTestId('investigation-window').selectOption('180');
+  await inv.getByTestId('investigation-window').selectOption(originalWindow);
+  assert.equal(await inv.getByTestId('investigation-export').isEnabled(),false);
+  await inv.getByTestId('investigation-freeze').click();
+  const [investigationReport]=await Promise.all([page.waitForEvent('download'),inv.getByTestId('investigation-export').click()]);
+  const investigationText=fs.readFileSync(await investigationReport.path(),'utf8');
+  assert.match(investigationText,/53\.41%/);assert.match(investigationText,/47\.10%/);assert.match(investigationText,/not a valid survival estimator/);
+  await setLang('fr');
+  assert.match(await inv.getByTestId('investigation-comparison').innerText(),/53,41%/);
+  await page.reload();
+  await inv.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
+  await setTheme('light');
+  assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
+  await overflow();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-investigation-fr.png'});
+  await inv.getByTestId('investigation-observe').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-observation-fr.png'});
+  await inv.getByTestId('investigation-plan').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-plan-fr.png'});
+  await inv.getByTestId('investigation-conclude').click();
+  // Actual viewport evidence: no element screenshot, scroll adjustment, header hiding,
+  // or style override. Capture immediately after the real keyboard stage transition.
+  const ncctgViewportEvidence=[];
+  const captureNCCTGViewport=async(name,expectedId)=>{
+    await page.waitForFunction(id=>document.activeElement?.id===id,expectedId);
+    // Allow native scroll/focus to settle without altering the viewport.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const geometry=await page.evaluate(()=>{
+      const e=document.activeElement,r=e.getBoundingClientRect();
+      const header=document.querySelector('.mirror-header')?.getBoundingClientRect();
+      const points=[.2,.5,.8].map(f=>({x:r.left+r.width*f,y:r.top+r.height*.5}));
+      const hits=points.map(({x,y})=>{const h=document.elementFromPoint(x,y);return {x,y,ok:h===e||e.contains(h),hit:h?.tagName,cls:h?.getAttribute('class')?.slice(0,100)};});
+      return {id:e.id,lang:document.documentElement.lang,theme:document.documentElement.dataset.theme,scrollY:window.scrollY,viewport:{width:innerWidth,height:innerHeight},rect:{top:r.top,bottom:r.bottom,left:r.left,right:r.right},header:header?{top:header.top,bottom:header.bottom,left:header.left,right:header.right}:null,hits,fullyVisible:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth};
+    });
+    ncctgViewportEvidence.push({name,...geometry});
+    fs.mkdirSync('visual-evidence',{recursive:true});
+    await page.screenshot({path:'visual-evidence/'+width+'-ncctg-viewport-'+name+'.png',fullPage:false,animations:'disabled'});
+    fs.writeFileSync('visual-evidence/'+width+'-ncctg-viewport-geometry.json',JSON.stringify(ncctgViewportEvidence,null,2));
+    assert.ok(geometry.fullyVisible&&geometry.hits.every(h=>h.ok), 'NCCTG focus viewport obstruction '+JSON.stringify(geometry));
+    await overflow();
+  };
+  for(const locale of ['fr','en']){
+    await setLang(locale);
+    for(const theme of ['light','dark']){
+      await setTheme(theme);
+      for(const stage of ['plan','observe','conclude']){
+        await inv.getByTestId('investigation-'+stage).focus();
+        await page.keyboard.press('Enter');
+        await captureNCCTGViewport(locale+'-'+theme+'-'+stage,'ncctg-'+stage+'-heading');
+      }
+    }
+  }
+  // Restore the existing test context; the captured journey remains frozen.
+  await setLang('fr');await setTheme('light');
+  await inv.getByTestId('investigation-conclude').click();
+  assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
+  console.log('NCCTG actual viewport stage geometry passed at',width,ncctgViewportEvidence.length);
+  await inv.getByTestId('investigation-limits').fill('Revised limitations');
+  assert.equal(await inv.getByTestId('investigation-export').isEnabled(),false);
+  await setLang('en');await setTheme('dark');await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-investigation-en.png'});
+  await inv.getByTestId('investigation-observe').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-observation-en.png'});
+  await inv.getByTestId('investigation-plan').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-plan-en.png'});
+  await inv.getByTestId('investigation-reset').click();
+  assert.equal(await inv.getByTestId('investigation-result').count(),0);
+  // A second defensible route: KM first, then inspect the naive alternative at 180 days.
+  await inv.getByTestId('investigation-day').selectOption('180');
+  await inv.locator('[name="investigation-method"][value="km"]').check();
+  await inv.getByTestId('investigation-prediction').fill('Compare early survival with incomplete follow-up.');
+  await inv.getByTestId('investigation-run').click();
+  assert.match(await inv.getByTestId('investigation-result').innerText(),/78\.36%/);
+  assert.match(await inv.getByTestId('investigation-result').innerText(),/51\.64%/);
+  await inv.getByTestId('investigation-plan').click();
+  await inv.locator('[name="investigation-method"][value="crude"]').check();
+  await inv.getByTestId('investigation-run').click();
+  assert.match(await inv.getByTestId('investigation-result').innerText(),/78\.41%/);
+  await inv.getByRole('button',{name:/#1.*Kaplan/}).click();
+  await inv.getByTestId('investigation-conclude').click();
+  await inv.getByTestId('investigation-reason').fill('At 180 days the KM difference is about 26.71 pp.');
+  await inv.getByTestId('investigation-limits').fill('Early estimates remain observational and censoring assumptions matter.');
+  await inv.getByTestId('investigation-observe').click();
+  await inv.getByTestId('investigation-gap').fill('0');
+  await inv.getByTestId('investigation-check-gap').click();
+  assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
+  await inv.getByTestId('investigation-gap').fill('0.05');
+  await inv.getByTestId('investigation-check-gap').click();
+  await inv.getByTestId('investigation-conclude').click();
+  await inv.getByTestId('investigation-freeze').click();
+  assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
+  const [earlyReport]=await Promise.all([page.waitForEvent('download'),inv.getByTestId('investigation-export').click()]);
+  const earlyText=fs.readFileSync(await earlyReport.path(),'utf8');
+  assert.match(earlyText,/78\.36%/);assert.match(earlyText,/78\.41%/);
+  assert.notEqual(earlyText,investigationText);
+  await inv.getByTestId('investigation-reset').click();
   await open('game/survival/#interpret-results');
   const sr=page.locator('#survival-review');
   await sr.getByRole('button',{name:'Reset review'}).click();
@@ -783,7 +1180,7 @@ try {
   await page.getByRole('checkbox',{name:'Age (+10 years)',exact:true}).check();
   await page.getByRole('checkbox',{name:'Recorded sex',exact:true}).check();
   await page.locator('[name="model-purpose"][value="crude"]').check();
-  await page.getByRole('status').filter({hasText:'does not match the chosen contrast'}).waitFor();
+  await page.getByRole('status').filter({hasText:'does not match the unadjusted contrast'}).waitFor();
   await page.locator('[name="model-purpose"][value="conditional"]').check();
   await page.getByRole('textbox',{name:/Calculate exp/}).fill('1.906');
   await page.locator('[name="interpret"][value="conditional"]').check();
@@ -871,6 +1268,7 @@ try {
   await setLang('en');
   // Full RECOVERY path, including recovery from an incompatible design decision.
   await open('game/');
+  await page.locator('#recovery-guided > summary').click();
   const mission=page.locator('section.journey').first();
   await mission.getByRole('button',{name:'Reset',exact:true}).click();
   assert.equal(await mission.getByRole('button',{name:'Next',exact:true}).isEnabled(),false);
@@ -919,6 +1317,82 @@ try {
   const [recReport]=await Promise.all([page.waitForEvent('download'),download.click()]);
   const recText=fs.readFileSync(await recReport.path(),'utf8');
   assert.match(recText,/Pearson χ²/);assert.match(recText,/CI 99%/);assert.match(recText,/Crude Pearson analysis/);
+  // Primary RECOVERY investigation: wrong denominator, unavailable fit, then valid estimates.
+  await open('game/');
+  const ri=page.getByTestId('recovery-investigation');
+  await ri.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  await ri.getByTestId('rec-reset').click();
+  assert.equal(await ri.getByTestId('rec-result').count(),0);
+  await ri.locator('[name="rec-invest-method"][value="pooled"]').check();
+  await ri.getByTestId('rec-prediction').fill('Compare deaths using the combined sample.');
+  await ri.getByTestId('rec-run').focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.activeElement?.id==='rec-observe-heading');
+  assert.match(await ri.getByTestId('rec-result').innerText(),/7\.50%/);
+  assert.match(await ri.getByTestId('rec-invalid').innerText(),/0\.434/);
+  await ri.getByTestId('rec-stage-2').click();
+  assert.equal(await ri.getByTestId('rec-freeze').isEnabled(),false);
+  await ri.getByTestId('rec-stage-0').click();
+  await ri.locator('[name="rec-invest-method"][value="adjusted"]').check();
+  await ri.getByTestId('rec-run').click();
+  assert.match(await ri.getByTestId('rec-unavailable').innerText(),/No adjusted rate ratio was fitted/);
+  assert.equal(await ri.getByTestId('rec-result').count(),0);
+  await ri.getByTestId('rec-stage-0').click();
+  await ri.locator('[name="rec-invest-method"][value="pearson"]').check();
+  await ri.getByTestId('rec-run').click();
+  assert.match(await ri.getByTestId('rec-result').innerText(),/22\.91%/);
+  assert.match(await ri.getByTestId('rec-result').innerText(),/0\.892/);
+  assert.match(await ri.getByTestId('rec-p').innerText(),/0\.0154/);
+  await ri.getByTestId('rec-stage-0').click();
+  await ri.getByTestId('rec-level').selectOption('99');
+  await ri.getByTestId('rec-run').click();
+  assert.match(await ri.getByTestId('rec-compare').innerText(),/95%/);
+  assert.match(await ri.getByTestId('rec-p').innerText(),/0\.0154/);
+  await ri.getByTestId('rec-stage-2').click();
+  await ri.getByTestId('rec-reason').fill('Crude RR 0.892, 99% interval includes 1.');
+  await ri.getByTestId('rec-limits').fill('Observed deaths, no reconstructed survival; randomized assignment in context.');
+  await ri.locator('[name="rec-judgment"][value="same"]').check();
+  await ri.getByTestId('rec-check').click();
+  assert.equal(await ri.getByTestId('rec-freeze').isEnabled(),false);
+  await ri.locator('[name="rec-judgment"][value="distinct"]').check();
+  await ri.getByTestId('rec-check').click();
+  await ri.getByTestId('rec-freeze').click();
+  assert.equal(await ri.getByTestId('rec-export').isEnabled(),true);
+  const [recInvReport]=await Promise.all([page.waitForEvent('download'),ri.getByTestId('rec-export').click()]);
+  const recInvText=fs.readFileSync(await recInvReport.path(),'utf8');
+  assert.match(recInvText,/invalid risks/);assert.match(recInvText,/not reconstructible/);assert.match(recInvText,/CI 99%/);
+  for(const locale of ['fr','en']){
+    await setLang(locale);await setTheme(locale==='fr'?'light':'dark');
+    for(const n of [0,1,2]){
+      await ri.getByTestId('rec-stage-'+n).focus();await page.keyboard.press('Enter');
+      await page.waitForFunction(id=>document.activeElement?.id===id,['rec-plan-heading','rec-observe-heading','rec-conclude-heading'][n]);
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      assert.ok(await page.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'RECOVERY stage heading visible');
+      await overflow();await page.screenshot({path:'visual-evidence/'+width+'-recovery-investigation-'+locale+'-'+n+'.png',fullPage:false});
+    }
+  }
+  await ri.getByTestId('rec-reason').fill('Revised');
+  assert.equal(await ri.getByTestId('rec-export').isEnabled(),false);
+  await ri.getByTestId('rec-reset').click();
+  // Valid-first route: compare confidence levels without requiring an error.
+  await setLang('en');
+  await ri.locator('[name="rec-invest-method"][value="fisher"]').check();
+  await ri.getByTestId('rec-prediction').fill('Compare a wider interval at fixed effect.');
+  await ri.getByTestId('rec-run').click();
+  assert.match(await ri.getByTestId('rec-p').innerText(),/0\.0163/);
+  await ri.getByTestId('rec-stage-0').click();
+  await ri.getByTestId('rec-level').selectOption('99');
+  await ri.getByTestId('rec-run').click();
+  assert.match(await ri.getByTestId('rec-result').innerText(),/0\.789 ; 1\.008/);
+  assert.match(await ri.getByTestId('rec-p').innerText(),/0\.0163/);
+  await ri.getByTestId('rec-stage-2').click();
+  await ri.getByTestId('rec-reason').fill('Fisher p-value unchanged; 99% interval includes one.');
+  await ri.getByTestId('rec-limits').fill('Aggregate observed outcomes; distinct published rate ratio.');
+  await ri.locator('[name="rec-judgment"][value="distinct"]').check();
+  await ri.getByTestId('rec-check').click();await ri.getByTestId('rec-freeze').click();
+  assert.equal(await ri.getByTestId('rec-export').isEnabled(),true);
+  await page.reload();await ri.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  assert.equal(await ri.getByTestId('rec-export').isEnabled(),true);
+  await ri.getByTestId('rec-reset').click();
   await open('chapitres/');
   assert.equal(await page.locator('#catalogue-fr a[lang="en"]').count(),45);
   assert.equal(await page.locator('#reference-chapters a[lang="en"]').count(),16);

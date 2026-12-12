@@ -3,6 +3,7 @@
   import {base} from '$app/paths';
   import {language} from '$lib/preferences.js';
   import {parseValues,compareMeans,histogram,MAX_SAMPLE} from '$lib/tools/means.js';
+  import {meansRCode} from '$lib/tools/reproduction.js';
   const t=(fr,en)=>$language==='en'?en:fr;
   const fmt=(n,d=3)=>n===null?'—':!Number.isFinite(n)?'—':n!==0&&Math.abs(n)<10**(-d)?n.toExponential(3).replace('.', $language==='fr'?',':'.'):n.toLocaleString($language==='en'?'en-US':'fr-FR',{maximumFractionDigits:d});
   const pFmt=n=>n===null?'—':n===0?t('inférieure à 10⁻³⁰⁰','below 10⁻³⁰⁰'):fmt(n,6);
@@ -19,25 +20,27 @@
 <p><a href={base+'/tools/?lang='+$language}>{t('Retour aux outils','Back to tools')}</a></p>
 <p class="eyebrow">{t('Outil interactif · critère quantitatif','Interactive tool · quantitative outcome')}</p>
 <h1>{t('Comparer deux moyennes','Compare two means')}</h1>
-<p class="measure">{t('La méthode dépend du plan d’étude et de la distribution des observations. Comparez les résultats de Student et Welch, ou analysez les différences au sein des paires.','The method depends on study design and the distribution of observations. Compare Student and Welch, or analyze within-pair differences.')}</p>
+<p class="measure">{t('Saisissez deux séries et précisez leur appariement. Comparez les moyennes et leur incertitude.','Enter two samples and specify pairing. Compare means and their uncertainty.')}</p>
 <section class="card">
   <h2>{t('1. Définir les observations','1. Define observations')}</h2>
+  <fieldset><legend>{t('Plan d’étude','Study design')}</legend>
+    <label><input type="radio" name="design" checked={!paired} onchange={()=>{paired=false;custom=true;}}/> {t('Groupes indépendants','Independent groups')}</label>
+    <label><input type="radio" name="design" checked={paired} onchange={()=>{paired=true;custom=true;}}/> {t('Mesures appariées','Paired measurements')}</label>
+  </fieldset>
+  <p>{t('Une valeur par ligne ou séparée par un espace. Décimales : virgule ou point.','One value per line or separated by spaces. Decimals: comma or point.')} </p>
+  {#if paired}<p class="feedback">{t('La ligne i de la première liste doit correspondre au même sujet que la ligne i de la seconde. Ne triez pas les listes séparément.','Line i in the first list must match the same subject as line i in the second. Do not sort the lists separately.')}</p>{/if}
+  <div class="columns">
+    <label>{paired?t('Avant','Before'):t('Groupe 1','Group 1')}<textarea rows="7" bind:value={first} oninput={()=>custom=true} spellcheck="false"></textarea></label>
+    <label>{paired?t('Après','After'):t('Groupe 2','Group 2')}<textarea rows="7" bind:value={second} oninput={()=>custom=true} spellcheck="false"></textarea></label>
+  </div>
+  <p class="muted">{t("Sans séparateur de milliers ni valeur manquante. Maximum par liste :","No thousands separators or missing values. Maximum per list:")} {fmt(MAX_SAMPLE,0)}.</p>
   <div class="actions">
     <button class="btn btn-outline" onclick={()=>load('balanced')}>{t('Variances similaires','Similar variances')}</button>
     <button class="btn btn-outline" onclick={()=>load('unequal')}>{t('Variances différentes','Different variances')}</button>
     <button class="btn btn-outline" onclick={()=>load('paired')}>{t('Avant / après','Before / after')}</button>
     <button class="btn btn-outline" onclick={()=>load('constant')}>{t('Données constantes','Constant data')}</button>
   </div>
-  <fieldset><legend>{t('Plan d’étude','Study design')}</legend>
-    <label><input type="radio" name="design" checked={!paired} onchange={()=>{paired=false;custom=true;}}/> {t('Groupes indépendants','Independent groups')}</label>
-    <label><input type="radio" name="design" checked={paired} onchange={()=>{paired=true;custom=true;}}/> {t('Mesures appariées','Paired measurements')}</label>
-  </fieldset>
-  <p>{t('Saisissez une valeur par ligne ou séparez les valeurs par des espaces. Virgule ou point décimal acceptés, sans séparateur de milliers ni valeurs manquantes.','Enter one value per line or separate values with spaces. Decimal comma or point accepted, without thousands separators or missing values.')} {t('Maximum par liste :','Maximum per list:')} {fmt(MAX_SAMPLE,0)}.</p>
-  {#if paired}<p class="feedback">{t('La ligne i de la première liste doit correspondre au même sujet que la ligne i de la seconde. Ne triez pas les listes séparément.','Line i in the first list must match the same subject as line i in the second. Do not sort the lists separately.')}</p>{/if}
-  <div class="columns">
-    <label>{paired?t('Avant','Before'):t('Groupe 1','Group 1')}<textarea rows="7" bind:value={first} oninput={()=>custom=true} spellcheck="false"></textarea></label>
-    <label>{paired?t('Après','After'):t('Groupe 2','Group 2')}<textarea rows="7" bind:value={second} oninput={()=>custom=true} spellcheck="false"></textarea></label>
-  </div>
+
   <p class="muted">{custom?t('Saisie utilisateur : provenance non vérifiée.','User input: provenance unverified.'):t('Exemple fictif, uniquement pédagogique.','Fictional teaching example.')} {t('Utiliser des données publiques ou fictives ; calcul local, sans stockage des saisies.','Use public or fictional data; local calculation, no storage of entered values.')}</p>
   {#if outcome.error}<p role="status" class="feedback">{err(outcome.error)}</p>{/if}
 </section>
@@ -81,7 +84,7 @@
 </section>
 {/if}
 <section class="card"><h2>{t('4. Reproduire et approfondir','4. Reproduce and learn more')}</h2>
-  {#if result}<pre><code>{'a <- c('+outcome.x.join(', ')+')\nb <- c('+outcome.y.join(', ')+')\n'+(paired?'t.test(b, a, paired=TRUE)':'t.test(b, a, var.equal=FALSE)\nt.test(b, a, var.equal=TRUE)')}</code></pre>{/if}
+  {#if result}<p>{t('Le code conserve l’ordre des observations et le contraste seconde liste − première liste. Un test indéfini n’est pas lancé ; R peut aussi refuser des séries presque constantes selon sa propre tolérance numérique.','The code preserves observation order and the second-minus-first contrast. Undefined tests are not run; R may also reject near-constant samples using its own numerical tolerance.')}</p><details><summary>{t('Code R reproductible','Reproducible R code')}</summary><pre data-testid="means-r-code"><code>{meansRCode(outcome.x,outcome.y,result)}</code></pre></details>{/if}
   <p>{t('Les données très asymétriques, les valeurs extrêmes, les grappes ou les mesures répétées peuvent nécessiter une autre analyse. Un test de rangs ne répond pas nécessairement à la même question sur les moyennes.','Strong skew, outliers, clusters or repeated measurements may require another analysis. A rank test does not necessarily answer the same question about means.')}</p>
   <p><a href={base+'/learn/?lang='+$language+'#tests'}>{t('Cours : choix du test','Lesson: test selection')}</a> · <a href={base+'/practice/?lang='+$language+'#tests'}>{t('Exercice associé','Related exercise')}</a> · <a href="https://biostatgv.sentiweb.fr/?module=tests" hreflang="fr">BiostaTGV (FR)</a> · <a href="https://www.anastats.fr/telechargements/" hreflang="fr">AnaStats (FR)</a></p>
   <p><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html">SciPy · ttest_ind</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_rel.html">SciPy · ttest_rel</a></p>
@@ -98,6 +101,6 @@
   svg{width:100%;height:auto;background:var(--bg-secondary)}svg text{fill:var(--text-primary);font-size:11px}
   .feedback{background:var(--bg-secondary);border-left:3px solid var(--accent-pk);padding:var(--space-3);border-radius:var(--radius)}
   .result{border-top:1px solid var(--border-strong);margin-top:var(--space-4)}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:var(--space-3)}.metrics div{background:var(--bg-secondary);padding:var(--space-3);border-radius:var(--radius);overflow-wrap:anywhere}.metrics p{margin:0}.metrics strong{font-size:var(--text-lg)}
-  pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-secondary);padding:var(--space-3);border-radius:var(--radius)}pre code{padding:0}
+  summary{cursor:pointer;min-height:44px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-secondary);padding:var(--space-3);border-radius:var(--radius)}pre code{padding:0}
   @media(max-width:480px){th,td{padding:5px;font-size:.82rem}}
 </style>

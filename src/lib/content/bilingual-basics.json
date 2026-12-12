@@ -16,7 +16,11 @@
       "No: the pairing must be accounted for.",
       "Yes: comparing means is sufficient.",
       "The analysis unit and design determine dependence. For a continuous endpoint, a paired test can analyze within-person differences."
-    ]
+    ],
+    "wrong": {
+      "fr": "Comparer seulement les moyennes ignore la covariance des mesures d’un même patient. Un test indépendant peut donc donner une erreur standard inadaptée ; il faut conserver les paires et analyser les différences.",
+      "en": "Comparing means alone ignores covariance between measurements on the same patient. An independent test can therefore use an inappropriate standard error; preserve the pairs and analyze differences."
+    }
   },
   {
     "id": "description",
@@ -35,7 +39,11 @@
       "Median and interquartile range.",
       "Standard error alone.",
       "Median and IQR summarize a distribution without being dominated by a few extreme observations. Also inspect its shape and missingness."
-    ]
+    ],
+    "wrong": {
+      "fr": "L’erreur standard quantifie la précision d’une moyenne estimée et diminue avec l’effectif. Elle ne décrit pas l’étendue des valeurs individuelles ni l’asymétrie du biomarqueur.",
+      "en": "The standard error quantifies the precision of an estimated mean and decreases with sample size. It does not describe the spread of individual values or the biomarker's skewness."
+    }
   },
   {
     "id": "tests",
@@ -54,7 +62,11 @@
       "Welch’s t-test.",
       "Paired t-test.",
       "Welch compares independent means without requiring equal variances, under its validity conditions. There is no pairing here."
-    ]
+    ],
+    "wrong": {
+      "fr": "Un test apparié exige une correspondance justifiée entre les observations. Construire des paires arbitraires modifie la variance du contraste et ne répond pas au plan indépendant.",
+      "en": "A paired test requires a justified correspondence between observations. Arbitrary pairing changes the contrast variance and does not respect the independent design."
+    }
   },
   {
     "id": "uncertainty",
@@ -73,7 +85,11 @@
       "No: the interval crosses 1, and equivalence requires appropriate margins and design.",
       "Yes: the p-value is above 0.05.",
       "Absence of evidence of an effect is not evidence of absence. The interval remains compatible with beneficial or adverse effects."
-    ]
+    ],
+    "wrong": {
+      "fr": "Une p-value supérieure à 0,05 ne démontre pas que l’effet est négligeable. Pour une équivalence, il faut définir les marges à l’avance et vérifier que l’incertitude est compatible avec ces marges selon la méthode prévue.",
+      "en": "A p-value above 0.05 does not show that the effect is negligible. Equivalence requires prespecified margins and uncertainty compatible with those margins under the planned method."
+    }
   },
   {
     "id": "regression",
@@ -92,7 +108,11 @@
       "Evaluate its confounding role before choosing adjustment.",
       "Exclude it if its univariate p-value exceeds 0.05.",
       "Causal variable selection is not based on a simple p-value. Avoid adjusting for mediators and colliders without justification."
-    ]
+    ],
+    "wrong": {
+      "fr": "Une p-value univariée élevée peut refléter un manque de précision, pas l’absence de confusion. Exclure ce facteur sur ce seul critère peut laisser un chemin de confusion ouvert.",
+      "en": "A high univariable p-value can reflect low precision rather than absence of confounding. Excluding this factor on that basis alone can leave a confounding path open."
+    }
   },
   {
     "id": "survival",
@@ -111,7 +131,11 @@
       "Censor at day 10, under an appropriate noninformative censoring assumption.",
       "Count the patient as dead on day 10.",
       "Censoring means the event was not observed up to the last follow-up, not that the patient died or survived until day 28."
-    ]
+    ],
+    "wrong": {
+      "fr": "Compter la perte de vue comme un décès ajoute un événement non observé et abaisse artificiellement l’estimation de survie. La personne contribue à l’ensemble à risque jusqu’à sa censure.",
+      "en": "Counting loss to follow-up as death adds an unobserved event and artificially lowers estimated survival. The person contributes to the risk set until censoring."
+    }
   },
   {
     "id": "multiple",
@@ -130,7 +154,11 @@
       "No: examine the interaction and its uncertainty.",
       "Yes: the two p-values are sufficient.",
       "Different sample sizes and variances can produce different p-values even with similar effects. An interaction directly evaluates the contrast between effects."
-    ]
+    ],
+    "wrong": {
+      "fr": "Deux tests séparés portent chacun sur un effet par rapport à zéro, pas sur leur différence. Une p-value significative et une autre non significative peuvent correspondre à des effets très proches.",
+      "en": "Two separate tests each compare an effect with zero, not the difference between effects. A significant and a nonsignificant p-value can correspond to very similar effects."
+    }
   },
   {
     "id": "diagnostic",
@@ -149,7 +177,11 @@
       "Selection and evaluation on the same cohort can yield optimistic performance.",
       "The cutoff is automatically validated for all settings.",
       "Freeze the cutoff and estimate performance using independent data representative of the intended use."
-    ]
+    ],
+    "wrong": {
+      "fr": "Optimiser Youden puis mesurer la performance sur les mêmes observations réutilise l’information de sélection. De plus, un seuil ne se transporte pas automatiquement à d’autres populations ni à d’autres conséquences d’erreur.",
+      "en": "Optimizing Youden and measuring performance on the same observations reuses selection information. A threshold also does not automatically transfer to other populations or different error consequences."
+    }
   },
   {
     "id": "power",
@@ -168,6 +200,10 @@
       "250, because 200 / 0.80 = 250.",
       "240, because 200 × 1.20 = 240.",
       "The expected evaluable fraction is 0.80. This inflation does not correct bias from informative missing data."
-    ]
+    ],
+    "wrong": {
+      "fr": "240 recrutements donnent en moyenne 240 × 0,80 = 192 évaluables, donc moins que 200. Diviser par la fraction attendue évaluable, plutôt que multiplier par 1,20.",
+      "en": "Enrolling 240 yields an expected 240 × 0.80 = 192 evaluable participants, fewer than 200. Divide by the expected evaluable fraction instead of multiplying by 1.20."
+    }
   }
 ]
