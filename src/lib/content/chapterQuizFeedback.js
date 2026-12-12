@@ -1,5 +1,7 @@
 // Authored option-specific feedback for a bounded set of full chapter quizzes.
 // Original prompts, options and keys act as a fail-closed guard against stale feedback.
+/** @typedef {{prompt:string,options:string[],correct:number,feedback?:string[]}} QuizQuestion */
+/** @type {Record<string,Record<'fr'|'en',Array<QuizQuestion & {feedback:string[]}>>>} */
 export const chapterQuizFeedback = {
   "g-8-survie-kaplan-meier": {
     "fr": [
@@ -363,6 +365,7 @@ export const chapterQuizFeedback = {
   }
 };
 
+/** @param {string} slug @param {'fr'|'en'} lang @param {QuizQuestion[]} quiz */
 export function withChapterQuizFeedback(slug,lang,quiz){
  const entries=chapterQuizFeedback[slug]?.[lang];
  if(!entries)return quiz;
