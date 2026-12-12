@@ -345,6 +345,31 @@ try {
   await page.getByLabel('Evaluable group size',{exact:true}).fill('834');
   await page.getByRole('button',{name:'Check',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
+  // Every power mission explains why its tempting alternative is wrong.
+  for(const locale of ['fr','en']){
+    await open('game/power/',locale);
+    await page.getByRole('button',{name:locale==='fr'?'Recommencer':'Reset',exact:true}).click();
+    const feedback=page.getByTestId('power-feedback');
+    const check=page.getByRole('button',{name:locale==='fr'?'Vérifier':'Check',exact:true});
+    const cases=[
+      {step:0,wrong:'true',right:'power',fr:'Ce n’est pas une probabilité',en:'It is not the probability'},
+      {step:1,wrong:'836',right:'834',fr:'autre test',en:'different test'},
+      {step:2,wrong:'add',right:'inflate',fr:'0,9975',en:'0.9975'},
+      {step:3,wrong:'ignore',right:'safety',fr:'Il n’annule pas les événements observés',en:'It does not erase observed events'}
+    ];
+    const names=locale==='fr'?['1. Protocole','2. Calculer','3. Majorer','4. Interpréter']:['1. Design','2. Calculate','3. Inflate','4. Interpret'];
+    for(const c of cases){
+      await page.getByRole('button',{name:names[c.step],exact:true}).click();
+      const pick=async v=>{if(c.step===1)await page.getByLabel(locale==='fr'?'Effectif évaluable par groupe':'Evaluable group size',{exact:true}).fill(v);else await page.locator('input[name=mission][value="'+v+'"]').check()};
+      for(const [v,correct] of [[c.wrong,false],[c.right,true]]){
+        await pick(v);assert.equal(await feedback.count(),0);await check.click();
+        await feedback.filter({hasText:c[locale]}).waitFor();
+        assert.ok((await feedback.innerText()).includes(correct?(locale==='fr'?'Exact.':'Correct.'):(locale==='fr'?'À revoir.':'Review your answer.')));
+        await overflow();
+      }
+    }
+  }
+  await open('game/power/','en');
   await page.getByLabel('Target reduction',{exact:true}).fill('5');
   await page.getByText('3,526',{exact:true}).waitFor();
   await setLang('fr');
