@@ -143,6 +143,13 @@ try {
   assert.equal(await page.getByRole('button',{name:'2. Calculate'}).isEnabled(),false);
   await page.getByRole('status').filter({hasText:'Justify exclusion'}).waitFor();
   await page.locator('[name="survival-qc"][value="exclude"]').check();
+  await page.locator('[name="mission"][value="death"]').check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Censoring does not mean death'}).waitFor();
+  await page.locator('[name="mission"][value="alive"]').check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'does not guarantee survival'}).waitFor();
+  await page.locator('[name="mission"][value="censored"]').check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
   await page.getByRole('button',{name:'2. Calculate'}).click();
@@ -181,6 +188,9 @@ try {
   await page.getByText('n = 227',{exact:false}).waitFor();
   await page.getByText('Age (+10 years)',{exact:true}).last().waitFor();
   await page.locator('#diagnostics').getByText('Global test: χ²(3) = 7.074 · p = 0.070',{exact:true}).waitFor();
+  await page.locator('[name="diagnostic"][value="prove"]').check();
+  await page.getByRole('button',{name:'Check diagnostics'}).click();
+  await page.locator('#diagnostics').getByRole('status').filter({hasText:'may lack power'}).waitFor();
   await page.getByRole('radio',{name:'Insufficient evidence against the null for this alternative; continue diagnostics.'}).check();
   await page.getByRole('button',{name:'Check diagnostics'}).click();
   await page.locator('#diagnostics').getByRole('status').filter({hasText:'Correct'}).waitFor();
@@ -195,6 +205,9 @@ try {
   await page.locator('#wisconsin-guided > summary').click();
   await page.locator('#interpret-results > summary').click();
   await page.getByRole('heading',{name:'Define the reference outcome'}).waitFor();
+  await page.locator('[name="mission"][value="radius"]').check();
+  await page.getByRole('button',{name:'Check',exact:true}).click();
+  await page.getByTestId('roc-guided-feedback').filter({hasText:'comparison circular'}).waitFor();
   await page.getByRole('radio',{name:'The malignant/benign diagnosis supplied in the dataset'}).check();
   await page.getByRole('button',{name:'Check',exact:true}).click();
   await page.getByRole('status').filter({hasText:'Correct'}).waitFor();
@@ -226,6 +239,9 @@ try {
   await page.getByRole('button',{name:'Check',exact:true}).click();
   const wr=page.locator('#wisconsin-review');
   await wr.locator('[name="wisconsin-review"][value="validated"]').check();
+  await wr.getByRole('status').filter({hasText:'not external validity'}).waitFor();
+  await wr.locator('[name="wisconsin-review"][value="auc"]').check();
+  await wr.getByRole('status').filter({hasText:'relative error costs'}).waitFor();
   await wr.getByRole('textbox').fill('Exploratory cutoff; external validation required');
   assert.equal(await wr.getByRole('button',{name:'Download Wisconsin report'}).isEnabled(),false);
   await wr.locator('[name="wisconsin-review"][value="bounded"]').check();
