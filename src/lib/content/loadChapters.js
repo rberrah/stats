@@ -4,6 +4,7 @@
 import matter from 'gray-matter';
 import katex from 'katex';
 import MarkdownIt from 'markdown-it';
+import {withChapterQuizFeedback} from './chapterQuizFeedback.js';
 
 // Polyfill Buffer pour le navigateur (gray-matter en a besoin).
 const BufferPoly =
@@ -112,9 +113,9 @@ export const hasEnglish=slug=>Object.hasOwn(english,slug);
 export function localizeChapter(chapter,lang){
  if(!chapter)return chapter;
  const en=lang==='en'&&english[chapter.slug];
- if(!en)return {...chapter,contentLanguage:'fr'};
+ if(!en)return {...chapter,quiz:withChapterQuizFeedback(chapter.slug,'fr',chapter.quiz),contentLanguage:'fr'};
  if(en.steps.length!==chapter.steps.length||en.quiz.length!==chapter.quiz.length||en.quiz.some((q,i)=>q.correct!==chapter.quiz[i].correct||q.options.length!==chapter.quiz[i].options.length))throw Error('Translation structure mismatch '+chapter.slug);
- return {...chapter,title:en.title,description:en.description,quiz:en.quiz,steps:chapter.steps.map((step,i)=>({...step,title:en.steps[i].title,html:renderBody(en.steps[i].body,'en')})),contentLanguage:'en'};
+ return {...chapter,title:en.title,description:en.description,quiz:withChapterQuizFeedback(chapter.slug,'en',en.quiz),steps:chapter.steps.map((step,i)=>({...step,title:en.steps[i].title,html:renderBody(en.steps[i].body,'en')})),contentLanguage:'en'};
 }
 
 

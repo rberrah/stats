@@ -5,7 +5,7 @@
   $: t=translator($language==='en'?'en':'fr');
 
   export let title = 'Quiz';
-  /** @type {{prompt:string, options:string[], correct:number}[]} */
+  /** @type {{prompt:string, options:string[], correct:number, feedback?:string[]}[]} */
   export let questions = [];
   /** Stable source key list, optional for existing callers. @type {string[]} */
   export let questionKeys = [];
@@ -53,14 +53,23 @@
             class:picked
             class:correct={answers[i] !== undefined && isCorrect}
             class:wrong={picked && !isCorrect}
+            aria-pressed={picked}
             on:click={() => choose(i, j)}
           >
-            <span class="dot"></span>{opt}
+            <span class="dot" aria-hidden="true"></span><span class="opt-text">{opt}</span>
             {#if answers[i] !== undefined && isCorrect}<span class="tag ok">{t('Bonne réponse','Correct answer')}</span>{/if}
             {#if picked && !isCorrect}<span class="tag no">{t('Incorrect','Incorrect')}</span>{/if}
           </button>
         {/each}
       </div>
+      {#if answers[i] !== undefined && q.feedback?.[answers[i]]}
+        <div class="quiz-feedback" data-testid="quiz-feedback" role="status" aria-live="polite">
+          <p><strong>{t('Votre choix :','Your choice:')}</strong> {q.feedback[answers[i]]}</p>
+          {#if answers[i] !== q.correct && q.feedback[q.correct]}
+            <p><strong>{t('Pourquoi la bonne réponse ?','Why the correct answer?')}</strong> {q.feedback[q.correct]}</p>
+          {/if}
+        </div>
+      {/if}
     </div>
   {/each}
 
@@ -78,18 +87,22 @@
   .qn { font-family: var(--font-mono); color: var(--accent-ai); margin-right: 6px; }
   .options { display: grid; grid-template-columns:minmax(0,1fr); gap: var(--space-2); }
   .opt {
-    display: flex; align-items: center; gap: var(--space-3); width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; text-align:left;
+    display: grid; grid-template-columns: 12px minmax(0,1fr); align-items: start; gap: 4px var(--space-3); width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; text-align:left;
     padding: var(--space-3) var(--space-4); background: var(--bg-tertiary);
     border: 1px solid var(--border-subtle); border-radius: 6px; cursor: pointer;
     font: inherit; color: var(--text-primary); transition: all 0.15s ease;
   }
   .opt:hover { border-color: var(--border-strong); }
-  .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--border-strong); flex-shrink: 0; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--border-strong); align-self: start; margin-top: .35em; box-sizing: border-box; }
+  .opt-text { min-width: 0; }
   .opt.picked .dot { background: var(--accent-ai); border-color: var(--accent-ai); }
   .opt.correct { background: var(--quiz-success-bg); border-color: var(--quiz-success-text); color: var(--quiz-success-text); }
   .opt.correct .dot { background: var(--quiz-success-text); border-color: var(--quiz-success-text); }
   .opt.wrong { background: var(--quiz-error-bg); border-color: var(--quiz-error-text); color: var(--quiz-error-text); }
   .opt.wrong .dot { background: var(--quiz-error-text); border-color: var(--quiz-error-text); }
-  .tag { margin-left: auto; font-family: var(--font-mono); font-size: var(--text-xs); }
+  .tag { grid-column: 2; justify-self: start; font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.4; overflow-wrap: normal; word-break: normal; }
+  .quiz-feedback { margin-top: var(--space-3); padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: 6px; color: var(--text-primary); overflow-wrap: anywhere; }
+  .quiz-feedback p { margin: 0; }
+  .quiz-feedback p + p { margin-top: var(--space-2); }
   .score { margin: var(--space-4) 0 0; font-family: var(--font-mono); font-weight: 600; }
 </style>

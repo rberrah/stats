@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium} from 'playwright';
+import {chapterQuizFeedback} from '../src/lib/content/chapterQuizFeedback.js';
 const origin='http://127.0.0.1:4173/stats/';
 const registry=JSON.parse(fs.readFileSync(new URL('../src/lib/ecosystem.json',import.meta.url),'utf8'));
 const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-basics.json',import.meta.url),'utf8'));
@@ -61,6 +62,38 @@ try {
     await page.screenshot({path:'visual-evidence/'+width+'-'+name+'-bottom.png'});
     await panel.evaluate(e=>{e.scrollTop=0;});
   };
+  // Exercise each authored answer in its original index despite deterministic shuffling.
+  for(const [slug,locales] of Object.entries(chapterQuizFeedback))for(const lang of ['fr','en']){
+    await open('chapitres/'+slug+'/',lang);
+    await setTheme(lang==='fr'?'light':'dark');
+    const block=page.getByTestId('quiz-block');
+    assert.equal(await block.getByTestId('quiz-feedback').count(),0);
+    for(const [qi,q] of locales[lang].entries()){
+      const question=block.locator('.q').nth(qi);
+      for(const oi of [...q.options.keys()].filter(i=>i!==q.correct).concat(q.correct)){
+        const button=question.locator('.opt').filter({hasText:q.options[oi]});
+        assert.equal(await button.count(),1,slug+' '+lang+' '+qi+' '+oi);
+        await button.click();
+        assert.equal(await button.getAttribute('aria-pressed'),'true');
+        const feedback=question.getByTestId('quiz-feedback');
+        await feedback.filter({hasText:q.feedback[oi]}).waitFor();
+        assert.ok((await feedback.innerText()).includes(q.feedback[q.correct]));
+        assert.equal(await feedback.locator('p').count(),oi===q.correct?1:2);
+        const statusGeometry=await question.locator('.opt .tag').evaluateAll(els=>els.map(el=>{
+          const box=el.getBoundingClientRect(),parent=el.closest('.opt').getBoundingClientRect();
+          return {height:box.height,lineHeight:parseFloat(getComputedStyle(el).lineHeight),left:box.left,right:box.right,parentLeft:parent.left,parentRight:parent.right};
+        }));
+        assert.equal(statusGeometry.length,oi===q.correct?1:2);
+        assert.ok(statusGeometry.every(g=>g.height<=g.lineHeight+1&&g.left>=g.parentLeft-1&&g.right<=g.parentRight+1),slug+' '+lang+' '+width+' readable answer labels '+JSON.stringify(statusGeometry));
+        if(qi===0&&(oi===q.correct||oi===q.options.findIndex((_,i)=>i!==q.correct))){
+          fs.mkdirSync('visual-evidence',{recursive:true});
+          await feedback.scrollIntoViewIfNeeded();
+          await page.screenshot({path:'visual-evidence/'+width+'-chapter-feedback-'+slug+'-'+lang+'-'+(oi===q.correct?'correct':'wrong')+'.png',animations:'disabled'});
+        }
+      }
+    }
+    await overflow();
+  }
   await open('');
   const toggle=page.locator('.mirror-header .mirror-burger');
   if(await toggle.isVisible())await toggle.click();

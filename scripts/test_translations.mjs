@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import matter from 'gray-matter';
 import {exercises,localizedExercises} from '../src/lib/content/exercises.js';
 import {markedTerms} from '../src/lib/content/marks.js';
+import {chapterQuizFeedback,withChapterQuizFeedback} from '../src/lib/content/chapterQuizFeedback.js';
 const root=new URL('../src/content/',import.meta.url);
 const translated=fs.readdirSync(new URL('translations/en/',root)).filter(x=>x.endsWith('.json'));
 assert.equal(translated.length,45);
@@ -18,6 +19,7 @@ for(const prefix of ['b-1-','b-2-','b-3-','b-4-','b-5-','b-6-','b-7-','b-8-','b-
 const originalSlugs=fs.readdirSync(new URL('chapters/',root)).filter(x=>/^a-\d+-.*\.md$/.test(x)).map(x=>x.replace(/\.md$/,'.json'));
 assert.equal(originalSlugs.length,8);
 for(const slug of originalSlugs)assert.ok(translated.includes(slug),'Missing proportions chapter '+slug);
+let feedbackQuestions=0,feedbackOptions=0;
 for(const file of translated){
  const slug=file.replace(/\.json$/,'');
  const original=matter(fs.readFileSync(new URL('chapters/'+slug+'.md',root),'utf8'));
@@ -34,7 +36,22 @@ for(const file of translated){
   assert.equal((en.steps[i].body.match(/\$\$/g)||[]).length,(steps[i][2].match(/\$\$/g)||[]).length);
  }
  for(let i=0;i<en.quiz.length;i++){assert.equal(en.quiz[i].correct,original.data.quiz[i].correct);assert.equal(en.quiz[i].options.length,original.data.quiz[i].options.length);assert.ok(en.quiz[i].prompt.trim()&&en.quiz[i].options.every(x=>x.trim()));}
+ for(const [lang,quiz] of [['fr',original.data.quiz],['en',en.quiz]]){
+  const enriched=withChapterQuizFeedback(slug,lang,quiz);
+  if(!Object.hasOwn(chapterQuizFeedback,slug)){assert.strictEqual(enriched,quiz);continue;}
+  assert.equal(enriched.length,quiz.length);
+  for(const [i,q] of enriched.entries()){
+   const {feedback,...unchanged}=q;assert.deepEqual(unchanged,quiz[i]);
+   assert.equal(feedback.length,q.options.length);assert.equal(new Set(feedback).size,feedback.length);
+   assert.ok(feedback.every(x=>typeof x==='string'&&x.trim().length>20));
+   feedbackQuestions++;feedbackOptions+=feedback.length;
+  }
+  assert.throws(()=>withChapterQuizFeedback(slug,lang,[{...quiz[0],correct:-1},...quiz.slice(1)]),/Stale chapter quiz feedback/);
+ }
 }
+assert.ok(feedbackQuestions>=24&&feedbackOptions>=72);
+assert.ok(Object.keys(chapterQuizFeedback).every(slug=>translated.includes(slug+'.json')));
+console.log('Chapter option feedback coverage: '+feedbackQuestions+' localized questions, '+feedbackOptions+' explanations');
 for(const [i,e] of localizedExercises('en').entries()){assert.equal(e.answer,exercises[i].answer);assert.equal(e.tol,exercises[i].tol);assert.equal(e.chapter,exercises[i].chapter);assert.equal(e.unit,exercises[i].unit);assert.deepEqual(markedTerms(e.q),e.indices.map(x=>x.mot));assert.ok(e.explain.trim());}
 console.log('Chapter translation structural parity, original answer keys and localized exercises passed: '+translated.length+' full English chapter files');
 
