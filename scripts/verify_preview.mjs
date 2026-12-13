@@ -79,6 +79,12 @@ try {
         await feedback.filter({hasText:q.feedback[oi]}).waitFor();
         assert.ok((await feedback.innerText()).includes(q.feedback[q.correct]));
         assert.equal(await feedback.locator('p').count(),oi===q.correct?1:2);
+        const statusGeometry=await question.locator('.opt .tag').evaluateAll(els=>els.map(el=>{
+          const box=el.getBoundingClientRect(),parent=el.closest('.opt').getBoundingClientRect();
+          return {height:box.height,lineHeight:parseFloat(getComputedStyle(el).lineHeight),left:box.left,right:box.right,parentLeft:parent.left,parentRight:parent.right};
+        }));
+        assert.equal(statusGeometry.length,oi===q.correct?1:2);
+        assert.ok(statusGeometry.every(g=>g.height<=g.lineHeight+1&&g.left>=g.parentLeft-1&&g.right<=g.parentRight+1),slug+' '+lang+' '+width+' readable answer labels '+JSON.stringify(statusGeometry));
         if(qi===0&&(oi===q.correct||oi===q.options.findIndex((_,i)=>i!==q.correct))){
           fs.mkdirSync('visual-evidence',{recursive:true});
           await feedback.scrollIntoViewIfNeeded();
