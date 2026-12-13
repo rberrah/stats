@@ -65,6 +65,7 @@ try {
   // Exercise each authored answer in its original index despite deterministic shuffling.
   for(const [slug,locales] of Object.entries(chapterQuizFeedback))for(const lang of ['fr','en']){
     await open('chapitres/'+slug+'/',lang);
+    await setTheme(lang==='fr'?'light':'dark');
     const block=page.getByTestId('quiz-block');
     assert.equal(await block.getByTestId('quiz-feedback').count(),0);
     for(const [qi,q] of locales[lang].entries()){
@@ -78,6 +79,11 @@ try {
         await feedback.filter({hasText:q.feedback[oi]}).waitFor();
         assert.ok((await feedback.innerText()).includes(q.feedback[q.correct]));
         assert.equal(await feedback.locator('p').count(),oi===q.correct?1:2);
+        if(qi===0&&(oi===q.correct||oi===q.options.findIndex((_,i)=>i!==q.correct))){
+          fs.mkdirSync('visual-evidence',{recursive:true});
+          await feedback.scrollIntoViewIfNeeded();
+          await page.screenshot({path:'visual-evidence/'+width+'-chapter-feedback-'+slug+'-'+lang+'-'+(oi===q.correct?'correct':'wrong')+'.png',animations:'disabled'});
+        }
       }
     }
     await overflow();
