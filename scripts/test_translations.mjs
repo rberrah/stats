@@ -49,7 +49,8 @@ for(const file of translated){
   assert.throws(()=>withChapterQuizFeedback(slug,lang,[{...quiz[0],correct:-1},...quiz.slice(1)]),/Stale chapter quiz feedback/);
  }
 }
-assert.ok(feedbackQuestions>=24&&feedbackOptions>=72);
+assert.ok(feedbackQuestions>=60&&feedbackOptions>=180);
+assert.ok(translated.filter(file=>file.startsWith('g-')).every(file=>Object.hasOwn(chapterQuizFeedback,file.replace(/\.json$/,''))),'All clinical-statistics chapters require option-specific feedback');
 assert.ok(Object.keys(chapterQuizFeedback).every(slug=>translated.includes(slug+'.json')));
 console.log('Chapter option feedback coverage: '+feedbackQuestions+' localized questions, '+feedbackOptions+' explanations');
 for(const [i,e] of localizedExercises('en').entries()){assert.equal(e.answer,exercises[i].answer);assert.equal(e.tol,exercises[i].tol);assert.equal(e.chapter,exercises[i].chapter);assert.equal(e.unit,exercises[i].unit);assert.deepEqual(markedTerms(e.q),e.indices.map(x=>x.mot));assert.ok(e.explain.trim());}
