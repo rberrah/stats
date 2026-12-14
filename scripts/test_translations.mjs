@@ -49,7 +49,8 @@ for(const file of translated){
   assert.throws(()=>withChapterQuizFeedback(slug,lang,[{...quiz[0],correct:-1},...quiz.slice(1)]),/Stale chapter quiz feedback/);
  }
 }
-assert.ok(feedbackQuestions>=92&&feedbackOptions>=276);
+assert.ok(feedbackQuestions>=104&&feedbackOptions>=312);
+for(const slug of ['a-1-ecart-reduit','a-4-comparaison-deux-pourcentages'])assert.ok(Object.hasOwn(chapterQuizFeedback,slug),'Missing proportion-specific feedback: '+slug);
 assert.ok(translated.filter(file=>/^[ef]-/.test(file)).every(file=>Object.hasOwn(chapterQuizFeedback,file.replace(/\.json$/,''))),'All foundations and test-selection chapters require option-specific feedback');
 assert.ok(translated.filter(file=>file.startsWith('g-')).every(file=>Object.hasOwn(chapterQuizFeedback,file.replace(/\.json$/,''))),'All clinical-statistics chapters require option-specific feedback');
 assert.ok(Object.keys(chapterQuizFeedback).every(slug=>translated.includes(slug+'.json')));
