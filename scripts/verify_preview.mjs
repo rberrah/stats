@@ -71,7 +71,7 @@ try {
     for(const [qi,q] of locales[lang].entries()){
       const question=block.locator('.q').nth(qi);
       for(const oi of [...q.options.keys()].filter(i=>i!==q.correct).concat(q.correct)){
-        const button=question.locator('.opt').filter({hasText:q.options[oi]});
+        const button=question.locator('.opt').filter({has:page.locator('.opt-text').and(page.getByText(q.options[oi],{exact:true}))});
         assert.equal(await button.count(),1,slug+' '+lang+' '+qi+' '+oi);
         await button.click();
         assert.equal(await button.getAttribute('aria-pressed'),'true');
