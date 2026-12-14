@@ -902,6 +902,502 @@ export const chapterQuizFeedback = {
         ]
       }
     ]
+  },
+  "f-1-variabilite": {
+    "fr": [
+      {
+        "prompt": "Vous dosez deux fois de suite le même tube de sérum et trouvez 4,9 puis 5,1 mmol/L. À quelle source de variabilité attribuez-vous surtout cet écart ?",
+        "options": [
+          "La variabilité de mesure (imprécision de la technique)",
+          "La variabilité biologique (vraie différence entre sujets)",
+          "La variabilité d'échantillonnage (hasard du groupe tiré)"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Le même tube est mesuré deux fois : l'écart reflète surtout l'imprécision analytique dans ces conditions.",
+          "La variation entre personnes ne peut expliquer deux mesures du même échantillon.",
+          "Le recrutement de personnes différentes n'intervient pas dans ces deux répétitions."
+        ]
+      },
+      {
+        "prompt": "Quelle phrase décrit le mieux le rôle de la statistique en biologie ?",
+        "options": [
+          "Décider sous incertitude en quantifiant le risque de se tromper",
+          "Supprimer la variabilité pour rendre les mesures identiques",
+          "Prouver avec une totale certitude qu'une hypothèse est vraie"
+        ],
+        "correct": 0,
+        "feedback": [
+          "La statistique quantifie l'incertitude et aide à prendre des décisions sous des hypothèses explicites.",
+          "La variabilité est une propriété des observations ; l'analyse ne rend pas les mesures identiques.",
+          "Un résultat statistique apporte des éléments de preuve, jamais une certitude scientifique absolue."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "Two consecutive measurements of the same serum tube are 4.9 and 5.1 mmol/L. What is the principal source of this discrepancy?",
+        "options": [
+          "Measurement variability under the assay conditions.",
+          "Biological differences between subjects.",
+          "Sampling variability from selecting different people."
+        ],
+        "correct": 0,
+        "feedback": [
+          "The same tube is measured twice: the difference mainly reflects analytical imprecision under these conditions.",
+          "Between-person variability cannot explain two measurements of the same sample.",
+          "Selection of different people is not involved in these repeated measurements."
+        ]
+      },
+      {
+        "prompt": "Which statement best describes the role of statistics in biology?",
+        "options": [
+          "Quantify uncertainty and support decisions under explicit assumptions.",
+          "Remove variability to make all measurements identical.",
+          "Prove a scientific hypothesis with absolute certainty."
+        ],
+        "correct": 0,
+        "feedback": [
+          "Statistics quantifies uncertainty and supports decisions under explicit assumptions.",
+          "Variability is a property of observations; analysis does not make measurements identical.",
+          "Statistical results contribute evidence rather than absolute scientific certainty."
+        ]
+      }
+    ]
+  },
+  "f-2-population-echantillon": {
+    "fr": [
+      {
+        "prompt": "Dans le vocabulaire statistique, la vraie proportion de porteurs d'un gène dans toute la population française est :",
+        "options": [
+          "Un paramètre : une valeur fixe mais inconnue",
+          "Une estimation : elle change à chaque échantillon",
+          "Une variable aléatoire sans valeur définie"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Pour une population et une période définies, la proportion est un paramètre fixe, généralement inconnu.",
+          "C'est la proportion calculée dans un échantillon qui varie selon les personnes sélectionnées.",
+          "Dans le cadre fréquentiste, le paramètre de cette population définie a une valeur, même inconnue."
+        ]
+      },
+      {
+        "prompt": "Pourquoi le tirage au sort de l'échantillon est-il si important ?",
+        "options": [
+          "Les probabilités d'inclusion connues permettent une inférence adaptée au plan et de quantifier l'incertitude",
+          "Il garantit à l'échantillon une taille largement suffisante",
+          "Il supprime la variabilité biologique entre les individus"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Des probabilités d'inclusion connues permettent d'adapter l'estimation et son incertitude au plan de sondage.",
+          "Un tirage probabiliste ne fixe pas à lui seul un effectif suffisant pour la précision recherchée.",
+          "L'échantillonnage probabiliste représente la variabilité biologique plutôt que de la supprimer."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "For a defined population and time period, the true prevalence of a genetic variant is:",
+        "options": [
+          "A fixed but unknown population parameter.",
+          "An estimate that changes with each sample.",
+          "A random variable without a defined value."
+        ],
+        "correct": 0,
+        "feedback": [
+          "For a defined population and period, prevalence is a fixed, usually unknown parameter.",
+          "The proportion computed in a sample varies with the individuals selected.",
+          "In the frequentist framework the defined population parameter has a value, even if unknown."
+        ]
+      },
+      {
+        "prompt": "Why is probability sampling useful?",
+        "options": [
+          "Known selection probabilities support design-based inference and quantification of sampling uncertainty.",
+          "It guarantees an adequate sample size.",
+          "It removes biological variability."
+        ],
+        "correct": 0,
+        "feedback": [
+          "Known inclusion probabilities support estimation and uncertainty calculations appropriate to the sampling design.",
+          "Probability sampling alone does not ensure a sample size sufficient for the required precision.",
+          "Probability sampling represents biological variability rather than removing it."
+        ]
+      }
+    ]
+  },
+  "f-3-pari-risque": {
+    "fr": [
+      {
+        "prompt": "Dans un test de supériorité bilatéral classique, l'hypothèse nulle H0 énonce :",
+        "options": [
+          "L'égalité à zéro du contraste de population spécifié",
+          "L'existence d'un effet réel et certain du traitement testé",
+          "L'hypothèse que l'on cherche à démontrer comme étant vraie"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Dans ce test de supériorité, H0 pose le contraste de population spécifié égal à zéro.",
+          "Un contraste non nul relève de l'hypothèse alternative, et sa valeur reste inconnue.",
+          "Le test évalue la compatibilité des données avec H0 ; il ne vise pas à prouver H0 vraie."
+        ]
+      },
+      {
+        "prompt": "Un test ne montre pas de différence significative (p = 0,30). Que peut-on conclure ?",
+        "options": [
+          "On ne rejette pas H0 au seuil de 5 % ; cela ne démontre pas l'égalité",
+          "H0 est prouvée : l'absence de différence est établie avec certitude",
+          "Le traitement est à coup sûr inefficace, sans aucun effet réel"
+        ],
+        "correct": 0,
+        "feedback": [
+          "0,30 dépasse 0,05 : on ne rejette pas H0. L'intervalle de confiance aide à apprécier les effets encore compatibles.",
+          "Ne pas rejeter H0 ne la prouve pas ; la puissance et la précision peuvent être insuffisantes.",
+          "Une absence de significativité n'établit pas l'inefficacité ; des effets pertinents peuvent rester compatibles."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "In a conventional two-sided superiority test, what does the null hypothesis usually state?",
+        "options": [
+          "The specified population contrast equals zero.",
+          "The treatment has a real and certain effect.",
+          "The hypothesis we intend to prove true."
+        ],
+        "correct": 0,
+        "feedback": [
+          "In this superiority test, H0 sets the specified population contrast to zero.",
+          "A nonzero contrast belongs to the alternative hypothesis and its value is unknown.",
+          "The test assesses data compatibility with H0; it does not aim to prove H0 true."
+        ]
+      },
+      {
+        "prompt": "A test reports p=0.30 at a prespecified 5% level. What can we conclude?",
+        "options": [
+          "Do not reject the null; the result does not establish equality.",
+          "The null is proven and no difference exists.",
+          "The treatment is certainly ineffective."
+        ],
+        "correct": 0,
+        "feedback": [
+          "0.30 exceeds 0.05: do not reject H0. The confidence interval helps identify effects still compatible with the data.",
+          "Failure to reject H0 does not prove it; power and precision may be insufficient.",
+          "Lack of significance does not establish ineffectiveness; meaningful effects may remain compatible with the data."
+        ]
+      }
+    ]
+  },
+  "f-4-risques-alpha-beta": {
+    "fr": [
+      {
+        "prompt": "Le contraste vrai diffère de zéro, mais un test de supériorité valide ne rejette pas H0. De quelle erreur s'agit-il ?",
+        "options": [
+          "Une erreur de deuxième espèce (risque β) : on rate un effet réel",
+          "Une erreur de première espèce (risque α) : on crie au loup à tort",
+          "Un simple manque de puissance, sans réelle erreur de décision"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Ne pas rejeter une hypothèse nulle fausse constitue une erreur de deuxième espèce ; β en est la probabilité à cette alternative.",
+          "L'erreur de première espèce consiste à rejeter H0 alors qu'elle est vraie, situation inverse de celle décrite.",
+          "La faible puissance augmente la probabilité de manquer un effet ; ici le contraste vrai est explicitement non nul."
+        ]
+      },
+      {
+        "prompt": "À α, effet cible, variance et plan autrement fixés, qu'est-ce qui augmente généralement la puissance d'un test de moyennes ?",
+        "options": [
+          "Augmenter l'effectif de l'échantillon",
+          "Diminuer le risque α en dessous de 0,01",
+          "Répéter le test jusqu'à obtenir p < 0,05"
+        ],
+        "correct": 0,
+        "feedback": [
+          "À variance et effet fixés, davantage d'observations indépendantes réduit généralement l'erreur standard et augmente la puissance.",
+          "Un seuil alpha plus strict rend le rejet plus difficile et diminue généralement la puissance, toutes choses égales.",
+          "Des tests répétés sans règle préspécifiée gonflent le risque de faux positifs ; ils ne constituent pas une amélioration valide de puissance."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "The true effect differs from zero but a valid superiority test fails to reject equality. Which decision error is this?",
+        "options": [
+          "Type II error, with probability beta at that alternative.",
+          "Type I error, a false rejection.",
+          "No decision error."
+        ],
+        "correct": 0,
+        "feedback": [
+          "Failure to reject a false null is a Type II error; beta is its probability at that alternative.",
+          "Type I error means rejecting a true null, the opposite of the situation described.",
+          "Low power raises the chance of missing an effect; here the true contrast is explicitly nonzero."
+        ]
+      },
+      {
+        "prompt": "With alpha, target effect, variance and design otherwise fixed, what generally increases power for a two-sample mean test?",
+        "options": [
+          "Increase the number of independent observations.",
+          "Lower alpha to less than 0.01.",
+          "Repeat testing until p<0.05."
+        ],
+        "correct": 0,
+        "feedback": [
+          "With fixed variance and effect, more independent observations generally reduce the standard error and increase power.",
+          "A stricter alpha makes rejection harder and generally reduces power, other things equal.",
+          "Repeated testing without a prespecified rule inflates false-positive risk; it is not a valid power improvement."
+        ]
+      }
+    ]
+  },
+  "e-1-choisir-test": {
+    "fr": [
+      {
+        "prompt": "Vous comparez la pression artérielle moyenne (quantitative) entre trois groupes de traitement indépendants, avec des erreurs à peu près normales et une variance commune. Quel test choisir ?",
+        "options": [
+          "Une analyse de variance (ANOVA à un facteur)",
+          "Trois tests t de Student, deux groupes à la fois",
+          "Un test de Kruskal-Wallis sur les trois groupes"
+        ],
+        "correct": 0,
+        "feedback": [
+          "L'ANOVA à un facteur teste globalement l'égalité des trois moyennes sous les hypothèses indiquées.",
+          "Trois tests non ajustés multiplient les occasions de faux positifs et ne remplacent pas le test global.",
+          "Kruskal-Wallis compare les rangs et n'est pas en général un test d'égalité des moyennes arithmétiques."
+        ]
+      },
+      {
+        "prompt": "Deux petits groupes indépendants, distributions asymétriques. Si l'hypothèse visée est l'identité des distributions et que les observations sont échangeables sous H₀, quel test de rangs choisir ?",
+        "options": [
+          "Utiliser un test t de Student, réputé robuste aux écarts",
+          "Utiliser le test de Mann-Whitney (non paramétrique)",
+          "Utiliser le test de Wilcoxon des rangs signés (apparié)"
+        ],
+        "correct": 1,
+        "feedback": [
+          "La robustesse d'un test t n'est pas garantie avec de petits groupes asymétriques ; l'hypothèse ici vise les distributions.",
+          "Mann-Whitney utilise les rangs de deux groupes indépendants ; sous l'échangeabilité indiquée, l'identité des distributions est une hypothèse nulle valide.",
+          "Les rangs signés de Wilcoxon portent sur des différences appariées, alors que les groupes sont indépendants."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "Compare mean blood pressure across three independent treatment groups with approximately normal errors and a common variance. Which global test addresses this question?",
+        "options": [
+          "One-way ANOVA.",
+          "Three unadjusted pairwise t-tests.",
+          "Kruskal–Wallis as a test of equal arithmetic means."
+        ],
+        "correct": 0,
+        "feedback": [
+          "One-way ANOVA globally tests equality of the three means under the stated assumptions.",
+          "Three unadjusted tests create multiple opportunities for false positives and do not replace the global test.",
+          "Kruskal–Wallis compares ranks and is not generally a test of equal arithmetic means."
+        ]
+      },
+      {
+        "prompt": "Two independent small groups have skewed quantitative outcomes. If the intended null is identical distributions and observations are exchangeable under that null, which rank test is appropriate?",
+        "options": [
+          "The pooled t-test regardless of its assumptions.",
+          "Mann–Whitney.",
+          "The paired Wilcoxon signed-rank test."
+        ],
+        "correct": 1,
+        "feedback": [
+          "Robustness of a t-test is not guaranteed in small skewed groups; the stated null concerns distributions.",
+          "Mann–Whitney uses ranks from two independent groups; under the stated exchangeability, identical distributions form a valid null.",
+          "Wilcoxon signed ranks operate on paired differences, whereas these groups are independent."
+        ]
+      }
+    ]
+  },
+  "e-2-nature-information": {
+    "fr": [
+      {
+        "prompt": "On code le groupe sanguin en 1 (O), 2 (A), 3 (B), 4 (AB). Peut-on calculer une « moyenne » de groupe sanguin ?",
+        "options": [
+          "Non : ces codes ne sont que des étiquettes qualitatives",
+          "Oui, ce sont désormais de vrais nombres que l'on peut moyenner",
+          "Oui, à condition de traiter les codes comme un rang ordinal"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Les codes des groupes sanguins sont des étiquettes nominales : leur moyenne dépend d'une numérotation arbitraire.",
+          "Attribuer des chiffres ne crée ni distance quantitative ni unité de mesure entre catégories.",
+          "Les groupes O, A, B et AB n'ont pas d'ordre naturel ; un classement imposé serait arbitraire."
+        ]
+      },
+      {
+        "prompt": "Un expérimentateur fixe lui-même les doses testées (10, 20, 40 mg) et mesure la réponse. Pour estimer une courbe dose-réponse selon la dose numérique, il utilise :",
+        "options": [
+          "Une corrélation, car les deux variables fluctuent au hasard",
+          "Une régression, car on modélise la réponse en fonction de la dose numérique",
+          "Une ANOVA, car les trois doses définissent des groupes distincts"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Une corrélation seule résume une association, sans définir une fonction de réponse conditionnelle à la dose.",
+          "La régression exprime la réponse en fonction de la dose numérique ; la forme de la courbe reste à justifier.",
+          "Une ANOVA catégorielle compare les doses étudiées sans modéliser directement la forme continue de la relation."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "Blood groups are coded 1 (O), 2 (A), 3 (B), 4 (AB). Does their arithmetic mean have a meaningful blood-group interpretation?",
+        "options": [
+          "No: these numbers are nominal labels.",
+          "Yes: the codes become quantitative measurements.",
+          "Yes: treat the codes as ordinal ranks."
+        ],
+        "correct": 0,
+        "feedback": [
+          "Blood-group codes are nominal labels: their mean depends on arbitrary numbering.",
+          "Assigning numbers creates neither quantitative distances nor measurement units between categories.",
+          "O, A, B and AB have no natural ordering; imposing ranks would be arbitrary."
+        ]
+      },
+      {
+        "prompt": "An experiment assigns doses 10, 20 and 40 mg. To estimate a dose–response curve as a function of numeric dose, which approach directly addresses the question?",
+        "options": [
+          "Correlation alone.",
+          "Regression modeling response conditional on dose.",
+          "ANOVA treating dose only as unrelated categories, without a dose–response function."
+        ],
+        "correct": 1,
+        "feedback": [
+          "Correlation alone summarizes association without specifying response conditional on dose.",
+          "Regression expresses response as a function of numeric dose; the functional form still requires justification.",
+          "Categorical ANOVA compares the studied doses without directly modeling the continuous relationship."
+        ]
+      }
+    ]
+  },
+  "e-3-normalite-henry": {
+    "fr": [
+      {
+        "prompt": "Sur une droite de Henry, les points s'alignent bien sur la droite. Qu'en concluez-vous ?",
+        "options": [
+          "La distribution est compatible avec une loi normale",
+          "La distribution est nettement asymétrique à droite",
+          "Les queues de la distribution sont trop épaisses"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Un alignement approximatif est compatible avec un modèle normal, sans en constituer une preuve.",
+          "Une asymétrie prononcée se traduirait généralement par une courbure systématique, non par cet alignement.",
+          "Des queues épaisses peuvent dévier aux extrémités ; l'alignement ne les établit pas."
+        ]
+      },
+      {
+        "prompt": "Vos données donnent une droite de Henry nettement incurvée (en forme de S ou d'arc). Le réflexe pratique le plus prudent est :",
+        "options": [
+          "Appliquer le test t sans correction, on le dit robuste",
+          "Examiner le modèle et l'estimand ; envisager une transformation justifiée ou une méthode alternative",
+          "Augmenter l'effectif de l'échantillon pour rétablir la normalité"
+        ],
+        "correct": 1,
+        "feedback": [
+          "La robustesse dépend du plan, des tailles, de l'asymétrie et de l'estimand ; elle ne doit pas être supposée.",
+          "Examiner les résidus pertinents, les valeurs extrêmes et l'estimand permet de choisir une transformation ou une méthode justifiée.",
+          "Un effectif accru peut améliorer l'approximation de la distribution d'une moyenne, mais ne normalise pas les observations individuelles."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "Points approximately follow a straight line in a normal Q–Q plot. What can be concluded?",
+        "options": [
+          "The observations are compatible with a normal model.",
+          "The distribution is clearly right-skewed.",
+          "The tails are necessarily too heavy."
+        ],
+        "correct": 0,
+        "feedback": [
+          "Approximate linear alignment is compatible with a normal model but does not prove normality.",
+          "Strong skewness would generally produce systematic curvature rather than this alignment.",
+          "Heavy tails may cause deviations at the ends; alignment does not establish them."
+        ]
+      },
+      {
+        "prompt": "A normal Q–Q plot shows substantial curvature. What is an appropriate next step?",
+        "options": [
+          "Apply the t-test without considering the design or assumptions.",
+          "Assess the model and estimand; consider a justified transformation or alternative method.",
+          "Increase sample size to make the individual observations normally distributed."
+        ],
+        "correct": 1,
+        "feedback": [
+          "Robustness depends on design, sample sizes, skewness and estimand; it cannot simply be assumed.",
+          "Inspect relevant residuals, extreme observations and the estimand before choosing a justified transformation or alternative method.",
+          "Larger samples may improve the approximation for a mean's sampling distribution but do not normalize individual observations."
+        ]
+      }
+    ]
+  },
+  "e-4-alpha-beta-puissance": {
+    "fr": [
+      {
+        "prompt": "Le risque β (deuxième espèce) dépend de plusieurs facteurs. Lequel N'influence PAS β ?",
+        "options": [
+          "La taille de l'effet réel que l'on cherche à détecter",
+          "L'effectif total de l'échantillon inclus dans l'étude",
+          "La taille de la population, sous échantillonnage indépendant d'une population effectivement grande (correction de population finie négligeable)"
+        ],
+        "correct": 2,
+        "feedback": [
+          "À plan fixé, un effet plus éloigné de H0 est généralement plus facile à détecter ; il modifie donc β.",
+          "L'effectif affecte la précision et la capacité à détecter l'effet cible, donc β.",
+          "Lorsque la correction de population finie est négligeable, la taille totale de la population n'entre pas dans le calcul usuel."
+        ]
+      },
+      {
+        "prompt": "Un essai ne trouve pas de différence significative (p > 0,05) entre deux traitements, mais n'incluait que 12 patients. La conclusion correcte est :",
+        "options": [
+          "Les deux traitements sont équivalents, la preuve est faite",
+          "Le test ne rejette pas H₀ ; des différences importantes peuvent rester compatibles avec les données",
+          "Il faut relancer le test avec α = 0,10 pour atteindre le seuil"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Une preuve d'équivalence exige une marge préspécifiée et une analyse appropriée, pas un test de supériorité non significatif.",
+          "Avec seulement douze patients, la précision peut être faible ; examiner les intervalles et les effets compatibles.",
+          "Changer alpha après avoir vu les résultats compromet le contrôle annoncé du risque de première espèce."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "Under independent sampling from an effectively large population with fixed design and model, which factor does not ordinarily enter the power calculation?",
+        "options": [
+          "The true effect targeted by the study.",
+          "The number of observations included.",
+          "The population size when finite-population sampling effects are negligible."
+        ],
+        "correct": 2,
+        "feedback": [
+          "At fixed design, an effect farther from H0 is generally easier to detect, so it changes beta.",
+          "Sample size affects precision and the ability to detect the target effect, hence beta.",
+          "When finite-population correction is negligible, total population size does not ordinarily enter the calculation."
+        ]
+      },
+      {
+        "prompt": "A superiority trial with only 12 patients reports p > 0.05. What follows?",
+        "options": [
+          "The treatments are proven equivalent.",
+          "The test did not reject; meaningful differences may remain compatible with the data.",
+          "Repeat the test at alpha=0.10 to obtain significance."
+        ],
+        "correct": 1,
+        "feedback": [
+          "Evidence of equivalence requires a prespecified margin and an appropriate analysis, not a nonsignificant superiority test.",
+          "With only twelve patients precision may be poor; examine intervals and compatible effects.",
+          "Changing alpha after seeing results compromises the stated control of Type I error."
+        ]
+      }
+    ]
   }
 };
 
