@@ -1398,6 +1398,186 @@ export const chapterQuizFeedback = {
         ]
       }
     ]
+  },
+  "a-1-ecart-reduit": {
+    "fr": [
+      {
+        "prompt": "Pour une proportion vraie p et un échantillon de taille n, l'écart-type de la fréquence observée f vaut :",
+        "options": [
+          "√(p(1−p)/n)",
+          "p(1−p)/n",
+          "√(p(1−p))"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Pour des Bernoulli indépendantes, la variance de la moyenne est p(1−p)/n ; prendre sa racine donne l'écart-type.",
+          "Cette expression est la variance de f, non son écart-type.",
+          "Cette expression est l'écart-type d'une seule observation binaire ; la moyenne de n observations réduit cet écart-type d'un facteur √n."
+        ]
+      },
+      {
+        "prompt": "On calcule un écart-réduit z = 2,6. Au repère habituel de 1,96, on retient l'idée que :",
+        "options": [
+          "l'écart reste compatible avec une simple fluctuation d'échantillonnage",
+          "l'écart est trop grand pour une simple fluctuation d'échantillonnage",
+          "l'écart traduit une erreur de mesure plutôt qu'un effet du hasard"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Sous H0 et l'approximation normale, |z|=2,6 dépasse 1,96 : on rejette au seuil bilatéral de 5 %.",
+          "Sous les hypothèses du test, p ≈ 0,0093 : un tel écart est inhabituel sous H0, sans être impossible.",
+          "Le test ne distingue pas erreur de mesure, biais et véritable écart de proportion ; des contrôles supplémentaires sont nécessaires."
+        ]
+      },
+      {
+        "prompt": "Si l'on multiplie la taille de l'échantillon par 4, l'écart-type de f est :",
+        "options": [
+          "multiplié par 2",
+          "inchangé",
+          "divisé par 2"
+        ],
+        "correct": 2,
+        "feedback": [
+          "À p fixé, l'écart-type diminue lorsque n augmente ; quadrupler n ne le double pas.",
+          "L'écart-type dépend de 1/√n ; il ne reste pas constant lorsque n change.",
+          "√(4n)=2√n : l'écart-type est divisé par deux sous échantillonnage indépendant."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "For a true proportion p and sample size n, the standard deviation of the observed proportion f is:",
+        "options": [
+          "√(p(1−p)/n)",
+          "p(1−p)/n",
+          "√(p(1−p))"
+        ],
+        "correct": 0,
+        "feedback": [
+          "For independent Bernoulli observations, the variance of their mean is p(1−p)/n; its square root is the standard deviation.",
+          "This expression is the variance of f, not its standard deviation.",
+          "This is the standard deviation of one binary observation; averaging n independent observations reduces it by √n."
+        ]
+      },
+      {
+        "prompt": "A z-score of 2.6 is obtained. Using the usual cutoff of 1.96, the conclusion is:",
+        "options": [
+          "the difference remains compatible with ordinary sampling variation",
+          "the difference is unusually large for ordinary sampling variation",
+          "the difference reflects measurement error rather than chance"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Under H0 and the normal approximation, |z|=2.6 exceeds 1.96, so the two-sided 5% test rejects.",
+          "Under the test assumptions, p ≈ 0.0093: this difference is unusual under H0, but not impossible.",
+          "The test cannot distinguish measurement error, bias or a true proportion difference; further checks are needed."
+        ]
+      },
+      {
+        "prompt": "If the sample size is multiplied by four, the standard deviation of f is:",
+        "options": [
+          "doubled",
+          "unchanged",
+          "halved"
+        ],
+        "correct": 2,
+        "feedback": [
+          "At fixed p, the standard deviation decreases as n increases; quadrupling n does not double it.",
+          "The standard deviation scales as 1/√n; it does not remain constant when n changes.",
+          "√(4n)=2√n: the standard deviation halves under independent sampling."
+        ]
+      }
+    ]
+  },
+  "a-4-comparaison-deux-pourcentages": {
+    "fr": [
+      {
+        "prompt": "Sous H0 (les deux groupes ont la même proportion), quelle valeur utilise-t-on pour calculer l'écart-type de la différence ?",
+        "options": [
+          "le pourcentage commun, obtenu en regroupant les deux groupes",
+          "le plus élevé des deux pourcentages observés dans les deux groupes",
+          "chaque proportion de groupe prise séparément, sans les fusionner"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Sous H0, les deux proportions sont égales : la proportion regroupée pondérée par les effectifs estime cette valeur commune pour le test z.",
+          "Retenir le maximum ne correspond pas à l'estimation de la proportion commune sous H0 et peut modifier artificiellement l'erreur-standard.",
+          "Les proportions séparées interviennent notamment dans l'intervalle de Wald non groupé de la différence, pas dans ce test z groupé sous H0."
+        ]
+      },
+      {
+        "prompt": "Deux groupes de tailles n1 et n2. L'erreur-standard de la différence fait intervenir le terme :",
+        "options": [
+          "1/n1 − 1/n2",
+          "1/n1 + 1/n2",
+          "n1 + n2"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Pour deux groupes indépendants, Var(f1−f2)=Var(f1)+Var(f2) : les contributions s'ajoutent.",
+          "Sous H0, la variance vaut p(1−p)(1/n1+1/n2), puis on prend sa racine.",
+          "Additionner les tailles plutôt que leurs inverses ne représente pas la variance de deux moyennes indépendantes."
+        ]
+      },
+      {
+        "prompt": "On compare 30 % (traité) à 18 % (placebo) et l'on trouve z = 2,8. On conclut :",
+        "options": [
+          "la différence observée est compatible avec le seul hasard",
+          "la différence entre les deux groupes est significative",
+          "la vraie différence entre groupes vaut exactement 12 points"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Avec |z|=2,8, la p-valeur bilatérale normale est d'environ 0,0051 : le test rejette H0 à 5 % sous ses hypothèses.",
+          "La différence est statistiquement significative à 5 % sous les hypothèses du test ; cela ne suffit pas à établir son importance clinique.",
+          "Douze points est l'estimation observée ; l'incertitude d'échantillonnage persiste et un intervalle de confiance est utile."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "Under H0 (equal group proportions), which value is used to calculate the standard error of their difference?",
+        "options": [
+          "the pooled proportion obtained by combining both groups",
+          "the larger observed proportion of the two groups",
+          "the separate group proportions without pooling"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Under H0, the proportions are equal: pooling the counts estimates the common proportion for the z-test.",
+          "Selecting the larger proportion is not the common-proportion estimate under H0 and can distort the standard error.",
+          "Separate proportions are used, for example, in the unpooled Wald confidence interval for the difference, not this pooled z-test under H0."
+        ]
+      },
+      {
+        "prompt": "For two groups of sizes n1 and n2, the standard error of the difference involves:",
+        "options": [
+          "1/n1 − 1/n2",
+          "1/n1 + 1/n2",
+          "n1 + n2"
+        ],
+        "correct": 1,
+        "feedback": [
+          "For independent groups, Var(f1−f2)=Var(f1)+Var(f2): the contributions add.",
+          "Under H0, the variance is p(1−p)(1/n1+1/n2); take its square root.",
+          "Adding sample sizes instead of their reciprocals does not represent the variance of two independent means."
+        ]
+      },
+      {
+        "prompt": "We compare 30% (treatment) with 18% (placebo) and obtain z = 2.8. For a two-sided test at 5%, conclude:",
+        "options": [
+          "the observed difference is compatible with ordinary sampling variability under H0",
+          "the difference between the groups is statistically significant",
+          "the true difference between the groups is exactly 12 percentage points"
+        ],
+        "correct": 1,
+        "feedback": [
+          "With |z|=2.8 the two-sided normal p-value is about 0.0051: the test rejects H0 at 5% under its assumptions.",
+          "The difference is statistically significant at 5% under the test assumptions; this alone does not establish clinical importance.",
+          "Twelve percentage points is the observed estimate; sampling uncertainty remains, so a confidence interval is useful."
+        ]
+      }
+    ]
   }
 };
 
