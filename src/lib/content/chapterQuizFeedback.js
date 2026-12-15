@@ -1578,6 +1578,96 @@ export const chapterQuizFeedback = {
         ]
       }
     ]
+  },
+  "a-3-intervalle-confiance-pourcentage": {
+    "fr": [
+      {
+        "prompt": "L'intervalle de confiance à 95 % d'un pourcentage f observé sur n sujets est environ :",
+        "options": [
+          "f ± 1,96 × √(f(1−f)/n)",
+          "f ± 1,96 × f(1−f)/n",
+          "f ± 1,96 × √(f(1−f))"
+        ],
+        "correct": 0,
+        "feedback": [
+          "C'est l'intervalle de Wald : l'erreur standard est la racine de f(1−f)/n. Pour de petits effectifs ou une proportion extrême, préférer Wilson.",
+          "Cette formule utilise la variance au lieu de son écart-type et sous-estime généralement l'incertitude.",
+          "Sans division par n, la précision ne s'améliore pas avec l'effectif, contrairement à l'erreur standard."
+        ]
+      },
+      {
+        "prompt": "Un IC à 95 % de [11 % ; 19 %] signifie que :",
+        "options": [
+          "la vraie proportion a exactement 95 % de chances d'être entre 11 % et 19 %",
+          "il y a 95 % de chances que le prochain patient soit dans cet intervalle",
+          "la méthode produit des intervalles contenant la vraie proportion dans environ 95 % des études répétées, sous ses hypothèses"
+        ],
+        "correct": 2,
+        "feedback": [
+          "En fréquentiste, le paramètre est fixe : le niveau de confiance décrit la procédure, pas une probabilité conditionnelle pour cet intervalle observé.",
+          "Cet intervalle estime une proportion de population, non la valeur ou le statut du prochain patient.",
+          "La couverture concerne les répétitions de la procédure sous ses hypothèses ; l'intervalle de Wald peut avoir une couverture réelle inférieure à 95 %."
+        ]
+      },
+      {
+        "prompt": "Pour diviser par deux la largeur d'un intervalle de confiance, il faut environ :",
+        "options": [
+          "multiplier le nombre de sujets par 4",
+          "multiplier le nombre de sujets par 2",
+          "diviser le nombre de sujets par 2"
+        ],
+        "correct": 0,
+        "feedback": [
+          "À proportion comparable, la largeur varie comme 1/√n : quadrupler n la divise approximativement par deux.",
+          "Doubler n multiplie la largeur par 1/√2, soit environ 0,71 et non 0,5.",
+          "Réduire n de moitié augmente la largeur d'un facteur √2, à proportion comparable."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "The approximate 95% confidence interval for a proportion f observed in n subjects is:",
+        "options": [
+          "f ± 1.96 × √(f(1−f)/n)",
+          "f ± 1.96 × f(1−f)/n",
+          "f ± 1.96 × √(f(1−f))"
+        ],
+        "correct": 0,
+        "feedback": [
+          "This is the Wald interval: the standard error is the square root of f(1−f)/n. Prefer Wilson for small samples or extreme proportions.",
+          "This uses the variance instead of its square root and generally understates uncertainty.",
+          "Without division by n, precision does not improve with sample size, unlike the standard error."
+        ]
+      },
+      {
+        "prompt": "A 95% confidence interval of [11%; 19%] means that:",
+        "options": [
+          "the true proportion has exactly a 95% probability of lying between 11% and 19%",
+          "there is a 95% probability that the next patient lies within this interval",
+          "the procedure produces intervals containing the true proportion in approximately 95% of repeated studies, under its assumptions"
+        ],
+        "correct": 2,
+        "feedback": [
+          "In frequentist inference the parameter is fixed: confidence describes the procedure, not a conditional probability for this observed interval.",
+          "This interval estimates a population proportion, not the next patient's value or status.",
+          "Coverage refers to repeated use of the procedure under its assumptions; actual Wald coverage can fall below 95%."
+        ]
+      },
+      {
+        "prompt": "To halve the width of a confidence interval, approximately:",
+        "options": [
+          "multiply the sample size by four",
+          "multiply the sample size by two",
+          "halve the sample size"
+        ],
+        "correct": 0,
+        "feedback": [
+          "At a comparable proportion, width scales as 1/√n: quadrupling n approximately halves it.",
+          "Doubling n multiplies width by 1/√2, approximately 0.71 rather than 0.5.",
+          "Halving n increases width by a factor of √2 at a comparable proportion."
+        ]
+      }
+    ]
   }
 };
 
