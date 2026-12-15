@@ -1668,6 +1668,366 @@ export const chapterQuizFeedback = {
         ]
       }
     ]
+  },
+  "a-5-test-chi2": {
+    "fr": [
+      {
+        "prompt": "La statistique du χ² d'ajustement se calcule par :",
+        "options": [
+          "la somme des (observé − calculé)² divisée par le calculé, sur toutes les catégories",
+          "la somme des (observé − calculé) divisée par le calculé, sur toutes les catégories",
+          "la somme des (observé − calculé)² divisée par l'observé, sur toutes les catégories"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Chaque écart est mis au carré puis rapporté à l’effectif attendu sous H0 : c’est la statistique de Pearson. L’approximation par le χ² exige notamment des effectifs attendus suffisants.",
+          "Sans carré, les contributions positives et négatives peuvent se compenser. Cette somme ne mesure pas l’écart global au modèle.",
+          "Le dénominateur est l’effectif attendu sous H0, pas l’observé. Diviser par l’observé modifie la statistique et pose problème en cas de zéro."
+        ]
+      },
+      {
+        "prompt": "Pour un ajustement à k catégories dont les proportions théoriques sont fixées d'avance, le nombre de degrés de liberté est :",
+        "options": [
+          "k",
+          "k − 1",
+          "k + 1"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Le total des effectifs impose une contrainte : les k écarts ne peuvent pas varier librement.",
+          "Avec des proportions théoriques fixées, le total impose une contrainte ; il reste k − 1 degrés de liberté. Des paramètres estimés peuvent en retirer davantage.",
+          "Le total fixe réduit les degrés de liberté au lieu d’en ajouter."
+        ]
+      },
+      {
+        "prompt": "Le χ² calculé est plus petit que la valeur seuil de la table. On conclut :",
+        "options": [
+          "les effectifs observés s'écartent significativement de la théorie",
+          "la répartition observée est compatible avec la répartition théorique",
+          "la répartition observée reproduit exactement la répartition théorique"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Le rejet se situe dans la queue supérieure : une statistique inférieure au seuil ne permet pas de rejeter H0 au niveau choisi.",
+          "Les données ne fournissent pas suffisamment d’éléments pour rejeter la répartition théorique au seuil choisi. Compatibilité ne signifie pas égalité démontrée.",
+          "Un test non significatif ne démontre ni l’égalité exacte ni l’absence d’un écart pertinent ; la puissance peut être insuffisante."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "The chi-square goodness-of-fit statistic is:",
+        "options": [
+          "the sum of squared (observed − expected) differences divided by expected counts, across categories",
+          "the sum of (observed − expected) differences divided by expected counts, across categories",
+          "the sum of squared (observed − expected) differences divided by observed counts, across categories"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Square each discrepancy and divide by the count expected under H0: this is Pearson’s statistic. Its chi-square approximation requires, among other conditions, adequate expected counts.",
+          "Without squaring, positive and negative contributions can cancel. This sum does not measure overall departure from the model.",
+          "The denominator is the count expected under H0, not the observed count. Using observed counts changes the statistic and creates a problem when a count is zero."
+        ]
+      },
+      {
+        "prompt": "For k categories with theoretical probabilities specified in advance, the degrees of freedom are:",
+        "options": [
+          "k",
+          "k − 1",
+          "k + 1"
+        ],
+        "correct": 1,
+        "feedback": [
+          "The fixed total imposes a constraint: the k discrepancies cannot vary freely.",
+          "With theoretical probabilities fixed in advance, the total imposes one constraint, leaving k − 1 degrees of freedom. Estimated parameters can reduce this further.",
+          "The fixed total removes a degree of freedom rather than adding one."
+        ]
+      },
+      {
+        "prompt": "The calculated chi-square is below the critical value. Conclude:",
+        "options": [
+          "the observed counts differ significantly from the theoretical distribution",
+          "the observed distribution is compatible with the theoretical distribution",
+          "the observed distribution exactly reproduces the theoretical distribution"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Rejection is in the upper tail: a statistic below the critical value does not justify rejecting H0 at the chosen level.",
+          "The data provide insufficient evidence to reject the theoretical distribution at the chosen level. Compatibility is not demonstrated equality.",
+          "A non-significant test proves neither exact equality nor absence of a meaningful difference; power may be insufficient."
+        ]
+      }
+    ]
+  },
+  "a-6-chi2-independance": {
+    "fr": [
+      {
+        "prompt": "Dans un tableau de contingence, l'effectif attendu d'une case sous l'hypothèse d'indépendance vaut :",
+        "options": [
+          "(total de sa ligne × total de sa colonne) / effectif total",
+          "(total de sa ligne + total de sa colonne) / effectif total",
+          "l'effectif total réparti également sur le nombre de cases"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Sous H0, les probabilités marginales se multiplient. En multipliant leur produit par le total, on obtient (total ligne × total colonne)/N.",
+          "L’addition des marges ne représente pas une probabilité conjointe sous indépendance et ne conserve pas correctement les totaux.",
+          "Une répartition uniforme suppose des marges uniformes. Le modèle d’indépendance doit respecter les marges observées, même lorsqu’elles sont inégales."
+        ]
+      },
+      {
+        "prompt": "Pour un tableau à l lignes et c colonnes, le nombre de degrés de liberté est :",
+        "options": [
+          "l × c",
+          "(l − 1)(c − 1)",
+          "l + c − 1"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Le nombre de cases surestime les degrés de liberté : les marges imposent des contraintes.",
+          "Une fois les marges fixées, seules (l − 1)(c − 1) cases peuvent varier librement.",
+          "Les l + c − 1 contraintes indépendantes sont à retrancher de l × c ; elles ne sont pas les degrés de liberté."
+        ]
+      },
+      {
+        "prompt": "Un χ² d'indépendance significatif signifie que :",
+        "options": [
+          "les deux caractères varient de manière indépendante",
+          "les deux caractères sont liés (non indépendants)",
+          "l'un des caractères est la cause directe de l'autre"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Un résultat significatif apporte des éléments contre l’hypothèse d’indépendance, et non en sa faveur.",
+          "Le rejet de H0 indique une association statistique, sous les hypothèses du test. Il faut ensuite étudier son ampleur et les cellules contributrices.",
+          "Une association ne démontre pas une causalité : confusion, sélection et causalité inverse restent possibles."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "In a contingency table, the expected count under independence is:",
+        "options": [
+          "(row total × column total) / grand total",
+          "(row total + column total) / grand total",
+          "the grand total divided equally among all cells"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Under H0, marginal probabilities multiply. Multiplying their product by the total gives (row total × column total)/N.",
+          "Adding the margins does not represent a joint probability under independence and does not preserve the totals correctly.",
+          "Uniform allocation assumes uniform margins. The independence model must respect the observed margins even when they are unequal."
+        ]
+      },
+      {
+        "prompt": "For a table with l rows and c columns, the degrees of freedom are:",
+        "options": [
+          "l × c",
+          "(l − 1)(c − 1)",
+          "l + c − 1"
+        ],
+        "correct": 1,
+        "feedback": [
+          "The number of cells overstates the degrees of freedom: margins impose constraints.",
+          "Once margins are fixed, only (l − 1)(c − 1) cells can vary freely.",
+          "The l + c − 1 independent constraints must be subtracted from l × c; they are not the degrees of freedom."
+        ]
+      },
+      {
+        "prompt": "A significant chi-square test of independence provides evidence that:",
+        "options": [
+          "the two variables are independent",
+          "the two variables are associated (not independent)",
+          "one variable directly causes the other"
+        ],
+        "correct": 1,
+        "feedback": [
+          "A significant result provides evidence against independence, not in its favour.",
+          "Rejecting H0 indicates statistical association under the test assumptions. Next examine the magnitude and contributing cells.",
+          "Association does not demonstrate causation: confounding, selection and reverse causation remain possible."
+        ]
+      }
+    ]
+  },
+  "a-7-tableau-2x2": {
+    "fr": [
+      {
+        "prompt": "Le χ² d'un tableau 2 × 2 possède combien de degrés de liberté ?",
+        "options": [
+          "1",
+          "2",
+          "4"
+        ],
+        "correct": 0,
+        "feedback": [
+          "La formule (2 − 1)(2 − 1) donne 1 : une fois les marges fixées, une seule case est libre.",
+          "Deux lignes ou deux colonnes ne donnent pas deux degrés de liberté : les marges contraignent les effectifs.",
+          "Les quatre cases ne sont pas indépendantes lorsque les marges sont fixées."
+        ]
+      },
+      {
+        "prompt": "Quel lien existe entre l'écart-réduit z de deux pourcentages (A-4) et le χ² du tableau 2 × 2 correspondant ?",
+        "options": [
+          "χ² = z²",
+          "χ² = 2z",
+          "χ² = √z"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Pour le test z à variance groupée et le χ² de Pearson non corrigé, χ² = z². Les p bilatérales coïncident sous leurs approximations.",
+          "Le χ² est non négatif et dépend du carré de z, pas de son double. Un z négatif ne peut pas donner un χ² négatif.",
+          "La relation inverse est |z| = √χ², pas χ² = √z. Elle ne s’applique pas au χ² corrigé de Yates."
+        ]
+      },
+      {
+        "prompt": "La correction de continuité (Yates) sur un tableau 2 × 2 a pour effet de :",
+        "options": [
+          "augmenter le χ² et faciliter le rejet de H0",
+          "diminuer le χ² et rendre le test plus prudent",
+          "changer le nombre de degrés de liberté"
+        ],
+        "correct": 1,
+        "feedback": [
+          "La correction réduit l’écart absolu utilisé dans la statistique (sans le rendre négatif) ; elle ne facilite pas le rejet.",
+          "La correction de continuité réduit ou laisse inchangée la statistique de Pearson et augmente ou conserve la p-value. Elle peut être conservatrice.",
+          "La correction modifie la statistique, pas les contraintes du tableau : le nombre de degrés de liberté reste 1."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "How many degrees of freedom does a chi-square test for a 2 × 2 table have?",
+        "options": [
+          "1",
+          "2",
+          "4"
+        ],
+        "correct": 0,
+        "feedback": [
+          "The formula (2 − 1)(2 − 1) gives 1: once margins are fixed, only one cell is free.",
+          "Two rows or columns do not give two degrees of freedom: the margins constrain the counts.",
+          "The four cells cannot vary independently when margins are fixed."
+        ]
+      },
+      {
+        "prompt": "What is the relationship between the pooled z statistic for two proportions (A-4) and the corresponding uncorrected Pearson chi-square?",
+        "options": [
+          "χ² = z²",
+          "χ² = 2z",
+          "χ² = √z"
+        ],
+        "correct": 0,
+        "feedback": [
+          "For the pooled-variance z test and uncorrected Pearson chi-square, χ² = z². Their two-sided p-values coincide under the corresponding approximations.",
+          "Chi-square is non-negative and depends on the square of z, not twice z. A negative z cannot yield a negative chi-square.",
+          "The inverse relationship is |z| = √χ², not χ² = √z. It does not apply to Yates-corrected chi-square."
+        ]
+      },
+      {
+        "prompt": "Yates's continuity correction for a 2 × 2 table has the effect of:",
+        "options": [
+          "increasing chi-square and making rejection easier",
+          "reducing (or leaving unchanged) chi-square and making the test more conservative",
+          "changing the degrees of freedom"
+        ],
+        "correct": 1,
+        "feedback": [
+          "The correction reduces the absolute discrepancy used in the statistic (without making it negative); it does not make rejection easier.",
+          "Continuity correction reduces or leaves Pearson’s statistic unchanged and increases or preserves the p-value. It can be conservative.",
+          "The correction changes the statistic, not the table constraints: the degrees of freedom remain 1."
+        ]
+      }
+    ]
+  },
+  "a-8-test-exact-fisher": {
+    "fr": [
+      {
+        "prompt": "Quand préfère-t-on le test exact de Fisher au χ² sur un tableau 2 × 2 ?",
+        "options": [
+          "quand un ou plusieurs effectifs attendus sont inférieurs à 5",
+          "quand un ou plusieurs effectifs observés sont inférieurs à 5",
+          "quand tous les effectifs attendus dépassent largement la valeur 5"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Des effectifs attendus faibles peuvent rendre l’approximation du χ² peu fiable ; Fisher conditionne sur les marges. Le seuil 5 est une règle pratique, pas une frontière universelle.",
+          "L’adéquation de l’approximation dépend des effectifs attendus sous H0, pas uniquement des effectifs observés.",
+          "Avec des effectifs attendus élevés, Pearson est généralement une approximation raisonnable. Fisher reste possible, mais les faibles attendus motivent surtout son choix."
+        ]
+      },
+      {
+        "prompt": "Sur quoi repose le calcul du test exact de Fisher ?",
+        "options": [
+          "sur l'approximation de la loi du χ² par une loi normale centrée réduite",
+          "sur la probabilité exacte de chaque tableau possible, à marges fixées",
+          "sur la loi binomiale appliquée séparément à chaque case du tableau"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Fisher utilise une distribution conditionnelle exacte, pas une approximation normale ou du χ².",
+          "À marges fixées, l’effectif d’une case suit sous H0 une loi hypergéométrique ; chaque tableau compatible reçoit sa probabilité exacte.",
+          "Les quatre cases ne sont pas indépendantes à marges fixées. On ne peut pas multiplier quatre probabilités binomiales séparées."
+        ]
+      },
+      {
+        "prompt": "Pour obtenir le degré de signification, le test de Fisher additionne :",
+        "options": [
+          "la seule probabilité du tableau observé, sans les tableaux plus extrêmes",
+          "la probabilité du tableau observé et des tableaux au moins aussi extrêmes",
+          "la probabilité de tous les tableaux possibles compatibles avec les marges"
+        ],
+        "correct": 1,
+        "feedback": [
+          "La probabilité du seul tableau observé n’est généralement pas une p-value : il faut inclure les tableaux au moins aussi extrêmes.",
+          "On additionne les probabilités des tableaux au moins aussi extrêmes selon l’alternative et la convention choisies. Les définitions bilatérales peuvent différer.",
+          "La somme sur tous les tableaux compatibles vaut 1. La p-value ne retient que ceux répondant au critère d’extrémité."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "When is Fisher's exact test often preferable to the chi-square test for a 2 × 2 table?",
+        "options": [
+          "when one or more expected counts are below 5",
+          "when one or more observed counts are below 5 regardless of expected counts",
+          "when all expected counts are comfortably above 5"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Small expected counts can make the chi-square approximation unreliable; Fisher conditions on the margins. Five is a practical guideline, not a universal boundary.",
+          "The adequacy of the approximation depends on counts expected under H0, not just observed counts.",
+          "With large expected counts, Pearson is generally a reasonable approximation. Fisher remains possible, but small expected counts particularly motivate its use."
+        ]
+      },
+      {
+        "prompt": "What is the basis of Fisher's exact test?",
+        "options": [
+          "a normal approximation to the chi-square distribution",
+          "the exact probability of each possible table conditional on its margins",
+          "a separate binomial distribution for each cell"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Fisher uses an exact conditional distribution, not a normal or chi-square approximation.",
+          "With margins fixed, one cell count follows a hypergeometric distribution under H0; each compatible table receives its exact probability.",
+          "The four cells are not independent when margins are fixed. Four separate binomial probabilities cannot be multiplied."
+        ]
+      },
+      {
+        "prompt": "To obtain the p-value, Fisher's exact test sums:",
+        "options": [
+          "only the probability of the observed table",
+          "the probability of the observed table and tables at least as extreme according to the chosen alternative and convention",
+          "the probability of every table compatible with the margins"
+        ],
+        "correct": 1,
+        "feedback": [
+          "The probability of the observed table alone is generally not a p-value: tables at least as extreme must also be included.",
+          "Sum probabilities of tables at least as extreme according to the alternative and chosen convention. Two-sided definitions can differ.",
+          "Summing all compatible tables gives 1. A p-value includes only tables meeting the extremeness criterion."
+        ]
+      }
+    ]
   }
 };
 
