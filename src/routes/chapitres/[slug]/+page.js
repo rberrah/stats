@@ -8,3 +8,8 @@ export const prerender = true;
 export function entries() {
   return chapters.map((c) => ({ slug: c.slug }));
 }
+
+/** @type {import('./$types').PageLoad} */
+export function load({ params, url }) {
+  return { slug: params.slug, pathname: url.pathname };
+}

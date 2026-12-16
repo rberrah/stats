@@ -1,6 +1,7 @@
 <script>
   // @ts-nocheck
-  import {base} from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import {language} from '$lib/preferences.js';
   import {contingency,MAX_N} from '$lib/tools/contingency.js';
   import {rCode,csvReport} from '$lib/tools/contingency-report.js';

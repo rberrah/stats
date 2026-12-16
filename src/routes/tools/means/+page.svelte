@@ -1,6 +1,7 @@
 <script>
   // @ts-nocheck
-  import {base} from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import {language} from '$lib/preferences.js';
   import {parseValues,compareMeans,histogram,MAX_SAMPLE} from '$lib/tools/means.js';
   import {meansRCode} from '$lib/tools/reproduction.js';

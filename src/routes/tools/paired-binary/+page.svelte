@@ -1,6 +1,7 @@
 <script>
   // @ts-nocheck
-  import {base} from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import {language} from '$lib/preferences.js';
   import {pairedBinary} from '$lib/tools/paired-binary.js';
   import {pairedRCode} from '$lib/tools/reproduction.js';

@@ -1,19 +1,20 @@
 <script>
   // @ts-nocheck
-  import {base} from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import {language} from '$lib/preferences.js';
   import result from '$lib/game/ncctg-cox.json';
   import diagnostics from '$lib/game/ncctg-cox-diagnostics.json';
   import {onMount} from 'svelte';
-  import {page} from '$app/stores';
+  import {page} from '$app/state';
   import {browser} from '$app/environment';
   import counts from '$lib/game/ncctg-aggregate.json';
   import {decimalWithin} from '$lib/game/journeyProgress.js';
   import {analysisWindow,logrankTrace} from '$lib/game/survivalMethods.js';
   import {reviewHorizon,horizonSummary,survivalContrast} from '$lib/game/survivalReview.js';
-  let horizonDay=$derived(browser?reviewHorizon($page.url.searchParams.get('horizon')):null);
+  let horizonDay=$derived(browser?reviewHorizon(page.url.searchParams.get('horizon')):null);
   let kmContext=$derived(horizonDay===null?null:survivalContrast(counts.groups.map(g=>horizonSummary(g.counts,horizonDay))));
-  let window=$derived(browser?analysisWindow($page.url.searchParams.get('window')):'full');
+  let window=$derived(browser?analysisWindow(page.url.searchParams.get('window')):'full');
   let windowTest=$derived(logrankTrace(counts.groups[0].counts,counts.groups[1].counts,window));
   let reportDay=$derived(horizonDay??365);
   let reportKM=$derived(counts.groups.map(g=>horizonSummary(g.counts,reportDay)));

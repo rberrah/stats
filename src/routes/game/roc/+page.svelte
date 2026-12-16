@@ -1,14 +1,15 @@
 <script>
   // @ts-nocheck
-  import {base} from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import {language} from '$lib/preferences.js';
   import data from '$lib/game/wisconsin-roc.json';
   import {roc,predictive,atThreshold} from '$lib/game/roc.js';
   import {onMount} from 'svelte';
-  import {page} from '$app/stores';
+  import {page} from '$app/state';
   import WisconsinInvestigation from '$lib/components/WisconsinInvestigation.svelte';
   let referenceOpen=$state(false);
-  $effect(()=>{if($page.url.hash==='#interpret-results'||$page.url.hash==='#wisconsin-review')referenceOpen=true;});
+  $effect(()=>{if(page.url.hash==='#interpret-results'||page.url.hash==='#wisconsin-review')referenceOpen=true;});
   import {decisionObjective,decisionProjection,chooseThreshold,wilson95} from '$lib/game/diagnosticDecision.js';
   import {canVisitStep,decimalWithin,checkedSteps} from '$lib/game/journeyProgress.js';
   const t=(fr,en)=>$language==='en'?en:fr;

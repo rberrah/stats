@@ -1,6 +1,7 @@
 <script>
   // @ts-nocheck
-  import { base } from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import chapters from '$lib/content/loadChapters';
   import { sections } from '$lib/content/programme';
   import { trackById } from '$lib/content/tracks';

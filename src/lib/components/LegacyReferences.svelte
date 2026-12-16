@@ -4,7 +4,8 @@
   // Chaque chapitre affiche SES sources en pied de page ; cette page les rassemble toutes.
   import { referenceGroups, localizedReferenceGroups, refIdentifier } from '$lib/content/references';
   import chapters from '$lib/content/loadChapters';
-  import {base} from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import {language} from '$lib/preferences.js';
   $: t=(fr,en)=>$language==='en'?en:fr;
   $: groups=localizedReferenceGroups($language);

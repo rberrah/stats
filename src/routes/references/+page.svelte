@@ -1,7 +1,8 @@
 <script>
  import LegacyReferences from '$lib/components/LegacyReferences.svelte';
  import {language} from '$lib/preferences.js';
- import {base} from '$app/paths';
+ import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
 </script>
 <svelte:head><title>Stats Explain · {$language==='en'?'References':'Références'}</title></svelte:head>
 <h1>{$language==='en'?'References':'Références'}</h1>
