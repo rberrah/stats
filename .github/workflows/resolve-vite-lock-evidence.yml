@@ -20,7 +20,9 @@ jobs:
         run: |
           # SvelteKit's patched 3.x line requires Vite 8, plugin 7 and TS 6.
           # Upgrade the peer-compatible set together, with no force or legacy peer override.
-          npm pkg set 'devDependencies.@sveltejs/kit=^3.4.0' 'devDependencies.@sveltejs/vite-plugin-svelte=^7.3.1' 'devDependencies.svelte=^5.57.2' 'devDependencies.svelte-check=^4.7.7' 'devDependencies.typescript=^6.0.3' 'devDependencies.vite=^8.3.7' 'dependencies.@sveltejs/adapter-static=^4.0.1' 'dependencies.katex=^0.19.1' 'dependencies.markdown-it=^15.0.3'
+          npm pkg set 'devDependencies.@sveltejs/kit=3.4.0' 'devDependencies.@sveltejs/vite-plugin-svelte=7.3.1' 'devDependencies.svelte=5.57.2' 'devDependencies.svelte-check=4.7.7' 'devDependencies.typescript=6.0.3' 'devDependencies.vite=8.3.7' 'dependencies.@sveltejs/adapter-static=4.0.1' 'dependencies.katex=0.19.1' 'dependencies.markdown-it=15.0.3'
+          # Resolve a fresh lock for the major peer-set migration, on this isolated branch only.
+          rm package-lock.json
           npm install --package-lock-only --ignore-scripts
           npm audit fix --package-lock-only --ignore-scripts || echo "Compatible audit repair incomplete; final audit below remains mandatory"
           node -e "const l=require('./package-lock.json'); for(const n of ['vite','rolldown','@sveltejs/kit','@sveltejs/adapter-static','@sveltejs/vite-plugin-svelte','svelte','typescript','katex','markdown-it','js-yaml'])console.log(n,l.packages['node_modules/'+n]?.version);"
