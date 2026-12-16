@@ -9,6 +9,7 @@ export default defineConfig({
 		sveltekit({
 			adapter: adapter({ fallback: '404.html' }),
 			paths: { base: process.env.BASE_PATH || '' },
+			alias: { '$lib': 'src/lib' },
 			prerender: { entries: ['*'] }
 		})
 	]
