@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - 'svelte.config.js'
       - '.github/workflows/browser-csv-r.yml'
       - 'scripts/check_downloaded_contingency.R'
       - 'scripts/verify_csv_r.mjs'
@@ -29,6 +33,8 @@ jobs:
         with:
           r-version: '4.4.3'
       - run: npm ci
+      - name: Reject all known npm advisories
+        run: npm audit --audit-level=low
       - run: npm run build
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium

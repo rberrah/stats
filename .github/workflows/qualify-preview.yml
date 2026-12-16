@@ -18,6 +18,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Reject all known npm advisories
+        run: npm audit --audit-level=low
       - run: npm run test
       - run: npm run check
       - run: npm run build

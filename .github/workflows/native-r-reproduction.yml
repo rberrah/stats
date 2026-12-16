@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - 'svelte.config.js'
       - '.github/workflows/native-r-reproduction.yml'
       - 'scripts/test_native_r_reproduction.mjs'
       - 'src/lib/tools/reproduction.js'
