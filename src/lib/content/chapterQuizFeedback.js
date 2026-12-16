@@ -2118,6 +2118,192 @@ export const chapterQuizFeedback = {
         ]
       }
     ]
+  },
+  "b-1-loi-normale-moyenne": {
+    "fr": [
+      {
+        "prompt": "La glycémie à jeun d'une population a un écart-type de 0,12 g/L. Quelle est l'erreur-standard de la moyenne pour un échantillon de 36 sujets ?",
+        "options": [
+          "0,02 g/L",
+          "0,12 g/L",
+          "0,72 g/L"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Diviser 0,12 par √36 = 6 donne 0,02 g/L, sous échantillonnage indépendant.",
+          "0,12 g/L décrit la dispersion individuelle, pas celle des moyennes répétées.",
+          "Multiplier par √n inverse la relation : la moyenne devient plus précise quand n augmente."
+        ]
+      },
+      {
+        "prompt": "Que dit, en substance, le théorème central limite ?",
+        "options": [
+          "Si les individus suivent une loi normale, alors leur moyenne aussi ; sinon aucune des deux ne peut l'être.",
+          "Pour des observations indépendantes de même loi, de variance finie non nulle, la moyenne standardisée tend vers une loi normale quand n augmente.",
+          "Plus l'échantillon est grand, plus la distribution des individus eux-mêmes se rapproche d'une loi normale, quelle que soit sa forme de départ."
+        ],
+        "correct": 1,
+        "feedback": [
+          "La normalité individuelle suffit mais n'est pas nécessaire à la normalité asymptotique de la moyenne.",
+          "Le théorème concerne la moyenne centrée et réduite sous ces hypothèses, sans seuil universel de taille.",
+          "Augmenter n ne transforme pas la distribution de la population : c'est la distribution de la moyenne qui change."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "Fasting glucose in a population has a standard deviation of 0.12 g/L. What is the standard error of the mean for a sample of 36 subjects?",
+        "options": [
+          "0.02 g/L",
+          "0.12 g/L",
+          "0.72 g/L"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Divide 0.12 by √36 = 6 to obtain 0.02 g/L under independent sampling.",
+          "0.12 g/L describes individual dispersion, not variation among repeated sample means.",
+          "Multiplying by √n reverses the relationship: the mean becomes more precise as n increases."
+        ]
+      },
+      {
+        "prompt": "What does the central limit theorem state, in essence?",
+        "options": [
+          "If individual observations are normal, their mean is normal; otherwise neither can be normal.",
+          "For independent identically distributed observations with finite nonzero variance, the standardized sample mean approaches a normal distribution as n increases.",
+          "As the sample size increases, the distribution of individual observations itself becomes normal, whatever its original shape."
+        ],
+        "correct": 1,
+        "feedback": [
+          "Individual normality is sufficient but not necessary for asymptotic normality of the mean.",
+          "The theorem concerns the centered and scaled mean under these assumptions, with no universal sample-size threshold.",
+          "Increasing n does not transform the population distribution; it changes the sampling distribution of the mean."
+        ]
+      }
+    ]
+  },
+  "b-3-precision-moyenne": {
+    "fr": [
+      {
+        "prompt": "Un intervalle de confiance à 95 % d'une moyenne vaut [4,3 ; 4,9] mmol/L. Interprétation correcte ?",
+        "options": [
+          "95 % des patients de la population ont une valeur comprise entre 4,3 et 4,9 mmol/L : l'intervalle décrit la dispersion réelle des individus.",
+          "Il y a 95 % de chances que la mesure du prochain patient tombe entre 4,3 et 4,9 mmol/L : c'est une prédiction individuelle.",
+          "L'intervalle estime la vraie moyenne ; sous les hypothèses, le procédé la contient dans 95 % des échantillons répétés."
+        ],
+        "correct": 2,
+        "feedback": [
+          "Cet intervalle porte sur la moyenne, pas sur la dispersion des glycémies individuelles.",
+          "Une prédiction individuelle doit aussi tenir compte de la variabilité entre patients.",
+          "La couverture de 95 % concerne la procédure répétée sous ses hypothèses, non une probabilité attribuée à la moyenne fixe après observation."
+        ]
+      },
+      {
+        "prompt": "Pour diviser par deux la largeur d'un intervalle de confiance d'une moyenne, il faut :",
+        "options": [
+          "multiplier le nombre de sujets par quatre, car la précision progresse comme la racine de n.",
+          "doubler le nombre de sujets, car la largeur diminue proportionnellement à leur nombre.",
+          "multiplier le nombre de sujets par seize, la précision ne progressant que très lentement."
+        ],
+        "correct": 0,
+        "feedback": [
+          "À variance et quantile critique approximativement constants, quadrupler n divise 1/√n par deux. Le quantile de Student varie aussi à petit effectif.",
+          "Doubler n réduit approximativement la largeur d'un facteur 1/√2, pas de moitié.",
+          "Multiplier n par seize réduit approximativement la largeur à un quart, au-delà de l'objectif."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "A 95% confidence interval for a mean is [4.3; 4.9] mmol/L. Which interpretation is correct?",
+        "options": [
+          "95% of individual patients have values between 4.3 and 4.9 mmol/L.",
+          "The next patient's measurement has a 95% probability of falling in the interval.",
+          "The interval estimates the population mean; under the assumptions, the procedure covers that mean in 95% of repeated samples."
+        ],
+        "correct": 2,
+        "feedback": [
+          "This interval concerns the mean, not the dispersion of individual glucose measurements.",
+          "Individual prediction must also account for variability between patients.",
+          "The 95% coverage describes the repeated procedure under its assumptions, not a posterior probability for the fixed mean."
+        ]
+      },
+      {
+        "prompt": "Approximately how can we halve the width of a confidence interval for a mean?",
+        "options": [
+          "multiply the sample size by four, because precision improves with the square root of n",
+          "double the sample size, because width is inversely proportional to n",
+          "multiply the sample size by sixteen"
+        ],
+        "correct": 0,
+        "feedback": [
+          "With approximately constant variance and critical quantile, quadrupling n halves 1/√n. The Student critical value also changes at small n.",
+          "Doubling n reduces width approximately by 1/√2, not by half.",
+          "Multiplying n by sixteen approximately quarters the width, exceeding the requested precision."
+        ]
+      }
+    ]
+  },
+  "b-4-test-t-student": {
+    "fr": [
+      {
+        "prompt": "Dans le test t de comparaison de deux moyennes, que représente le dénominateur s_d ?",
+        "options": [
+          "L'erreur-standard de la différence des moyennes : l'ampleur des fluctuations du numérateur sous le seul effet du hasard.",
+          "L'écart-type des valeurs individuelles, mesurant la dispersion des patients de chaque groupe autour de leur propre moyenne.",
+          "La différence observée entre les deux moyennes, c'est-à-dire le signal que l'on trouve au numérateur du rapport."
+        ],
+        "correct": 0,
+        "feedback": [
+          "Le dénominateur estime l'erreur-standard du contraste : il tient compte de la dispersion et des effectifs.",
+          "Les écarts-types individuels contribuent au calcul, mais doivent être rapportés aux effectifs pour estimer l'incertitude du contraste.",
+          "La différence observée est au numérateur ; la diviser par son erreur-standard donne une statistique sans unité."
+        ]
+      },
+      {
+        "prompt": "Parmi ces conditions, laquelle N'EST PAS requise pour appliquer le test t classique à deux échantillons ?",
+        "options": [
+          "Les deux groupes comportent exactement le même nombre de sujets.",
+          "Les données sont approximativement normales (ou l'effectif assez grand).",
+          "Les deux variances sont comparables (égalité des variances requise)."
+        ],
+        "correct": 0,
+        "feedback": [
+          "Des tailles différentes sont permises : le calcul utilise les deux effectifs, sous les autres hypothèses du test.",
+          "La normalité assure la validité exacte sous les autres hypothèses ; une approximation peut convenir avec des effectifs suffisants.",
+          "Le test classique à variance groupée suppose des variances populationnelles égales ; Welch évite cette hypothèse."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "What does the denominator s_d represent in a two-sample t-test?",
+        "options": [
+          "The estimated standard error of the difference between means.",
+          "The standard deviation of individual observations around their group mean.",
+          "The observed difference between the two means."
+        ],
+        "correct": 0,
+        "feedback": [
+          "The denominator estimates the standard error of the contrast, accounting for dispersion and both sample sizes.",
+          "Individual standard deviations contribute to the calculation but must be scaled by sample sizes to estimate contrast uncertainty.",
+          "The observed difference is the numerator; dividing by its standard error gives a dimensionless statistic."
+        ]
+      },
+      {
+        "prompt": "Which condition is NOT required by the classical two-sample t-test?",
+        "options": [
+          "Both groups have exactly the same sample size.",
+          "Approximately normal data, or sample sizes sufficient for a reliable approximation.",
+          "Equal population variances."
+        ],
+        "correct": 0,
+        "feedback": [
+          "Unequal sample sizes are allowed: both sizes enter the calculation under the other test assumptions.",
+          "Normality gives exact validity under the other assumptions; sufficiently large samples may justify an approximation.",
+          "The classical pooled-variance test assumes equal population variances; Welch's test avoids that assumption."
+        ]
+      }
+    ]
   }
 };
 
