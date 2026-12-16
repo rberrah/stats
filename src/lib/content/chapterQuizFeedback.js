@@ -2028,6 +2028,96 @@ export const chapterQuizFeedback = {
         ]
       }
     ]
+  },
+  "a-2-principe-des-tests": {
+    "fr": [
+      {
+        "prompt": "Que suppose exactement l'hypothèse nulle H0 quand on compare un pourcentage observé à une valeur théorique p0 ?",
+        "options": [
+          "que la vraie proportion vaut p0, l'écart observé n'étant qu'une fluctuation",
+          "que la vraie proportion diffère de p0, l'écart traduisant un effet réel",
+          "que la fréquence observée est strictement égale à la valeur théorique p0"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Sous H0, la proportion de population est fixée à p0. La fréquence mesurée peut différer par fluctuation d’échantillonnage, sous le modèle du test.",
+          "Une différence de la vraie proportion par rapport à p0 définit ici l’hypothèse alternative, pas H0.",
+          "H0 porte sur la proportion de population, non sur la fréquence de l’échantillon. Même si H0 est vraie, la fréquence observée varie."
+        ]
+      },
+      {
+        "prompt": "Le degré de signification p d'un test représente :",
+        "options": [
+          "la probabilité que l'hypothèse nulle H0 soit vraie au vu des données",
+          "la probabilité d'observer un écart au moins aussi grand si H0 est vraie",
+          "la probabilité d'obtenir exactement l'écart observé si H0 est vraie"
+        ],
+        "correct": 1,
+        "feedback": [
+          "Cette probabilité conditionnelle inverse le raisonnement. La p-value ne fournit pas P(H0 | données).",
+          "Sous H0 et les hypothèses du test, on calcule la probabilité d’un résultat au moins aussi extrême selon la statistique et l’alternative choisies. Pour un test bilatéral normal, on compte les deux queues.",
+          "La p-value inclut les résultats au moins aussi extrêmes, pas seulement le résultat observé. Pour une statistique continue, la probabilité d’une valeur exacte est nulle."
+        ]
+      },
+      {
+        "prompt": "On trouve z = 1,4, donc p ≈ 0,16, au seuil α = 5 %. La bonne conclusion est :",
+        "options": [
+          "on rejette H0 : l'écart est trop marqué pour une simple fluctuation",
+          "on garde H0 : l'égalité à la valeur théorique est démontrée",
+          "on ne rejette pas H0 : l'écart est compatible avec le hasard"
+        ],
+        "correct": 2,
+        "feedback": [
+          "p ≈ 0,16 dépasse 0,05 : le résultat ne franchit pas le seuil de rejet fixé avant l’analyse.",
+          "Ne pas rejeter H0 ne prouve pas l’égalité. Un effet peut être réel mais mal estimé ; un intervalle de confiance renseigne sur la précision.",
+          "Au seuil de 5 %, p ≈ 0,16 conduit à ne pas rejeter H0. Les données restent compatibles avec H0 sous le modèle ; cela ne prouve ni l’absence d’effet ni une cause."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "What does the null hypothesis H0 assume when comparing an observed proportion with a theoretical value p0?",
+        "options": [
+          "the true proportion equals p0; the observed difference is sampling variability",
+          "the true proportion differs from p0; the difference reflects a real effect",
+          "the observed proportion is exactly equal to p0"
+        ],
+        "correct": 0,
+        "feedback": [
+          "Under H0, the population proportion is fixed at p0. The sample proportion may differ because of sampling variability under the test model.",
+          "A true population proportion different from p0 defines the alternative hypothesis here, not H0.",
+          "H0 concerns the population proportion, not the sample proportion. Even when H0 is true, the observed proportion varies."
+        ]
+      },
+      {
+        "prompt": "The p-value of a test represents:",
+        "options": [
+          "the probability that H0 is true given the data",
+          "the probability of observing a difference at least as extreme if H0 is true",
+          "the probability of obtaining exactly the observed difference if H0 is true"
+        ],
+        "correct": 1,
+        "feedback": [
+          "This reverses the conditional probability. The p-value does not provide P(H0 | data).",
+          "Under H0 and the test assumptions, calculate the probability of a result at least as extreme according to the test statistic and chosen alternative. A two-sided normal test includes both tails.",
+          "The p-value includes results at least as extreme, not only the observed outcome. For a continuous statistic, the probability of an exact value is zero."
+        ]
+      },
+      {
+        "prompt": "We obtain z = 1.4 and p ≈ 0.16, with α = 5%. The correct conclusion is:",
+        "options": [
+          "reject H0: the difference is too large for ordinary sampling variability",
+          "retain H0: equality with the theoretical value is established",
+          "do not reject H0: the difference is compatible with sampling variability"
+        ],
+        "correct": 2,
+        "feedback": [
+          "p ≈ 0.16 exceeds 0.05, so the result does not cross the rejection threshold specified before analysis.",
+          "Failure to reject H0 does not establish equality. An effect may be real but imprecisely estimated; a confidence interval conveys precision.",
+          "At the 5% level, p ≈ 0.16 leads to failure to reject H0. The data remain compatible with H0 under the model; this establishes neither absence of an effect nor a cause."
+        ]
+      }
+    ]
   }
 };
 
