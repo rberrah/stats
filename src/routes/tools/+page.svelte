@@ -1,5 +1,6 @@
 <script>
-  import { base } from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import { language } from '$lib/preferences.js';
   /** @param {string} fr @param {string} en */
   const t=(fr,en)=>$language==='en'?en:fr;

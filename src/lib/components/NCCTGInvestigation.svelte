@@ -1,7 +1,8 @@
 <script>
  // @ts-nocheck
  import {onMount,tick} from 'svelte';
- import {base} from '$app/paths';
+ import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
  import {language} from '$lib/preferences.js';
  import data from '$lib/game/ncctg-aggregate.json';
  import {km} from '$lib/game/survival.js';

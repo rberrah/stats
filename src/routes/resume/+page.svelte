@@ -1,6 +1,7 @@
 <script>
   // @ts-nocheck
-  import {base} from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import {language} from '$lib/preferences.js';
   import ChoixTest from '$lib/components/ui/ChoixTest.svelte';
   import {chooserLeaves} from '$lib/content/choixTest.js';

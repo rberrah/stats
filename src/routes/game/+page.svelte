@@ -2,7 +2,8 @@
   // @ts-nocheck
   import { onMount } from 'svelte';
   import RecoveryInvestigation from '$lib/components/RecoveryInvestigation.svelte';
-  import { base } from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import { language } from '$lib/preferences.js';
   import {recoveryReportContext} from '$lib/content/proportionCoverage.js';
   import { recovery, effects, published, benefitThreshold } from '$lib/game/recovery.js';

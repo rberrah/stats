@@ -3,7 +3,8 @@
   import Learn from '../learn/+page.svelte';
   import chapters,{localizeChapter,hasEnglish} from '$lib/content/loadChapters';
   import {language} from '$lib/preferences.js';
-  import {base} from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import {partitionChapters} from '$lib/content/curriculum.js';
   const {core,reference}=partitionChapters(chapters);
   const sections=[["section-A","Proportions","Proportions"],["section-B","Moyennes et variances","Means and variances"],["section-C","Corrélation et régression","Correlation and regression"],["section-D","Méthodes non paramétriques","Nonparametric methods"],["section-E","Choix et conditions des tests","Test selection and assumptions"],["section-F","Fondements de l’inférence","Foundations of inference"],["section-G","Épidémiologie clinique","Clinical epidemiology"]];

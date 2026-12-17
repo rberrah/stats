@@ -1,6 +1,7 @@
 <script>
   // @ts-nocheck
-  import { base } from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import {onMount} from 'svelte';
   import { language } from '$lib/preferences.js';
   import topics from '$lib/content/bilingual-basics.json';

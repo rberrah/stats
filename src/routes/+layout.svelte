@@ -10,8 +10,9 @@
   import '$lib/styles/mirror-stats.css';
   import {mirrorHeader,wireMirrorHeader} from '../../vendor/explain-core/mirror.mjs';
   import { resolveLanguage, resolveTheme, languageHref } from '$lib/explain-contract.mjs';
-  import { base } from '$app/paths';
-  import { page } from '$app/stores';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
+  import { page } from '$app/state';
   import { afterNavigate, replaceState } from '$app/navigation';
   import { onMount, tick } from 'svelte';
   import { canonicalUrl, LICENSE_LABEL, LICENSE_URL, SITE_PATH } from '$lib/site';
@@ -19,8 +20,8 @@
   import ecosystem from '$lib/ecosystem.json';
   import {hasEnglish} from '$lib/content/loadChapters';
   let { children }=$props();
-  let canonical=$derived(canonicalUrl($page.url.pathname));
-  let local=$derived($page.url.pathname.replace(/^\/stats(?=\/|$)/,'').replace(/\/$/,'')||'/');
+  let canonical=$derived(canonicalUrl(page.url.pathname));
+  let local=$derived(page.url.pathname.replace(/^\/stats(?=\/|$)/,'').replace(/\/$/,'')||'/');
   let translated=$derived(['/','/game','/tools','/explore','/learn','/practice','/game/survival','/game/cox','/game/roc','/game/power','/tools/contingency','/tools/paired-binary','/tools/means','/chapitres','/exercices','/laboratoires','/outils','/resume','/actualites','/references','/fiches','/glossaire','/a-propos','/parcours/debutant'].includes(local)||local.startsWith('/chapitres/methode/')||(local.startsWith('/chapitres/')&&hasEnglish(local.slice('/chapitres/'.length))));
   const t=(fr,en)=>$language==='en'?en:fr;
   const mirrorBase=SITE_PATH+'/';
@@ -80,7 +81,7 @@
   function changeLanguage(value){
     language.set(value);
     const url=new URL(location.href);url.searchParams.set('lang',value);
-    replaceState(url,$page.state);
+    replaceState(url,page.state);
   }
 </script>
 <svelte:head><title>Stat &amp; Biologie</title><link rel="canonical" href={canonical}/></svelte:head>

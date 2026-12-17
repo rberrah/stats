@@ -1,11 +1,12 @@
 <script>
   // @ts-nocheck
-  import { base } from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import { language } from '$lib/preferences.js';
   import data from '$lib/game/ncctg-aggregate.json';
   import { km,atDay } from '$lib/game/survival.js';
   import { onMount } from 'svelte';
-  import {page} from '$app/stores';
+  import {page} from '$app/state';
   import NCCTGInvestigation from '$lib/components/NCCTGInvestigation.svelte';
   import LogrankWorkshop from '$lib/components/visualizations/LogrankWorkshop.svelte';
   import {canVisitStep} from '$lib/game/journeyProgress.js';
@@ -16,7 +17,7 @@
   const curves=data.groups.map(g=>km(g.counts));
   const key='stats-survival-v1';
   let referenceOpen=$state(false);
-  $effect(()=>{if($page.url.hash==='#interpret-results'||$page.url.hash==='#survival-review')referenceOpen=true;});
+  $effect(()=>{if(page.url.hash==='#interpret-results'||page.url.hash==='#survival-review')referenceOpen=true;});
   let cutoff=$state('full');
   let selectedTest=$derived(logrankTrace(data.groups[0].counts,data.groups[1].counts,cutoff));
   let step=$state(0),group=$state(0),idx=$state(0),day=$state(365),censor=$state(true),answer=$state(''),guess=$state(''),checked=$state(false),done=$state([]),ready=$state(false),hint=$state(false);
@@ -46,7 +47,7 @@
   function verify(){if(!canVisitStep(step,done,free,4)){clampStep();return;}checked=true;if(correct&&!done.includes(step))done=[...done,step];else if(!correct)done=done.filter(i=>i<step);}
   function reset(){cutoff='full';done=[];group=0;idx=0;day=365;censor=true;qc='';free=false;responses=['','','',''];step=0;answer='';guess='';checked=false;hint=false;review.conclusion='';review.precision='';}
   function chooseGroup(i){group=i;idx=0;guess='';edited();}
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){cutoff=analysisWindow(d.cutoff);step=d.version===2&&Number.isInteger(d.step)&&d.step>=0&&d.step<4?d.step:0;done=d.version===2&&Array.isArray(d.done)?[...new Set(d.done.filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];day=Number.isFinite(d.day)?Math.min(730,Math.max(0,Math.round(d.day))):365;censor=d.censor!==false;group=d.group===1?1:0;idx=Number.isInteger(d.idx)?Math.min(curves[group].points.length-1,Math.max(0,d.idx)):0;if(d.version===2){qc=['exclude','impute','drop'].includes(d.qc)?d.qc:'';free=d.free===true;responses=Array.isArray(d.responses)&&d.responses.length===4?d.responses.map(v=>typeof v==='string'?v:''):['','','',''];done=validatedSurvivalSteps(done,responses,qc,curves[group].points[idx].s);step=reachableSurvivalStep(done,step,free);answer=step===1?'':responses[step];guess=step===1?responses[1]:'';checked=done.includes(step)&&correct;}}}catch{}const requested=reviewHorizon($page.url.searchParams.get('horizon'));if(requested!==null&&requested!==day){day=requested;changeDay();}const requestedWindow=$page.url.searchParams.get('window');if(requestedWindow!==null&&analysisWindow(requestedWindow)!==cutoff)changeWindow(requestedWindow);try{const d=JSON.parse(localStorage.getItem('stats-ncctg-review-v1')||'null');if(d){review={estimand:d.estimand==='km'?'km':d.estimand==='crude'?'crude':'',precision:d.day===day&&['sparse','descriptive','certain'].includes(d.precision)?d.precision:'',conclusion:d.day===day&&d.cutoff===cutoff&&['association','causal'].includes(d.conclusion)?d.conclusion:''};draft=typeof d.draft==='string'?d.draft:'';draftDay=Number.isInteger(d.draftDay)&&d.draftDay>=0&&d.draftDay<=730?d.draftDay:null;draftWindow=analysisWindow(d.draftWindow);}}catch{}ready=true;});
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){cutoff=analysisWindow(d.cutoff);step=d.version===2&&Number.isInteger(d.step)&&d.step>=0&&d.step<4?d.step:0;done=d.version===2&&Array.isArray(d.done)?[...new Set(d.done.filter(x=>Number.isInteger(x)&&x>=0&&x<4))]:[];day=Number.isFinite(d.day)?Math.min(730,Math.max(0,Math.round(d.day))):365;censor=d.censor!==false;group=d.group===1?1:0;idx=Number.isInteger(d.idx)?Math.min(curves[group].points.length-1,Math.max(0,d.idx)):0;if(d.version===2){qc=['exclude','impute','drop'].includes(d.qc)?d.qc:'';free=d.free===true;responses=Array.isArray(d.responses)&&d.responses.length===4?d.responses.map(v=>typeof v==='string'?v:''):['','','',''];done=validatedSurvivalSteps(done,responses,qc,curves[group].points[idx].s);step=reachableSurvivalStep(done,step,free);answer=step===1?'':responses[step];guess=step===1?responses[1]:'';checked=done.includes(step)&&correct;}}}catch{}const requested=reviewHorizon(page.url.searchParams.get('horizon'));if(requested!==null&&requested!==day){day=requested;changeDay();}const requestedWindow=page.url.searchParams.get('window');if(requestedWindow!==null&&analysisWindow(requestedWindow)!==cutoff)changeWindow(requestedWindow);try{const d=JSON.parse(localStorage.getItem('stats-ncctg-review-v1')||'null');if(d){review={estimand:d.estimand==='km'?'km':d.estimand==='crude'?'crude':'',precision:d.day===day&&['sparse','descriptive','certain'].includes(d.precision)?d.precision:'',conclusion:d.day===day&&d.cutoff===cutoff&&['association','causal'].includes(d.conclusion)?d.conclusion:''};draft=typeof d.draft==='string'?d.draft:'';draftDay=Number.isInteger(d.draftDay)&&d.draftDay>=0&&d.draftDay<=730?d.draftDay:null;draftWindow=analysisWindow(d.draftWindow);}}catch{}ready=true;});
   $effect(()=>{const saved=responses.map((v,i)=>i===step?(step===1?guess:answer):v);const snapshot={version:2,step,done,day,group,idx,censor,cutoff,qc,free,responses:saved};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
   $effect(()=>{const snapshot={...review,day,cutoff,draft,draftDay,draftWindow};if(ready)try{localStorage.setItem('stats-ncctg-review-v1',JSON.stringify(snapshot))}catch{}});
   const x=v=>52+Math.min(v,730)/730*630,y=v=>20+(1-v)*260;

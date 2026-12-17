@@ -1,5 +1,6 @@
 <script>
-  import { base } from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import { language } from '$lib/preferences.js';
   import topics from '$lib/content/bilingual-basics.json';
   import RecoveryPath from '$lib/components/ui/RecoveryPath.svelte';

@@ -1,10 +1,10 @@
 <script>
  import {onMount} from 'svelte';
- import {page} from '$app/stores';
+ import {page} from '$app/state';
  import {language} from '$lib/preferences.js';
  import {searchGlossary,normalizeTerm} from '$lib/content/glossary.js';
  let query='',initial='';
- onMount(()=>{initial=$page.url.searchParams.get('q')??'';query=initial;});
+ onMount(()=>{initial=page.url.searchParams.get('q')??'';query=initial;});
  /** @param {string} locale */
  function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
  $: t=translator($language==='en'?'en':'fr');

@@ -4,9 +4,11 @@
   function translator(locale){return (/** @type {string} */ fr,/** @type {string} */ en)=>locale==='en'?en:fr;}
   $: t=translator($language==='en'?'en':'fr');
 
-  import { base } from '$app/paths';
+  import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
   import { onMount, onDestroy, tick } from 'svelte';
-  import { page } from '$app/stores';
+  /** @type {import('./$types').PageData} */
+  export let data;
   import {readWorkshopState,rememberWorkshopState} from '$lib/content/workshopState.js';
   import chapters,{localizeChapter} from '$lib/content/loadChapters';
   import { localizedTrack } from '$lib/content/tracks';
@@ -21,7 +23,7 @@
   import { localizedExercisesForChapter } from '$lib/content/exercises';
   import vizMap, { availableVizKeys } from '$lib/content/vizRegistry';
 
-  $: slug = $page.params.slug;
+  $: slug = data.slug;
   $: chapter = localizeChapter(chapters.find((c) => c.slug === slug),$language);
   $: idx = chapters.findIndex((c) => c.slug === slug);
   $: recoveryIndex=recoverySequence.findIndex(item=>item.slug===slug);
@@ -43,7 +45,7 @@
 
   // URL publique réelle de la page : sert à la balise canonique, au JSON-LD et à la
   // citation. Dérivée du chemin de route, jamais du navigateur (prérendu oblige).
-  $: canonical = canonicalUrl($page.url.pathname);
+  $: canonical = canonicalUrl(data.pathname);
 
   // Données structurées : la page est une ressource pédagogique appartenant au cours.
   // `dateModified` n'est émis que si le frontmatter porte une date de révision.

@@ -1,5 +1,6 @@
 <script>
- import {base} from '$app/paths';
+ import { resolve as resolveKitPath } from '$app/paths';
+  const base = resolveKitPath('/').replace(/\/$/, '');
  import {language} from '$lib/preferences.js';
  import {AUTHOR_URL,ORCID_URL,LICENSE_LABEL,LICENSE_URL} from '$lib/site';
  /** @param {string} locale */
