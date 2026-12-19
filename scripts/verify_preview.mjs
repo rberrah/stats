@@ -230,9 +230,29 @@ try {
   await setLang('fr');
   await page.getByRole('heading',{name:'Construire un modèle multivariable'}).waitFor();
   assert.ok(await page.getByRole('checkbox',{name:'Âge (+10 ans)',exact:true}).isChecked());
+  assert.ok(await page.getByRole('checkbox',{name:'Sexe enregistré',exact:true}).isChecked());
+  // A French heading can already exist in SSR HTML; it does not prove onMount restored the saved choices.
+  await page.waitForFunction(()=>{
+    const d=JSON.parse(localStorage.getItem('stats-cox-v1')||'null');
+    return d?.age===true&&d?.sex===true&&d?.diagnosticAnswer==='limited'&&d?.diagnosticChecked===true;
+  });
+  const savedCox=await page.evaluate(()=>JSON.parse(localStorage.getItem('stats-cox-v1')));
+  assert.ok(savedCox.signature.startsWith('3:'));
   await page.reload();
   await page.getByRole('heading',{name:'Construire un modèle multivariable'}).waitFor();
+  // Wait for actual restored application state instead of the prerendered heading or a fixed sleep.
+  await page.waitForFunction(()=>[...document.querySelectorAll('fieldset')].some(f=>
+    f.querySelector('legend')?.textContent.trim()==='Covariables à ajouter'&&
+    f.querySelectorAll('input[type="checkbox"]:checked').length===2
+  ));
+  assert.ok(await page.getByRole('checkbox',{name:'Âge (+10 ans)',exact:true}).isChecked());
   assert.ok(await page.getByRole('checkbox',{name:'Sexe enregistré',exact:true}).isChecked());
+  await page.locator('#diagnostics').getByText(/Test global: χ²\(3\)/).waitFor();
+  assert.ok(await page.locator('[name="diagnostic"][value="limited"]').isChecked());
+  await page.locator('#diagnostics').getByRole('status').filter({hasText:'Exact. Un test non significatif ne valide pas un modèle.'}).waitFor();
+  const restoredCox=await page.evaluate(()=>JSON.parse(localStorage.getItem('stats-cox-v1')));
+  for(const key of ['age','sex','signature','diagnosticAnswer','diagnosticChecked'])assert.equal(restoredCox[key],savedCox[key],key+' restored');
+  console.log('Cox saved and restored both covariates, model signature and diagnostic reasoning');
   await overflow();
   await open('game/roc/');
   await page.locator('#wisconsin-guided > summary').click();

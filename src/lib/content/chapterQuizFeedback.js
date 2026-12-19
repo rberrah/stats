@@ -2304,6 +2304,68 @@ export const chapterQuizFeedback = {
         ]
       }
     ]
+  },
+  "b-2-estimation-moyenne-variance": {
+    "fr": [
+      {
+        "prompt": "Pourquoi divise-t-on la somme des carrés des écarts par (n−1) et non par n pour estimer la variance d'une population ?",
+        "options": [
+          "Parce qu'un dénominateur plus petit gonfle légèrement la variance estimée, une marge de sécurité prudente destinée à ne jamais la sous-estimer.",
+          "Parce que les écarts sont mesurés autour de la moyenne observée, ce qui consomme un degré de liberté ; diviser par n sous-estimerait la variance.",
+          "Parce que la vraie moyenne étant inconnue, on écarte une observation de l'échantillon avant de calculer les écarts à la moyenne."
+        ],
+        "correct": 1,
+        "feedback": [
+          "La correction ne garantit pas une surestimation : elle corrige un biais moyen sous échantillonnage indépendant de même loi.",
+          "La somme des écarts à la moyenne observée est nulle. Avec n=5 et une somme des carrés de 0,28, diviser par 4 donne 0,07 plutôt que 0,056.",
+          "Toutes les observations sont conservées ; la contrainte porte sur les écarts, pas sur la suppression d'un patient."
+        ]
+      },
+      {
+        "prompt": "Un estimateur est dit sans biais lorsque :",
+        "options": [
+          "sa valeur coïncide exactement avec le paramètre de la population sur chacun des échantillons possibles.",
+          "sa valeur tombe juste en moyenne sur l'ensemble des échantillons possibles, sans erreur systématique.",
+          "sa valeur se rapproche peu à peu du paramètre à mesure que la taille de l'échantillon augmente."
+        ],
+        "correct": 1,
+        "feedback": [
+          "Un estimateur sans biais peut être éloigné de la vraie valeur sur un échantillon particulier.",
+          "L'espérance de l'estimateur égale le paramètre : les erreurs peuvent être positives ou négatives sur des échantillons particuliers.",
+          "Cela décrit la convergence (consistance), pas l'absence de biais à taille fixée ; la variance divisée par n illustre cette distinction."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "prompt": "Why divide the sum of squared deviations by n−1 rather than n to estimate a population variance?",
+        "options": [
+          "The smaller denominator is a safety margin that prevents underestimation in every sample.",
+          "Deviations are measured from the sample mean, imposing one constraint; division by n underestimates the variance on average.",
+          "Since the true mean is unknown, discard one sample observation before calculating deviations."
+        ],
+        "correct": 1,
+        "feedback": [
+          "The correction does not guarantee overestimation: it removes average bias under independent identically distributed sampling.",
+          "Deviations from the sample mean sum to zero. With n=5 and a sum of squares of 0.28, division by 4 gives 0.07 rather than 0.056.",
+          "All observations are retained; the constraint concerns deviations, not removal of a patient."
+        ]
+      },
+      {
+        "prompt": "An estimator is unbiased when:",
+        "options": [
+          "its value is exactly the population parameter in every possible sample.",
+          "its expectation over repeated samples equals the parameter, with no systematic error.",
+          "its value approaches the parameter as sample size increases."
+        ],
+        "correct": 1,
+        "feedback": [
+          "An unbiased estimator may differ substantially from the true value in a particular sample.",
+          "The estimator's expectation equals the parameter: individual samples can yield positive or negative errors.",
+          "This describes convergence (consistency), not unbiasedness at a fixed sample size; variance divided by n illustrates the distinction."
+        ]
+      }
+    ]
   }
 };
 
