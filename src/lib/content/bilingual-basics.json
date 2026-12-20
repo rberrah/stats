@@ -205,5 +205,28 @@
       "fr": "240 recrutements donnent en moyenne 240 × 0,80 = 192 évaluables, donc moins que 200. Diviser par la fraction attendue évaluable, plutôt que multiplier par 1,20.",
       "en": "Enrolling 240 yields an expected 240 × 0.80 = 192 evaluable participants, fewer than 200. Divide by the expected evaluable fraction instead of multiplying by 1.20."
     }
+  },
+  {
+    "id": "censoring-transfer",
+    "fr": [
+      "Transfert : censure et hypothèse",
+      "Cas fictif indépendant : 20 patients, 2 décès à J5, 4 pertes de vue à J10 après aggravation, 14 survivants confirmés à J28. L’objectif est la survie à J28.",
+      "Peut-on présenter KM = 90 % comme une estimation fiable sans réserve ?",
+      "Non : rapporter KM sous hypothèse de censure indépendante et explorer la sensibilité à cette hypothèse.",
+      "Oui : la censure suffit à garantir une estimation non biaisée.",
+      "KM = 18/20 = 90 %. Sans hypothèse sur les quatre statuts inconnus, la proportion survivante de cette cohorte est comprise entre 14/20 = 70 % et 18/20 = 90 %. Ces bornes ne sont pas un intervalle de confiance."
+    ],
+    "en": [
+      "Transfer: censoring and assumptions",
+      "Independent synthetic case: 20 patients, 2 deaths on day 5, 4 lost to follow-up on day 10 after deterioration, 14 confirmed alive on day 28. The target is day-28 survival.",
+      "Can KM = 90% be reported as reliable without qualification?",
+      "No: report KM under independent censoring and explore sensitivity to that assumption.",
+      "Yes: censoring alone guarantees an unbiased estimate.",
+      "KM = 18/20 = 90%. Without assumptions about the four unknown outcomes, the surviving fraction of this cohort lies between 14/20 = 70% and 18/20 = 90%. These bounds are not a confidence interval."
+    ],
+    "wrong": {
+      "fr": "La perte de vue après aggravation rend l’indépendance de la censure discutable. Si les quatre patients inconnus décèdent avant J28, la survie observée après résolution des statuts serait 70 %, soit 20 points sous KM ; s’ils survivent tous, elle serait 90 %. Ne pas inventer leurs décès : conserver la censure, expliciter l’hypothèse et rapporter ces scénarios de sensibilité.",
+      "en": "Loss to follow-up after deterioration makes independent censoring questionable. If all four unknown patients die before day 28, survival after resolving outcomes would be 70%, 20 percentage points below KM; if all survive, it would be 90%. Do not invent deaths: retain censoring, state the assumption and report these sensitivity scenarios."
+    }
   }
 ]
