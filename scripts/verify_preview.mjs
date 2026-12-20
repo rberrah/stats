@@ -1091,6 +1091,34 @@ try {
   await inv.getByTestId('investigation-gap').fill('6.31');
   await inv.getByTestId('investigation-check-gap').click();
   await inv.getByTestId('investigation-conclude').click();
+  const sensitivityChoice=value=>inv.locator('[name="sensitivity-choice"][value="'+value+'"]');
+  const sensitivityDay=inv.getByTestId('sensitivity-day');
+  const sensitivityFeedback=inv.getByTestId('sensitivity-feedback');
+  for(const locale of ['fr','en']){
+    await setLang(locale);
+    for(const horizon of ['180','365','730']){
+      await sensitivityDay.selectOption(horizon);
+      await sensitivityChoice('causal').check();
+      assert.match(await sensitivityFeedback.innerText(),locale==='fr'?/facteurs de confusion/:/confounding/);
+      assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
+      await sensitivityChoice(horizon==='730'?'positive':'uncertain').check();
+      assert.match(await sensitivityFeedback.innerText(),horizon==='730'?(locale==='fr'?/contiennent zéro/:/include zero/):(locale==='fr'?/borne inférieure est positive/:/lower bound is positive/));
+      assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
+      await sensitivityChoice(horizon==='730'?'uncertain':'positive').check();
+      assert.match(await sensitivityFeedback.innerText(),/^Correct/);
+      assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
+      await inv.getByTestId('investigation-freeze').click();
+      const [sensitivityReport]=await Promise.all([page.waitForEvent('download'),inv.getByTestId('investigation-export').click()]);
+      const sensitivityReportText=fs.readFileSync(await sensitivityReport.path(),'utf8');
+      assert.ok(sensitivityReportText.includes((locale==='fr'?'Sensibilité à la censure':'Censoring sensitivity')+' | '+horizon+' d'));
+      assert.ok(sensitivityReportText.includes(horizon==='730'?(locale==='fr'?'Signe non identifié':'Sign not identified'):(locale==='fr'?'Contraste descriptif positif':'Positive descriptive contrast')));
+      await sensitivityDay.selectOption(horizon==='730'?'180':'730');
+      assert.equal(await inv.getByTestId('investigation-export').isEnabled(),false);
+    }
+  }
+  await setLang('en');
+  await sensitivityDay.selectOption('365');
+  await sensitivityChoice('positive').check();
   assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
   await inv.getByTestId('investigation-freeze').click();
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
@@ -1184,6 +1212,8 @@ try {
   await inv.getByTestId('investigation-gap').fill('0.05');
   await inv.getByTestId('investigation-check-gap').click();
   await inv.getByTestId('investigation-conclude').click();
+  await sensitivityDay.selectOption('180');
+  await sensitivityChoice('positive').check();
   await inv.getByTestId('investigation-freeze').click();
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
   const [earlyReport]=await Promise.all([page.waitForEvent('download'),inv.getByTestId('investigation-export').click()]);
