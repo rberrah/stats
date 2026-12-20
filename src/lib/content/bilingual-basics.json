@@ -133,8 +133,8 @@
       "Censoring means the event was not observed up to the last follow-up, not that the patient died or survived until day 28."
     ],
     "wrong": {
-      "fr": "Compter la perte de vue comme un décès ajoute un événement non observé et abaisse artificiellement l’estimation de survie. La personne contribue à l’ensemble à risque jusqu’à sa censure.",
-      "en": "Counting loss to follow-up as death adds an unobserved event and artificially lowers estimated survival. The person contributes to the risk set until censoring."
+      "fr": "Compter la perte de vue comme un décès ajoute un événement non observé et abaisse artificiellement l’estimation de survie. La personne contribue à l’ensemble à risque jusqu’à sa censure. Exemple fictif : 10 patients à risque, 1 décès à J5 puis 1 censure à J10, aucun autre événement avant J28. KM = 9/10 = 90 %. Inventer un décès à J10 donne (9/10) × (8/9) = 80 %, soit 10 points de moins. Revenir au statut censuré ; si la perte de vue dépend du pronostic, discuter une analyse de sensibilité plutôt que supposer la censure indépendante.",
+      "en": "Counting loss to follow-up as death adds an unobserved event and artificially lowers estimated survival. The person contributes to the risk set until censoring. Synthetic example: 10 patients at risk, 1 death on day 5 then 1 censoring on day 10, no other event before day 28. KM = 9/10 = 90%. Inventing a death on day 10 gives (9/10) × (8/9) = 80%, 10 percentage points lower. Restore the censored status; if loss to follow-up depends on prognosis, discuss sensitivity analysis rather than assume independent censoring."
     }
   },
   {
