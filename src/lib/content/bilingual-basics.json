@@ -156,8 +156,8 @@
       "Different sample sizes and variances can produce different p-values even with similar effects. An interaction directly evaluates the contrast between effects."
     ],
     "wrong": {
-      "fr": "Deux tests séparés portent chacun sur un effet par rapport à zéro, pas sur leur différence. Une p-value significative et une autre non significative peuvent correspondre à des effets très proches.",
-      "en": "Two separate tests each compare an effect with zero, not the difference between effects. A significant and a nonsignificant p-value can correspond to very similar effects."
+      "fr": "Deux tests séparés portent chacun sur un effet par rapport à zéro, pas sur leur différence. Une p-value significative et une autre non significative peuvent correspondre à des effets très proches. Exemple fictif : effet A = 4 unités (ES = 1), effet B = 4 unités (ES = 3). Les statistiques z sont 4 et 1,33 : seule A franchit 1,96. Pourtant, le contraste A − B vaut 0 unité ; pour des groupes indépendants, son ES vaut √10 ≈ 3,16. Tester directement l’interaction, puis rapporter son intervalle, plutôt que comparer les significativités.",
+      "en": "Two separate tests each compare an effect with zero, not the difference between effects. A significant and a nonsignificant p-value can correspond to very similar effects. Synthetic example: effect A = 4 units (SE = 1), effect B = 4 units (SE = 3). The z statistics are 4 and 1.33: only A exceeds 1.96. Yet the A − B contrast is 0 units; for independent groups its SE is √10 ≈ 3.16. Test the interaction directly and report its interval rather than comparing significance."
     }
   },
   {
