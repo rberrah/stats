@@ -64,8 +64,8 @@
       "Welch compares independent means without requiring equal variances, under its validity conditions. There is no pairing here."
     ],
     "wrong": {
-      "fr": "Un test apparié exige une correspondance justifiée entre les observations. Construire des paires arbitraires modifie la variance du contraste et ne répond pas au plan indépendant.",
-      "en": "A paired test requires a justified correspondence between observations. Arbitrary pairing changes the contrast variance and does not respect the independent design."
+      "fr": "Un test apparié exige une correspondance justifiée entre les observations. Construire des paires arbitraires modifie la variance du contraste et ne répond pas au plan indépendant. Exemple fictif : n = 10 par groupe, écarts-types 2 et 6, différence de moyennes 3. L’erreur standard de Welch vaut √(4/10 + 36/10) = 2, donc t = 1,5. Un test apparié dépendrait d’une covariance sans justification. Revenir au test de Welch et vérifier les distributions et l’indépendance.",
+      "en": "A paired test requires a justified correspondence between observations. Arbitrary pairing changes the contrast variance and does not respect the independent design. Synthetic example: n = 10 per group, standard deviations 2 and 6, mean difference 3. Welch’s standard error is √(4/10 + 36/10) = 2, so t = 1.5. A paired test would depend on an unjustified covariance. Return to Welch’s test and check distributions and independence."
     }
   },
   {
