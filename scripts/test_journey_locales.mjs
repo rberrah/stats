@@ -28,3 +28,13 @@ for(const lang of ['fr','en']){
  assert.ok(feedback.includes('√10') && feedback.includes('A − B'));
  assert.ok(feedback.includes('interaction'));
 }
+
+const welch = topics.find(t=>t.id==='tests');
+assert.equal(Math.sqrt(4/10+36/10),2);
+assert.equal(3/2,1.5);
+for(const lang of ['fr','en']){
+ const feedback=welch.wrong[lang];
+ assert.ok(feedback.includes('√(4/10 + 36/10) = 2'));
+ assert.ok(feedback.includes(lang==='fr'?'t = 1,5':'t = 1.5'));
+ assert.ok(feedback.includes('Welch') && feedback.includes('covariance'));
+}
