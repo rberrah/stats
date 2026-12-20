@@ -18,3 +18,13 @@ for(const lang of ['fr','en']){
  assert.ok(feedback.includes('(9/10) × (8/9)'));
  assert.ok(feedback.includes(lang==='fr'?'analyse de sensibilité':'sensitivity analysis'));
 }
+
+const interaction = topics.find(t=>t.id==='multiple');
+assert.ok(4/1>1.96 && 4/3<1.96);
+assert.equal(4-4,0);
+assert.ok(Math.abs(Math.sqrt(1**2+3**2)-3.16)<.005);
+for(const lang of ['fr','en']){
+ const feedback=interaction.wrong[lang];
+ assert.ok(feedback.includes('√10') && feedback.includes('A − B'));
+ assert.ok(feedback.includes('interaction'));
+}
