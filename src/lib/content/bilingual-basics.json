@@ -87,8 +87,8 @@
       "Absence of evidence of an effect is not evidence of absence. The interval remains compatible with beneficial or adverse effects."
     ],
     "wrong": {
-      "fr": "Une p-value supérieure à 0,05 ne démontre pas que l’effet est négligeable. Pour une équivalence, il faut définir les marges à l’avance et vérifier que l’incertitude est compatible avec ces marges selon la méthode prévue.",
-      "en": "A p-value above 0.05 does not show that the effect is negligible. Equivalence requires prespecified margins and uncertainty compatible with those margins under the planned method."
+      "fr": "Exemple fictif : avec des marges RR préspécifiées [0,80 ; 1,25], l’IC95 % [0,74 ; 1,13] dépasse la marge basse de 0,06. Une réduction du risque de 26 % reste compatible avec cet intervalle. Ne pas rejeter RR = 1 ne démontre pas l’équivalence. Pour un TOST à 5 %, utiliser l’IC90 % prévu par le protocole ; l’IC95 % fourni ne suffit pas à conclure. Revenir aux marges et à la méthode préspécifiées.",
+      "en": "Synthetic example: with prespecified RR margins [0.80, 1.25], the 95% CI [0.74, 1.13] extends 0.06 below the lower margin. A 26% risk reduction remains compatible with this interval. Failure to reject RR = 1 does not establish equivalence. For TOST at 5%, use the protocol-specified 90% CI; the supplied 95% CI is insufficient to conclude. Return to the prespecified margins and method."
     }
   },
   {
