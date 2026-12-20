@@ -38,3 +38,11 @@ for(const lang of ['fr','en']){
  assert.ok(feedback.includes(lang==='fr'?'t = 1,5':'t = 1.5'));
  assert.ok(feedback.includes('Welch') && feedback.includes('covariance'));
 }
+
+const equivalence = topics.find(t=>t.id==='uncertainty');
+assert.ok(Math.abs(.8-.74-.06)<1e-10);
+assert.ok(Math.abs(1-.74-.26)<1e-10);
+assert.ok(equivalence.wrong.fr.includes('0,06'));
+assert.ok(equivalence.wrong.en.includes('0.06'));
+assert.ok(equivalence.wrong.fr.includes('IC90'));
+assert.ok(equivalence.wrong.en.includes('90% CI'));
