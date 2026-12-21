@@ -57,3 +57,10 @@ for(const lang of ['fr','en']){
  assert.ok(transfer.wrong[lang].includes(lang==='fr'?'20 points':'20 percentage points'));
  assert.ok(transfer[lang][5].includes(lang==='fr'?'pas un intervalle de confiance':'not a confidence interval'));
 }
+
+ // An interval crossing the null can still establish equivalence.
+ assert.ok(.80 < .90 && .90 < 1 && 1 < 1.10 && 1.10 < 1.25);
+ assert.ok(equivalence.fr[3].includes('marges préspécifiées'));
+ assert.ok(equivalence.en[3].includes('prespecified margins'));
+ assert.ok(equivalence.fr[5].includes('contenant 1') && equivalence.fr[5].includes('entièrement inclus'));
+ assert.ok(equivalence.en[5].includes('containing 1') && equivalence.en[5].includes('entirely within'));
