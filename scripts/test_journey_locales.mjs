@@ -66,3 +66,15 @@ for(const lang of ['fr','en']){
  assert.ok(transfer.wrong[lang].includes(lang==='fr'?'20 points':'20 percentage points'));
  assert.ok(transfer[lang][5].includes(lang==='fr'?'pas un intervalle de confiance':'not a confidence interval'));
 }
+
+// Power mission: wrong inflation versus correct recovery at the published design inputs.
+const planned=sampleSize(.30,.23,.05,.90,.05);
+assert.equal(planned.evaluable,834);
+assert.equal(Math.ceil(planned.evaluable*1.05),876);
+assert.equal(planned.recruited,878);
+assert.ok(Math.abs(876*.95-832.2)<1e-9 && Math.abs(878*.95-834.1)<1e-9);
+const powerPage=read('src/routes/game/power/+page.svelte');
+for(const phrase of ['832,2','834,1','832.2','834.1'])assert.ok(powerPage.includes(phrase));
+
+// Recruitment decision must reach the interpretation, survive reload and clear on reset.
+for(const marker of ["recruitmentChoice=answer","recruitmentChoice=d.recruitmentChoice","n,step,done,recruitmentChoice","done.filter(v=>v!==2&&v!==3)","recruitmentChoice='';move(0)","power-recruitment-summary","Cible non atteinte","Target missed"]) assert.ok(powerPage.includes(marker),marker);
