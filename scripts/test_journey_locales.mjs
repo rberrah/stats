@@ -3,8 +3,57 @@ import fs from 'node:fs';
 import {sampleSize} from '../src/lib/game/power.js';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const topics=JSON.parse(read('src/lib/content/bilingual-basics.json'));
-assert.equal(topics.length,9);assert.equal(new Set(topics.map(t=>t.id)).size,9);
+assert.equal(topics.length,10);assert.equal(new Set(topics.map(t=>t.id)).size,10);
 for(const topic of topics){assert.equal(topic.fr.length,6);assert.equal(topic.en.length,6);for(let i=0;i<6;i++)assert.ok(topic.fr[i].trim()&&topic.en[i].trim());}
 for(const route of ['game','game/survival','game/cox','game/roc','game/power']){const source=read('src/routes/'+route+'/+page.svelte');assert.ok(source.includes('id="interpret-results"'));assert.ok(source.includes('t('));assert.ok(!source.includes('z(puissance)'));}
 assert.throws(()=>sampleSize(.3,.23,'toString',.9,.05));assert.throws(()=>sampleSize(.3,.23,.05,'constructor',.05));
 console.log('Journey locale structure, interpretation anchors and input guards passed');
+
+const censoring = topics.find(t=>t.id==='survival');
+const km = 9/10, inventedDeath = km*(8/9);
+assert.ok(Math.abs(km-inventedDeath-.1)<1e-12);
+for(const lang of ['fr','en']){
+ const feedback=censoring.wrong[lang];
+ assert.ok(/90\s*%/.test(feedback)&&/80\s*%/.test(feedback));
+ assert.ok(feedback.includes('(9/10) × (8/9)'));
+ assert.ok(feedback.includes(lang==='fr'?'analyse de sensibilité':'sensitivity analysis'));
+}
+
+const interaction = topics.find(t=>t.id==='multiple');
+assert.ok(4/1>1.96 && 4/3<1.96);
+assert.equal(4-4,0);
+assert.ok(Math.abs(Math.sqrt(1**2+3**2)-3.16)<.005);
+for(const lang of ['fr','en']){
+ const feedback=interaction.wrong[lang];
+ assert.ok(feedback.includes('√10') && feedback.includes('A − B'));
+ assert.ok(feedback.includes('interaction'));
+}
+
+const welch = topics.find(t=>t.id==='tests');
+assert.equal(Math.sqrt(4/10+36/10),2);
+assert.equal(3/2,1.5);
+for(const lang of ['fr','en']){
+ const feedback=welch.wrong[lang];
+ assert.ok(feedback.includes('√(4/10 + 36/10) = 2'));
+ assert.ok(feedback.includes(lang==='fr'?'t = 1,5':'t = 1.5'));
+ assert.ok(feedback.includes('Welch') && feedback.includes('covariance'));
+}
+
+const equivalence = topics.find(t=>t.id==='uncertainty');
+assert.ok(Math.abs(.8-.74-.06)<1e-10);
+assert.ok(Math.abs(1-.74-.26)<1e-10);
+assert.ok(equivalence.wrong.fr.includes('0,06'));
+assert.ok(equivalence.wrong.en.includes('0.06'));
+assert.ok(equivalence.wrong.fr.includes('IC90'));
+assert.ok(equivalence.wrong.en.includes('90% CI'));
+
+const transfer = topics.find(t=>t.id==='censoring-transfer');
+assert.equal(18/20,.9);
+assert.equal(14/20,.7);
+assert.ok(Math.abs(18/20-14/20-.2)<1e-12);
+for(const lang of ['fr','en']){
+ assert.equal(transfer[lang].length,6);
+ assert.ok(transfer[lang][5].includes('14/20') && transfer[lang][5].includes('18/20'));
+ assert.ok(transfer.wrong[lang].includes(lang==='fr'?'20 points':'20 percentage points'));
+ assert.ok(transfer[lang][5].includes(lang==='fr'?'pas un intervalle de confiance':'not a confidence interval'));
+}

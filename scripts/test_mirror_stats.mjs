@@ -16,7 +16,7 @@ for(const lang of ['fr','en'])for(const theme of ['system','light','dark']){
  const header=mirrorHeader({base:'/stats/',brand:'Stats',mark:'St',lang,theme,ecosystem:registry});
  const home=mirrorHome({base:'/stats/',lang,brand:'Stats',eyebrow:pair,title:pair,highlight:pair,suffix:pair,description:pair,disclaimer:pair,news:{date:'2026-11-29',title:pair},game:{title:pair,description:pair},tracks});
  assert.equal((header.match(/data-mirror-group=/g)||[]).length,5);
- assert.equal((home.match(/class="mirror-track"/g)||[]).length,9);
+ assert.equal((home.match(/class="mirror-track"/g)||[]).length,topics.length);
  assert.ok(header.includes('data-mirror-language="'+lang+'" aria-pressed="true"'));
  for(const match of (header+home).matchAll(/href="\/stats\/([^"?]*)\?lang=(fr|en)(?:#([^"]+))?"/g)){
   const [_,route,locale,anchor]=match;
