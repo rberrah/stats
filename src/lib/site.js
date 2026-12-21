@@ -53,6 +53,7 @@ export const NAV_LINKS = [
   { href: '/chapitres/methode/multiple', key: 'primer-multiple', label: 'multiple' },
   { href: '/chapitres/methode/diagnostic', key: 'primer-diagnostic', label: 'diagnostic' },
   { href: '/chapitres/methode/power', key: 'primer-power', label: 'power' },
+  { href: '/chapitres/methode/censoring-transfer', key: 'primer-censoring-transfer', label: 'censoring-transfer' },
   { href: '/chapitres', key: 'course', label: 'Le cours' },
   { href: '/resume', key: 'resume', label: 'Résumé' },
   { href: '/fiches', key: 'fiches', label: 'Fiches' },
