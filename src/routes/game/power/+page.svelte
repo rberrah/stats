@@ -13,13 +13,15 @@
   let size=$derived(sampleSize(control/100,p1,alpha,power,loss/100));
   let actual=$derived(achievedPower(control/100,p1,n,alpha));
   let correct=$derived(step===0?answer==='power':step===1?String(guess).trim()!==''&&Number(guess)===reference.evaluable:step===2?answer==='inflate':answer==='safety');
+  let recruitmentChoice=$state('');
+  let recruited=$derived(recruitmentChoice==='add'?Math.ceil(reference.evaluable*1.05):recruitmentChoice==='inflate'?Math.ceil(reference.evaluable/.95):0);
   function move(i){step=i;answer='';guess='';checked=false;hint=false;}
-  function verify(){checked=true;if(correct&&!done.includes(step))done=[...done,step];}
+  function verify(){checked=true;if(step===2&&['add','inflate'].includes(answer)){recruitmentChoice=answer;if(!correct)done=done.filter(v=>v!==2&&v!==3);}if(correct&&!done.includes(step))done=[...done,step];}
   function defaults(){control=30;delta=7;alpha=.05;power=.9;loss=5;n=836;}
-  function reset(){defaults();done=[];move(0);}
+  function reset(){defaults();done=[];recruitmentChoice='';move(0);}
   const valid=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem('stats-power-v1')||'null');if(d){if(valid(d.control,20,60))control=d.control;if(valid(d.delta,2,15))delta=d.delta;if([.01,.05,.1].includes(d.alpha))alpha=d.alpha;if([.8,.9,.95].includes(d.power))power=d.power;if(valid(d.loss,0,25))loss=d.loss;if(valid(d.n,50,2500))n=d.n;if(valid(d.step,0,3))step=d.step;done=Array.isArray(d.done)?[...new Set(d.done.filter(v=>valid(v,0,3)))]:[];}}catch{}ready=true;});
-  $effect(()=>{const snapshot={control,delta,alpha,power,loss,n,step,done};if(ready)try{localStorage.setItem('stats-power-v1',JSON.stringify(snapshot))}catch{}});
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem('stats-power-v1')||'null');if(d){if(valid(d.control,20,60))control=d.control;if(valid(d.delta,2,15))delta=d.delta;if([.01,.05,.1].includes(d.alpha))alpha=d.alpha;if([.8,.9,.95].includes(d.power))power=d.power;if(valid(d.loss,0,25))loss=d.loss;if(valid(d.n,50,2500))n=d.n;if(valid(d.step,0,3))step=d.step;if(['add','inflate'].includes(d.recruitmentChoice))recruitmentChoice=d.recruitmentChoice;done=Array.isArray(d.done)?[...new Set(d.done.filter(v=>valid(v,0,3)))]:[];}}catch{}ready=true;});
+  $effect(()=>{const snapshot={control,delta,alpha,power,loss,n,step,done,recruitmentChoice};if(ready)try{localStorage.setItem('stats-power-v1',JSON.stringify(snapshot))}catch{}});
   const chartX=v=>48+(v-50)/2450*370,chartY=v=>180-v*150;
   let curve=$derived(Array.from({length:50},(_,i)=>50+50*i).map((v,i)=>(i?'L':'M')+chartX(v)+' '+chartY(achievedPower(control/100,p1,v,alpha))).join(' '));
 </script>
@@ -46,7 +48,8 @@
 <label><input type="radio" name="mission" value="add" bind:group={answer} onchange={()=>checked=false}/> {t('Multiplier par 1,05.','Multiply by 1.05.')}</label>
 <label><input type="radio" name="mission" value="inflate" bind:group={answer} onchange={()=>checked=false}/> {t('Diviser par 0,95, puis arrondir au supérieur.','Divide by 0.95, then round up.')}</label></fieldset>
 {:else}
-<h2>{t('Interpréter un arrêt prématuré','Interpret early termination')}</h2><p>{t('L’essai a randomisé 638 enfants ; il a été arrêté après observation d’une mortalité supérieure dans le groupe myo-inositol. Le signal de sécurité ne doit pas être ignoré sous prétexte que l’effectif d’efficacité prévu n’a pas été atteint.','The trial randomized 638 infants and stopped after higher mortality was observed in the myo-inositol arm. The safety signal must not be dismissed because the planned efficacy sample size was not reached.')}</p>
+<h2>{t('Interpréter un arrêt prématuré','Interpret early termination')}</h2>
+{#if recruited}<p data-testid="power-recruitment-summary">{t('Votre plan simplifié :','Your simplified plan:')} {fmt(recruited*2)} {t('inclusions au total ;','total enrollments;')} {fmt(recruited*.95,1)} {t('évaluables attendus par groupe.','expected evaluable per group.')} {recruited*.95>=reference.evaluable?t('Cible atteinte en espérance.','Target met in expectation.'):t('Cible non atteinte : révisez la mission 3.','Target missed: revisit mission 3.')}</p>{:else}<p>{t('Validez un choix de recrutement en mission 3 pour comparer votre plan.','Check a recruitment choice in mission 3 to compare your plan.')}</p>{/if}<p>{t('L’essai a randomisé 638 enfants ; il a été arrêté après observation d’une mortalité supérieure dans le groupe myo-inositol. Le signal de sécurité ne doit pas être ignoré sous prétexte que l’effectif d’efficacité prévu n’a pas été atteint.','The trial randomized 638 infants and stopped after higher mortality was observed in the myo-inositol arm. The safety signal must not be dismissed because the planned efficacy sample size was not reached.')}</p>
 <fieldset><legend>{t('Quelle conclusion est justifiée ?','Which conclusion is justified?')}</legend>
 <label><input type="radio" name="mission" value="safety" bind:group={answer} onchange={()=>checked=false}/> {t('Interpréter les estimations, IC, règles d’arrêt et signal de sécurité ; ne pas assimiler arrêt précoce à équivalence.','Interpret estimates, CIs, stopping rules and the safety signal; early stopping is not equivalence.')}</label>
 <label><input type="radio" name="mission" value="ignore" bind:group={answer} onchange={()=>checked=false}/> {t('Ignorer tous les résultats car l’effectif prévu est incomplet.','Ignore every result because planned enrollment is incomplete.')}</label></fieldset>
