@@ -74,17 +74,17 @@
       "Effet et incertitude",
       "Un IC fréquentiste à 95 % est construit par une procédure couvrant le paramètre dans 95 % des répétitions sous les hypothèses du modèle. La p-value mesure la compatibilité des données avec H₀ selon le test, pas la probabilité que H₀ soit vraie. Présenter l’effet, son intervalle et le seuil cliniquement pertinent.",
       "RR = 0,91, IC95 % [0,74 ; 1,13]. Peut-on conclure à l’équivalence ?",
-      "Non : l’intervalle contient 1, et l’équivalence nécessite des marges et un plan adaptés.",
+      "Non : il manque des marges préspécifiées et l’intervalle prévu pour le test d’équivalence. Le fait que l’IC contienne 1 n’exclut pas l’équivalence.",
       "Oui : la p-value est supérieure à 0,05.",
-      "L’absence de preuve d’un effet n’est pas une preuve d’absence. L’IC reste compatible avec des effets bénéfiques ou défavorables."
+      "Ne pas rejeter RR = 1 ne démontre pas l’équivalence. Pour un TOST à 5 %, l’IC90 % doit être entièrement à l’intérieur des marges préspécifiées."
     ],
     "en": [
       "Effect and uncertainty",
       "A frequentist 95% CI is constructed by a procedure that covers the parameter in 95% of repetitions under model assumptions. A p-value measures compatibility of the data with H₀ under the test, not the probability that H₀ is true. Report the effect, its interval and clinically relevant threshold.",
       "RR = 0.91, 95% CI [0.74, 1.13]. Can equivalence be concluded?",
-      "No: the interval crosses 1, and equivalence requires appropriate margins and design.",
+      "No: prespecified margins and the interval planned for the equivalence test are missing. A CI containing 1 does not rule out equivalence.",
       "Yes: the p-value is above 0.05.",
-      "Absence of evidence of an effect is not evidence of absence. The interval remains compatible with beneficial or adverse effects."
+      "Failure to reject RR = 1 does not establish equivalence. For TOST at 5%, the 90% CI must lie entirely within the prespecified margins."
     ],
     "wrong": {
       "fr": "Exemple fictif : avec des marges RR préspécifiées [0,80 ; 1,25], l’IC95 % [0,74 ; 1,13] dépasse la marge basse de 0,06. Une réduction du risque de 26 % reste compatible avec cet intervalle. Ne pas rejeter RR = 1 ne démontre pas l’équivalence. Pour un TOST à 5 %, utiliser l’IC90 % prévu par le protocole ; l’IC95 % fourni ne suffit pas à conclure. Revenir aux marges et à la méthode préspécifiées.",
