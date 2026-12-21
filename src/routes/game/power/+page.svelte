@@ -62,6 +62,13 @@
 {:else if step===2}<p>{t('Pour 834 évaluables, multiplier par 1,05 puis arrondir donne 876 inclus par groupe, soit 832,2 évaluables attendus. Diviser par 0,95 puis arrondir donne 878 inclus, soit 834,1 évaluables attendus. Multiplier par 1,05 laisse 0,95 × 1,05 = 0,9975 de la cible avant arrondi ; ce n’est pas la majoration exacte. Cela ne corrige pas un biais de pertes informatives.','For 834 evaluable participants, multiplying by 1.05 and rounding up gives 876 enrolled per group, or 832.2 expected evaluable. Dividing by 0.95 and rounding up gives 878 enrolled, or 834.1 expected evaluable. Multiplying by 1.05 leaves 0.95 × 1.05 = 0.9975 of the target before rounding; it is not the exact inflation. This does not correct informative loss bias.')}</p>
 {:else}<p>{t('Un arrêt anticipé peut réduire la précision de l’estimation d’efficacité et modifier son interprétation. Il n’annule pas les événements observés, notamment le signal de sécurité. Examiner les IC et les règles d’arrêt ; ni équivalence ni absence d’effet ne découlent du seul effectif incomplet.','Early stopping can reduce precision and affect interpretation of efficacy estimates. It does not erase observed events, including the safety signal. Examine CIs and stopping rules; incomplete enrollment alone establishes neither equivalence nor absence of effect.')}</p>{/if}
 </div>{/if}
+{#if done.length===4 && recruitmentChoice==='inflate'}
+<section data-testid="power-final-summary" aria-label={t('Synthèse du protocole','Protocol summary')}>
+<h3>{t('Synthèse du protocole','Protocol summary')}</h3>
+<p>{t('Plan fixe simplifié : 834 évaluables par groupe, 878 inclus par groupe avec 5 % de pertes. La puissance de 90 % est conditionnelle à l’effet cible ; le signal de sécurité observé reste pertinent malgré l’arrêt anticipé.','Simplified fixed design: 834 evaluable per group, 878 enrolled per group with 5% loss. The 90% power is conditional on the target effect; the observed safety signal remains relevant despite early stopping.')}</p>
+<details><summary>{t('Transfert : si les pertes prévues passent à 10 %, combien inclure par groupe ?','Transfer: if expected loss rises to 10%, how many should be enrolled per group?')}</summary><p>{Math.ceil(reference.evaluable/.9)} {t('par groupe : arrondir 834 / 0,90 au supérieur, soit 1 854 au total. Cela ne corrige pas les pertes informatives.','per group: round 834 / 0.90 up, or 1,854 total. This does not correct informative loss.')}</p></details>
+</section>
+{/if}
 </section>
 <section class="card" id="interpret-results">
 <h2>{t('Explorateur de puissance et d’effectif','Power and sample size explorer')}</h2>
