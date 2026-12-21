@@ -8,8 +8,8 @@ const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-ba
 const translationDir=new URL('../src/content/translations/en/',import.meta.url);
 const translations=fs.readdirSync(translationDir).filter(x=>x.endsWith('.json')).map(file=>({slug:file.slice(0,-5),...JSON.parse(fs.readFileSync(new URL(file,translationDir),'utf8'))}));
 const originalSlugs=fs.readdirSync(new URL('../src/content/chapters/',import.meta.url)).filter(x=>x.endsWith('.md')&&!x.startsWith('_')).map(x=>x.slice(0,-3));
-assert.equal(topics.length,9);
-assert.equal(new Set(topics.map(t=>t.id)).size,9);
+assert.equal(topics.length,10);
+assert.equal(new Set(topics.map(t=>t.id)).size,topics.length);
 for (const topic of topics) for(const lang of ['fr','en']) assert.ok(topic[lang].length===6&&topic[lang].every(s=>typeof s==='string'&&s.trim()));
 for (const path of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','tools/contingency/','tools/paired-binary/','tools/means/','explore/','laboratoires/','outils/','actualites/','parcours/debutant/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
   assert.ok(fs.existsSync('build/'+path+'index.html'),path+' must be prerendered');
