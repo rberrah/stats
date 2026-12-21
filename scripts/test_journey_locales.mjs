@@ -46,6 +46,15 @@ assert.ok(equivalence.wrong.fr.includes('0,06'));
 assert.ok(equivalence.wrong.en.includes('0.06'));
 assert.ok(equivalence.wrong.fr.includes('IC90'));
 assert.ok(equivalence.wrong.en.includes('90% CI'));
+// A null-containing interval can establish equivalence if entirely inside margins.
+const inMargins=(lo,hi)=>lo>.8&&hi<1.25;
+assert.ok(.90<1&&1<1.10&&inMargins(.90,1.10));
+assert.ok(!inMargins(.74,1.13));
+assert.ok(equivalence.fr[3].includes("n’exclut pas l’équivalence"));
+assert.ok(equivalence.en[3].includes('does not rule out equivalence'));
+assert.ok(equivalence.fr[5].includes('IC90 %')&&equivalence.fr[5].includes('TOST à 5 %'));
+assert.ok(equivalence.en[5].includes('90% CI')&&equivalence.en[5].includes('TOST at 5%'));
+
 
 const transfer = topics.find(t=>t.id==='censoring-transfer');
 assert.equal(18/20,.9);
