@@ -22,8 +22,8 @@
   function defaults(){control=30;delta=7;alpha=.05;power=.9;loss=5;n=836;}
   function reset(){defaults();done=[];recruitmentChoice='';transferChoice='';transferChecked=false;move(0);}
   const valid=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
-  onMount(()=>{try{const d=JSON.parse(localStorage.getItem('stats-power-v1')||'null');if(d){if(valid(d.control,20,60))control=d.control;if(valid(d.delta,2,15))delta=d.delta;if([.01,.05,.1].includes(d.alpha))alpha=d.alpha;if([.8,.9,.95].includes(d.power))power=d.power;if(valid(d.loss,0,25))loss=d.loss;if(valid(d.n,50,2500))n=d.n;if(valid(d.step,0,3))step=d.step;if(['add','inflate'].includes(d.recruitmentChoice))recruitmentChoice=d.recruitmentChoice;done=Array.isArray(d.done)?[...new Set(d.done.filter(v=>valid(v,0,3)))]:[];}}catch{}ready=true;});
-  $effect(()=>{const snapshot={control,delta,alpha,power,loss,n,step,done,recruitmentChoice};if(ready)try{localStorage.setItem('stats-power-v1',JSON.stringify(snapshot))}catch{}});
+  onMount(()=>{try{const d=JSON.parse(localStorage.getItem('stats-power-v1')||'null');if(d){if(valid(d.control,20,60))control=d.control;if(valid(d.delta,2,15))delta=d.delta;if([.01,.05,.1].includes(d.alpha))alpha=d.alpha;if([.8,.9,.95].includes(d.power))power=d.power;if(valid(d.loss,0,25))loss=d.loss;if(valid(d.n,50,2500))n=d.n;if(valid(d.step,0,3))step=d.step;if(['add','inflate'].includes(d.recruitmentChoice))recruitmentChoice=d.recruitmentChoice;done=Array.isArray(d.done)?[...new Set(d.done.filter(v=>valid(v,0,3)))]:[];if(recruitmentChoice==='inflate'&&done.length===4&&['834','918','927'].includes(d.transferChoice)){transferChoice=d.transferChoice;transferChecked=d.transferChecked===true;}}}catch{}ready=true;});
+  $effect(()=>{const snapshot={control,delta,alpha,power,loss,n,step,done,recruitmentChoice,transferChoice,transferChecked};if(ready)try{localStorage.setItem('stats-power-v1',JSON.stringify(snapshot))}catch{}});
   const chartX=v=>48+(v-50)/2450*370,chartY=v=>180-v*150;
   let curve=$derived(Array.from({length:50},(_,i)=>50+50*i).map((v,i)=>(i?'L':'M')+chartX(v)+' '+chartY(achievedPower(control/100,p1,v,alpha))).join(' '));
 </script>
@@ -76,6 +76,7 @@
 {:else if transferChoice==='834'}<p>{t('834 inclus donnent seulement 750,6 évaluables attendus : vous avez ignoré les pertes. Divisez la cible par 0,90.','834 enrolled yield only 750.6 expected evaluable: you ignored loss. Divide the target by 0.90.')}</p>
 {:else}<p>{t('918 inclus donnent 826,2 évaluables attendus : ajouter 10 % ne compense pas une perte de 10 % des inclus. Divisez par 0,90.','918 enrolled yield 826.2 expected evaluable: adding 10% does not compensate for loss of 10% of enrolled participants. Divide by 0.90.')}</p>{/if}
 <p>{t('Cette majoration ne corrige pas un biais de pertes informatives.','This inflation does not correct informative loss bias.')}</p></div>{/if}</fieldset>
+<p data-testid="power-transfer-report">{transferChecked&&Number(transferChoice)===transferTarget?t('Transfert validé : 1 854 inclus au total, sous les hypothèses du plan fixe.','Transfer validated: 1,854 total enrolled, under fixed-design assumptions.'):t('Transfert à valider avant de conclure.','Validate transfer before concluding.')}</p>
 </section>
 {/if}
 </section>
