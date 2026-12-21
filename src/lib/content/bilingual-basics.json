@@ -74,17 +74,17 @@
       "Effet et incertitude",
       "Un IC fréquentiste à 95 % est construit par une procédure couvrant le paramètre dans 95 % des répétitions sous les hypothèses du modèle. La p-value mesure la compatibilité des données avec H₀ selon le test, pas la probabilité que H₀ soit vraie. Présenter l’effet, son intervalle et le seuil cliniquement pertinent.",
       "RR = 0,91, IC95 % [0,74 ; 1,13]. Peut-on conclure à l’équivalence ?",
-      "Non : l’intervalle contient 1, et l’équivalence nécessite des marges et un plan adaptés.",
+      "Non : il faut des marges préspécifiées et un intervalle adapté au test d’équivalence.",
       "Oui : la p-value est supérieure à 0,05.",
-      "L’absence de preuve d’un effet n’est pas une preuve d’absence. L’IC reste compatible avec des effets bénéfiques ou défavorables."
+      "Un intervalle contenant 1 peut démontrer l’équivalence s’il est entièrement inclus dans les marges préspécifiées et correspond au test prévu."
     ],
     "en": [
       "Effect and uncertainty",
       "A frequentist 95% CI is constructed by a procedure that covers the parameter in 95% of repetitions under model assumptions. A p-value measures compatibility of the data with H₀ under the test, not the probability that H₀ is true. Report the effect, its interval and clinically relevant threshold.",
       "RR = 0.91, 95% CI [0.74, 1.13]. Can equivalence be concluded?",
-      "No: the interval crosses 1, and equivalence requires appropriate margins and design.",
+      "No: prespecified margins and an interval appropriate for the equivalence test are required.",
       "Yes: the p-value is above 0.05.",
-      "Absence of evidence of an effect is not evidence of absence. The interval remains compatible with beneficial or adverse effects."
+      "An interval containing 1 can establish equivalence if it lies entirely within the prespecified margins and matches the planned test."
     ],
     "wrong": {
       "fr": "Exemple fictif : avec des marges RR préspécifiées [0,80 ; 1,25], l’IC95 % [0,74 ; 1,13] dépasse la marge basse de 0,06. Une réduction du risque de 26 % reste compatible avec cet intervalle. Ne pas rejeter RR = 1 ne démontre pas l’équivalence. Pour un TOST à 5 %, utiliser l’IC90 % prévu par le protocole ; l’IC95 % fourni ne suffit pas à conclure. Revenir aux marges et à la méthode préspécifiées.",
