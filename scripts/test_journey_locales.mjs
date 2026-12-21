@@ -77,4 +77,9 @@ const powerPage=read('src/routes/game/power/+page.svelte');
 for(const phrase of ['832,2','834,1','832.2','834.1'])assert.ok(powerPage.includes(phrase));
 
 // Recruitment decision must reach the interpretation, survive reload and clear on reset.
-for(const marker of ["recruitmentChoice=answer","recruitmentChoice=d.recruitmentChoice","n,step,done,recruitmentChoice","done.filter(v=>v!==2&&v!==3)","recruitmentChoice='';move(0)","power-recruitment-summary","Cible non atteinte","Target missed"]) assert.ok(powerPage.includes(marker),marker);
+for(const marker of ["recruitmentChoice=answer","recruitmentChoice=d.recruitmentChoice","n,step,done,recruitmentChoice","done.filter(v=>v!==2&&v!==3)","recruitmentChoice='';transferChoice='';transferChecked=false;move(0)","power-recruitment-summary","Cible non atteinte","Target missed"]) assert.ok(powerPage.includes(marker),marker);
+
+// Transfer: both distractors miss the target; exact inflation and bilingual report.
+assert.equal(Math.ceil(planned.evaluable/.9),927);
+for(const [n,expected] of [[834,750.6],[918,826.2],[927,834.3]]) assert.ok(Math.abs(n*.9-expected)<1e-9);
+for(const marker of ["recruitmentChoice='';transferChoice='';transferChecked=false;move(0)","transferChoice=d.transferChoice","transferChecked=d.transferChecked===true","power-transfer-report","750,6","750.6","826,2","826.2","834,3","834.3","Validate transfer before concluding.","Transfert à valider avant de conclure."]) assert.ok(powerPage.includes(marker),marker);
