@@ -1236,6 +1236,13 @@ try {
   await inv.getByTestId('investigation-plan').click();await inv.screenshot({path:'visual-evidence/'+width+'-ncctg-plan-en.png'});
   await inv.getByTestId('investigation-reset').click();
   assert.equal(await inv.getByTestId('investigation-result').count(),0);
+  // Reset must clear the historical sensitivity decisions, not only the active result.
+  for(const locale of ['en','fr']){
+    await setLang(locale);
+    assert.equal(await inv.getByTestId('sensitivity-notebook').locator('tbody tr').count(),0);
+    assert.equal(await inv.getByTestId('investigation-export').isEnabled(),false);
+  }
+  await setLang('en');
   // A second defensible route: KM first, then inspect the naive alternative at 180 days.
   await inv.getByTestId('investigation-day').selectOption('180');
   await inv.locator('[name="investigation-method"][value="km"]').check();
