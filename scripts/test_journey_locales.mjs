@@ -77,9 +77,21 @@ const powerPage=read('src/routes/game/power/+page.svelte');
 for(const phrase of ['832,2','834,1','832.2','834.1'])assert.ok(powerPage.includes(phrase));
 
 // Recruitment decision must reach the interpretation, survive reload and clear on reset.
-for(const marker of ["recruitmentChoice=answer","recruitmentChoice=d.recruitmentChoice","n,step,done,recruitmentChoice","done.filter(v=>v!==2&&v!==3)","recruitmentChoice='';transferChoice='';transferChecked=false;move(0)","power-recruitment-summary","Cible non atteinte","Target missed"]) assert.ok(powerPage.includes(marker),marker);
+for(const marker of ["recruitmentChoice=answer","recruitmentChoice=d.recruitmentChoice","n,step,done,recruitmentChoice","done.filter(v=>v<step)","recruitmentChoice='';transferChoice='';transferChecked=false;move(0)","power-recruitment-summary","Cible non atteinte","Target missed"]) assert.ok(powerPage.includes(marker),marker);
 
 // Transfer: both distractors miss the target; exact inflation and bilingual report.
 assert.equal(Math.ceil(planned.evaluable/.9),927);
 for(const [n,expected] of [[834,750.6],[918,826.2],[927,834.3]]) assert.ok(Math.abs(n*.9-expected)<1e-9);
 for(const marker of ["recruitmentChoice='';transferChoice='';transferChecked=false;move(0)","transferChoice=d.transferChoice","transferChecked=d.transferChecked===true","power-transfer-report","750,6","750.6","826,2","826.2","834,3","834.3","Validate transfer before concluding.","Transfert à valider avant de conclure."]) assert.ok(powerPage.includes(marker),marker);
+
+// Execute the actual mission transition function, including recovery after each failed revision.
+const verifySource=powerPage.match(/  function verify\(\).*$/m)[0];
+const transition=new Function('step','answer','correct','done','recruitmentChoice','transferChoice','transferChecked','let checked=false;'+verifySource+'verify();return {done,recruitmentChoice,transferChoice,transferChecked};');
+for(let i=0;i<4;i++){
+ const failed=transition(i,i===2?'add':'wrong',false,[0,1,2,3],'inflate','927',true);
+ assert.deepEqual(failed.done,[0,1,2,3].slice(0,i));
+ assert.equal(failed.transferChoice,'');
+ assert.equal(failed.transferChecked,false);
+ const recovered=transition(i,i===2?'inflate':'correct',true,failed.done,failed.recruitmentChoice,'',false);
+ assert.deepEqual(recovered.done,[0,1,2,3].slice(0,i+1));
+}
