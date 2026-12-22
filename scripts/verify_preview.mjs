@@ -437,6 +437,31 @@ try {
         await overflow();
       }
     }
+
+    // The numerical plan must survive correction, transfer, reload and an upstream revision.
+    const summary=page.getByTestId('power-final-summary'),recruitment=page.getByTestId('power-recruitment-summary');
+    const transfer=page.getByTestId('power-transfer-feedback'),report=page.getByTestId('power-transfer-report');
+    const transferCheck=page.getByRole('button',{name:locale==='fr'?'Vérifier le transfert':'Check transfer',exact:true});
+    const transferRadio=v=>page.locator('input[name=power-transfer][value="'+v+'"]');
+    await summary.waitFor();await recruitment.filter({hasText:locale==='fr'?'834,1':'834.1'}).waitFor();
+    assert.equal(await transferCheck.isEnabled(),false);await transferRadio('834').check();await transferCheck.click();
+    await transfer.filter({hasText:locale==='fr'?'750,6':'750.6'}).waitFor();
+    await report.filter({hasText:locale==='fr'?'Transfert à valider':'Validate transfer'}).waitFor();
+    await transferRadio('918').check();await transferCheck.click();await transfer.filter({hasText:locale==='fr'?'826,2':'826.2'}).waitFor();
+    fs.mkdirSync('visual-evidence',{recursive:true});await transfer.evaluate(el=>el.scrollIntoView({block:'center'}));await transfer.screenshot({path:'visual-evidence/'+width+'-power-transfer-'+locale+'-wrong.png',animations:'disabled'});
+    await transferRadio('918').focus();await page.keyboard.press('ArrowDown');assert.equal(await transferRadio('927').isChecked(),true);
+    await transferCheck.focus();await page.keyboard.press('Enter');await transfer.filter({hasText:locale==='fr'?'834,3':'834.3'}).waitFor();
+    await report.filter({hasText:locale==='fr'?'Transfert validé':'Transfer validated'}).waitFor();
+    await transfer.evaluate(el=>el.scrollIntoView({block:'center'}));await transfer.screenshot({path:'visual-evidence/'+width+'-power-transfer-'+locale+'-correct.png',animations:'disabled'});
+    await page.reload();await report.filter({hasText:locale==='fr'?'Transfert validé':'Transfer validated'}).waitFor();assert.equal(await transferRadio('927').isChecked(),true);
+    await page.getByRole('button',{name:names[2],exact:true}).click();await page.locator('input[name=mission][value=add]').check();await check.click();
+    await summary.waitFor({state:'detached'});
+    await page.getByRole('button',{name:names[3],exact:true}).click();await recruitment.filter({hasText:locale==='fr'?'832,2':'832.2'}).waitFor();
+    await page.getByRole('button',{name:names[2],exact:true}).click();await page.locator('input[name=mission][value=inflate]').check();await check.click();assert.equal(await summary.count(),0);
+    await page.getByRole('button',{name:names[3],exact:true}).click();await page.locator('input[name=mission][value=safety]').check();await check.click();
+    await summary.waitFor();assert.equal(await transferCheck.isEnabled(),false);assert.equal(await transfer.count(),0);
+    await page.getByRole('button',{name:locale==='fr'?'Recommencer':'Reset',exact:true}).click();await summary.waitFor({state:'detached'});
+    await overflow();
   }
   await open('game/power/','en');
   await page.getByLabel('Target reduction',{exact:true}).fill('5');
