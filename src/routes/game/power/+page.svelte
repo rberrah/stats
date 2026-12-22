@@ -18,7 +18,7 @@
   const transferTarget=Math.ceil(reference.evaluable/.9);
   let recruited=$derived(recruitmentChoice==='add'?Math.ceil(reference.evaluable*1.05):recruitmentChoice==='inflate'?Math.ceil(reference.evaluable/.95):0);
   function move(i){step=i;answer='';guess='';checked=false;hint=false;}
-  function verify(){checked=true;if(step===2&&['add','inflate'].includes(answer)){recruitmentChoice=answer;if(!correct){done=done.filter(v=>v!==2&&v!==3);transferChoice='';transferChecked=false;}}if(correct&&!done.includes(step))done=[...done,step];}
+  function verify(){checked=true;if(step===2&&['add','inflate'].includes(answer))recruitmentChoice=answer;if(!correct){done=done.filter(v=>v<step);transferChoice='';transferChecked=false;}else if(!done.includes(step))done=[...done,step];}
   function defaults(){control=30;delta=7;alpha=.05;power=.9;loss=5;n=836;}
   function reset(){defaults();done=[];recruitmentChoice='';transferChoice='';transferChecked=false;move(0);}
   const valid=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
