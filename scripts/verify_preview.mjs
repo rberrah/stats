@@ -1239,8 +1239,9 @@ try {
   // Reset must clear the historical sensitivity decisions, not only the active result.
   for(const locale of ['en','fr']){
     await setLang(locale);
-    assert.equal(await inv.getByTestId('sensitivity-notebook').locator('tbody tr').count(),0);
-    assert.equal(await inv.getByTestId('investigation-export').isEnabled(),false);
+    // The entire result workspace is absent until a new analysis is run.
+    assert.equal(await inv.getByTestId('sensitivity-notebook').count(),0);
+    assert.equal(await inv.getByTestId('investigation-export').count(),0);
   }
   await setLang('en');
   // A second defensible route: KM first, then inspect the naive alternative at 180 days.
@@ -1265,11 +1266,17 @@ try {
   await inv.getByTestId('investigation-gap').fill('0.05');
   await inv.getByTestId('investigation-check-gap').click();
   await inv.getByTestId('investigation-conclude').click();
+  assert.equal(await inv.getByTestId('sensitivity-notebook').count(),1);
+  assert.equal(await inv.getByTestId('sensitivity-notebook').locator('tbody tr').count(),0);
+  assert.match(await inv.getByTestId('sensitivity-comparison-status').innerText(),/Comparison incomplete/);
+  assert.equal(await inv.getByTestId('investigation-export').isEnabled(),false);
   await sensitivityDay.selectOption('180');
   await sensitivityChoice('positive').check();
   assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
   await sensitivityDay.selectOption('730');
   await sensitivityChoice('uncertain').check();
+  assert.equal(await inv.getByTestId('sensitivity-notebook').locator('tbody tr').count(),2);
+  assert.deepEqual(await inv.getByTestId('sensitivity-notebook').locator('tbody th').allTextContents(),['180','730']);
   assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
   await inv.getByTestId('investigation-freeze').click();
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
