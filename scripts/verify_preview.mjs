@@ -1131,17 +1131,36 @@ try {
       assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
       await sensitivityChoice(horizon==='730'?'uncertain':'positive').check();
       assert.match(await sensitivityFeedback.innerText(),/^Correct/);
-      assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
+      // The first locale must compare an identified contrast with an unidentified sign.
+      const comparisonReady=locale==='en'||horizon==='730';
+      assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),comparisonReady);
+      assert.ok((await inv.getByTestId('sensitivity-comparison-status').innerText()).includes(comparisonReady?(locale==='fr'?'Comparaison justifiée':'Comparison justified'):(locale==='fr'?'Comparaison à compléter':'Comparison incomplete')));
+      if(!comparisonReady)continue;
+      if(horizon==='730'&&locale==='fr'){
+        const notebook=inv.getByTestId('sensitivity-notebook');
+        assert.equal(await notebook.locator('tbody tr').count(),3);
+        assert.match(await notebook.innerText(),/Comparaison justifiée/);
+        await notebook.scrollIntoViewIfNeeded();
+        await page.screenshot({path:'visual-evidence/'+width+'-ncctg-sensitivity-notebook-fr.png',animations:'disabled'});
+      }
       await inv.getByTestId('investigation-freeze').click();
       const [sensitivityReport]=await Promise.all([page.waitForEvent('download'),inv.getByTestId('investigation-export').click()]);
       const sensitivityReportText=fs.readFileSync(await sensitivityReport.path(),'utf8');
       assert.ok(sensitivityReportText.includes((locale==='fr'?'Sensibilité à la censure':'Censoring sensitivity')+' | '+horizon+' d'));
       assert.ok(sensitivityReportText.includes(horizon==='730'?(locale==='fr'?'Signe non identifié':'Sign not identified'):(locale==='fr'?'Contraste descriptif positif':'Positive descriptive contrast')));
+      assert.ok(sensitivityReportText.includes(locale==='fr'?'Comparaison des horizons effectivement examinés':'Comparison of horizons actually reviewed'));assert.match(sensitivityReportText,/730 d \| Δ \[/);
       await sensitivityDay.selectOption(horizon==='730'?'180':'730');
       assert.equal(await inv.getByTestId('investigation-export').isEnabled(),false);
     }
   }
   await setLang('en');
+  // A later wrong revision of the only sign-uncertain horizon invalidates comparison.
+  await sensitivityDay.selectOption('730');await sensitivityChoice('positive').check();
+  assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
+  assert.match(await inv.getByTestId('sensitivity-comparison-status').innerText(),/Comparison incomplete/);
+  await sensitivityChoice('uncertain').check();assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
+  await inv.getByTestId('sensitivity-notebook').scrollIntoViewIfNeeded();
+  await page.screenshot({path:'visual-evidence/'+width+'-ncctg-sensitivity-notebook-en.png',animations:'disabled'});
   await sensitivityDay.selectOption('365');
   await sensitivityChoice('positive').check();
   assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
@@ -1164,6 +1183,8 @@ try {
   assert.match(await inv.getByTestId('investigation-comparison').innerText(),/53,41%/);
   await page.reload();
   await inv.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  assert.equal(await inv.getByTestId('sensitivity-notebook').locator('tbody tr').count(),3);
+  assert.match(await inv.getByTestId('sensitivity-comparison-status').innerText(),/Comparaison justifiée/);
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
   await setTheme('light');
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
@@ -1239,6 +1260,10 @@ try {
   await inv.getByTestId('investigation-conclude').click();
   await sensitivityDay.selectOption('180');
   await sensitivityChoice('positive').check();
+  assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
+  await sensitivityDay.selectOption('730');
+  await sensitivityChoice('uncertain').check();
+  assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
   await inv.getByTestId('investigation-freeze').click();
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
   const [earlyReport]=await Promise.all([page.waitForEvent('download'),inv.getByTestId('investigation-export').click()]);
