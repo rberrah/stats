@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {horizonSummary,survivalContrast,reviewProgress,reviewHorizon,validKMAnswer,validatedSurvivalSteps,reachableSurvivalStep} from '../src/lib/game/survivalReview.js';
+import {horizonSummary,survivalContrast,reviewProgress,reviewHorizon,validKMAnswer,validatedSurvivalSteps,reachableSurvivalStep,censoringSensitivity,normalizeSensitivityReviews,sensitivityReviewRows,sensitivityComparisonReady} from '../src/lib/game/survivalReview.js';
 const data=JSON.parse(fs.readFileSync(new URL('../src/lib/game/ncctg-aggregate.json',import.meta.url),'utf8'));
 const get=day=>data.groups.map(g=>horizonSummary(g.counts,day));
 const fixtures=[
@@ -51,3 +51,25 @@ console.log('Guided survival restoration, invalidation and free navigation passe
 assert.equal(validKMAnswer('100.1',1),false);
 assert.equal(validKMAnswer('100,0',1),true);
 assert.equal(validKMAnswer('−0.01',0),false);
+
+
+// Real aggregate data: positive empirical contrast at 180/365, unidentified sign at 730.
+const expectedBounds=[[180,23.1951871657754,29.38948306595365,'positive'],[365,6.327985739750447,35.76203208556149,'positive'],[730,-6.907308377896615,33.26648841354724,'uncertain']];
+for(const [day,lo,hi,expected] of expectedBounds){
+ const r=censoringSensitivity(data.groups,day);
+ assert.ok(Math.abs(100*r.contrast[0]-lo)<1e-10);assert.ok(Math.abs(100*r.contrast[1]-hi)<1e-10);
+ assert.equal(r.expected,expected);
+ assert.deepEqual(r.km,get(day).map(x=>x.s));
+}
+const entries=[{day:365,choice:'positive'},{day:730,choice:'positive'}];
+assert.equal(sensitivityComparisonReady(data.groups,entries),false);
+const corrected=[...entries,{day:730,choice:'uncertain'}];
+assert.equal(sensitivityComparisonReady(data.groups,corrected),true);
+assert.equal(sensitivityComparisonReady(data.groups,[{day:180,choice:'positive'},{day:365,choice:'positive'}]),false);
+assert.equal(sensitivityComparisonReady(data.groups,[...corrected,{day:365,choice:'causal'}]),false);
+assert.deepEqual(normalizeSensitivityReviews([null,{day:999,choice:'positive'},{day:'365',choice:'positive'},{day:180,choice:'wrong'},...corrected]),[{day:365,choice:'positive'},{day:730,choice:'uncertain'}]);
+assert.deepEqual(sensitivityReviewRows(data.groups,corrected).map(x=>[x.day,x.correct]),[[365,true],[730,true]]);
+assert.deepEqual(sensitivityReviewRows(data.groups,entries).map(x=>[x.day,x.correct]),[[365,true],[730,false]]);
+assert.equal(sensitivityComparisonReady(data.groups,JSON.parse(JSON.stringify(corrected))),true);
+assert.equal(sensitivityComparisonReady(data.groups,[]),false);
+console.log('NCCTG sensitivity comparison: independent bounds, both scenarios, latest-choice invalidation and restoration passed');
