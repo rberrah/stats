@@ -19,6 +19,15 @@
         "multiply the sample size by sixteen"
       ],
       "correct": 0
+    },
+    {
+      "prompt": "Transfer (fictional example): with 100 participants, the width is 0.60 mmol/L. In a new population, the standard deviation increases by 50%. What sample size targets a width of 0.30 mmol/L at a constant critical quantile?",
+      "options": [
+        "400 participants",
+        "900 participants",
+        "600 participants"
+      ],
+      "correct": 1
     }
   ],
   "steps": [
