@@ -8,3 +8,5 @@ assert.ok(Math.abs((.20-.16)*100-4)<1e-9);
 assert.ok(Math.abs((.36-.20)*100-16)<1e-9);
 for(const phrase of ['Retry with 80','Réessayez avec 80','Censoring does not mean death','Une censure ne signifie pas un décès','censorRevealed=false','disabled={!censorChoice}']) assert.ok(source.includes(phrase),phrase);
 console.log('RECOVERY censoring transfer: numeric and source checks passed');
+
+for(const phrase of ["const snapshot={censorChoice,censorRevealed,stage","['crude','km','death'].includes(d.censorChoice)","Boolean(censorChoice&&d.censorRevealed===true)","judgment,censorChoice,censorRevealed])","Simulated transfer (independent of RECOVERY)","Transfert simulé (indépendant de RECOVERY)","16%, denominator error","36%, censoring counted as death","Kaplan–Meier 20%, independent censoring assumed","censorRevealed=false;invalidate()"]) assert.ok(source.includes(phrase),phrase);
