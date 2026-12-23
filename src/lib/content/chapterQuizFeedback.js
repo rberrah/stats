@@ -2207,8 +2207,8 @@ export const chapterQuizFeedback = {
         "correct": 0,
         "feedback": [
           "À variance et quantile critique approximativement constants, quadrupler n divise 1/√n par deux. Le quantile de Student varie aussi à petit effectif.",
-          "Doubler n réduit approximativement la largeur d'un facteur 1/√2, pas de moitié.",
-          "Multiplier n par seize réduit approximativement la largeur à un quart, au-delà de l'objectif."
+          "Exemple fictif : de 100 à 200 sujets, une largeur de 0,60 mmol/L devient environ 0,424 mmol/L (0,60/√2), et non 0,30. Pour atteindre 0,30, viser 400 sujets à variance et quantile constants.",
+          "Exemple fictif : de 100 à 1 600 sujets, la largeur de 0,60 mmol/L devient 0,15 mmol/L (0,60/4). Cette précision supplémentaire dépasse l'objectif de 0,30 ; 400 sujets suffisent sous les mêmes hypothèses."
         ]
       }
     ],
@@ -2237,8 +2237,8 @@ export const chapterQuizFeedback = {
         "correct": 0,
         "feedback": [
           "With approximately constant variance and critical quantile, quadrupling n halves 1/√n. The Student critical value also changes at small n.",
-          "Doubling n reduces width approximately by 1/√2, not by half.",
-          "Multiplying n by sixteen approximately quarters the width, exceeding the requested precision."
+          "Fictional example: from 100 to 200 participants, a width of 0.60 mmol/L becomes approximately 0.424 mmol/L (0.60/√2), not 0.30. To reach 0.30, target 400 participants at constant variance and critical quantile.",
+          "Fictional example: from 100 to 1,600 participants, a width of 0.60 mmol/L becomes 0.15 mmol/L (0.60/4). This exceeds the precision target of 0.30; 400 participants suffice under the same assumptions."
         ]
       }
     ]
