@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const source=readFileSync(new URL('../src/lib/components/RecoveryInvestigation.svelte',import.meta.url),'utf8');
+assert.equal(16/100,.16);
+assert.equal(16/(100-20),.20);
+assert.equal((16+20)/100,.36);
+assert.ok(Math.abs((.20-.16)*100-4)<1e-9);
+assert.ok(Math.abs((.36-.20)*100-16)<1e-9);
+for(const phrase of ['Retry with 80','Réessayez avec 80','Censoring does not mean death','Une censure ne signifie pas un décès','censorRevealed=false','disabled={!censorChoice}']) assert.ok(source.includes(phrase),phrase);
+console.log('RECOVERY censoring transfer: numeric and source checks passed');
