@@ -8,6 +8,7 @@
  const fmt=(n,d=2)=>n.toLocaleString($language==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
  const levels={'90':1.644853626951,'95':1.959963984540054,'99':2.575829303549};
  const table=contingency([recovery.treated,recovery.nt-recovery.treated,recovery.control,recovery.nc-recovery.control]);
+ let censorChoice=$state(''),censorRevealed=$state(false);
  const key='stats-recovery-investigation-v1';
  const methodName=m=>m==='pearson'?t('Risques par groupe + Pearson','Group risks + Pearson'):m==='fisher'?t('Risques par groupe + Fisher','Group risks + Fisher'):m==='pooled'?t('Dénominateur commun','Common denominator'):t('Rapport de taux ajusté','Adjusted rate ratio');
  const validMethod=m=>['pearson','fisher','pooled','adjusted'].includes(m);
@@ -32,7 +33,7 @@
  function invalidate(){frozen='';}
  function execute(){if(!validMethod(method)||!prediction.trim())return;history=[...history,{method,level,margin,prediction}].slice(-24);active=history.length-1;checked=false;judgment='';invalidate();go(1);}
  function restore(i){const r=history[i];if(!r)return;active=i;method=r.method;level=r.level;margin=r.margin;prediction=r.prediction;checked=false;judgment='';invalidate();}
- function reset(){method='';level='95';margin=3;prediction='';history=[];active=-1;reason='';limits='';judgment='';checked=false;invalidate();go(0);}
+ function reset(){censorChoice='';censorRevealed=false;method='';level='95';margin=3;prediction='';history=[];active=-1;reason='';limits='';judgment='';checked=false;invalidate();go(0);}
  onMount(()=>{try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d){history=Array.isArray(d.history)?d.history.filter(validRun).slice(-24):[];active=Number.isInteger(d.active)&&d.active>=0&&d.active<history.length?d.active:history.length-1;method=validMethod(d.method)?d.method:'';level=Object.hasOwn(levels,d.level)?d.level:'95';margin=[.5,3,6].includes(d.margin)?d.margin:3;prediction=typeof d.prediction==='string'?d.prediction:'';stage=history.length&&[1,2].includes(d.stage)?d.stage:0;reason=typeof d.reason==='string'?d.reason:'';limits=typeof d.limits==='string'?d.limits:'';judgment=['distinct','same'].includes(d.judgment)?d.judgment:'';checked=d.checked===true;frozen=typeof d.frozen==='string'?d.frozen:'';}}catch{}ready=true;});
  $effect(()=>{const snapshot={stage,method,level,margin,prediction,history,active,reason,limits,judgment,checked,frozen};if(ready)try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{}});
  function report(){
@@ -41,6 +42,15 @@
   const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='RECOVERY-investigation-'+$language+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
 </script>
+<section class="card" data-testid="rec-censoring-decision">
+ <h3>{t('Décision de transfert : suivi incomplet','Transfer decision: incomplete follow-up')}</h3>
+ <p>{t('Simulation pédagogique indépendante de RECOVERY : 100 patients, 20 censurés au jour 5, puis 16 décès au jour 10, aucun autre événement avant J28. Estimez le risque à J28 sous hypothèse de censure indépendante.','Teaching simulation independent of RECOVERY: 100 patients, 20 censored on day 5, then 16 deaths on day 10, no further events before day 28. Estimate day-28 risk assuming independent censoring.')}</p>
+ <fieldset><legend>{t('Prédisez avant de révéler','Predict before revealing')}</legend>
+ {#each ['crude','km','death'] as option}<label><input type="radio" name="rec-censor-transfer" value={option} bind:group={censorChoice} onchange={()=>censorRevealed=false}/> {option==='crude'?'16%':option==='km'?'20%':'36%'}</label>{/each}
+ </fieldset>
+ <button class="btn btn-outline" disabled={!censorChoice} onclick={()=>censorRevealed=true}>{t('Vérifier','Check')}</button>
+ {#if censorRevealed}<p class="note" role="status">{censorChoice==='crude'?t('16/100 = 16 % : sous-estimation de 4 points par rapport à Kaplan–Meier. Les 20 censurés ne sont plus à risque au jour 10. Réessayez avec 80 au dénominateur.','16/100 = 16%: 4 percentage points below Kaplan–Meier. The 20 censored participants are no longer at risk on day 10. Retry with 80 as denominator.'):censorChoice==='death'?t('36/100 = 36 % : vous avez assimilé 20 censures à des décès. Cela dépasse Kaplan–Meier de 16 points. Une censure ne signifie pas un décès.','36/100 = 36%: you counted 20 censorings as deaths. This exceeds Kaplan–Meier by 16 points. Censoring does not mean death.'):t('Exact : 1 − (1 − 16/80) = 20 %. Si la censure dépend du pronostic, cette estimation peut être biaisée ; les seuls effectifs RECOVERY ne permettent pas ce calcul.','Correct: 1 − (1 − 16/80) = 20%. If censoring depends on prognosis, this estimate may be biased; RECOVERY aggregate counts alone cannot support this calculation.')}</p>{/if}
+ </section>
 <section class="card investigation" data-testid="recovery-investigation" data-ready={ready}>
  <div class="top"><h2>{t('Mission : mesurer le bénéfice du traitement','Mission: measure treatment benefit')}</h2><button class="btn btn-outline" onclick={reset} data-testid="rec-reset">{t('Recommencer l’investigation','Reset investigation')}</button></div>
  <p>{t('En 2020, une équipe souhaite savoir si l’assignation à la dexaméthasone réduit la mortalité à 28 jours chez les patients hospitalisés. Quelle conclusion peut-elle défendre avec les seuls effectifs publiés ?','In 2020, a team wants to know whether assignment to dexamethasone reduces 28-day mortality in hospitalized patients. What conclusion can it defend from published counts alone?')}</p>
