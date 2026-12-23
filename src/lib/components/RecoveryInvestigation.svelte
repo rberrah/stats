@@ -44,7 +44,7 @@
 </script>
 <section class="card" data-testid="rec-censoring-decision">
  <h3>{t('Décision de transfert : suivi incomplet','Transfer decision: incomplete follow-up')}</h3>
- <p>{t('Simulation pédagogique indépendante de RECOVERY : 100 patients, 20 censurés au jour 5, puis 16 décès au jour 10, aucun autre événement avant J28. Estimez le risque à J28 sous hypothèse de censure indépendante.','Teaching simulation independent of RECOVERY: 100 patients, 20 censored on day 5, then 16 deaths on day 10, no further events before day 28. Estimate day-28 risk assuming independent censoring.')}</p>
+ <p>{t('Simulation pédagogique indépendante de RECOVERY : 100 patients, 20 censurés au jour 5, puis 16 décès au jour 10, aucun autre événement avant J28. Estimez le risque à J28 sous hypothèse de censure indépendante. Choisissez aussi mentalement la population encore à risque juste avant J10 : les patients censurés ne sont ni des décès ni des survivants confirmés à J28.','Teaching simulation independent of RECOVERY: 100 patients, 20 censored on day 5, then 16 deaths on day 10, no further events before day 28. Estimate day-28 risk assuming independent censoring. First identify the risk set immediately before day 10: censored patients are neither deaths nor confirmed day-28 survivors.')}</p>
  <fieldset><legend>{t('Prédisez avant de révéler','Predict before revealing')}</legend>
  {#each ['crude','km','death'] as option}<label><input type="radio" name="rec-censor-transfer" value={option} bind:group={censorChoice} onchange={()=>{censorRevealed=false;invalidate();}}/> {option==='crude'?'16%':option==='km'?'20%':'36%'}</label>{/each}
  </fieldset>
