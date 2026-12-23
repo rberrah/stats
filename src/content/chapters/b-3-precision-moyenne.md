@@ -24,6 +24,12 @@ quiz:
       - "doubler le nombre de sujets, car la largeur diminue proportionnellement à leur nombre."
       - "multiplier le nombre de sujets par seize, la précision ne progressant que très lentement."
     correct: 0
+  - prompt: "Transfert (exemple fictif) : avec 100 sujets, la largeur est de 0,60 mmol/L. Dans une nouvelle population, l'écart-type augmente de 50 %. Quel effectif vise une largeur de 0,30 mmol/L, à quantile critique constant ?"
+    options:
+      - "400 sujets"
+      - "900 sujets"
+      - "600 sujets"
+    correct: 1
 ---
 
 <!-- step:title="Une moyenne sans sa précision ne veut rien dire" -->

@@ -2207,8 +2207,22 @@ export const chapterQuizFeedback = {
         "correct": 0,
         "feedback": [
           "À variance et quantile critique approximativement constants, quadrupler n divise 1/√n par deux. Le quantile de Student varie aussi à petit effectif.",
-          "Doubler n réduit approximativement la largeur d'un facteur 1/√2, pas de moitié.",
-          "Multiplier n par seize réduit approximativement la largeur à un quart, au-delà de l'objectif."
+          "Exemple fictif : de 100 à 200 sujets, une largeur de 0,60 mmol/L devient environ 0,424 mmol/L (0,60/√2), et non 0,30. Pour atteindre 0,30, viser 400 sujets à variance et quantile constants.",
+          "Exemple fictif : de 100 à 1 600 sujets, la largeur de 0,60 mmol/L devient 0,15 mmol/L (0,60/4). Cette précision supplémentaire dépasse l'objectif de 0,30 ; 400 sujets suffisent sous les mêmes hypothèses."
+        ]
+      },
+      {
+        "prompt": "Transfert (exemple fictif) : avec 100 sujets, la largeur est de 0,60 mmol/L. Dans une nouvelle population, l'écart-type augmente de 50 %. Quel effectif vise une largeur de 0,30 mmol/L, à quantile critique constant ?",
+        "options": [
+          "400 sujets",
+          "900 sujets",
+          "600 sujets"
+        ],
+        "correct": 1,
+        "feedback": [
+          "400 sujets donnent 0,45 mmol/L : quadrupler n ne compense pas la hausse de l'écart-type. Il faut intégrer son carré dans le calcul.",
+          "900 sujets donnent 0,30 mmol/L : n = 100 × (1,5 × 2)². Vérifier ensuite les hypothèses et le quantile de Student si nécessaire.",
+          "600 sujets donnent environ 0,367 mmol/L : multiplier linéairement 400 par 1,5 est insuffisant, car l'effectif dépend du carré de l'écart-type."
         ]
       }
     ],
@@ -2237,8 +2251,22 @@ export const chapterQuizFeedback = {
         "correct": 0,
         "feedback": [
           "With approximately constant variance and critical quantile, quadrupling n halves 1/√n. The Student critical value also changes at small n.",
-          "Doubling n reduces width approximately by 1/√2, not by half.",
-          "Multiplying n by sixteen approximately quarters the width, exceeding the requested precision."
+          "Fictional example: from 100 to 200 participants, a width of 0.60 mmol/L becomes approximately 0.424 mmol/L (0.60/√2), not 0.30. To reach 0.30, target 400 participants at constant variance and critical quantile.",
+          "Fictional example: from 100 to 1,600 participants, a width of 0.60 mmol/L becomes 0.15 mmol/L (0.60/4). This exceeds the precision target of 0.30; 400 participants suffice under the same assumptions."
+        ]
+      },
+      {
+        "prompt": "Transfer (fictional example): with 100 participants, the width is 0.60 mmol/L. In a new population, the standard deviation increases by 50%. What sample size targets a width of 0.30 mmol/L at a constant critical quantile?",
+        "options": [
+          "400 participants",
+          "900 participants",
+          "600 participants"
+        ],
+        "correct": 1,
+        "feedback": [
+          "400 participants give 0.45 mmol/L: quadrupling n does not compensate for the higher standard deviation. Its square must enter the calculation.",
+          "900 participants give 0.30 mmol/L: n = 100 × (1.5 × 2)². Then check assumptions and the Student critical value if needed.",
+          "600 participants give approximately 0.367 mmol/L: multiplying 400 by 1.5 linearly is insufficient because sample size depends on the squared standard deviation."
         ]
       }
     ]
