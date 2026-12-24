@@ -1468,6 +1468,26 @@ try {
   await open('game/');
   const ri=page.getByTestId('recovery-investigation');
   await ri.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  const transfer=ri.getByTestId('rec-censoring-decision');
+  async function resolveCensoring(wrong=false){
+    if(wrong){
+      await transfer.locator('[name="rec-censor-transfer"][value="crude"]').check();
+      await transfer.getByRole('button',{name:'Check',exact:true}).click();
+      assert.match(await transfer.innerText(),/4 percentage points below/);
+      assert.equal(await ri.getByTestId('rec-freeze').isEnabled(),false);
+    }
+    await transfer.locator('[name="rec-censor-transfer"][value="km"]').check();
+    await transfer.getByRole('button',{name:'Check',exact:true}).click();
+    if(wrong){
+      await transfer.locator('[name="rec-informative-transfer"][value="km"]').check();
+      await transfer.getByRole('button',{name:'Check bounds',exact:true}).click();
+      assert.match(await transfer.innerText(),/prevent point identification/);
+      assert.equal(await ri.getByTestId('rec-freeze').isEnabled(),false);
+    }
+    await transfer.locator('[name="rec-informative-transfer"][value="bounds"]').check();
+    await transfer.getByRole('button',{name:'Check bounds',exact:true}).click();
+    assert.match(await transfer.innerText(),/not a confidence interval/);
+  }
   await ri.getByTestId('rec-reset').click();
   assert.equal(await ri.getByTestId('rec-result').count(),0);
   await ri.locator('[name="rec-invest-method"][value="pooled"]').check();
@@ -1502,13 +1522,15 @@ try {
   assert.equal(await ri.getByTestId('rec-freeze').isEnabled(),false);
   await ri.locator('[name="rec-judgment"][value="distinct"]').check();
   await ri.getByTestId('rec-check').click();
+  await resolveCensoring(true);
   await ri.getByTestId('rec-freeze').click();
   assert.equal(await ri.getByTestId('rec-export').isEnabled(),true);
   const [recInvReport]=await Promise.all([page.waitForEvent('download'),ri.getByTestId('rec-export').click()]);
   const recInvText=fs.readFileSync(await recInvReport.path(),'utf8');
-  assert.match(recInvText,/invalid risks/);assert.match(recInvText,/not reconstructible/);assert.match(recInvText,/CI 99%/);
+  assert.match(recInvText,/invalid risks/);assert.match(recInvText,/not reconstructible/);assert.match(recInvText,/CI 99%/);assert.match(recInvText,/compatible risk 16–36%/);
   for(const locale of ['fr','en']){
     await setLang(locale);await setTheme(locale==='fr'?'light':'dark');
+    assert.match(await transfer.innerText(),locale==='fr'?/pas un intervalle de confiance/:/not a confidence interval/);
     for(const n of [0,1,2]){
       await ri.getByTestId('rec-stage-'+n).focus();await page.keyboard.press('Enter');
       await page.waitForFunction(id=>document.activeElement?.id===id,['rec-plan-heading','rec-observe-heading','rec-conclude-heading'][n]);
@@ -1535,7 +1557,7 @@ try {
   await ri.getByTestId('rec-reason').fill('Fisher p-value unchanged; 99% interval includes one.');
   await ri.getByTestId('rec-limits').fill('Aggregate observed outcomes; distinct published rate ratio.');
   await ri.locator('[name="rec-judgment"][value="distinct"]').check();
-  await ri.getByTestId('rec-check').click();await ri.getByTestId('rec-freeze').click();
+  await ri.getByTestId('rec-check').click();await resolveCensoring();await ri.getByTestId('rec-freeze').click();
   assert.equal(await ri.getByTestId('rec-export').isEnabled(),true);
   await page.reload();await ri.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
   assert.equal(await ri.getByTestId('rec-export').isEnabled(),true);
