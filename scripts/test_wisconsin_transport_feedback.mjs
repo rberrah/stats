@@ -7,3 +7,6 @@ for(const fragment of ["transferChecked&&transfer==='ranking'","transferChecked=
 const ppv=(se,sp,p)=>se*p/(se*p+(1-sp)*(1-p));
 assert.ok(Math.abs(ppv(.9,.9,.01)-1/12)<1e-12);
 assert.ok(ppv(.9,.9,.01)<ppv(.9,.9,.1));
+
+for(const fragment of ["if(!firstTransfer)firstTransfer=transfer","transferChecked,firstTransfer}","firstTransfer=['ranking','equal','auc'].includes(d.firstTransfer)","Premier choix de transfert","First transfer choice","transferChecked=false;firstTransfer=''"]) assert.ok(s.includes(fragment),fragment);
+let first=''; for(const choice of ['equal','auc','ranking']) if(!first) first=choice; assert.equal(first,'equal');
