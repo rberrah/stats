@@ -10,3 +10,8 @@ for(const phrase of ['Retry with 80','Réessayez avec 80','Censoring does not me
 console.log('RECOVERY censoring transfer: numeric and source checks passed');
 
 for(const phrase of ["const snapshot={censorChoice,censorRevealed,stage","['crude','km','death'].includes(d.censorChoice)","Boolean(censorChoice&&d.censorRevealed===true)","judgment,censorChoice,censorRevealed])","Simulated transfer (independent of RECOVERY)","Transfert simulé (indépendant de RECOVERY)","16%, denominator error","36%, censoring counted as death","Kaplan–Meier 20%, independent censoring assumed","censorRevealed=false;invalidate()"]) assert.ok(source.includes(phrase),phrase);
+
+assert.ok(source.includes("&&censorRevealed&&censorChoice==='km'"));
+assert.ok(source.indexOf('data-testid="rec-censoring-decision"')>source.indexOf('id="rec-panel-2"'));
+assert.ok(source.indexOf('data-testid="rec-censoring-decision"')<source.indexOf('data-testid="rec-freeze"'));
+for(const phrase of ['correctly resolved censoring transfer','transfert sur la censure correctement résolu','observed risk set','ensemble à risque observé']) assert.ok(source.includes(phrase),phrase);
