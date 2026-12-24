@@ -10,3 +10,6 @@ assert.ok(ppv(.9,.9,.01)<ppv(.9,.9,.1));
 
 for(const fragment of ["if(!firstTransfer)firstTransfer=transfer","transferChecked,firstTransfer}","firstTransfer=['ranking','equal','auc'].includes(d.firstTransfer)","Premier choix de transfert","First transfer choice","transferChecked=false;firstTransfer=''"]) assert.ok(s.includes(fragment),fragment);
 let first=''; for(const choice of ['equal','auc','ranking']) if(!first) first=choice; assert.equal(first,'equal');
+
+for(const fragment of ["les faux positifs pèsent davantage","false positives carry more weight","la ROC compare les distributions conditionnelles","ROC compares conditional distributions","pct(projected.ppv)+' → '+pct(decisionProjection(p,.01,run.cost).ppv)"]) assert.ok(s.includes(fragment),fragment);
+assert.ok(Math.abs(ppv(.9,.9,.1)-.5)<1e-12);
