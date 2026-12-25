@@ -353,13 +353,33 @@ try {
   await wi.locator('[name="wi-judgment"][value="external"]').check();
   await wi.getByTestId('wi-check').click();assert.equal(await wi.getByTestId('wi-freeze').isEnabled(),false);
   await wi.locator('[name="wi-judgment"][value="bounded"]').check();
-  await wi.getByTestId('wi-check').click();await wi.getByTestId('wi-freeze').click();
+  await wi.getByTestId('wi-check').click();
+  assert.equal(await wi.getByTestId('wi-freeze').isEnabled(),false);
+  await wi.locator('[name="wi-transfer"][value="equal"]').check();
+  await wi.getByTestId('wi-transfer-check').click();
+  await wi.getByRole('status').filter({hasText:'PPV depends on prevalence'}).waitFor();
+  assert.equal(await wi.getByTestId('wi-freeze').isEnabled(),false);
+  await setLang('fr');
+  await wi.getByRole('status').filter({hasText:'La VPP dépend de la prévalence'}).waitFor();
+  await wi.locator('[name="wi-transfer"][value="auc"]').check();
+  await wi.getByTestId('wi-transfer-check').click();
+  await wi.getByRole('status').filter({hasText:'Le classement conditionnel ne change pas'}).waitFor();
+  assert.equal(await wi.getByTestId('wi-freeze').isEnabled(),false);
+  await wi.locator('[name="wi-transfer"][value="ranking"]').check();
+  await wi.getByTestId('wi-transfer-check').click();
+  await wi.getByTestId('wi-freeze').click();
+  await page.reload();await wi.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
+  assert.equal(await wi.getByTestId('wi-export').isEnabled(),true);
+  const [frTransferReport]=await Promise.all([page.waitForEvent('download'),wi.getByTestId('wi-export').click()]);
+  assert.match(fs.readFileSync(await frTransferReport.path(),'utf8'),/Premier choix de transfert : AUC et VPP identiques/);
+  await setLang('en');
   assert.equal(await wi.getByTestId('wi-export').isEnabled(),true);
   const [wiReport]=await Promise.all([page.waitForEvent('download'),wi.getByTestId('wi-export').click()]);
   const wiText=fs.readFileSync(await wiReport.path(),'utf8');
   assert.match(wiText,/TP=191 FP=75 FN=21 TN=282/);
   assert.match(wiText,/prevalence 1%/);
   assert.match(wiText,/No external validation/);
+  assert.match(wiText,/First transfer choice: AUC and PPV unchanged/);
   for(const locale of ['fr','en']){
     await setLang(locale);await setTheme(locale==='fr'?'light':'dark');
     for(const n of [0,1,2]){
@@ -394,7 +414,10 @@ try {
   await wi.getByTestId('wi-reason').fill('Loss 373.89 at selected 25% scenario.');
   await wi.getByTestId('wi-limits').fill('Fictional costs, no independent validation.');
   await wi.locator('[name="wi-judgment"][value="bounded"]').check();
-  await wi.getByTestId('wi-check').click();await wi.getByTestId('wi-freeze').click();
+  await wi.getByTestId('wi-check').click();
+  await wi.locator('[name="wi-transfer"][value="ranking"]').check();
+  await wi.getByTestId('wi-transfer-check').click();
+  await wi.getByTestId('wi-freeze').click();
   assert.equal(await wi.getByTestId('wi-export').isEnabled(),true);
   await page.reload();await wi.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
   assert.equal(await wi.getByTestId('wi-export').isEnabled(),true);
