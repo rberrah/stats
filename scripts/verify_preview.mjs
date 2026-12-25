@@ -1139,6 +1139,26 @@ try {
   await inv.getByTestId('investigation-gap').fill('6.31');
   await inv.getByTestId('investigation-check-gap').click();
   await inv.getByTestId('investigation-conclude').click();
+  const rmstOption=(name,value)=>inv.locator('[name="'+name+'"][value="'+value+'"]');
+  async function completeRmst(tau,answer,firstRound=true){
+   const panel=inv.getByTestId('investigation-rmst');
+   if(firstRound){
+    await rmstOption('rmst-choice','point').check();assert.match(await inv.getByTestId('rmst-choice-feedback').innerText(),/unitless/);assert.equal(await inv.getByTestId('rmst-values').count(),0);
+    await rmstOption('rmst-choice','lifetime').check();assert.match(await inv.getByTestId('rmst-choice-feedback').innerText(),/extrapolation/);
+   }
+   await rmstOption('rmst-choice','area').check();
+   const values=await inv.getByTestId('rmst-values').innerText();
+   assert.match(values,tau===365?/280\.95.*days/s:/163\.70.*days/s);assert.match(values,tau===365?/205\.25.*days/s:/140\.25.*days/s);
+   await inv.getByTestId('rmst-gap').fill('0');await inv.getByTestId('rmst-check').click();assert.match(await inv.getByTestId('rmst-gap-feedback').innerText(),/Subtract/);
+   assert.equal(await rmstOption('rmst-conclusion','descriptive').count(),0);
+   await inv.getByTestId('rmst-gap').fill(answer);await inv.getByTestId('rmst-check').click();assert.match(await inv.getByTestId('rmst-gap-feedback').innerText(),/Correct/);
+   await rmstOption('rmst-conclusion','lifetime').check();assert.match(await inv.getByTestId('rmst-conclusion-feedback').innerText(),/lifetime beyond/);
+   await rmstOption('rmst-conclusion','causal').check();assert.match(await inv.getByTestId('rmst-conclusion-feedback').innerText(),/not a randomized intervention/);
+   await rmstOption('rmst-conclusion','descriptive').check();assert.match(await inv.getByTestId('rmst-conclusion-feedback').innerText(),/Correct/);
+   await panel.scrollIntoViewIfNeeded();
+  }
+  await completeRmst(365,'75.7');
+  await page.screenshot({path:'visual-evidence/'+width+'-ncctg-rmst-en.png',animations:'disabled'});
   const sensitivityChoice=value=>inv.locator('[name="sensitivity-choice"][value="'+value+'"]');
   const sensitivityDay=inv.getByTestId('sensitivity-day');
   const sensitivityFeedback=inv.getByTestId('sensitivity-feedback');
@@ -1182,6 +1202,8 @@ try {
   assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
   assert.match(await inv.getByTestId('sensitivity-comparison-status').innerText(),/Comparison incomplete/);
   await sensitivityChoice('uncertain').check();assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
+  await rmstOption('rmst-choice','point').check();assert.equal(await inv.getByTestId('rmst-values').count(),0);assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
+  await completeRmst(365,'75.7',false);assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),true);
   await inv.getByTestId('sensitivity-notebook').scrollIntoViewIfNeeded();
   await page.screenshot({path:'visual-evidence/'+width+'-ncctg-sensitivity-notebook-en.png',animations:'disabled'});
   await sensitivityDay.selectOption('365');
@@ -1202,8 +1224,10 @@ try {
   const [investigationReport]=await Promise.all([page.waitForEvent('download'),inv.getByTestId('investigation-export').click()]);
   const investigationText=fs.readFileSync(await investigationReport.path(),'utf8');
   assert.match(investigationText,/53\.41%/);assert.match(investigationText,/47\.10%/);assert.match(investigationText,/not a valid survival estimator/);
+  assert.match(investigationText,/RMST \(365 d\).*280\.95 d.*205\.25 d.*75\.7 d.*First estimand: Point survival.*First calculation: 0.*First interpretation: Lifetime gain.*Final interpretation: Bounded descriptive contrast/);
   await setLang('fr');
   assert.match(await inv.getByTestId('investigation-comparison').innerText(),/53,41%/);
+  assert.match(await inv.getByTestId('rmst-values').innerText(),/280,95/);await inv.getByTestId('investigation-rmst').scrollIntoViewIfNeeded();await page.screenshot({path:'visual-evidence/'+width+'-ncctg-rmst-fr.png',animations:'disabled'});
   await page.reload();
   await inv.and(page.locator('[data-ready="true"]')).waitFor({state:'visible'});
   assert.equal(await inv.getByTestId('sensitivity-notebook').locator('tbody tr').count(),3);
@@ -1289,6 +1313,7 @@ try {
   await inv.getByTestId('investigation-gap').fill('0.05');
   await inv.getByTestId('investigation-check-gap').click();
   await inv.getByTestId('investigation-conclude').click();
+  assert.equal(await inv.getByTestId('rmst-values').count(),0);await completeRmst(180,'23.5');
   assert.equal(await inv.getByTestId('sensitivity-notebook').count(),1);
   assert.equal(await inv.getByTestId('sensitivity-notebook').locator('tbody tr').count(),0);
   assert.match(await inv.getByTestId('sensitivity-comparison-status').innerText(),/Comparison incomplete/);
@@ -1305,7 +1330,7 @@ try {
   assert.equal(await inv.getByTestId('investigation-export').isEnabled(),true);
   const [earlyReport]=await Promise.all([page.waitForEvent('download'),inv.getByTestId('investigation-export').click()]);
   const earlyText=fs.readFileSync(await earlyReport.path(),'utf8');
-  assert.match(earlyText,/78\.36%/);assert.match(earlyText,/78\.41%/);
+  assert.match(earlyText,/78\.36%/);assert.match(earlyText,/78\.41%/);assert.match(earlyText,/RMST \(180 d\).*163\.70 d.*140\.25 d.*23\.5 d/);
   assert.notEqual(earlyText,investigationText);
   await inv.getByTestId('investigation-reset').click();
   await open('game/survival/#interpret-results');
