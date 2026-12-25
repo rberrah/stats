@@ -14,9 +14,9 @@ export const chapterQuizFeedback = {
         ],
         "correct": 1,
         "feedback": [
-          "Supprimer le sujet perd son temps de suivi valide.",
+          "Exemple fictif : 10 sujets à risque à J5, 1 décès, puis 2 censures à J8. Les supprimer dès J0 donnerait 7/8 = 87,5 % à J5 au lieu de 9/10 = 90 %. Conserver leur suivi jusqu'à J8.",
           "La censure conserve son suivi jusqu'au dernier temps sans événement observé.",
-          "La perte de vue ne prouve pas la survenue de l'événement."
+          "Dans cet exemple fictif, traiter les 2 censures à J8 comme décès donnerait 90 % × 7/9 = 70 % au lieu de 90 % à J8. Une censure retire du risque futur, sans saut de Kaplan–Meier."
         ]
       },
       {
@@ -58,9 +58,9 @@ export const chapterQuizFeedback = {
         ],
         "correct": 1,
         "feedback": [
-          "Deleting the participant discards valid observed follow-up.",
+          "Synthetic example: 10 at risk on day 5, 1 death, then 2 censored on day 8. Deleting them at baseline gives 7/8 = 87.5% on day 5 instead of 9/10 = 90%. Retain their follow-up through day 8.",
           "Censoring retains follow-up up to the last observed event-free time.",
-          "Loss to follow-up does not establish that the event occurred."
+          "In this synthetic example, treating the 2 day-8 censorings as deaths gives 90% × 7/9 = 70% instead of 90% on day 8. Censoring removes future risk-set membership without a Kaplan–Meier drop."
         ]
       },
       {
@@ -105,7 +105,7 @@ export const chapterQuizFeedback = {
         "correct": 0,
         "feedback": [
           "1 − 0,70 = 0,30 : le hazard conditionnel est inférieur de 30 % sous le modèle.",
-          "La survie cumulée dépend aussi du hazard de base et du temps ; elle n'est pas multipliée par le HR.",
+          "Transfert fictif vers un autre horizon : si S0(t)=0,50, alors sous risques proportionnels S1(t)=0,50^0,70 ≈ 0,616, et non 0,35. Si S0(t)=0,80, S1(t)≈0,855. Le HR seul ne fixe pas le bénéfice absolu.",
           "Une baisse de 70 % correspondrait à un HR de 0,30."
         ]
       },
@@ -149,7 +149,7 @@ export const chapterQuizFeedback = {
         "correct": 0,
         "feedback": [
           "1 − 0.70 = 0.30: conditional hazard is 30% lower under the model.",
-          "Cumulative survival also depends on baseline hazard and time; it is not multiplied by the HR.",
+          "Synthetic transfer to another horizon: if S0(t)=0.50, under proportional hazards S1(t)=0.50^0.70 ≈ 0.616, not 0.35. If S0(t)=0.80, S1(t)≈0.855. HR alone does not determine absolute benefit.",
           "A 70% reduction would correspond to HR 0.30."
         ]
       },
