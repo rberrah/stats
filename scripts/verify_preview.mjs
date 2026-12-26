@@ -890,11 +890,11 @@ try {
   assert.equal(await rmstPractice.locator('input[value="window"]').isChecked(),true);
   assert.match(await rmstPractice.getByTestId('rmst-window-feedback').innerText(),/original groups/);
   await overflow();
-  await captureWorkshop(rmstPractice,'rmst-window-en');
+  await rmstPractice.screenshot({path:'visual-evidence/'+width+'-rmst-window-en.png'});
   await open('practice/','fr');
   assert.match(await rmstPractice.innerText(),/Comparer deux fenêtres de survie/);
   await overflow();
-  await captureWorkshop(rmstPractice,'rmst-window-fr');
+  await rmstPractice.screenshot({path:'visual-evidence/'+width+'-rmst-window-fr.png'});
   await setLang('en');
   assert.equal(translations.length,45);assert.equal(originalSlugs.length,45);
   await open('fiches/');
