@@ -76,6 +76,10 @@ La médiane est le premier temps où la survie estimée atteint ou passe sous 0,
 :::pitfall
 Si la survie n'atteint pas 0,5 sur le suivi soutenu, la médiane est non atteinte, pas infinie. La survie à horizon fixé et la durée moyenne de survie restreinte (aire sous S jusqu'à un horizon préspécifié et soutenu) peuvent être estimables. La moyenne non restreinte requiert généralement une information suffisante sur la queue ou des hypothèses d'extrapolation.
 :::
+
+La moyenne restreinte à l’horizon τ s’écrit RMST(τ) = aire sous la courbe S(t) entre 0 et τ, en jours si le temps est mesuré en jours. Le contraste entre deux groupes Δ(τ) = RMST₀₋₁(τ) − RMST₂₋₃(τ) s’exprime donc aussi en jours, pas en points de pourcentage.
+
+Si deux horizons communs sont soutenus par les données, Δ(365) − Δ(180) isole la différence d’aire entre les jours 180 et 365. Diviser cette différence par 185 jours donne la différence moyenne des probabilités de survie sur cet intervalle, dans les populations initiales. Ce n’est ni la différence de survie au jour 365, ni une survie conditionnelle parmi les seuls survivants à 180 jours, ni un hazard ratio. La comparaison reste descriptive : les groupes ECOG ne sont pas randomisés. Préspécifier l’horizon et rapporter l’incertitude avant toute interprétation confirmatoire. Appliquez ce raisonnement aux observations agrégées NCCTG dans les exercices du chapitre.
 <!-- /step -->
 
 <!-- step:title="Comparer les groupes : log-rank" viz="LogrankWorkshop" -->

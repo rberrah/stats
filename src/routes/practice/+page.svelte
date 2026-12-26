@@ -4,6 +4,8 @@
   const base = resolveKitPath('/').replace(/\/$/, '');
   import {onMount} from 'svelte';
   import { language } from '$lib/preferences.js';
+  import ExerciseBlock from '$lib/components/ui/ExerciseBlock.svelte';
+  import { localizedExercisesForChapter } from '$lib/content/exercises.js';
   import topics from '$lib/content/bilingual-basics.json';
   const t=(fr,en)=>$language==='en'?en:fr;
   let lang=$derived($language==='en'?'en':'fr');
@@ -13,6 +15,8 @@
   const reviewKey='stats-recovery-exercise-v2';
   let survivalDraft=$state(['','','']);
   let diagnosticDraft=$state(['','','']);
+  let rmstWindowClaim=$state('');
+  let rmstWindowExercises=$derived(localizedExercisesForChapter('g-8-survie-kaplan-meier',lang));
   onMount(()=>{try{const data=JSON.parse(localStorage.getItem(reviewKey)||'null');if(data){reasoning=typeof data.reasoning==='string'?data.reasoning:'';calculation=typeof data.calculation==='string'?data.calculation:'';interpretation=typeof data.interpretation==='string'?data.interpretation:'';}}catch{}try{const d=JSON.parse(localStorage.getItem('stats-ncctg-exercise-v1')||'null');if(Array.isArray(d)&&d.length===3&&d.every(v=>typeof v==='string'))survivalDraft=d;}catch{}try{const d=JSON.parse(localStorage.getItem('stats-wisconsin-exercise-v1')||'null');if(Array.isArray(d)&&d.length===3&&d.every(v=>typeof v==='string'))diagnosticDraft=d;}catch{}ready=true;});
   $effect(()=>{const data={reasoning,calculation,interpretation};if(ready)try{localStorage.setItem(reviewKey,JSON.stringify(data))}catch{}});
   $effect(()=>{const snapshot=survivalDraft.map(v=>v);if(ready)try{localStorage.setItem('stats-ncctg-exercise-v1',JSON.stringify(snapshot))}catch{}});
@@ -57,6 +61,20 @@
 <p>{t('2. HR 1,906 décrit un hazard instantané environ 91 % plus élevé, conditionnel à l’âge et au sexe, sous le modèle PH. L’IC de Wald exclut 1, mais p=0,070 ne prouve pas PH ; il s’agit d’un test précis d’interactions avec log(t/100), pas de cox.zph par défaut.','2. HR 1.906 describes an approximately 91% higher instantaneous hazard conditional on age and sex under PH. The Wald CI excludes 1, but p=0.070 does not prove PH; this is a specific log(t/100) interaction test, not default cox.zph.')}</p>
 <p>{t('3. Association pronostique secondaire, pas effet causal. Examiner résidus de Schoenfeld, forme fonctionnelle, influence, censure et validation externe ; si nécessaire envisager des effets temporels ou une survie absolue à horizon justifié. Ne pas proposer une décision individuelle à partir de cette seule analyse.','3. Secondary prognostic association, not a causal effect. Inspect Schoenfeld residuals, functional form, influence, censoring and external validation; consider time-varying effects or absolute survival at a justified horizon if needed. Do not propose an individual decision from this analysis alone.')}</p></details>
 <p><a href={base+'/game/survival/?lang='+lang+'&horizon=365#interpret-results'}>{t('Vérifier les courbes KM','Check KM curves')}</a> · <a href={base+'/game/cox/?lang='+lang+'&horizon=365#interpret-results'}>{t('Comparer les modèles Cox','Compare Cox models')}</a> · <a href={base+'/chapitres/g-9-modele-cox/?lang='+lang}>{t('Revoir les hypothèses','Review assumptions')}</a></p>
+</section>
+<section class="card" id="rmst-window-practice">
+<p class="eyebrow">{t('NCCTG · moyenne restreinte, horizon et estimand','NCCTG · restricted mean, horizon and estimand')}</p>
+<h2>{t('Comparer deux fenêtres de survie','Compare two survival windows')}</h2>
+<p>{t('Réutilisez les deux estimations du Game issues des mêmes courbes Kaplan–Meier (ECOG 0–1 et 2–3). Les valeurs sont arrondies ; la comparaison est descriptive.', 'Reuse the two estimates from the Game based on the same Kaplan–Meier curves (ECOG 0–1 and 2–3). Values are rounded; the comparison is descriptive.')} <a href="https://pubmed.ncbi.nlm.nih.gov/8120560/">PMID 8120560</a>.</p>
+<ExerciseBlock items={rmstWindowExercises}/>
+<fieldset>
+<legend>{t('Quelle conclusion correspond à votre deuxième calcul ?', 'Which conclusion corresponds to your second calculation?')}</legend>
+{#each [['point',t('La différence de survie ponctuelle à J365 est 28,24 points.', 'The point survival difference at day 365 is 28.24 pp.')],['window',t('La différence moyenne des probabilités de survie sur J180–J365 est d’environ 28,24 points.', 'The average survival-probability difference over days 180–365 is about 28.24 pp.')],['causal',t('Le groupe ECOG 0–1 gagne 52,25 jours de vie grâce à son état ECOG.', 'The ECOG 0–1 group gains 52.25 days of life because of its ECOG status.')]] as option}
+<label><input type="radio" name="rmst-window-claim" value={option[0]} bind:group={rmstWindowClaim}/> {option[1]}</label>
+{/each}
+</fieldset>
+{#if rmstWindowClaim}<p role="status" data-testid="rmst-window-feedback">{rmstWindowClaim==='window'?t('Correct : on a divisé une différence d’aire par la durée de la fenêtre. La comparaison porte sur les groupes initiaux, pas sur les seuls survivants à J180.','Correct: you divided an area difference by the window duration. The comparison concerns the original groups, not only those who survived day 180.'):rmstWindowClaim==='point'?t('Incorrect : 28,24 est une moyenne temporelle ; la différence ponctuelle à J365 est 26,08 points. Reprenez le dénominateur de 185 jours.','Incorrect: 28.24 is a time average; the point difference at day 365 is 26.08 pp. Revisit the 185-day denominator.'):t('Incorrect : une différence d’aire descriptive entre groupes pronostiques non randomisés n’est pas un effet causal ni un gain sur la vie entière.','Incorrect: a descriptive area difference between nonrandomized prognostic groups is neither a causal effect nor a lifetime gain.')}</p>{/if}
+<p><a href={base+'/chapitres/g-8-survie-kaplan-meier/?lang='+lang}>{t('Revoir la moyenne restreinte','Review restricted mean survival')}</a> · <a href={base+'/game/survival/?lang='+lang+'&horizon=365#interpret-results'}>{t('Revenir au Game NCCTG','Return to the NCCTG Game')}</a></p>
 </section>
 <section class="card" id="wisconsin-reasoning">
 <p class="eyebrow">{t('Wisconsin · résultats réels, scénarios hypothétiques','Wisconsin · real results, hypothetical scenarios')}</p>

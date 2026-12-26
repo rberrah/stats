@@ -41,6 +41,46 @@ export const exercises = [
       { mot: 'r = 0,70', pourquoi: "La part de variance liée est le carré du coefficient de corrélation (r²)." }
     ],
     explain: "r² = 0,70² = 0,49, soit 49 %. Un r de 0,70 « paraît » fort mais laisse plus de la moitié de la variance inexpliquée."
+  },
+  {
+    "cat": "Survie",
+    "chapter": "g-8-survie-kaplan-meier",
+    "type": "num",
+    "unit": "",
+    "answer": 52.25,
+    "tol": 0.0005,
+    "q": "NCCTG (réanalyse descriptive publique) : la différence de RMST ECOG 0–1 moins ECOG 2–3 est de [[23,45 jours à J180]] et [[75,70 jours à J365]] (valeurs arrondies). Quelle différence d’aire supplémentaire, en jours, provient de la fenêtre J180–J365 ?",
+    "indices": [
+      {
+        "mot": "23,45 jours à J180",
+        "pourquoi": "Les 180 premiers jours sont déjà compris dans la différence à J365."
+      },
+      {
+        "mot": "75,70 jours à J365",
+        "pourquoi": "Soustraire les aires cumulées aux deux horizons, dans le même ordre de groupes."
+      }
+    ],
+    "explain": "75,70 − 23,45 = 52,25 jours (≈52,24 avec les valeurs non arrondies). C’est la différence d’aire de J180 à J365, pas 75,70 jours, ni un gain de vie entier. Les groupes ECOG ne sont pas randomisés."
+  },
+  {
+    "cat": "Survie",
+    "chapter": "g-8-survie-kaplan-meier",
+    "type": "num",
+    "unit": "",
+    "answer": 28.24,
+    "tol": 0.001,
+    "q": "La différence d’aire entre J180 et J365 est d’environ [[52,25 jours]] dans une fenêtre de [[185 jours]]. Quelle est la différence moyenne de probabilités de survie sur cet intervalle, en points de pourcentage ?",
+    "indices": [
+      {
+        "mot": "52,25 jours",
+        "pourquoi": "Il s’agit d’une aire (probabilité × temps), pas d’une probabilité à une date."
+      },
+      {
+        "mot": "185 jours",
+        "pourquoi": "Diviser par la largeur de la fenêtre, puis multiplier par 100 pour obtenir des points de pourcentage."
+      }
+    ],
+    "explain": "100 × 52,25 / 185 ≈ 28,24 points. Il s’agit d’une moyenne sur J180–J365, dans les groupes initiaux, et non de la différence à J365 (26,08 points), ni d'un HR, ni d'une probabilité conditionnelle à la survie à J180."
   }
 ];
 
@@ -107,6 +147,36 @@ const englishExercises=[
       }
     ],
     "explain": "r² = 0.70² = 0.49, or 49%. A correlation of 0.70 leaves more than half of the variance unexplained by this linear model."
+  },
+  {
+    "cat": "Survival",
+    "q": "NCCTG (descriptive public-data reanalysis): the RMST difference ECOG 0–1 minus ECOG 2–3 is [[23.45 days at day 180]] and [[75.70 days at day 365]] (rounded values). What additional difference in area, in days, comes from the day 180–365 window?",
+    "indices": [
+      {
+        "mot": "23.45 days at day 180",
+        "pourquoi": "The first 180 days are already included in the day-365 difference."
+      },
+      {
+        "mot": "75.70 days at day 365",
+        "pourquoi": "Subtract the cumulative areas at the two horizons, using the same group order."
+      }
+    ],
+    "explain": "75.70 − 23.45 = 52.25 days (about 52.24 using unrounded values). This is the area difference from day 180 to day 365, not 75.70 days or a lifetime gain. ECOG groups are not randomized."
+  },
+  {
+    "cat": "Survival",
+    "q": "The area difference between day 180 and day 365 is about [[52.25 days]] over a [[185-day window]]. What is the average difference in survival probabilities across this interval, in percentage points?",
+    "indices": [
+      {
+        "mot": "52.25 days",
+        "pourquoi": "This is an area (probability × time), not probability at one time point."
+      },
+      {
+        "mot": "185-day window",
+        "pourquoi": "Divide by the window width and multiply by 100 for percentage points."
+      }
+    ],
+    "explain": "100 × 52.25 / 185 ≈ 28.24 percentage points. This is an average over days 180–365 in the original groups, not the day-365 difference (26.08 pp), a HR or a probability conditional on survival at day 180."
   }
 ];
 export function localizedExercises(lang){return exercises.map((e,i)=>lang==='en'?{...e,...englishExercises[i]}:e);}
