@@ -22,3 +22,15 @@ export function logrank(a,b){
   for(const t of times){const [x,y]=maps.map(m=>m.get(t)||[t,0,0]);const d=x[1]+y[1],N=n[0]+n[1];if(N>0)oe+=x[1]-d*n[0]/N;if(N>1)v+=n[0]*n[1]*d*(N-d)/(N*N*(N-1));n[0]-=x[1]+x[2];n[1]-=y[1]+y[2];}
   return {oe,v,chi2:v>0?oe**2/v:null};
 }
+
+// Restricted mean survival time: integrate the existing right-continuous KM curve to a supported fixed horizon.
+// No extrapolation beyond the last observed follow-up; output is a descriptive mean in the same time units.
+export function restrictedMeanSurvival(curve,tau){
+ if(!Number.isFinite(tau)||tau<0||!curve?.points?.length||tau>curve.points.at(-1).t)throw new RangeError('Unsupported RMST horizon');
+ let area=0,previous=0,survival=1;
+ for(const p of curve.points){
+  if(p.t>=tau)break;
+  area+=(p.t-previous)*survival;previous=p.t;survival=p.s;
+ }
+ return area+(tau-previous)*survival;
+}
