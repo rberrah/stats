@@ -95,3 +95,13 @@ for(let i=0;i<4;i++){
  const recovered=transition(i,i===2?'inflate':'correct',true,failed.done,failed.recruitmentChoice,'',false);
  assert.deepEqual(recovered.done,[0,1,2,3].slice(0,i+1));
 }
+
+// Paired-design transfer: ignoring covariance can underestimate uncertainty.
+const pairedDesign = topics.find(t=>t.id==='design');
+const pairedSE = rho=>Math.sqrt(32-32*rho)/5;
+assert.equal(pairedSE(.75).toFixed(2),'0.57');
+assert.equal(pairedSE(0).toFixed(2),'1.13');
+assert.equal(pairedSE(-.5).toFixed(2),'1.39');
+assert.ok(pairedSE(.75)<pairedSE(0)&&pairedSE(-.5)>pairedSE(0));
+assert.ok(pairedDesign.fr[5].includes('1,39')&&pairedDesign.fr[5].includes('sous-estime'));
+assert.ok(pairedDesign.en[5].includes('1.39')&&pairedDesign.en[5].includes('underestimates'));
