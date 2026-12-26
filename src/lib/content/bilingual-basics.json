@@ -7,7 +7,7 @@
       "Deux mesures avant/après chez les mêmes patients sont-elles indépendantes ?",
       "Non : l’appariement doit être pris en compte.",
       "Oui : il suffit de comparer les moyennes.",
-      "L’unité d’analyse et le plan déterminent la dépendance. Pour un critère continu, un test apparié peut analyser les différences intra-individuelles."
+      "L’unité d’analyse et le plan déterminent la dépendance. Pour un critère continu, un test apparié peut analyser les différences intra-individuelles. Transfert fictif : avec 25 paires, deux écarts-types de 4 et une corrélation de −0,50, l’ES appariée vaut √48/5 ≈ 1,39 contre 1,13 sans covariance. Ignorer l’appariement est-il prudent ? Non : ici cela sous-estime l’incertitude."
     ],
     "en": [
       "Study design and estimand",
@@ -15,7 +15,7 @@
       "Are two before/after measurements in the same patients independent?",
       "No: the pairing must be accounted for.",
       "Yes: comparing means is sufficient.",
-      "The analysis unit and design determine dependence. For a continuous endpoint, a paired test can analyze within-person differences."
+      "The analysis unit and design determine dependence. For a continuous endpoint, a paired test can analyze within-person differences. Synthetic transfer: with 25 pairs, two standard deviations of 4 and correlation −0.50, the paired SE is √48/5 ≈ 1.39 versus 1.13 without covariance. Is ignoring pairing conservative? No: here it underestimates uncertainty."
     ],
     "wrong": {
       "fr": "Comparer seulement les moyennes ignore la covariance des mesures d’un même patient. Un test indépendant peut donc donner une erreur standard inadaptée ; il faut conserver les paires et analyser les différences. Exemple fictif : 25 paires, écarts-types avant et après de 4 unités, corrélation 0,75. L’ES de la différence appariée vaut √(16+16−24)/5 ≈ 0,57 unité, contre √32/5 ≈ 1,13 si la covariance est ignorée. L’appariement change la précision, pas nécessairement la différence moyenne.",
