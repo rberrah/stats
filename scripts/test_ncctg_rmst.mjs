@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {km,restrictedMeanSurvival} from '../src/lib/game/survival.js';
+import {localizedExercisesForChapter} from '../src/lib/content/exercises.js';
 
 const data=JSON.parse(readFileSync(new URL('../src/lib/game/ncctg-aggregate.json',import.meta.url),'utf8'));
 // Independent rational arithmetic integration of the frozen event/censor counts,
@@ -30,3 +31,16 @@ assert.match(source,/rmstChoice==='area'&&rmstChecked/);
 assert.match(source,/rmstFirstConclusion=rmstFirstConclusion\|\|rmstConclusion/);
 assert.match(source,/rmstValues=\$derived\(run\?curves\.map\(curve=>restrictedMeanSurvival\(curve,run\.day\)\)/);
 console.log('NCCTG RMST: 9 reference estimates/contrasts, bounds, censor-only/event edge cases, fail-closed horizons and integration source contract passed.');
+
+// Transfer: difference of the cumulative area contrasts isolates the later shared window.
+const areaContrast=tau=>data.groups.map(g=>restrictedMeanSurvival(km(g.counts),tau)).reduce((a,b)=>a-b);
+const interval=areaContrast(365)-areaContrast(180);
+near(interval,52.243577030384196);
+for(const lang of ['fr','en']){
+ const exercises=localizedExercisesForChapter('g-8-survie-kaplan-meier',lang);
+ assert.equal(exercises.length,2);
+ assert.ok(Math.abs(exercises[0].answer-interval)<.02);
+ assert.ok(Math.abs(exercises[1].answer-100*interval/185)<.02);
+ assert.ok(exercises.every(e=>e.q&&e.explain&&e.indices.length===2));
+}
+console.log('NCCTG course transfer: both language exercise keys agree with the exact two-horizon integration.');
