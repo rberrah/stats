@@ -89,6 +89,8 @@ Cela estime un infarctus de moins en moyenne pour 25 personnes assignées au tra
 :::key
 Le NNT dépend du risque de base, du suivi, du comparateur et de l'effet. Un NNT plus faible indique un bénéfice absolu supérieur pour cette issue dans des conditions comparables, pas une supériorité thérapeutique universelle. Tenir compte des risques, coûts et incertitudes. Si l'IC de la différence traverse zéro, son inverse est discontinu via l'infini : ne pas rapporter un IC fini unique trompeur. Une augmentation du risque peut être exprimée par le nombre nécessaire pour nuire.
 :::
+**Exemple publié à J28 :** dans RECOVERY (PMID 32678530), les effectifs agrégés donnent une RRA brute de 2,7798 points (IC95 % de Wald : 0,5613 à 4,9982 points). Puisque les deux bornes sont positives, l'inverse échange leur ordre : NNT ponctuel ≈ 35,97 ; intervalle continu ≈ [20,01 ; 178,16]. Divisez par les proportions, pas par les points de pourcentage. L'incertitude est asymétrique et ces estimations ne sont pas celles du rapport de taux ajusté. L'exercice associé vous fait calculer les deux bornes ; voir aussi [la mise en pratique](../../practice/#recovery-nnt-practice).
+
 <!-- /step -->
 
 <!-- step:title="Quand l'odds ratio colle au risque relatif" -->

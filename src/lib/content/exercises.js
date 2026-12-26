@@ -81,6 +81,38 @@ export const exercises = [
       }
     ],
     "explain": "100 × 52,25 / 185 ≈ 28,24 points. Il s’agit d’une moyenne sur J180–J365, dans les groupes initiaux, et non de la différence à J365 (26,08 points), ni d'un HR, ni d'une probabilité conditionnelle à la survie à J180."
+  },
+  {
+    "cat": "Mesures d’effet",
+    "chapter": "g-2-risque-relatif-odds-ratio",
+    "type": "num",
+    "unit": "",
+    "answer": 20.01,
+    "tol": 0.001,
+    "q": "RECOVERY, à J28 : la réduction absolue brute du risque a un IC95 % asymptotique de [[0,5613 à 4,9982 points de pourcentage]]. Calculez la borne inférieure de l’intervalle du NNT, sans arrondir en nombre entier.",
+    "indices": [
+      {
+        "mot": "0,5613 à 4,9982 points de pourcentage",
+        "pourquoi": "Le NNT est l’inverse d’une proportion positive. L’inverse décroît : utilisez la plus grande RRA, divisée par 100."
+      }
+    ],
+    "explain": "100 / 4,9982 ≈ 20,01. C’est la borne basse du NNT continu, pas le NNT ponctuel (≈35,97)."
+  },
+  {
+    "cat": "Mesures d’effet",
+    "chapter": "g-2-risque-relatif-odds-ratio",
+    "type": "num",
+    "unit": "",
+    "answer": 178.16,
+    "tol": 0.001,
+    "q": "Avec le même IC95 % de RRA [[0,5613 à 4,9982 points de pourcentage]], calculez maintenant la borne supérieure du NNT continu.",
+    "indices": [
+      {
+        "mot": "0,5613 à 4,9982 points de pourcentage",
+        "pourquoi": "Inverser la plus petite réduction positive produit le plus grand NNT. Convertissez les points de pourcentage en proportion."
+      }
+    ],
+    "explain": "100 / 0,5613 ≈ 178,16. L’intervalle issu des proportions brutes est très asymétrique : environ [20,01 ; 178,16]. Si l’IC de RRA traverse zéro, l’inverse n’est pas un intervalle fini unique."
   }
 ];
 
@@ -177,6 +209,28 @@ const englishExercises=[
       }
     ],
     "explain": "100 × 52.25 / 185 ≈ 28.24 percentage points. This is an average over days 180–365 in the original groups, not the day-365 difference (26.08 pp), a HR or a probability conditional on survival at day 180."
+  },
+  {
+    "cat": "Effect measures",
+    "q": "RECOVERY at day 28: the crude absolute risk reduction has a large-sample 95% CI of [[0.5613 to 4.9982 percentage points]]. Calculate the lower bound of the NNT interval without rounding to a whole person.",
+    "indices": [
+      {
+        "mot": "0.5613 to 4.9982 percentage points",
+        "pourquoi": "NNT is the reciprocal of a positive proportion. The reciprocal is decreasing: use the larger ARR divided by 100."
+      }
+    ],
+    "explain": "100 / 4.9982 ≈ 20.01. This is the lower bound of the continuous NNT, not the point estimate (≈35.97)."
+  },
+  {
+    "cat": "Effect measures",
+    "q": "With the same 95% CI for ARR [[0.5613 to 4.9982 percentage points]], calculate the upper bound of the continuous NNT.",
+    "indices": [
+      {
+        "mot": "0.5613 to 4.9982 percentage points",
+        "pourquoi": "Inverting the smallest positive reduction produces the largest NNT. Convert percentage points to a proportion."
+      }
+    ],
+    "explain": "100 / 0.5613 ≈ 178.16. The interval based on crude proportions is highly asymmetric: approximately [20.01, 178.16]. If the ARR CI crosses zero, its reciprocal is not one finite interval."
   }
 ];
 export function localizedExercises(lang){return exercises.map((e,i)=>lang==='en'?{...e,...englishExercises[i]}:e);}

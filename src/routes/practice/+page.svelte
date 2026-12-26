@@ -16,6 +16,8 @@
   let survivalDraft=$state(['','','']);
   let diagnosticDraft=$state(['','','']);
   let rmstWindowClaim=$state('');
+  let nntClaim=$state('');
+  let nntExercises=$derived(localizedExercisesForChapter('g-2-risque-relatif-odds-ratio',lang));
   let rmstWindowExercises=$derived(localizedExercisesForChapter('g-8-survie-kaplan-meier',lang));
   onMount(()=>{try{const data=JSON.parse(localStorage.getItem(reviewKey)||'null');if(data){reasoning=typeof data.reasoning==='string'?data.reasoning:'';calculation=typeof data.calculation==='string'?data.calculation:'';interpretation=typeof data.interpretation==='string'?data.interpretation:'';}}catch{}try{const d=JSON.parse(localStorage.getItem('stats-ncctg-exercise-v1')||'null');if(Array.isArray(d)&&d.length===3&&d.every(v=>typeof v==='string'))survivalDraft=d;}catch{}try{const d=JSON.parse(localStorage.getItem('stats-wisconsin-exercise-v1')||'null');if(Array.isArray(d)&&d.length===3&&d.every(v=>typeof v==='string'))diagnosticDraft=d;}catch{}ready=true;});
   $effect(()=>{const data={reasoning,calculation,interpretation};if(ready)try{localStorage.setItem(reviewKey,JSON.stringify(data))}catch{}});
@@ -48,6 +50,20 @@
 <p>{t('Une conclusion acceptable peut retenir l’un ou l’autre des tests bruts, pourvu que son choix et ses limites soient justifiés. Le texte libre doit être apprécié qualitativement.','An acceptable conclusion may use either crude test if the choice and limitations are justified. Free text must be assessed qualitatively.')}</p>
 <p><a href={base+'/chapitres/g-2-risque-relatif-odds-ratio/?lang='+lang}>{t('Cours : mesures d’effet','Course: effect measures')}</a> · <a href={base+'/tools/contingency/?lang='+lang}>{t('Vérifier les calculs','Check calculations')}</a></p>
 </details></section>
+<section class="card" id="recovery-nnt-practice">
+<p class="eyebrow">{t('RECOVERY · estimation et incertitude','RECOVERY · estimation and uncertainty')}</p>
+<h2>{t('Une estimation de NNT n’est pas une garantie','An NNT estimate is not a guarantee')}</h2>
+<p>{t('À partir de 482/2 104 et 1 110/4 321 décès observés à J28, la réduction absolue brute vaut 2,7798 points ; IC95 % de Wald : [0,5613 ; 4,9982] points. La transformation concerne ces proportions, pas le rapport de taux ajusté publié.', 'From 482/2,104 and 1,110/4,321 deaths observed by day 28, crude absolute risk reduction is 2.7798 percentage points; Wald 95% CI: [0.5613, 4.9982] pp. The transformation concerns these proportions, not the published adjusted rate ratio.')} <a href="https://pubmed.ncbi.nlm.nih.gov/32678530/">PMID 32678530</a>.</p>
+<ExerciseBlock items={nntExercises}/>
+<fieldset>
+<legend>{t('Le NNT ponctuel est proche de 36. Quelle formulation restitue son incertitude ?', 'The point NNT is close to 36. Which statement communicates its uncertainty?')}</legend>
+{#each [['precise',t('Le traitement évite exactement un décès pour chaque groupe de 36 patients.', 'Treatment prevents exactly one death in every group of 36 people.')],['interval',t('NNT brut ≈36, intervalle continu ≈20–178 à J28 ; résultat moyen et incertain, pas de garantie individuelle.', 'Crude NNT ≈36, continuous interval ≈20–178 at day 28; an uncertain average, not an individual guarantee.')],['adjusted',t('L’intervalle est celui du rapport de taux ajusté 0,83 [0,75–0,93].', 'The interval comes from the adjusted rate ratio 0.83 [0.75–0.93].')]] as option}
+<label><input type="radio" name="recovery-nnt-claim" value={option[0]} bind:group={nntClaim}/> {option[1]}</label>
+{/each}
+</fieldset>
+{#if nntClaim}<p role="status" data-testid="nnt-feedback">{nntClaim==='interval'?t('Correct : l’inverse change d’ordre et amplifie l’incertitude près de zéro. L’intervalle asymptotique non ajusté décrit le résultat moyen de cet essai à J28 et ne justifie pas une prescription.', 'Correct: reciprocation reverses the endpoints and magnifies uncertainty near zero. The unadjusted large-sample interval describes the trial’s average day-28 result and does not justify a prescription.'):nntClaim==='precise'?t('Incorrect : 36 arrondit une estimation moyenne, et l’intervalle est large. On ne peut pas identifier une personne qui bénéficiera du traitement.', 'Incorrect: 36 rounds an average estimate, and its interval is wide. It does not identify a person who will benefit.'):t('Incorrect : le NNT est l’inverse de la réduction absolue du risque, non l’inverse du rapport de taux. Les effectifs ne reconstruisent pas les temps ni l’ajustement.', 'Incorrect: NNT is the reciprocal of absolute risk reduction, not of a rate ratio. The counts cannot reconstruct follow-up times or adjustment.')}</p>{/if}
+<p><a href={base+'/chapitres/g-2-risque-relatif-odds-ratio/?lang='+lang}>{t('Revoir le NNT','Review NNT')}</a> · <a href={base+'/game/?lang='+lang+'#recovery-guided'}>{t('Revenir au Game RECOVERY','Return to the RECOVERY Game')}</a></p>
+</section>
 <section class="card" id="ncctg-reasoning">
 <p class="eyebrow">{t('NCCTG · réanalyse de données publiques','NCCTG · public-data reanalysis')}</p>
 <h2>{t('Relire un rapport de survie contradictoire','Review a flawed survival report')}</h2>
