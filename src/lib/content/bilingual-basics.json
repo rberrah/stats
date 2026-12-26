@@ -18,8 +18,8 @@
       "The analysis unit and design determine dependence. For a continuous endpoint, a paired test can analyze within-person differences."
     ],
     "wrong": {
-      "fr": "Comparer seulement les moyennes ignore la covariance des mesures d’un même patient. Un test indépendant peut donc donner une erreur standard inadaptée ; il faut conserver les paires et analyser les différences.",
-      "en": "Comparing means alone ignores covariance between measurements on the same patient. An independent test can therefore use an inappropriate standard error; preserve the pairs and analyze differences."
+      "fr": "Comparer seulement les moyennes ignore la covariance des mesures d’un même patient. Un test indépendant peut donc donner une erreur standard inadaptée ; il faut conserver les paires et analyser les différences. Exemple fictif : 25 paires, écarts-types avant et après de 4 unités, corrélation 0,75. L’ES de la différence appariée vaut √(16+16−24)/5 ≈ 0,57 unité, contre √32/5 ≈ 1,13 si la covariance est ignorée. L’appariement change la précision, pas nécessairement la différence moyenne.",
+      "en": "Comparing means alone ignores covariance between measurements on the same patient. An independent test can therefore use an inappropriate standard error; preserve the pairs and analyze differences. Synthetic example: 25 pairs, before and after standard deviations of 4 units, correlation 0.75. The paired difference SE is √(16+16−24)/5 ≈ 0.57 units, versus √32/5 ≈ 1.13 if covariance is ignored. Pairing changes precision, not necessarily the mean difference."
     }
   },
   {
@@ -227,6 +227,29 @@
     "wrong": {
       "fr": "La perte de vue après aggravation rend l’indépendance de la censure discutable. Si les quatre patients inconnus décèdent avant J28, la survie observée après résolution des statuts serait 70 %, soit 20 points sous KM ; s’ils survivent tous, elle serait 90 %. Ne pas inventer leurs décès : conserver la censure, expliciter l’hypothèse et rapporter ces scénarios de sensibilité.",
       "en": "Loss to follow-up after deterioration makes independent censoring questionable. If all four unknown patients die before day 28, survival after resolving outcomes would be 70%, 20 percentage points below KM; if all survive, it would be 90%. Do not invent deaths: retain censoring, state the assumption and report these sensitivity scenarios."
+    }
+  },
+  {
+    "id": "pairing-transfer",
+    "fr": [
+      "Transfert : corrélation et précision",
+      "Cas fictif : 25 paires, écarts-types de 4 unités aux deux temps, corrélation −0,5.",
+      "Ignorer les paires est-il toujours conservateur ?",
+      "Non : ici l’ES appariée est supérieure.",
+      "Oui : ignorer les paires augmente toujours l’ES.",
+      "L’ES appariée vaut √48/5 ≈ 1,39 unité contre √32/5 ≈ 1,13. La covariance négative inverse le sens de l’erreur."
+    ],
+    "en": [
+      "Transfer: correlation and precision",
+      "Synthetic case: 25 pairs, standard deviations of 4 units at both times, correlation −0.5.",
+      "Is ignoring pairing always conservative?",
+      "No: here the paired SE is larger.",
+      "Yes: ignoring pairing always increases SE.",
+      "The paired SE is √48/5 ≈ 1.39 units versus √32/5 ≈ 1.13. Negative covariance reverses the direction of error."
+    ],
+    "wrong": {
+      "fr": "Ignorer la covariance négative sous-estime ici l’ES de 0,25 unité environ. Revenir aux différences intra-individuelles ; le sens du biais de précision dépend de la covariance.",
+      "en": "Ignoring negative covariance here underestimates the SE by about 0.25 units. Return to within-person differences; the direction of precision error depends on covariance."
     }
   }
 ]
