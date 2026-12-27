@@ -29,3 +29,23 @@ for(const lang of ['fr','en']){
  for(let i=0;i<2;i++){assert.ok(Math.abs(ex[i].answer-nntCI[i])<ex[i].answer*ex[i].tol);assert.ok(ex[i].q.includes('RECOVERY')||i===1);assert.ok(ex[i].indices.length&&ex[i].explain.length);}
 }
 console.log('RECOVERY NNT transformed bounds and FR/EN exercises passed');
+
+import {reciprocalInterval,nntScenarios} from '../src/lib/game/nnt-interval.js';
+const [obs,near,cross]=nntScenarios();
+assert.ok(Math.abs(reciprocalInterval(obs).benefit.min-nntCI[0])<1e-10);
+assert.ok(Math.abs(reciprocalInterval(obs).benefit.max-nntCI[1])<1e-10);
+assert.equal(reciprocalInterval(obs).harm,null);
+assert.equal(reciprocalInterval(near).benefit.max,1000);
+assert.equal(cross.point,obs.point);
+const crossing=reciprocalInterval(cross);
+assert.equal(crossing.benefit.max,null);
+assert.equal(crossing.harm.min,200);
+assert.equal(crossing.harm.max,null);
+assert.equal(crossing.includesZero,true);
+assert.deepEqual(reciprocalInterval({point:-2,lo:-4,hi:-1}),{benefit:null,harm:{min:25,max:100},point:{kind:'harm',value:50},includesZero:false});
+assert.deepEqual(reciprocalInterval({point:1,lo:0,hi:2}).benefit,{min:50,max:null});
+assert.deepEqual(reciprocalInterval({point:-1,lo:-2,hi:0}).harm,{min:50,max:null});
+assert.deepEqual(reciprocalInterval({point:0,lo:0,hi:0}),{benefit:null,harm:null,point:null,includesZero:true});
+assert.throws(()=>reciprocalInterval({point:7,lo:1,hi:2}),RangeError);
+assert.throws(()=>reciprocalInterval({point:0,lo:-Infinity,hi:2}),RangeError);
+console.log('NNT/NNH reciprocal branches and zero boundary checks passed');

@@ -5,6 +5,7 @@
   import {onMount} from 'svelte';
   import { language } from '$lib/preferences.js';
   import ExerciseBlock from '$lib/components/ui/ExerciseBlock.svelte';
+  import NntReciprocal from '$lib/components/ui/NntReciprocal.svelte';
   import { localizedExercisesForChapter } from '$lib/content/exercises.js';
   import topics from '$lib/content/bilingual-basics.json';
   const t=(fr,en)=>$language==='en'?en:fr;
@@ -55,6 +56,7 @@
 <h2>{t('Une estimation de NNT n’est pas une garantie','An NNT estimate is not a guarantee')}</h2>
 <p>{t('À partir de 482/2 104 et 1 110/4 321 décès observés à J28, la réduction absolue brute vaut 2,7798 points ; IC95 % de Wald : [0,5613 ; 4,9982] points. La transformation concerne ces proportions, pas le rapport de taux ajusté publié.', 'From 482/2,104 and 1,110/4,321 deaths observed by day 28, crude absolute risk reduction is 2.7798 percentage points; Wald 95% CI: [0.5613, 4.9982] pp. The transformation concerns these proportions, not the published adjusted rate ratio.')} <a href="https://pubmed.ncbi.nlm.nih.gov/32678530/">PMID 32678530</a>.</p>
 <ExerciseBlock items={nntExercises}/>
+<NntReciprocal {lang}/>
 <fieldset>
 <legend>{t('Le NNT ponctuel est proche de 36. Quelle formulation restitue son incertitude ?', 'The point NNT is close to 36. Which statement communicates its uncertainty?')}</legend>
 {#each [['precise',t('Le traitement évite exactement un décès pour chaque groupe de 36 patients.', 'Treatment prevents exactly one death in every group of 36 people.')],['interval',t('NNT brut ≈36, intervalle continu ≈20–178 à J28 ; résultat moyen et incertain, pas de garantie individuelle.', 'Crude NNT ≈36, continuous interval ≈20–178 at day 28; an uncertain average, not an individual guarantee.')],['adjusted',t('L’intervalle est celui du rapport de taux ajusté 0,83 [0,75–0,93].', 'The interval comes from the adjusted rate ratio 0.83 [0.75–0.93].')]] as option}
