@@ -95,3 +95,14 @@ for(let i=0;i<4;i++){
  const recovered=transition(i,i===2?'inflate':'correct',true,failed.done,failed.recruitmentChoice,'',false);
  assert.deepEqual(recovered.done,[0,1,2,3].slice(0,i+1));
 }
+
+// Paired transfer: covariance changes uncertainty in either direction.
+const pairedTransfer = topics.find(t=>t.id==='pairing-transfer');
+const pairedSE = rho=>Math.sqrt((32-32*rho)/25);
+for(const [rho,expected] of [[-.5,'1.39'],[0,'1.13'],[.5,'0.80'],[.75,'0.57']]) assert.equal(pairedSE(rho).toFixed(2),expected);
+assert.ok(pairedSE(-.5)>pairedSE(0)&&pairedSE(.75)<pairedSE(0));
+for(const lang of ['fr','en']){
+ assert.equal(pairedTransfer[lang].length,6);
+ for(const value of ['1.39','1.13','0.80','0.57']) assert.ok(pairedTransfer[lang][5].includes(lang==='fr'?value.replace('.',','):value));
+ assert.ok(pairedTransfer.wrong[lang].includes(lang==='fr'?'sous-estime':'underestimates'));
+}
