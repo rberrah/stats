@@ -159,6 +159,19 @@ try {
       assert.equal(await feedback.count(),0);await check.click();
       await feedback.filter({hasText:topic.wrong[locale]}).waitFor();
       assert.ok((await feedback.innerText()).includes(locale==='fr'?'Exact.':'Correct.'));
+      if(topic.id==='pairing-transfer'){
+        const plot=drill.getByTestId('paired-precision-visual');
+        assert.equal(await plot.getByTestId('paired-se').innerText(),locale==='fr'?'1,39':'1.39');
+        await plot.getByTestId('paired-rho-0.75').click();
+        assert.equal(await plot.getByTestId('paired-se').innerText(),locale==='fr'?'0,57':'0.57');
+        assert.equal(await plot.getByTestId('ignored-se').innerText(),locale==='fr'?'1,13':'1.13');
+        assert.match(await plot.getByTestId('paired-precision-result').innerText(),locale==='fr'?/surestime/:/overestimates/);
+        await plot.getByTestId('paired-rho-0').click();
+        assert.equal(await plot.getByTestId('paired-se').innerText(),await plot.getByTestId('ignored-se').innerText());
+        await plot.getByTestId('paired-rho--0.5').click();
+        assert.match(await plot.getByTestId('paired-precision-result').innerText(),locale==='fr'?/sous-estime/:/underestimates/);
+        await plot.screenshot({path:'visual-evidence/'+width+'-paired-precision-'+locale+'.png'});
+      }
       await overflow();
     }
     await page.getByRole('button',{name:locale==='fr'?'Recommencer':'Reset exercises',exact:true}).click();
