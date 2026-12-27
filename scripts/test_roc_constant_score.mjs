@@ -12,3 +12,13 @@ for (const locale of ['fr','en']) {
   assert.ok(feedback.some(s=>s.includes('≥ 0') && s.includes('> 0') && s.includes('10') && s.includes(locale==='fr'?'fictifs':'hypothetical')));
 }
 console.log('ROC constant-score regression passed');
+
+// Transfer: a strictly increasing transformation preserves tied-pair AUC,
+// but the numeric cutoff must be transformed as well.
+for (const shift of [-2, 0, 2]) {
+  const transformed = cases.map(s => 2*s + shift);
+  const cutoff = 1 + shift;
+  assert.equal(transformed.filter(s => s >= cutoff).length, 10);
+  assert.equal(transformed.filter(s => s > cutoff).length, 0);
+  assert.equal(transformed.flatMap(a => transformed.map(b => a>b?1:a===b?0.5:0)).reduce((a,b)=>a+b,0)/100, 0.5);
+}
