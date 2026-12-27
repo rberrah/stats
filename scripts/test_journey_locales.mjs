@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {sampleSize} from '../src/lib/game/power.js';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const topics=JSON.parse(read('src/lib/content/bilingual-basics.json'));
-assert.equal(topics.length,10);assert.equal(new Set(topics.map(t=>t.id)).size,10);
+assert.equal(topics.length,11);assert.equal(new Set(topics.map(t=>t.id)).size,11);
 for(const topic of topics){assert.equal(topic.fr.length,6);assert.equal(topic.en.length,6);for(let i=0;i<6;i++)assert.ok(topic.fr[i].trim()&&topic.en[i].trim());}
 for(const route of ['game','game/survival','game/cox','game/roc','game/power']){const source=read('src/routes/'+route+'/+page.svelte');assert.ok(source.includes('id="interpret-results"'));assert.ok(source.includes('t('));assert.ok(!source.includes('z(puissance)'));}
 assert.throws(()=>sampleSize(.3,.23,'toString',.9,.05));assert.throws(()=>sampleSize(.3,.23,.05,'constructor',.05));
@@ -94,4 +94,15 @@ for(let i=0;i<4;i++){
  assert.equal(failed.transferChecked,false);
  const recovered=transition(i,i===2?'inflate':'correct',true,failed.done,failed.recruitmentChoice,'',false);
  assert.deepEqual(recovered.done,[0,1,2,3].slice(0,i+1));
+}
+
+// Paired transfer: covariance changes uncertainty in either direction.
+const pairedTransfer = topics.find(t=>t.id==='pairing-transfer');
+const pairedSE = rho=>Math.sqrt((32-32*rho)/25);
+for(const [rho,expected] of [[-.5,'1.39'],[0,'1.13'],[.5,'0.80'],[.75,'0.57']]) assert.equal(pairedSE(rho).toFixed(2),expected);
+assert.ok(pairedSE(-.5)>pairedSE(0)&&pairedSE(.75)<pairedSE(0));
+for(const lang of ['fr','en']){
+ assert.equal(pairedTransfer[lang].length,6);
+ for(const value of ['1.39','1.13','0.80','0.57']) assert.ok(pairedTransfer[lang][5].includes(lang==='fr'?value.replace('.',','):value));
+ assert.ok(pairedTransfer.wrong[lang].includes(lang==='fr'?'sous-estime':'underestimates'));
 }
