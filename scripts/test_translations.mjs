@@ -74,11 +74,11 @@ for(const lang of ['fr','en']){const groups=localizedReferenceGroups(lang);asser
 
 // All primers have an explicit, independently authored explanation of the rejected alternative.
 const primerFeedback=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-basics.json',import.meta.url),'utf8'));
-assert.equal(primerFeedback.length,10);
+assert.equal(primerFeedback.length,11);
 for(const topic of primerFeedback)for(const locale of ['fr','en']){
  assert.equal(topic[locale].length,6);
  assert.ok(typeof topic.wrong?.[locale]==='string'&&topic.wrong[locale].trim().length>40,topic.id+' '+locale);
  assert.notEqual(topic.wrong[locale],topic[locale][5]);
 }
 assert.equal(new Set(primerFeedback.flatMap(t=>Object.values(t.wrong))).size,primerFeedback.length*2);
-console.log('Ten bilingual primer distractor explanations verified.');
+console.log('Eleven bilingual primer distractor explanations verified.');

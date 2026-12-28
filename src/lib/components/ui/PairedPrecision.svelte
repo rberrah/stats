@@ -1,0 +1,38 @@
+<script>
+  // @ts-nocheck
+  import {pairedPrecision} from '$lib/game/paired-precision.js';
+  let {lang='fr'}=$props();
+  const t=(fr,en)=>lang==='en'?en:fr;
+  let rho=$state(-.5);
+  let result=$derived(pairedPrecision(rho));
+  const options=[-.5,0,.75];
+  const fmt=(n,d=2)=>n.toLocaleString(lang==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const width=n=>100*n/1.6;
+</script>
+<figure class="precision" data-testid="paired-precision-visual">
+ <figcaption><strong>{t('Comparer trois corrélations à effectif et dispersion constants','Compare three correlations with fixed sample size and dispersion')}</strong></figcaption>
+ <p>{t('25 paires fictives · deux écarts-types de 4 unités. La différence moyenne reste inchangée. Seule la covariance varie.','25 fictional pairs · two standard deviations of 4 units. The mean difference is unchanged. Only covariance varies.')}</p>
+ <div class="choices" role="group" aria-label={t('Corrélation intra-individuelle','Within-person correlation')}>
+ {#each options as option}<button type="button" class:active={rho===option} aria-pressed={rho===option} data-testid={'paired-rho-'+option} onclick={()=>rho=option}>ρ = {fmt(option)}</button>{/each}
+ </div>
+ <p data-testid="paired-covariance">{t('Covariance (unités²)','Covariance (units²)')} = {fmt(result.covariance,0)} · {t('Variance des différences (unités²)','Variance of differences (units²)')} = 32 − ({fmt(2*result.covariance,0)}) = {fmt(result.variance,0)}.</p>
+ <div class="plot">
+  <strong>{t('Erreur standard de la différence moyenne (unités)','Standard error of the mean difference (units)')}</strong>
+  <div class="row"><span>{t('Analyse appariée','Paired analysis')}</span><strong data-testid="paired-se">{fmt(result.paired)}</strong></div>
+  <div class="track" aria-hidden="true"><span class="bar paired" style:width={width(result.paired)+'%'}></span></div>
+  <div class="row"><span>{t('Covariance ignorée','Covariance ignored')}</span><strong data-testid="ignored-se">{fmt(result.ignoring)}</strong></div>
+  <div class="track" aria-hidden="true"><span class="bar ignored" style:width={width(result.ignoring)+'%'}></span></div>
+  <div class="axis" aria-hidden="true"><span>0</span><span>{fmt(.8,1)}</span><span>{fmt(1.6,1)}</span></div>
+ </div>
+ <p class="feedback" aria-live="polite" data-testid="paired-precision-result">
+ {#if rho<0}{t('En ignorant une covariance négative, on sous-estime ici l’erreur standard. La comparaison indépendante n’est pas conservatrice.','Ignoring negative covariance underestimates the standard error here. The independent comparison is not conservative.')}
+ {:else if rho>0}{t('En ignorant une covariance positive, on surestime ici l’erreur standard. L’analyse des différences conserve cette information.','Ignoring positive covariance overestimates the standard error here. Analysis of within-person differences preserves that information.')}
+ {:else}{t('Avec une covariance nulle, les deux expressions donnent la même erreur standard. Cela ne démontre ni indépendance générale, ni la validité de tout autre test.','With zero covariance, the two expressions give the same standard error. This does not establish general independence or validate any other test.')}
+ {/if}
+ </p>
+ <p>{t('Expression : ES = √(s₁² + s₂² − 2ρs₁s₂)/√n. Il s’agit d’une comparaison de moments hypothétiques, pas d’un test effectué sur des patients.','Expression: SE = √(s₁² + s₂² − 2ρs₁s₂)/√n. This compares hypothetical moments; no patient-level test is performed.')}</p>
+</figure>
+<style>
+ .precision{margin:1rem 0;padding:.75rem;border:1px solid currentColor;border-radius:.5rem;min-width:0;max-width:100%}.choices{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}.choices button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.3rem;min-height:44px;padding:.4rem .65rem;cursor:pointer}.choices button.active{border:2px solid currentColor;font-weight:700;box-shadow:inset 0 -3px 0 #0891b2}
+ .plot{margin:.65rem 0}.row{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem .7rem;flex-wrap:wrap;margin:.6rem 0 .25rem}.track{height:1.15rem;border:1px solid currentColor;border-radius:.2rem;overflow:hidden}.bar{height:100%;display:block}.paired{background:#0e7490}.ignored{background:#b45309}.axis{display:flex;justify-content:space-between;font-size:.85rem}.feedback{border-inline-start:3px solid #0891b2;padding:.4rem .65rem}
+</style>

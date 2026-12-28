@@ -6,6 +6,7 @@
   import { language } from '$lib/preferences.js';
   import ExerciseBlock from '$lib/components/ui/ExerciseBlock.svelte';
   import NntReciprocal from '$lib/components/ui/NntReciprocal.svelte';
+  import PairedPrecision from '$lib/components/ui/PairedPrecision.svelte';
   import { localizedExercisesForChapter } from '$lib/content/exercises.js';
   import topics from '$lib/content/bilingual-basics.json';
   const t=(fr,en)=>$language==='en'?en:fr;
@@ -25,7 +26,7 @@
   $effect(()=>{const snapshot=survivalDraft.map(v=>v);if(ready)try{localStorage.setItem('stats-ncctg-exercise-v1',JSON.stringify(snapshot))}catch{}});
   $effect(()=>{const snapshot=diagnosticDraft.map(v=>v);if(ready)try{localStorage.setItem('stats-wisconsin-exercise-v1',JSON.stringify(snapshot))}catch{}});
   function resetCase(){reasoning=calculation=interpretation='';}
-  const order=[0,1,1,0,1,0,1,0,1];
+  const order=[0,1,1,0,1,0,1,0,1,1,0];
 </script>
 <svelte:head><title>Stats Explain · Practice / Exercices</title></svelte:head>
 <h1>{t('Exercices indépendants','Independent practice')}</h1>
@@ -124,7 +125,7 @@
       <strong>{answers[topic.id]===3?t('Exact.','Correct.'):t('À revoir.','Review your answer.')}</strong>
       <p><b>{t('Pourquoi cette réponse est adaptée :','Why this answer fits:')}</b> {topic[lang][3]} {topic[lang][5]}</p>
       <p><b>{t('Pourquoi l’autre réponse ne convient pas :','Why the other answer does not fit:')}</b> {topic[lang][4]} {topic.wrong[lang]}</p>
-    </div>{/if}
+    </div>{#if topic.id==='pairing-transfer'}<PairedPrecision {lang}/>{/if}{/if}
     <p><a href={base+'/learn/?lang='+lang+'#'+topic.id}>{t('Revoir la méthode','Review the method')}</a></p>
   </section>
 {/each}

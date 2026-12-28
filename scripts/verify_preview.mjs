@@ -8,7 +8,7 @@ const topics=JSON.parse(fs.readFileSync(new URL('../src/lib/content/bilingual-ba
 const translationDir=new URL('../src/content/translations/en/',import.meta.url);
 const translations=fs.readdirSync(translationDir).filter(x=>x.endsWith('.json')).map(file=>({slug:file.slice(0,-5),...JSON.parse(fs.readFileSync(new URL(file,translationDir),'utf8'))}));
 const originalSlugs=fs.readdirSync(new URL('../src/content/chapters/',import.meta.url)).filter(x=>x.endsWith('.md')&&!x.startsWith('_')).map(x=>x.slice(0,-3));
-assert.equal(topics.length,10);
+assert.equal(topics.length,11);
 assert.equal(new Set(topics.map(t=>t.id)).size,topics.length);
 for (const topic of topics) for(const lang of ['fr','en']) assert.ok(topic[lang].length===6&&topic[lang].every(s=>typeof s==='string'&&s.trim()));
 for (const path of ['','game/','game/survival/','game/cox/','game/roc/','game/power/','learn/','practice/','tools/','tools/contingency/','tools/paired-binary/','tools/means/','explore/','laboratoires/','outils/','actualites/','parcours/debutant/','chapitres/','exercices/','resume/','fiches/','glossaire/','references/','a-propos/']) {
@@ -159,6 +159,19 @@ try {
       assert.equal(await feedback.count(),0);await check.click();
       await feedback.filter({hasText:topic.wrong[locale]}).waitFor();
       assert.ok((await feedback.innerText()).includes(locale==='fr'?'Exact.':'Correct.'));
+      if(topic.id==='pairing-transfer'){
+        const plot=drill.getByTestId('paired-precision-visual');
+        assert.equal(await plot.getByTestId('paired-se').innerText(),locale==='fr'?'1,39':'1.39');
+        await plot.getByTestId('paired-rho-0.75').click();
+        assert.equal(await plot.getByTestId('paired-se').innerText(),locale==='fr'?'0,57':'0.57');
+        assert.equal(await plot.getByTestId('ignored-se').innerText(),locale==='fr'?'1,13':'1.13');
+        assert.match(await plot.getByTestId('paired-precision-result').innerText(),locale==='fr'?/surestime/:/overestimates/);
+        await plot.getByTestId('paired-rho-0').click();
+        assert.equal(await plot.getByTestId('paired-se').innerText(),await plot.getByTestId('ignored-se').innerText());
+        await plot.getByTestId('paired-rho--0.5').click();
+        assert.match(await plot.getByTestId('paired-precision-result').innerText(),locale==='fr'?/sous-estime/:/underestimates/);
+        await plot.screenshot({path:'visual-evidence/'+width+'-paired-precision-'+locale+'.png'});
+      }
       await overflow();
     }
     await page.getByRole('button',{name:locale==='fr'?'Recommencer':'Reset exercises',exact:true}).click();
