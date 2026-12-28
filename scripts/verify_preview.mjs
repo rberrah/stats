@@ -456,6 +456,27 @@ try {
   await setLang('fr');assert.equal(await we.getByRole('textbox').first().inputValue(),'Define reference outcome and intended use');
   await page.reload();await page.waitForFunction(()=>document.querySelector('#wisconsin-reasoning textarea')?.value==='Define reference outcome and intended use');
   await we.getByRole('button',{name:'Effacer mes réponses Wisconsin'}).click();
+  const dp=we.getByTestId('diagnostic-population-result'),dpFeedback=we.getByTestId('diagnostic-population-feedback'),dpFigure=we.getByTestId('diagnostic-population-figure');
+  if(await dp.count()) await we.getByTestId('diagnostic-population-reset').click();
+  assert.equal(await dp.count(),0);
+  await we.locator('input[name="diagnostic-transfer"][value="same"]').check();
+  await dp.waitFor();assert.match(await dpFeedback.innerText(),/VPP dépend aussi de la prévalence/);
+  assert.match(await dp.innerText(),/32,3 %/);assert.match(await dp.innerText(),/4,2 %/);
+  const widths=await dpFigure.locator('[data-expected]').evaluateAll(nodes=>nodes.map(el=>parseFloat(el.style.width)));
+  const expected=[100*191/212/3,900*75/357/3,10*191/212/3,990*75/357/3];
+  assert.equal(widths.length,4);widths.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<.001));
+  await overflow();await dpFigure.screenshot({path:'visual-evidence/'+width+'-diagnostic-population-fr.png',style:'[data-testid="site-header"], .mirror-header { visibility: hidden !important; }'});
+  await page.reload();await dp.waitFor();assert.equal(await we.locator('input[name="diagnostic-transfer"][value="same"]').isChecked(),true);
+  await we.locator('input[name="diagnostic-transfer"][value="higher"]').check();
+  assert.match(await dpFeedback.innerText(),/augmente les faux positifs/);
+  await we.locator('input[name="diagnostic-transfer"][value="lower"]').check();
+  assert.match(await dpFeedback.innerText(),/Correct/);
+  await setLang('en');assert.equal(await we.locator('input[name="diagnostic-transfer"][value="lower"]').isChecked(),true);
+  assert.match(await dp.innerText(),/First choice: It stays the same/);assert.match(await dp.innerText(),/Current choice: It decreases/);
+  assert.match(await dp.innerText(),/32.3 %/);assert.match(await dp.innerText(),/4.2 %/);
+  await overflow();await dpFigure.screenshot({path:'visual-evidence/'+width+'-diagnostic-population-en.png',style:'[data-testid="site-header"], .mirror-header { visibility: hidden !important; }'});
+  await we.getByTestId('diagnostic-population-reset').click();assert.equal(await dp.count(),0);
+
   await open('game/power/');
   await page.getByRole('heading',{name:'Plan the size of a clinical trial'}).waitFor();
   await page.getByRole('radio',{name:'Probability of rejecting H₀ if the target effect and assumptions are true.'}).check();
