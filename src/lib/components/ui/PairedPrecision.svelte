@@ -1,6 +1,6 @@
 <script>
   // @ts-nocheck
-  import {pairedPrecision} from '$lib/game/paired-precision.js';
+  import {pairedPrecision,pairedMoments} from '$lib/game/paired-precision.js';
   let {lang='fr'}=$props();
   const t=(fr,en)=>lang==='en'?en:fr;
   let rho=$state(-.5);
@@ -8,6 +8,10 @@
   const options=[-.5,0,.75];
   const fmt=(n,d=2)=>n.toLocaleString(lang==='en'?'en-US':'fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const width=n=>100*n/1.6;
+  let transferChoice=$state(null);
+  let firstChoice=$state(null);
+  const unequal=pairedMoments(25,12,8,1);
+  function answerTransfer(choice){if(firstChoice===null)firstChoice=choice;transferChoice=choice;}
 </script>
 <figure class="precision" data-testid="paired-precision-visual">
  <figcaption><strong>{t('Comparer trois corrélations à effectif et dispersion constants','Compare three correlations with fixed sample size and dispersion')}</strong></figcaption>
@@ -31,8 +35,29 @@
  {/if}
  </p>
  <p>{t('Expression : ES = √(s₁² + s₂² − 2ρs₁s₂)/√n. Il s’agit d’une comparaison de moments hypothétiques, pas d’un test effectué sur des patients.','Expression: SE = √(s₁² + s₂² − 2ρs₁s₂)/√n. This compares hypothetical moments; no patient-level test is performed.')}</p>
+ <section class="transfer" data-testid="paired-unequal-transfer">
+  <h4>{t('Transfert : corrélation parfaite, dispersions différentes','Transfer: perfect correlation, different dispersions')}</h4>
+  <p>{t('25 paires fictives. Les écarts-types avant et après valent 12 et 8 mg/L. Si ρ = +1, l’erreur standard de la différence moyenne devient-elle nulle ?','25 hypothetical pairs. Before and after SDs are 12 and 8 mg/L. If ρ = +1, does the standard error of the mean difference become zero?')}</p>
+  <div class="choices" role="group" aria-label={t('Prédiction','Prediction')}>
+    <button type="button" class:active={transferChoice==='yes'} aria-pressed={transferChoice==='yes'} data-testid="paired-unequal-yes" onclick={()=>answerTransfer('yes')}>{t('Oui','Yes')}</button>
+    <button type="button" class:active={transferChoice==='no'} aria-pressed={transferChoice==='no'} data-testid="paired-unequal-no" onclick={()=>answerTransfer('no')}>{t('Non','No')}</button>
+  </div>
+  {#if transferChoice!==null}
+   <p role="status" data-testid="paired-unequal-feedback">{transferChoice==='yes'?t('À revoir : les deux dispersions ne sont pas égales.','Revise: the two dispersions are unequal.'):t('Exact : une incertitude subsiste.','Correct: uncertainty remains.')} {t('Même quand ρ = +1, ES = |12 − 8| / √25 = 0,8 mg/L.','Even when ρ = +1, SE = |12 − 8| / √25 = 0.8 mg/L.')}</p>
+   <div class="plot" data-testid="paired-unequal-plot">
+    <strong>{t('Erreur standard (mg/L) : avec et sans covariance','Standard error (mg/L): with and without covariance')}</strong>
+    <div class="row"><span>{t('Analyse appariée','Paired analysis')}</span><strong data-testid="paired-unequal-se">{fmt(unequal.paired)}</strong></div>
+    <div class="track" aria-hidden="true"><span class="bar paired" style:width={25*unequal.paired+'%'}></span></div>
+    <div class="row"><span>{t('Covariance ignorée','Covariance ignored')}</span><strong data-testid="paired-unequal-ignored">{fmt(unequal.ignoring)}</strong></div>
+    <div class="track" aria-hidden="true"><span class="bar ignored" style:width={25*unequal.ignoring+'%'}></span></div>
+    <div class="axis" aria-hidden="true"><span>0</span><span>2</span><span>4</span></div>
+   </div>
+   <p>{t('Une corrélation de +1 indique un alignement linéaire parfait, pas des variations de même amplitude. La différence peut donc encore varier.','A correlation of +1 means perfect linear alignment, not identical magnitudes of change. Differences can still vary.')}</p>
+   <p>{t('Première prédiction','First prediction')}: {firstChoice==='yes'?t('Oui','Yes'):t('Non','No')} · {t('Prédiction actuelle','Current prediction')}: {transferChoice==='yes'?t('Oui','Yes'):t('Non','No')}</p>
+  {/if}
+ </section>
 </figure>
 <style>
  .precision{margin:1rem 0;padding:.75rem;border:1px solid currentColor;border-radius:.5rem;min-width:0;max-width:100%}.choices{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}.choices button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.3rem;min-height:44px;padding:.4rem .65rem;cursor:pointer}.choices button.active{border:2px solid currentColor;font-weight:700;box-shadow:inset 0 -3px 0 #0891b2}
- .plot{margin:.65rem 0}.row{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem .7rem;flex-wrap:wrap;margin:.6rem 0 .25rem}.track{height:1.15rem;border:1px solid currentColor;border-radius:.2rem;overflow:hidden}.bar{height:100%;display:block}.paired{background:#0e7490}.ignored{background:#b45309}.axis{display:flex;justify-content:space-between;font-size:.85rem}.feedback{border-inline-start:3px solid #0891b2;padding:.4rem .65rem}
+ .transfer{margin-top:1.2rem;padding-top:1rem;border-top:1px solid currentColor}.transfer h4{margin:0 0 .4rem}.plot{margin:.65rem 0}.row{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem .7rem;flex-wrap:wrap;margin:.6rem 0 .25rem}.track{height:1.15rem;border:1px solid currentColor;border-radius:.2rem;overflow:hidden}.bar{height:100%;display:block}.paired{background:#0e7490}.ignored{background:#b45309}.axis{display:flex;justify-content:space-between;font-size:.85rem}.feedback{border-inline-start:3px solid #0891b2;padding:.4rem .65rem}
 </style>

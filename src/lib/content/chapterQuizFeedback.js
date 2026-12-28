@@ -298,9 +298,9 @@ export const chapterQuizFeedback = {
         ],
         "correct": 1,
         "feedback": [
-          "Une AUC de 0,5 ne démontre ni utilité clinique ni adéquation à un seuil particulier.",
+          "Une AUC de 0,5 ne démontre ni utilité clinique ni adéquation à un seuil particulier. Exemple théorique : un score constant donne une AUC de 0,5, même si tous les sujets sont classés positifs à un seuil donné (sensibilité 100 %, spécificité 0 %).",
           "L'AUC est la probabilité de mieux classer un malade qu'un non-malade, plus la moitié de la probabilité d'égalité.",
-          "L'AUC résume le classement ; une valeur de 0,5 ne fixe pas la sensibilité de chaque seuil."
+          "L'AUC résume le classement ; une valeur de 0,5 ne fixe pas la sensibilité de chaque seuil. Avec 10 malades et 10 non-malades fictifs, tous de score 0,5, un seuil ≥ 0,5 donne 10 vrais positifs et 10 faux positifs ; un seuil > 0,5 donne 10 faux négatifs et 10 vrais négatifs. L’AUC reste 0,5 dans les deux cas."
         ]
       },
       {
@@ -342,9 +342,9 @@ export const chapterQuizFeedback = {
         ],
         "correct": 1,
         "feedback": [
-          "AUC 0.5 establishes neither clinical utility nor suitability of any particular cutoff.",
+          "AUC 0.5 establishes neither clinical utility nor suitability of any particular cutoff. Theoretical example: a constant score gives AUC 0.5 even when everyone tests positive at a given cutoff (100% sensitivity, 0% specificity).",
           "AUC is the probability of ranking a diseased case above a nondiseased case, plus half the probability of a tie.",
-          "AUC summarizes ranking; 0.5 does not fix sensitivity at each cutoff."
+          "AUC summarizes ranking; 0.5 does not fix sensitivity at each cutoff. With 10 hypothetical cases and 10 controls, all scoring 0.5, a cutoff rule ≥ 0.5 gives 10 true positives and 10 false positives; a rule > 0.5 gives 10 false negatives and 10 true negatives. AUC remains 0.5 in both cases."
         ]
       },
       {

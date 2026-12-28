@@ -52,7 +52,7 @@ try {
   const changeTheme=async(target,m)=>{for(let i=0;i<3;i++){await revealPreferences(target);const button=target.locator('.mirror-theme'),before=await button.getAttribute('data-theme-mode');if(before===m)break;await button.click();await target.waitForFunction(v=>document.querySelector('.mirror-theme')?.dataset.themeMode!==v,before);await target.locator('[data-mirror-ready=true]').waitFor();}await target.waitForFunction(v=>document.documentElement.dataset.theme===v,m);await hidePreferences(target);};
   const setTheme=m=>changeTheme(page,m);
   const captureWorkshop=async(locator,name)=>{
-    if(width<920){await locator.screenshot({path:'visual-evidence/'+width+'-'+name+'.png'});return;}
+    if(width<920){await locator.screenshot({path:'visual-evidence/'+width+'-'+name+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});return;}
     // An element taller than the desktop sticky scroll region cannot be reliably
     // captured as one element image. Record the actual viewport at both ends.
     const panel=page.locator('.viz-panel');
@@ -85,10 +85,10 @@ try {
         }));
         assert.equal(statusGeometry.length,oi===q.correct?1:2);
         assert.ok(statusGeometry.every(g=>g.height<=g.lineHeight+1&&g.left>=g.parentLeft-1&&g.right<=g.parentRight+1),slug+' '+lang+' '+width+' readable answer labels '+JSON.stringify(statusGeometry));
-        if(qi===0&&(oi===q.correct||oi===q.options.findIndex((_,i)=>i!==q.correct))){
+        if((qi===0||(slug==='g-4-courbe-roc'&&qi===1))&&(oi===q.correct||oi===q.options.findIndex((_,i)=>i!==q.correct))){
           fs.mkdirSync('visual-evidence',{recursive:true});
-          await feedback.scrollIntoViewIfNeeded();
-          await page.screenshot({path:'visual-evidence/'+width+'-chapter-feedback-'+slug+'-'+lang+'-'+(oi===q.correct?'correct':'wrong')+'.png',animations:'disabled'});
+          await feedback.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+          await page.screenshot({path:'visual-evidence/'+width+'-chapter-feedback-'+slug+'-'+lang+(qi===0?'':'-q'+(qi+1))+'-'+(oi===q.correct?'correct':'wrong')+'.png',animations:'disabled'});
         }
       }
     }
@@ -170,7 +170,22 @@ try {
         assert.equal(await plot.getByTestId('paired-se').innerText(),await plot.getByTestId('ignored-se').innerText());
         await plot.getByTestId('paired-rho--0.5').click();
         assert.match(await plot.getByTestId('paired-precision-result').innerText(),locale==='fr'?/sous-estime/:/underestimates/);
-        await plot.screenshot({path:'visual-evidence/'+width+'-paired-precision-'+locale+'.png'});
+        await plot.screenshot({path:'visual-evidence/'+width+'-paired-precision-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        const transfer=plot.getByTestId('paired-unequal-transfer');
+        assert.equal(await transfer.getByTestId('paired-unequal-plot').count(),0);
+        await transfer.getByTestId('paired-unequal-yes').click();
+        assert.match(await transfer.getByTestId('paired-unequal-feedback').innerText(),locale==='fr'?/À revoir/:/Revise/);
+        assert.equal(await transfer.getByTestId('paired-unequal-se').innerText(),locale==='fr'?'0,80':'0.80');
+        assert.equal(await transfer.getByTestId('paired-unequal-ignored').innerText(),locale==='fr'?'2,88':'2.88');
+        await transfer.getByTestId('paired-unequal-no').click();
+        assert.match(await transfer.getByTestId('paired-unequal-feedback').innerText(),locale==='fr'?/Exact/:/Correct/);
+        assert.match(await transfer.innerText(),locale==='fr'?/Première prédiction\s*:\s*Oui/:/First prediction\s*:\s*Yes/);
+        const bars=transfer.getByTestId('paired-unequal-plot');
+        await bars.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        assert.ok(await bars.evaluate(el=>{const r=el.getBoundingClientRect();const hs=[...document.querySelectorAll('.mirror-header')].filter(e=>['sticky','fixed'].includes(getComputedStyle(e).position));return r.top>=Math.max(0,...hs.map(e=>e.getBoundingClientRect().bottom))-1&&r.bottom<=innerHeight+1;}),'paired transfer chart visible below actual header');
+        await page.screenshot({path:'visual-evidence/'+width+'-paired-unequal-viewport-'+locale+'.png'});
+        await transfer.screenshot({path:'visual-evidence/'+width+'-paired-unequal-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+
       }
       await overflow();
     }
@@ -827,9 +842,13 @@ try {
   const aucBefore=await rocViz.locator('.pill.auc').innerText();
   await rocViz.getByRole('slider',{name:/Decision threshold/}).fill('2');
   assert.equal(await rocViz.locator('.pill.auc').innerText(),aucBefore);
+  await rocViz.getByRole('img',{name:'ROC curve',exact:true}).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.screenshot({path:'visual-evidence/'+width+'-roc-course-plot-en.png'});
   await setLang('fr');
   const rocFr=page.locator('.viz').filter({has:page.getByRole('img',{name:'Courbe ROC',exact:true})});
   assert.equal(await rocFr.getByRole('slider',{name:/Seuil de décision/}).inputValue(),'2');
+  await rocFr.getByRole('img',{name:'Courbe ROC',exact:true}).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.screenshot({path:'visual-evidence/'+width+'-roc-course-plot-fr.png'});
   await setLang('en');
   if(width>=920)await page.locator('.step[data-index="4"]').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
   const dw=page.getByTestId('diagnostic-decision-workshop');
