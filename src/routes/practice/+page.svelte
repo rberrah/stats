@@ -117,6 +117,16 @@
 <details><summary>{t('Transfert : même seuil, deux populations','Transfer: same cutoff, two populations')}</summary>
 <p>{t('Prédisez la VPP au seuil 13,61 si la prévalence passe de 10 % à 1 %. La sensibilité et la spécificité sont supposées constantes, non mesurées dans ces populations fictives.','Predict PPV at cutoff 13.61 when prevalence falls from 10% to 1%. Sensitivity and specificity are assumed constant, not measured in these hypothetical populations.')}</p>
 <table><thead><tr><th>{t('Prévalence','Prevalence')}</th><th>{t('VP attendus / 1000','Expected TP / 1000')}</th><th>{t('FP attendus / 1000','Expected FP / 1000')}</th><th>VPP / PPV</th></tr></thead><tbody><tr><td>10%</td><td>{t('90,1','90.1')}</td><td>{t('189,1','189.1')}</td><td>{t('32,3 %','32.3%')}</td></tr><tr><td>1%</td><td>{t('9,0','9.0')}</td><td>{t('208,0','208.0')}</td><td>{t('4,2 %','4.2%')}</td></tr></tbody></table>
+<figure style="margin:1rem 0">
+<figcaption>{t('Composition des résultats positifs attendus : échelle commune de 0 à 300 personnes sur 1 000 (projection fictive).','Composition of expected positive results: common scale from 0 to 300 people per 1,000 (hypothetical projection).')}</figcaption>
+{#each [{p:10,tp:100*191/212,fp:900*75/357},{p:1,tp:10*191/212,fp:990*75/357}] as row}
+<p><strong>{row.p}%</strong> — {t('VP / FP','TP / FP')}: {row.tp.toFixed(1)} / {row.fp.toFixed(1)}</p>
+<div aria-hidden="true" style="display:flex;height:1.5rem;width:100%;border:1px solid currentColor;box-sizing:border-box">
+<div style:width={row.tp/3+'%'} style="background:#007c83"></div><div style:width={row.fp/3+'%'} style="background:#b45309"></div>
+</div>
+{/each}
+<p>{t('Vert : vrais positifs ; orange : faux positifs. Les longueurs représentent des effectifs attendus, pas des observations.','Teal: true positives; orange: false positives. Lengths represent expected counts, not observations.')}</p>
+</figure>
 <p>{t('La VPP diminue : les faux positifs deviennent beaucoup plus nombreux que les vrais positifs parmi les résultats positifs. Une AUC inchangée ne garantit pas une VPP inchangée. Ces projections utilisent les proportions observées Wisconsin ci-dessus ; elles ne constituent ni une validation externe ni un intervalle de confiance.','PPV falls: false positives greatly outnumber true positives among positive results. Unchanged AUC does not guarantee unchanged PPV. These projections use the observed Wisconsin proportions above; they are neither external validation nor a confidence interval.')}</p></details>
 <p><a href={base+'/game/roc/?lang='+lang+'#interpret-results'}>{t('Vérifier dans le Game','Check in the Game')}</a> · <a href={base+'/chapitres/g-4-courbe-roc/?lang='+lang}>{t('Revoir le choix du seuil','Review cutoff selection')}</a> · <a href={base+'/chapitres/g-3-test-diagnostique/?lang='+lang}>{t('Revoir les valeurs prédictives','Review predictive values')}</a></p>
 </section>
