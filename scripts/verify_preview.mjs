@@ -482,6 +482,39 @@ try {
     await overflow();
   }
   console.log('Conditional diagnostic interval feedback, persistence and reset passed',width);
+  // Hypothetical threshold constraint: both incorrect branches, correction,
+  // common scale, limit marker, locale, first/current, reload and reset.
+  for(const locale of ['fr','en']){
+    await open('practice/',locale);
+    const panel=page.getByTestId('threshold-transfer'),chart=panel.getByTestId('threshold-figure');
+    const select=key=>panel.locator('input[value="'+key+'"]');
+    const feedback=panel.getByRole('status');
+    await select('high').waitFor();
+    if(await chart.count())await panel.getByRole('button',{name:locale==='fr'?'Réinitialiser le choix':'Reset choice',exact:true}).click();
+    await select('high').check();await feedback.waitFor();
+    assert.match(await feedback.innerText(),locale==='fr'?/23,58 FN dépassent/:/23.58 FN exceed/);
+    await panel.screenshot({path:'visual-evidence/'+width+'-threshold-wrong-'+locale+'.png',style:'[data-testid="site-header"], .mirror-header {visibility:hidden!important}'});
+    await select('both').check();
+    assert.match(await feedback.innerText(),locale==='fr'?/seul le seuil inférieur/:/only the lower cutoff/);
+    await select('low').focus();await page.keyboard.press('Space');
+    assert.match(await feedback.innerText(),locale==='fr'?/9,91 FN/:/9.91 FN/);
+    const history=panel.getByTestId('threshold-history');
+    assert.match(await history.innerText(),locale==='fr'?/Premier choix : 14,99.*Choix actuel : 13,61/:/First choice: 14.99.*Current choice: 13.61/);
+    const bars=await chart.locator('[data-threshold-count]').evaluateAll(nodes=>nodes.map(el=>parseFloat(el.style.width)));
+    const expected=[100*21/212/2,900*75/357/2,100*50/212/2,900*14/357/2];
+    assert.equal(bars.length,4);bars.forEach((value,i)=>assert.ok(Math.abs(value-expected[i])<.001));
+    assert.equal(await chart.locator('[data-threshold-limit]').count(),2);
+    await page.reload();await history.waitFor();assert.equal(await select('low').isChecked(),true);
+    assert.match(await history.innerText(),locale==='fr'?/14,99.*13,61/:/14.99.*13.61/);
+    await overflow();
+    await chart.screenshot({path:'visual-evidence/'+width+'-threshold-figure-'+locale+'.png',style:'[data-testid="site-header"], .mirror-header {visibility:hidden!important}'});
+    await chart.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.screenshot({path:'visual-evidence/'+width+'-threshold-viewport-'+locale+'.png',animations:'disabled'});
+    await panel.getByRole('button',{name:locale==='fr'?'Réinitialiser le choix':'Reset choice',exact:true}).click();
+    await page.reload();await select('low').waitFor();assert.equal(await select('low').isChecked(),false);assert.equal(await chart.count(),0);
+  }
+  console.log('Diagnostic cutoff constraint feedback, first choice and recovery passed',width);
+
 
   await open('game/power/');
   await page.getByRole('heading',{name:'Plan the size of a clinical trial'}).waitFor();
