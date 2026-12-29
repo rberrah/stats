@@ -785,7 +785,21 @@ try {
     assert.equal(await page.locator('.step[data-index]').count(),chapter.steps.length);
     assert.equal(await page.locator('.translation-note').count(),0);
     await overflow();
+    const pathBefore=new URL(page.url()).pathname;
+    await setLang('fr');
+    assert.equal(new URL(page.url()).pathname,pathBefore,'FR switch keeps chapter: '+chapter.slug);
+    assert.equal(await page.locator('main').getAttribute('lang'),'fr');
+    assert.equal(await page.locator('main h1').count(),1);
+    assert.ok((await page.locator('main h1').innerText()).trim(),'French chapter title');
+    assert.equal(await page.locator('.step[data-index]').count(),chapter.steps.length,'FR/EN step parity: '+chapter.slug);
+    assert.equal(await page.locator('.translation-note').count(),0);
+    await overflow();
+    await setLang('en');
+    await page.getByRole('heading',{level:1,name:chapter.title,exact:true}).waitFor();
+    assert.equal(new URL(page.url()).pathname,pathBefore,'EN return keeps chapter: '+chapter.slug);
+    assert.equal(await page.locator('.step[data-index]').count(),chapter.steps.length);
   }
+  console.log('All 45 FR/EN chapter round trips passed at',width);
   await open('chapitres/c-5-correlations-partielles/','fr');await overflow();
   assert.equal(await page.locator('.step[data-index]').count(),6);
   console.log('Chapter titles and mobile overflow passed at',width);

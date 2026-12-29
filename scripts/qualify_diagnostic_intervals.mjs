@@ -11,6 +11,7 @@ export async function qualifyDiagnosticIntervals(page, url, lang, width, output)
   const figure=page.getByTestId('diagnostic-interval-figure');
   await figure.waitFor({state:'visible'});
   const figureText=await figure.innerText();
+  if(figureText.includes('IC/CI') || !(lang==='fr'?/\(IC\s+27,77/.test(figureText):/\(CI\s+27\.77/.test(figureText)))throw Error('Confidence interval label not localized: '+lang);
   if (!/32[.,]27/.test(figureText)||!/4[.,]15/.test(figureText)) throw Error('Missing reference PPV');
   await figure.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await page.screenshot({path:output+'/interval-viewport-'+lang+'-'+width+'.png',animations:'disabled'});
