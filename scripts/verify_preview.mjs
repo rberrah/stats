@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium} from 'playwright';
+import {qualifyDiagnosticIntervals} from './qualify_diagnostic_intervals.mjs';
 import {chapterQuizFeedback} from '../src/lib/content/chapterQuizFeedback.js';
 const origin='http://127.0.0.1:4173/stats/';
 const registry=JSON.parse(fs.readFileSync(new URL('../src/lib/ecosystem.json',import.meta.url),'utf8'));
@@ -476,6 +477,11 @@ try {
   assert.match(await dp.innerText(),/32.3 %/);assert.match(await dp.innerText(),/4.2 %/);
   await overflow();await dpFigure.screenshot({path:'visual-evidence/'+width+'-diagnostic-population-en.png',style:'[data-testid="site-header"], .mirror-header { visibility: hidden !important; }'});
   await we.getByTestId('diagnostic-population-reset').click();assert.equal(await dp.count(),0);
+  for(const locale of ['fr','en']){
+    await qualifyDiagnosticIntervals(page,origin+'practice/?lang='+locale,locale,width,'visual-evidence');
+    await overflow();
+  }
+  console.log('Conditional diagnostic interval feedback, persistence and reset passed',width);
 
   await open('game/power/');
   await page.getByRole('heading',{name:'Plan the size of a clinical trial'}).waitFor();
