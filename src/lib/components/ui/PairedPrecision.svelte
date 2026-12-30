@@ -18,6 +18,7 @@
 
   let robustChoice=$state(null);
   let missingChoice=$state(null);
+  let biasChoice=$state(null);
   const missingOptions=[75,90,94];
   const complete=n=>Math.floor(n*4/5);
   const missingSE=n=>pairedMoments(complete(n),4,4,-.5).paired;
@@ -128,6 +129,28 @@
    </div>
    <p>{t('Le plancher est une convention prudente, pas une garantie : si 80 % est une borne minimale certaine, le nombre entier de paires est au moins ⌈0,8n⌉. Augmenter le recrutement ne corrige pas un biais de sélection : si les absences dépendent du résultat, examiner le mécanisme de données manquantes et la sensibilité de l’analyse.','Rounding down is a conservative planning convention, not a guarantee: if 80% is a certain lower bound, the integer number of pairs is at least ⌈0.8n⌉. Increasing recruitment does not correct selection bias: if missingness depends on the outcome, examine the missing-data mechanism and analysis sensitivity.')}</p>
    <button type="button" onclick={()=>missingChoice=null}>{t('Réinitialiser','Reset')}</button>
+  {/if}
+ </section>
+ <section class="transfer" data-testid="paired-selection-bias">
+  <h4>{t('Transfert : précision ou biais de sélection ?','Transfer: precision or selection bias?')}</h4>
+  <p>{t('Scénario fictif, sans données observées : 80 % des patients ont une variation moyenne de 2 mg/L et restent analysables ; les 20 % absents auraient une variation moyenne de 0 mg/L. La moyenne cible est donc 1,6 mg/L. On suppose une variance de 48 (mg/L)² parmi les paires complètes. Que change le passage de 75 à 300 paires complètes si la sélection reste identique ?','Fictional scenario, no observed data: 80% of patients have mean change 2 mg/L and remain analysable; the missing 20% would have mean change 0 mg/L. The target mean is therefore 1.6 mg/L. Assume variance 48 (mg/L)² among complete pairs. What changes from 75 to 300 complete pairs if selection remains identical?')}</p>
+  <div class="choices" role="group" aria-label={t('Conséquence du recrutement','Consequence of recruitment')}>
+   {#each ['both','precision','neither'] as c}<button type="button" class:active={biasChoice===c} aria-pressed={biasChoice===c} onclick={()=>biasChoice=c}>{c==='both'?t('ES et biais diminuent','SE and bias decrease'):c==='precision'?t('Seule l’ES diminue','Only SE decreases'):t('Rien ne change','Neither changes')}</button>{/each}
+  </div>
+  {#if biasChoice!==null}
+   <p role="status">{biasChoice==='precision'?t('Exact : quadrupler les paires divise l’ES par deux, sans changer le biais.','Correct: quadrupling pairs halves SE without changing bias.'):biasChoice==='both'?t('À revoir : la composition sélectionnée ne change pas, donc le biais persiste.','Revise: the selected composition is unchanged, so bias persists.'):t('À revoir : même avec un biais constant, l’ES diminue avec la racine de l’effectif.','Revise: even with constant bias, SE decreases with the square root of sample size.')}</p>
+   <div class="plot">
+    <strong>{t('ES et biais signé (mg/L), même échelle 0–1','SE and signed bias (mg/L), common 0–1 scale')}</strong>
+    {#each [75,300] as n}
+     <div class="row"><span>{n} {t('paires : ES','pairs: SE')}</span><strong>{fmt(Math.sqrt(48/n))} mg/L</strong></div>
+     <div class="track" aria-hidden="true"><span class="bar paired" style:width={100*Math.sqrt(48/n)+'%'}></span></div>
+     <div class="row"><span>{t('Biais de sélection','Selection bias')}</span><strong>+{fmt(2-1.6)} mg/L</strong></div>
+     <div class="track" aria-hidden="true"><span class="bar ignored" style:width="40%"></span></div>
+    {/each}
+    <div class="axis"><span>0</span><span>{fmt(.5,1)}</span><span>1 mg/L</span></div>
+   </div>
+   <p>{t('Calcul : 0,8 × 2 + 0,2 × 0 = 1,6 mg/L ; biais = 2 − 1,6 = +0,4 mg/L. Dans une étude réelle, la moyenne des absents est inconnue : documenter les absences et examiner des hypothèses de sensibilité.','Calculation: 0.8 × 2 + 0.2 × 0 = 1.6 mg/L; bias = 2 − 1.6 = +0.4 mg/L. In a real study the missing mean is unknown: document missingness and examine sensitivity assumptions.')}</p>
+   <button type="button" onclick={()=>biasChoice=null}>{t('Réinitialiser','Reset')}</button>
   {/if}
  </section>
 </figure>
