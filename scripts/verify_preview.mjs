@@ -163,11 +163,14 @@ try {
       if(topic.id==='pairing-transfer'){
         const plot=drill.getByTestId('paired-precision-visual');
         assert.equal(await plot.getByTestId('paired-se').innerText(),locale==='fr'?'1,39':'1.39');
-        await plot.getByTestId('paired-rho-0.75').click();
+        assert.match(await plot.getByTestId('paired-relative-error').innerText(),/[-−]18[,.]4/);
+        await plot.getByTestId('paired-rho-0.75').focus(); await page.keyboard.press('Enter');
+        assert.match(await plot.getByTestId('paired-relative-error').innerText(),/100[,.]0/);
         assert.equal(await plot.getByTestId('paired-se').innerText(),locale==='fr'?'0,57':'0.57');
         assert.equal(await plot.getByTestId('ignored-se').innerText(),locale==='fr'?'1,13':'1.13');
         assert.match(await plot.getByTestId('paired-precision-result').innerText(),locale==='fr'?/surestime/:/overestimates/);
-        await plot.getByTestId('paired-rho-0').click();
+        await plot.getByTestId('paired-rho-0').focus(); await page.keyboard.press('Space');
+        assert.match(await plot.getByTestId('paired-relative-error').innerText(),/0[,.]0/);
         assert.equal(await plot.getByTestId('paired-se').innerText(),await plot.getByTestId('ignored-se').innerText());
         await plot.getByTestId('paired-rho--0.5').click();
         assert.match(await plot.getByTestId('paired-precision-result').innerText(),locale==='fr'?/sous-estime/:/underestimates/);
@@ -186,6 +189,21 @@ try {
         assert.ok(await bars.evaluate(el=>{const r=el.getBoundingClientRect();const hs=[...document.querySelectorAll('.mirror-header')].filter(e=>['sticky','fixed'].includes(getComputedStyle(e).position));return r.top>=Math.max(0,...hs.map(e=>e.getBoundingClientRect().bottom))-1&&r.bottom<=innerHeight+1;}),'paired transfer chart visible below actual header');
         await page.screenshot({path:'visual-evidence/'+width+'-paired-unequal-viewport-'+locale+'.png'});
         await transfer.screenshot({path:'visual-evidence/'+width+'-paired-unequal-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        const design=plot.getByTestId('paired-design-transfer');
+        const choose=n=>design.getByRole('button',{name:String(n),exact:true});
+        assert.equal(await design.getByRole('status').count(),0);
+        await choose(25).focus();await page.keyboard.press('Enter');
+        assert.match(await design.getByRole('status').innerText(),locale==='fr'?/À revoir.*1,39/s:/Revise.*1\.39/s);
+        await choose(50).click();
+        assert.match(await design.getByRole('status').innerText(),locale==='fr'?/À revoir.*0,98/s:/Revise.*0\.98/s);
+        await choose(100).focus();await page.keyboard.press('Space');
+        assert.match(await design.getByRole('status').innerText(),locale==='fr'?/Exact.*0,69/s:/Correct.*0\.69/s);
+        assert.match(await design.innerText(),locale==='fr'?/Première prédiction\s*:\s*25.*Prédiction actuelle\s*:\s*100/s:/First prediction\s*:\s*25.*Current prediction\s*:\s*100/s);
+        assert.equal(await design.locator('button[aria-pressed=true]').count(),1);
+        await design.screenshot({path:'visual-evidence/'+width+'-paired-design-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        await design.getByRole('button',{name:locale==='fr'?'Réinitialiser':'Reset',exact:true}).click();
+        assert.equal(await design.getByRole('status').count(),0);
+
 
       }
       await overflow();
