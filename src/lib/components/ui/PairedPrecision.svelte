@@ -34,6 +34,7 @@
  {:else}{t('Avec une covariance nulle, les deux expressions donnent la même erreur standard. Cela ne démontre ni indépendance générale, ni la validité de tout autre test.','With zero covariance, the two expressions give the same standard error. This does not establish general independence or validate any other test.')}
  {/if}
  </p>
+ <p data-testid="paired-relative-error">{t('Écart relatif si la covariance est ignorée (par rapport à l’ES appariée)','Relative error when covariance is ignored (relative to paired SE)')}: {fmt(100*(result.ignoring/result.paired-1),1)} %. {t('Un signe négatif indique une sous-estimation, un signe positif une surestimation.','A negative sign indicates underestimation; a positive sign indicates overestimation.')}</p>
  <p>{t('Expression : ES = √(s₁² + s₂² − 2ρs₁s₂)/√n. Il s’agit d’une comparaison de moments hypothétiques, pas d’un test effectué sur des patients.','Expression: SE = √(s₁² + s₂² − 2ρs₁s₂)/√n. This compares hypothetical moments; no patient-level test is performed.')}</p>
  <section class="transfer" data-testid="paired-unequal-transfer">
   <h4>{t('Transfert : corrélation parfaite, dispersions différentes','Transfer: perfect correlation, different dispersions')}</h4>
