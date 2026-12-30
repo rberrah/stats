@@ -10,6 +10,12 @@
   const width=n=>100*n/1.6;
   let transferChoice=$state(null);
   let firstChoice=$state(null);
+  let designChoice=$state(null);
+  let firstDesign=$state(null);
+  const designOptions=[25,50,100];
+  const designSE=n=>pairedMoments(n,4,4,-.5).paired;
+  function answerDesign(n){if(firstDesign===null)firstDesign=n;designChoice=n;}
+
   const unequal=pairedMoments(25,12,8,1);
   function answerTransfer(choice){if(firstChoice===null)firstChoice=choice;transferChoice=choice;}
 </script>
@@ -55,6 +61,26 @@
    </div>
    <p>{t('Une corrélation de +1 indique un alignement linéaire parfait, pas des variations de même amplitude. La différence peut donc encore varier.','A correlation of +1 means perfect linear alignment, not identical magnitudes of change. Differences can still vary.')}</p>
    <p>{t('Première prédiction','First prediction')}: {firstChoice==='yes'?t('Oui','Yes'):t('Non','No')} · {t('Prédiction actuelle','Current prediction')}: {transferChoice==='yes'?t('Oui','Yes'):t('Non','No')}</p>
+  {/if}
+ </section>
+ <section class="transfer" data-testid="paired-design-transfer">
+  <h4>{t('Planifier une précision cible','Plan for target precision')}</h4>
+  <p>{t('Simulation pédagogique : écarts-types de 4 mg/L, corrélation supposée −0,5. Quel est le plus petit effectif proposé donnant une ES au plus égale à 0,8 mg/L ?','Teaching simulation: SDs of 4 mg/L, assumed correlation −0.5. Which is the smallest offered sample size giving SE at most 0.8 mg/L?')}</p>
+  <div class="choices" role="group" aria-label={t('Nombre de paires','Number of pairs')}>
+   {#each designOptions as n}<button type="button" aria-pressed={designChoice===n} class:active={designChoice===n} onclick={()=>answerDesign(n)}>{n}</button>{/each}
+  </div>
+  {#if designChoice!==null}
+   <p role="status">{designChoice===100?t('Exact : 100 est le plus petit choix proposé satisfaisant la cible.','Correct: 100 is the smallest offered choice meeting the target.'):t('À revoir : cette taille laisse une ES supérieure à la cible.','Revise: this sample size leaves SE above the target.')} {t('ES choisie','Selected SE')}: {fmt(designSE(designChoice))} mg/L.</p>
+   <div class="plot">
+    {#each designOptions as n}
+     <div class="row"><span>{n} {t('paires','pairs')}</span><strong>{fmt(designSE(n))} mg/L</strong></div>
+     <div class="track" aria-hidden="true"><span class="bar paired" style:width={100*designSE(n)/1.6+'%'}></span></div>
+    {/each}
+    <div class="axis"><span>0</span><span>{fmt(.8,1)} ({t('cible','target')})</span><span>{fmt(1.6,1)} mg/L</span></div>
+   </div>
+   <p>{t('Le minimum théorique est 75 paires : n ≥ 48/0,8². Ce calcul conditionnel de précision ne constitue pas un calcul de puissance et dépend de la covariance supposée.','The theoretical minimum is 75 pairs: n ≥ 48/0.8². This conditional precision calculation is not a power calculation and depends on the assumed covariance.')}</p>
+   <p>{t('Première prédiction','First prediction')}: {firstDesign} · {t('Prédiction actuelle','Current prediction')}: {designChoice}</p>
+   <button type="button" onclick={()=>{designChoice=null;firstDesign=null;}}>{t('Réinitialiser','Reset')}</button>
   {/if}
  </section>
 </figure>
