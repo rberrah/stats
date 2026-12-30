@@ -204,6 +204,23 @@ try {
         await design.getByRole('button',{name:locale==='fr'?'Réinitialiser':'Reset',exact:true}).click();
         assert.equal(await design.getByRole('status').count(),0);
 
+        const robust=plot.getByTestId('paired-robust-design');
+        const pick=n=>robust.getByRole('button',{name:n+' '+(locale==='fr'?'paires':'pairs'),exact:true});
+        assert.equal(await robust.getByRole('status').count(),0);
+        await pick(25).focus(); await page.keyboard.press('Enter');
+        assert.match(await robust.getByRole('status').innerText(),locale==='fr'?/optimiste/:/optimistic/);
+        assert.match(await robust.innerText(),/1[,.]39 mg\/L/);
+        await robust.screenshot({path:'visual-evidence/'+width+'-paired-robust-wrong-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        await pick(50).click();
+        assert.match(await robust.getByRole('status').innerText(),locale==='fr'?/nulle/:/zero correlation/);
+        assert.match(await robust.innerText(),/0[,.]98 mg\/L/);
+        await pick(75).focus(); await page.keyboard.press('Space');
+        assert.match(await robust.getByRole('status').innerText(),locale==='fr'?/Exact/:/Correct/);
+        assert.match(await robust.innerText(),/0[,.]80 mg\/L/);
+        assert.equal(await robust.locator('button[aria-pressed=true]').count(),1);
+        await robust.screenshot({path:'visual-evidence/'+width+'-paired-robust-correct-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        await robust.getByRole('button',{name:locale==='fr'?'Réinitialiser':'Reset',exact:true}).click();
+        assert.equal(await robust.getByRole('status').count(),0);
 
       }
       await overflow();

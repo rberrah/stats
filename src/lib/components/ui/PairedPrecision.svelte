@@ -16,6 +16,9 @@
   const designSE=n=>pairedMoments(n,4,4,-.5).paired;
   function answerDesign(n){if(firstDesign===null)firstDesign=n;designChoice=n;}
 
+  let robustChoice=$state(null);
+  const robustOptions=[25,50,75];
+  const robustSE=(n,r)=>pairedMoments(n,4,4,r).paired;
   const unequal=pairedMoments(25,12,8,1);
   function answerTransfer(choice){if(firstChoice===null)firstChoice=choice;transferChoice=choice;}
 </script>
@@ -81,6 +84,26 @@
    <p>{t('Le minimum théorique est 75 paires : n ≥ 48/0,8². Ce calcul conditionnel de précision ne constitue pas un calcul de puissance et dépend de la covariance supposée.','The theoretical minimum is 75 pairs: n ≥ 48/0.8². This conditional precision calculation is not a power calculation and depends on the assumed covariance.')}</p>
    <p>{t('Première prédiction','First prediction')}: {firstDesign} · {t('Prédiction actuelle','Current prediction')}: {designChoice}</p>
    <button type="button" onclick={()=>{designChoice=null;firstDesign=null;}}>{t('Réinitialiser','Reset')}</button>
+  {/if}
+ </section>
+ <section class="transfer" data-testid="paired-robust-design">
+  <h4>{t('Exercice : anticiper une corrélation incertaine','Exercise: plan for uncertain correlation')}</h4>
+  <p>{t('Simulation pédagogique, sans données observées : deux écarts-types de 4 mg/L, corrélation anticipée +0,5 mais plausible entre −0,5 et +0,5. Quel effectif garantit une ES ≤ 0,8 mg/L dans cet intervalle ?','Teaching simulation, no observed data: both SDs 4 mg/L, anticipated correlation +0.5 but plausible range −0.5 to +0.5. Which sample size ensures SE ≤ 0.8 mg/L throughout this range?')}</p>
+  <div class="choices" role="group" aria-label={t('Effectif robuste','Robust sample size')}>
+   {#each robustOptions as n}<button type="button" class:active={robustChoice===n} aria-pressed={robustChoice===n} onclick={()=>robustChoice=n}>{n} {t('paires','pairs')}</button>{/each}
+  </div>
+  {#if robustChoice!==null}
+   <p role="status">{robustChoice===75?t('Exact : le scénario défavorable respecte la cible.','Correct: the worst-case scenario meets the target.'):robustChoice===25?t('25 suffit seulement sous la corrélation optimiste.','25 suffices only under the optimistic correlation.'):t('50 suffit à corrélation nulle, mais pas à −0,5.','50 suffices at zero correlation, but not at −0.5.')}</p>
+   <div class="plot">
+    <strong>{t('ES selon la corrélation (mg/L), cible 0,8','SE by correlation (mg/L), target 0.8')}</strong>
+    {#each [.5,0,-.5] as r}
+     <div class="row"><span>ρ = {fmt(r,1)}</span><strong>{fmt(robustSE(robustChoice,r))} mg/L · {robustSE(robustChoice,r)<=.8+1e-12?t('cible atteinte','target met'):t('cible dépassée','above target')}</strong></div>
+     <div class="track" aria-hidden="true"><span class="bar paired" style:width={width(robustSE(robustChoice,r))+'%'}></span></div>
+    {/each}
+    <div class="axis"><span>0</span><span>{fmt(.8,1)}</span><span>{fmt(1.6,1)} mg/L</span></div>
+   </div>
+   <p>{t('La variance des différences augmente lorsque la corrélation diminue. Le minimum robuste est 48/0,8² = 75 paires complètes. Cette garantie est conditionnelle aux moments supposés ; elle ne couvre ni les données manquantes ni une dispersion supérieure.','Difference variance increases as correlation decreases. The robust minimum is 48/0.8² = 75 complete pairs. This guarantee is conditional on assumed moments; it does not cover missing data or larger dispersion.')}</p>
+   <button type="button" onclick={()=>robustChoice=null}>{t('Réinitialiser','Reset')}</button>
   {/if}
  </section>
 </figure>
