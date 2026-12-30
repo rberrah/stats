@@ -17,6 +17,10 @@
   function answerDesign(n){if(firstDesign===null)firstDesign=n;designChoice=n;}
 
   let robustChoice=$state(null);
+  let missingChoice=$state(null);
+  const missingOptions=[75,90,94];
+  const complete=n=>Math.floor(n*4/5);
+  const missingSE=n=>pairedMoments(complete(n),4,4,-.5).paired;
   const robustOptions=[25,50,75];
   const robustSE=(n,r)=>pairedMoments(n,4,4,r).paired;
   const unequal=pairedMoments(25,12,8,1);
@@ -106,8 +110,28 @@
    <button type="button" onclick={()=>robustChoice=null}>{t('Réinitialiser','Reset')}</button>
   {/if}
  </section>
+ <section class="transfer" data-testid="paired-missing-design">
+  <h4>{t('Transfert : anticiper les paires incomplètes','Transfer: anticipate incomplete pairs')}</h4>
+  <p>{t('Simulation pédagogique : même cible de 0,8 mg/L, mêmes dispersions et corrélation défavorable. Si au moins 80 % des personnes recrutées fournissent une paire complète, quel recrutement minimal parmi les choix conserve 75 paires ?','Teaching simulation: same 0.8 mg/L target, SDs and worst-case correlation. If at least 80% of recruits provide a complete pair, which smallest offered recruitment retains 75 pairs?')}</p>
+  <div class="choices" role="group" aria-label={t('Recrutement','Recruitment')}>
+   {#each missingOptions as n}<button type="button" class:active={missingChoice===n} aria-pressed={missingChoice===n} onclick={()=>missingChoice=n}>{n}</button>{/each}
+  </div>
+  {#if missingChoice!==null}
+   <p role="status">{missingChoice===94?t('Exact : 94 × 0,8 donne 75,2 ; en arrondissant prudemment vers le bas, 75 paires.','Correct: 94 × 0.8 gives 75.2; conservatively rounding down gives 75 pairs.'):missingChoice===75?t('75 recrutements ne sont pas 75 paires complètes.','75 recruits are not 75 complete pairs.'):t('90 recrutements ne donnent que 72 paires dans ce scénario prudent.','90 recruits give only 72 pairs in this conservative scenario.')}</p>
+   <div class="plot">
+    <strong>{t('Paires complètes retenues (sur une échelle de 0 à 100)','Complete pairs retained (scale 0 to 100)')}</strong>
+    {#each missingOptions as n}
+     <div class="row"><span>{n} {t('recrutés','recruited')}</span><strong>{complete(n)} {t('paires','pairs')} · ES/SE {fmt(missingSE(n))} mg/L</strong></div>
+     <div class="track" aria-hidden="true"><span class="bar paired" style:width={complete(n)+'%'}></span></div>
+    {/each}
+    <div class="axis"><span>0</span><span>75 ({t('cible','target')})</span><span>100</span></div>
+   </div>
+   <p>{t('Ce scénario suppose une rétention minimale, pas seulement moyenne. Augmenter le recrutement ne corrige pas un biais de sélection : si les absences dépendent du résultat, examiner le mécanisme de données manquantes et la sensibilité de l’analyse.','This scenario assumes minimum, not merely average, retention. Increasing recruitment does not correct selection bias: if missingness depends on the outcome, examine the missing-data mechanism and analysis sensitivity.')}</p>
+   <button type="button" onclick={()=>missingChoice=null}>{t('Réinitialiser','Reset')}</button>
+  {/if}
+ </section>
 </figure>
 <style>
  .precision{margin:1rem 0;padding:.75rem;border:1px solid currentColor;border-radius:.5rem;min-width:0;max-width:100%}.choices{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}.choices button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.3rem;min-height:44px;padding:.4rem .65rem;cursor:pointer}.choices button.active{border:2px solid currentColor;font-weight:700;box-shadow:inset 0 -3px 0 #0891b2}
- .transfer{margin-top:1.2rem;padding-top:1rem;border-top:1px solid currentColor}.transfer h4{margin:0 0 .4rem}.plot{margin:.65rem 0}.row{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem .7rem;flex-wrap:wrap;margin:.6rem 0 .25rem}.track{height:1.15rem;border:1px solid currentColor;border-radius:.2rem;overflow:hidden}.bar{height:100%;display:block}.paired{background:#0e7490}.ignored{background:#b45309}.axis{display:flex;justify-content:space-between;font-size:.85rem}.feedback{border-inline-start:3px solid #0891b2;padding:.4rem .65rem}
+ .transfer>button{font:inherit;min-height:44px;padding:.4rem .65rem;cursor:pointer}.transfer{margin-top:1.2rem;padding-top:1rem;border-top:1px solid currentColor}.transfer h4{margin:0 0 .4rem}.plot{margin:.65rem 0}.row{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem .7rem;flex-wrap:wrap;margin:.6rem 0 .25rem}.track{height:1.15rem;border:1px solid currentColor;border-radius:.2rem;overflow:hidden}.bar{height:100%;display:block}.paired{background:#0e7490}.ignored{background:#b45309}.axis{display:flex;justify-content:space-between;font-size:.85rem}.feedback{border-inline-start:3px solid #0891b2;padding:.4rem .65rem}
 </style>
