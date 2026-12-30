@@ -222,6 +222,28 @@ try {
         await robust.getByRole('button',{name:locale==='fr'?'Réinitialiser':'Reset',exact:true}).click();
         assert.equal(await robust.getByRole('status').count(),0);
 
+        const missing=plot.getByTestId('paired-missing-design');
+        const recruit=n=>missing.getByRole('button',{name:String(n),exact:true});
+        assert.equal(await missing.getByRole('status').count(),0);
+        await recruit(75).focus(); await page.keyboard.press('Enter');
+        assert.match(await missing.getByRole('status').innerText(),locale==='fr'?/75 recrutements/:/75 recruits/);
+        assert.match(await missing.innerText(),/0[,.]89 mg\/L/);
+        await missing.screenshot({path:'visual-evidence/'+width+'-paired-recruitment-wrong-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        const geometry=await missing.getByTestId('recruit-target').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return (r.left-p.left)/p.width}));
+        assert.equal(geometry.length,3);geometry.forEach(x=>assert.ok(Math.abs(x-.75)<.015));
+        const labelPosition=await missing.getByTestId('recruit-target-label').evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return (r.left+r.width/2-p.left)/p.width});
+        assert.ok(Math.abs(labelPosition-.75)<.015);
+        await recruit(90).click();
+        assert.match(await missing.getByRole('status').innerText(),/72/);
+        await recruit(94).focus(); await page.keyboard.press('Space');
+        assert.match(await missing.getByRole('status').innerText(),locale==='fr'?/Exact/:/Correct/);
+        assert.match(await missing.innerText(),/0[,.]80 mg\/L/);
+        assert.match(await missing.innerText(),locale==='fr'?/biais de sélection/:/selection bias/);
+        assert.equal(await missing.locator('button[aria-pressed=true]').count(),1);
+        await missing.screenshot({path:'visual-evidence/'+width+'-paired-recruitment-correct-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        await missing.getByRole('button',{name:locale==='fr'?'Réinitialiser':'Reset',exact:true}).click();
+        assert.equal(await missing.getByRole('status').count(),0);
+
       }
       await overflow();
     }
