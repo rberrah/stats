@@ -112,7 +112,7 @@
  </section>
  <section class="transfer" data-testid="paired-missing-design">
   <h4>{t('Transfert : anticiper les paires incomplètes','Transfer: anticipate incomplete pairs')}</h4>
-  <p>{t('Simulation pédagogique : même cible de 0,8 mg/L, mêmes dispersions et corrélation défavorable. Si au moins 80 % des personnes recrutées fournissent une paire complète, quel recrutement minimal parmi les choix conserve 75 paires ?','Teaching simulation: same 0.8 mg/L target, SDs and worst-case correlation. If at least 80% of recruits provide a complete pair, which smallest offered recruitment retains 75 pairs?')}</p>
+  <p>{t('Simulation pédagogique : même cible de 0,8 mg/L, mêmes dispersions et corrélation défavorable. Pour planifier prudemment, on retient 80 % des recrutés, arrondis à l’entier inférieur. Quel recrutement minimal parmi les choix conserve 75 paires ?','Teaching simulation: same 0.8 mg/L target, SDs and worst-case correlation. For conservative planning, retain 80% of recruits rounded down to a whole pair. Which smallest offered recruitment retains 75 pairs?')}</p>
   <div class="choices" role="group" aria-label={t('Recrutement','Recruitment')}>
    {#each missingOptions as n}<button type="button" class:active={missingChoice===n} aria-pressed={missingChoice===n} onclick={()=>missingChoice=n}>{n}</button>{/each}
   </div>
@@ -122,11 +122,11 @@
     <strong>{t('Paires complètes retenues (sur une échelle de 0 à 100)','Complete pairs retained (scale 0 to 100)')}</strong>
     {#each missingOptions as n}
      <div class="row"><span>{n} {t('recrutés','recruited')}</span><strong>{complete(n)} {t('paires','pairs')} · ES/SE {fmt(missingSE(n))} mg/L</strong></div>
-     <div class="track" aria-hidden="true"><span class="bar paired" style:width={complete(n)+'%'}></span></div>
+     <div class="track" aria-hidden="true"><span class="bar paired" style:width={complete(n)+'%'}></span><span class="recruit-target" data-testid="recruit-target" style:left="75%"></span></div>
     {/each}
-    <div class="axis"><span>0</span><span>75 ({t('cible','target')})</span><span>100</span></div>
+    <div class="axis recruit-axis"><span>0</span><span data-testid="recruit-target-label">75 ({t('cible','target')})</span><span>100</span></div>
    </div>
-   <p>{t('Ce scénario suppose une rétention minimale, pas seulement moyenne. Augmenter le recrutement ne corrige pas un biais de sélection : si les absences dépendent du résultat, examiner le mécanisme de données manquantes et la sensibilité de l’analyse.','This scenario assumes minimum, not merely average, retention. Increasing recruitment does not correct selection bias: if missingness depends on the outcome, examine the missing-data mechanism and analysis sensitivity.')}</p>
+   <p>{t('Le plancher est une convention prudente, pas une garantie : si 80 % est une borne minimale certaine, le nombre entier de paires est au moins ⌈0,8n⌉. Augmenter le recrutement ne corrige pas un biais de sélection : si les absences dépendent du résultat, examiner le mécanisme de données manquantes et la sensibilité de l’analyse.','Rounding down is a conservative planning convention, not a guarantee: if 80% is a certain lower bound, the integer number of pairs is at least ⌈0.8n⌉. Increasing recruitment does not correct selection bias: if missingness depends on the outcome, examine the missing-data mechanism and analysis sensitivity.')}</p>
    <button type="button" onclick={()=>missingChoice=null}>{t('Réinitialiser','Reset')}</button>
   {/if}
  </section>
@@ -134,4 +134,5 @@
 <style>
  .precision{margin:1rem 0;padding:.75rem;border:1px solid currentColor;border-radius:.5rem;min-width:0;max-width:100%}.choices{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}.choices button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.3rem;min-height:44px;padding:.4rem .65rem;cursor:pointer}.choices button.active{border:2px solid currentColor;font-weight:700;box-shadow:inset 0 -3px 0 #0891b2}
  .transfer>button{font:inherit;min-height:44px;padding:.4rem .65rem;cursor:pointer}.transfer{margin-top:1.2rem;padding-top:1rem;border-top:1px solid currentColor}.transfer h4{margin:0 0 .4rem}.plot{margin:.65rem 0}.row{display:flex;justify-content:space-between;align-items:baseline;gap:.35rem .7rem;flex-wrap:wrap;margin:.6rem 0 .25rem}.track{height:1.15rem;border:1px solid currentColor;border-radius:.2rem;overflow:hidden}.bar{height:100%;display:block}.paired{background:#0e7490}.ignored{background:#b45309}.axis{display:flex;justify-content:space-between;font-size:.85rem}.feedback{border-inline-start:3px solid #0891b2;padding:.4rem .65rem}
+.track:has(.recruit-target){position:relative}.recruit-target{position:absolute;top:0;bottom:0;border-left:2px solid currentColor}.recruit-axis{position:relative}.recruit-axis [data-testid="recruit-target-label"]{position:absolute;left:75%;transform:translateX(-50%);white-space:nowrap}
 </style>
