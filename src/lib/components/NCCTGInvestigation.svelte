@@ -152,6 +152,14 @@
  <label>{t('Horizon de sensibilité','Sensitivity horizon')} <select bind:value={sensitivityDay} onchange={changeSensitivityDay} data-testid="sensitivity-day">{#each horizons as h}<option value={h}>{h} {t('jours','days')}</option>{/each}</select></label>
  <p>{t('Supposez successivement que tous les sujets censurés avant ou au jour choisi sont décédés avant cet horizon, puis que tous ont survécu. Ces bornes descriptives ne sont pas des intervalles de confiance.','Consider all subjects censored by the chosen day as having died by that horizon, then as having survived. These descriptive bounds are not confidence intervals.')}</p>
  <table><thead><tr><th scope="col">ECOG</th><th scope="col">KM</th><th scope="col">{t('Bornes (%)','Bounds (%)')}</th></tr></thead><tbody>{#each bounds as b,i}<tr><th scope="row">{labels[i]}</th><td>{fmt(100*sensitivityKM[i],2)}%</td><td>[{fmt(100*b.lower,2)}; {fmt(100*b.upper,2)}]</td></tr>{/each}</tbody></table>
+ <p>{t('La largeur des bornes de chaque groupe est exactement la proportion censurée à cet horizon. Les décès observés ne changent pas entre les deux scénarios extrêmes.','Each group’s bound width equals the proportion censored by this horizon. Observed deaths do not change between the two extreme scenarios.')}</p>
+ <div data-testid="sensitivity-widths">
+ {#each data.groups as g,i}
+ <p><strong>{labels[i]}</strong> — {g.counts.filter(r=>r[0]<=sensitivityDay).reduce((s,r)=>s+r[2],0)}/{g.n} {t('censurés','censored')} · {fmt(100*(bounds[i].upper-bounds[i].lower),2)} pp</p>
+ <div class="rmst-track" aria-hidden="true"><div class="rmst-fill" style:width={100*(bounds[i].upper-bounds[i].lower)+'%'}></div></div>
+ {/each}
+ <p>{t('Échelle commune : 0–100 points de pourcentage. Comptages observés NCCTG (PMID 8120560) ; largeur calculée sous scénarios extrêmes hypothétiques, pas un IC.','Common scale: 0–100 percentage points. Observed NCCTG counts (PMID 8120560); width calculated under hypothetical extreme scenarios, not a CI.')}</p>
+ </div>
  <p data-testid="sensitivity-contrast">Δ KM = {fmt(100*(sensitivityKM[0]-sensitivityKM[1]),2)} pp · Δ {t('bornes','bounds')} = [{contrastBounds.map(v=>fmt(100*v,2)).join('; ')}] pp</p>
  <p>{t('Sans hypothèse de censure indépendante, que pouvez-vous défendre à cet horizon ?','Without assuming independent censoring, what can you defend at this horizon?')}</p>
  {#each [['positive',t('Le contraste descriptif reste positif','The descriptive contrast remains positive')],['uncertain',t('Le signe du contraste reste incertain','The contrast sign remains uncertain')],['causal',t('ECOG cause la différence de survie','ECOG causes the survival difference')]] as option}<label><input type="radio" name="sensitivity-choice" value={option[0]} bind:group={sensitivityChoice} onchange={reviewSensitivity}/> {option[1]}</label>{/each}
