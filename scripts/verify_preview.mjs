@@ -263,6 +263,28 @@ try {
         await bias.getByRole('button',{name:locale==='fr'?'Réinitialiser':'Reset',exact:true}).click();
         assert.equal(await bias.getByRole('status').count(),0);
 
+        const sensitivity=plot.getByTestId('paired-missing-sensitivity');
+        const pickSensitivity=m=>sensitivity.getByRole('button',{name:m+' mg/L',exact:true});
+        assert.equal(await sensitivity.getByRole('status').count(),0);
+        await pickSensitivity(0).focus();await page.keyboard.press('Enter');
+        assert.match(await sensitivity.getByRole('status').innerText(),locale==='fr'?/positif/:/positive/);
+        const sensitivityText=await sensitivity.innerText();
+        assert.match(sensitivityText,/1[,.]60 mg\/L.*\+0[,.]40 mg\/L/);
+        assert.match(sensitivityText,/2[,.]00 mg\/L.*0[,.]00 mg\/L/);
+        assert.match(sensitivityText,/2[,.]40 mg\/L.*-0[,.]40 mg\/L/);
+        await sensitivity.screenshot({path:'visual-evidence/'+width+'-paired-sensitivity-wrong-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        await pickSensitivity(2).click();
+        assert.match(await sensitivity.getByRole('status').innerText(),locale==='fr'?/non démontré/:/not established/);
+        await pickSensitivity(4).focus();await page.keyboard.press('Space');
+        assert.match(await sensitivity.getByRole('status').innerText(),locale==='fr'?/Exact/:/Correct/);
+        assert.equal(await sensitivity.locator('button[aria-pressed=true]').count(),1);
+        assert.match(await sensitivity.innerText(),locale==='fr'?/ni un intervalle de confiance/:/nor a confidence interval/);
+        await overflow();
+        await sensitivity.screenshot({path:'visual-evidence/'+width+'-paired-sensitivity-correct-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        await sensitivity.getByRole('button',{name:locale==='fr'?'Réinitialiser':'Reset',exact:true}).click();
+        assert.equal(await sensitivity.getByRole('status').count(),0);
+        assert.equal(await sensitivity.locator('button[aria-pressed=true]').count(),0);
+
       }
       await overflow();
     }
