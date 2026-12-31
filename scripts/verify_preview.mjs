@@ -1473,6 +1473,22 @@ try {
     await setLang(locale);
     for(const horizon of ['180','365','730']){
       await sensitivityDay.selectOption(horizon);
+      const widths=inv.getByTestId('sensitivity-widths');
+      const counts={'180':[4,2],'365':[38,4],'730':[50,6]}[horizon];
+      const totals=[176,51];
+      assert.equal(await widths.locator('.rmst-fill').count(),2);
+      for(let i=0;i<2;i++){
+        const expected=100*counts[i]/totals[i];
+        const line=await widths.locator('p').nth(i).innerText();
+        assert.ok(line.includes(counts[i]+'/'+totals[i]));
+        assert.ok(line.replace(',','.').includes(expected.toFixed(2)+' pp'));
+        const ratio=await widths.locator('.rmst-fill').nth(i).evaluate(el=>100*el.getBoundingClientRect().width/el.parentElement.getBoundingClientRect().width);
+        assert.ok(Math.abs(ratio-expected)<0.2);
+      }
+      assert.match(await widths.innerText(),/PMID 8120560/);
+      assert.match(await widths.innerText(),locale==='fr'?/pas un IC/:/not a CI/);
+      await widths.scrollIntoViewIfNeeded();
+      await page.screenshot({path:'visual-evidence/'+width+'-ncctg-width-'+locale+'-'+horizon+'.png',animations:'disabled'});
       await sensitivityChoice('causal').check();
       assert.match(await sensitivityFeedback.innerText(),locale==='fr'?/facteurs de confusion/:/confounding/);
       assert.equal(await inv.getByTestId('investigation-freeze').isEnabled(),false);
