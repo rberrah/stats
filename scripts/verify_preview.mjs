@@ -285,6 +285,25 @@ try {
         assert.equal(await sensitivity.getByRole('status').count(),0);
         assert.equal(await sensitivity.locator('button[aria-pressed=true]').count(),0);
 
+        const conclusion=plot.getByTestId('paired-interpretation-transfer');
+        const cp=c=>conclusion.getByTestId('paired-conclusion-'+c);
+        const cplot=conclusion.getByTestId('paired-conclusion-plot');
+        assert.equal(await cplot.count(),0);
+        await cp('yes').focus();await page.keyboard.press('Enter');
+        assert.match(await conclusion.getByRole('status').innerText(),locale==='fr'?/pas le biais de sélection/:/not selection bias/);
+        assert.match(await cplot.innerText(),/0[,.]800 mg\/L/);
+        assert.match(await cplot.innerText(),/0[,.]462 mg\/L/);
+        await conclusion.screenshot({path:'visual-evidence/'+width+'-paired-conclusion-wrong-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        await cp('same').click();assert.match(await conclusion.getByRole('status').innerText(),locale==='fr'?/variance des différences/:/difference variance/);
+        await cp('no').focus();await page.keyboard.press('Space');assert.match(await conclusion.getByRole('status').innerText(),locale==='fr'?/Exact.*absents/:/Correct.*missing mean/);
+        assert.match(await conclusion.innerText(),locale==='fr'?/Première prédiction\s*:\s*Oui.*Prédiction actuelle\s*:\s*Non/s:/First prediction:\s*Yes.*Current prediction:\s*No/s);
+        assert.match(await conclusion.innerText(),locale==='fr'?/pas un intervalle de confiance/:/not a confidence interval/);
+        assert.equal(await conclusion.locator('button[aria-pressed=true]').count(),1);await overflow();
+        await conclusion.screenshot({path:'visual-evidence/'+width+'-paired-conclusion-correct-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        await conclusion.getByRole('button',{name:locale==='fr'?'Réinitialiser':'Reset',exact:true}).click();
+        assert.equal(await cplot.count(),0);assert.equal(await conclusion.locator('button[aria-pressed=true]').count(),0);
+
+
       }
       await overflow();
     }
