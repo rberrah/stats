@@ -20,6 +20,7 @@
   let missingChoice=$state(null);
   let biasChoice=$state(null);
   let sensitivityChoice=$state(null);
+  let interpretationChoice=$state(null);
   const sensitivityMean=m=>(4*2+m)/5;
   const missingOptions=[75,90,94];
   const complete=n=>Math.floor(n*4/5);
@@ -173,6 +174,26 @@
    </div>
    <p>{t('Calcul : moyenne cible = 0,8 × 2 + 0,2 × moyenne des absents. Biais = 2 − cible. Ces scénarios ne sont ni des observations ni un intervalle de confiance ; justifier les hypothèses avec les informations disponibles.','Calculation: target mean = 0.8 × 2 + 0.2 × missing mean. Bias = 2 − target. These scenarios are neither observations nor a confidence interval; justify assumptions using available information.')}</p>
    <button type="button" onclick={()=>sensitivityChoice=null}>{t('Réinitialiser','Reset')}</button>
+  {/if}
+ </section>
+ <section class="transfer" data-testid="paired-interpretation-transfer">
+  <h4>{t('Synthèse : quelle conclusion transmettre ?', 'Synthesis: which conclusion should you report?')}</h4>
+  <p>{t('Simulation pédagogique, sans données observées : 75 paires complètes, 80 % de rétention, moyenne 2 mg/L, écarts-types 4 mg/L. Une corrélation de +0,5 remplace −0,5. Peut-on maintenant affirmer que la moyenne de tous les patients dépasse 2 mg/L ?', 'Teaching simulation, no observed data: 75 complete pairs, 80% retention, mean 2 mg/L, SDs 4 mg/L. Correlation changes from −0.5 to +0.5. Can we now assert that the mean across all patients exceeds 2 mg/L?')}</p>
+  <div class="choices" role="group" aria-label={t('Conclusion scientifique','Scientific conclusion')}>
+   {#each ['yes','no','same'] as c}<button type="button" class:active={interpretationChoice===c} aria-pressed={interpretationChoice===c} onclick={()=>interpretationChoice=c}>{c==='yes'?t('Oui, grâce à la précision','Yes, because precision improves'):c==='no'?t('Non, examiner les absences','No, examine missingness'):t('La précision ne change pas','Precision is unchanged')}</button>{/each}
+  </div>
+  {#if interpretationChoice!==null}
+   <p role="status">{interpretationChoice==='no'?t('Exact : une ES plus faible ne renseigne pas sur la moyenne des absents.','Correct: a smaller SE does not identify the missing mean.'):interpretationChoice==='yes'?t('À revoir : la covariance réduit l’ES, pas le biais de sélection.','Revise: covariance reduces SE, not selection bias.'):t('À revoir : à dispersion et effectif fixes, la covariance modifie la variance des différences.','Revise: at fixed SDs and sample size, covariance changes difference variance.')}</p>
+   <div class="plot">
+    <strong>{t('Erreur standard des paires complètes (mg/L), échelle 0–1','Complete-pair standard error (mg/L), scale 0–1')}</strong>
+    {#each [-.5,.5] as r}
+     <div class="row"><span>ρ = {fmt(r,1)}</span><strong>{fmt(robustSE(75,r),3)} mg/L</strong></div>
+     <div class="track" aria-hidden="true"><span class="bar paired" style:width={100*robustSE(75,r)+'%'}></span></div>
+    {/each}
+    <div class="axis"><span>0</span><span>{fmt(.5,1)}</span><span>1 mg/L</span></div>
+   </div>
+   <p>{t('Pour des moyennes supposées des absents de 0 ou 4 mg/L, la cible reste respectivement 1,6 ou 2,4 mg/L dans les deux scénarios de corrélation. Ces hypothèses ne sont pas un intervalle de confiance. Rapporter séparément la précision et la sensibilité aux absences.','For assumed missing means of 0 or 4 mg/L, the target remains 1.6 or 2.4 mg/L respectively under either correlation scenario. These assumptions are not a confidence interval. Report precision and missingness sensitivity separately.')}</p>
+   <button type="button" onclick={()=>interpretationChoice=null}>{t('Réinitialiser','Reset')}</button>
   {/if}
  </section>
 </figure>
