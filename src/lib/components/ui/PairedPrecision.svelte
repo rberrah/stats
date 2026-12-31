@@ -166,7 +166,7 @@
    <div class="plot">
     <strong>{t('Moyenne cible hypothétique (mg/L), échelle 0–3','Hypothetical target mean (mg/L), scale 0–3')}</strong>
     {#each [0,2,4] as m}
-     <div class="row"><span>{t('Absents','Missing')}: {m} mg/L</span><strong>{fmt(sensitivityMean(m))} mg/L · {t('biais','bias')} {fmt(2-sensitivityMean(m))} mg/L</strong></div>
+     <div class="row"><span>{t('Absents','Missing')}: {m} mg/L</span><strong>{fmt(sensitivityMean(m))} mg/L · {t('biais','bias')} {(2-sensitivityMean(m)>1e-9?'+':'')+fmt(Math.abs(2-sensitivityMean(m))<1e-9?0:2-sensitivityMean(m))} mg/L</strong></div>
      <div class="track" aria-hidden="true"><span class="bar paired" style:width={100*sensitivityMean(m)/3+'%'}></span></div>
     {/each}
     <div class="axis"><span>0</span><span>{fmt(1.5,1)}</span><span>3 mg/L</span></div>
