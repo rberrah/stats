@@ -244,6 +244,25 @@ try {
         await missing.getByRole('button',{name:locale==='fr'?'Réinitialiser':'Reset',exact:true}).click();
         assert.equal(await missing.getByRole('status').count(),0);
 
+        const bias=plot.getByTestId('paired-selection-bias');
+        const choices=locale==='fr'?['ES et biais diminuent','Rien ne change','Seule l’ES diminue']:['SE and bias decrease','Neither changes','Only SE decreases'];
+        const pickBias=i=>bias.getByRole('button',{name:choices[i],exact:true});
+        assert.equal(await bias.getByRole('status').count(),0);
+        await pickBias(0).focus();await page.keyboard.press('Enter');
+        assert.match(await bias.getByRole('status').innerText(),locale==='fr'?/biais persiste/:/bias persists/);
+        await bias.screenshot({path:'visual-evidence/'+width+'-paired-selection-wrong-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        await pickBias(1).click();
+        assert.match(await bias.getByRole('status').innerText(),locale==='fr'?/racine/:/square root/);
+        await pickBias(2).focus();await page.keyboard.press('Space');
+        assert.match(await bias.getByRole('status').innerText(),locale==='fr'?/Exact/:/Correct/);
+        assert.equal(await bias.locator('button[aria-pressed=true]').count(),1);
+        assert.match(await bias.innerText(),/0[,.]80 mg\/L/);
+        assert.equal((await bias.innerText()).match(/\+0[,.]40 mg\/L/g)?.length,2);
+        await overflow();
+        await bias.screenshot({path:'visual-evidence/'+width+'-paired-selection-correct-'+locale+'.png',style:'.mirror-header, .mirror-skip {visibility:hidden!important}'});
+        await bias.getByRole('button',{name:locale==='fr'?'Réinitialiser':'Reset',exact:true}).click();
+        assert.equal(await bias.getByRole('status').count(),0);
+
       }
       await overflow();
     }
