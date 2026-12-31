@@ -19,6 +19,8 @@
   let robustChoice=$state(null);
   let missingChoice=$state(null);
   let biasChoice=$state(null);
+  let sensitivityChoice=$state(null);
+  const sensitivityMean=m=>(4*2+m)/5;
   const missingOptions=[75,90,94];
   const complete=n=>Math.floor(n*4/5);
   const missingSE=n=>pairedMoments(complete(n),4,4,-.5).paired;
@@ -151,6 +153,26 @@
    </div>
    <p>{t('Calcul : 0,8 × 2 + 0,2 × 0 = 1,6 mg/L ; biais = 2 − 1,6 = +0,4 mg/L. Dans une étude réelle, la moyenne des absents est inconnue : documenter les absences et examiner des hypothèses de sensibilité.','Calculation: 0.8 × 2 + 0.2 × 0 = 1.6 mg/L; bias = 2 − 1.6 = +0.4 mg/L. In a real study the missing mean is unknown: document missingness and examine sensitivity assumptions.')}</p>
    <button type="button" onclick={()=>biasChoice=null}>{t('Réinitialiser','Reset')}</button>
+  {/if}
+ </section>
+ <section class="transfer" data-testid="paired-missing-sensitivity">
+  <h4>{t('Sensibilité : que savons-nous des absents ?','Sensitivity: what do we know about missing patients?')}</h4>
+  <p>{t('Même scénario fictif : 80 % de paires complètes, moyenne 2 mg/L. La moyenne des 20 % absents est inconnue. Quelle hypothèse rend le biais de sélection négatif ?','Same fictional scenario: 80% complete pairs, mean 2 mg/L. The mean of the missing 20% is unknown. Which assumption makes selection bias negative?')}</p>
+  <div class="choices" role="group" aria-label={t('Moyenne supposée des absents (mg/L)','Assumed missing mean (mg/L)')}>
+   {#each [0,2,4] as m}<button type="button" class:active={sensitivityChoice===m} aria-pressed={sensitivityChoice===m} onclick={()=>sensitivityChoice=m}>{fmt(m,0)} mg/L</button>{/each}
+  </div>
+  {#if sensitivityChoice!==null}
+   <p role="status">{sensitivityChoice===4?t('Exact : les absents auraient une moyenne supérieure ; les paires complètes sous-estiment la cible.','Correct: missing patients would have a higher mean; complete pairs underestimate the target.'):sensitivityChoice===2?t('Biais nul sous cette hypothèse, mais non démontré.','Zero bias under this assumption, but not established.'):t('La cible serait inférieure à 2 mg/L : le biais serait positif.','The target would be below 2 mg/L: bias would be positive.')}</p>
+   <div class="plot">
+    <strong>{t('Moyenne cible hypothétique (mg/L), échelle 0–3','Hypothetical target mean (mg/L), scale 0–3')}</strong>
+    {#each [0,2,4] as m}
+     <div class="row"><span>{t('Absents','Missing')}: {m} mg/L</span><strong>{fmt(sensitivityMean(m))} mg/L · {t('biais','bias')} {fmt(2-sensitivityMean(m))} mg/L</strong></div>
+     <div class="track" aria-hidden="true"><span class="bar paired" style:width={100*sensitivityMean(m)/3+'%'}></span></div>
+    {/each}
+    <div class="axis"><span>0</span><span>{fmt(1.5,1)}</span><span>3 mg/L</span></div>
+   </div>
+   <p>{t('Calcul : moyenne cible = 0,8 × 2 + 0,2 × moyenne des absents. Biais = 2 − cible. Ces scénarios ne sont ni des observations ni un intervalle de confiance ; justifier les hypothèses avec les informations disponibles.','Calculation: target mean = 0.8 × 2 + 0.2 × missing mean. Bias = 2 − target. These scenarios are neither observations nor a confidence interval; justify assumptions using available information.')}</p>
+   <button type="button" onclick={()=>sensitivityChoice=null}>{t('Réinitialiser','Reset')}</button>
   {/if}
  </section>
 </figure>
