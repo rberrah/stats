@@ -537,6 +537,30 @@ try {
     }
   }
   await wi.getByTestId('wi-limits').fill('Revised');assert.equal(await wi.getByTestId('wi-export').isEnabled(),false);
+  // Observed error bars: same cohort denominator, both cutoffs, both locales.
+  for(const locale of ['fr','en']){
+    await setLang(locale);
+    for(const [cutoff,counts] of [['15.000',[51,13]],['13.610',[21,75]]]){
+      await wi.getByTestId('wi-stage-0').click();
+      await wi.getByTestId('wi-cutoff').selectOption({label:Number(cutoff).toLocaleString(locale==='fr'?'fr-FR':'en-US',{minimumFractionDigits:3,maximumFractionDigits:3})});
+      await wi.getByTestId('wi-run').click();
+      const panel=wi.getByTestId('wi-error-tradeoff');
+      assert.equal(await panel.locator('progress').count(),2);
+      for(let i=0;i<2;i++){
+        const bar=panel.locator('progress').nth(i);
+        assert.equal(await bar.getAttribute('max'),'569');
+        assert.equal(await bar.getAttribute('value'),String(counts[i]));
+        assert.equal(await bar.getAttribute('aria-label'),(locale==='fr'?['Faux négatifs','Faux positifs']:['False negatives','False positives'])[i]);
+        assert.ok((await panel.innerText()).includes(counts[i]+'/569'));
+      }
+      assert.match(await panel.innerText(),/PMID 7748089/);
+      assert.match(await panel.innerText(),locale==='fr'?/population cible fictive/:/hypothetical target population/);
+      await panel.scrollIntoViewIfNeeded();
+      await overflow();
+      await page.screenshot({path:'visual-evidence/'+width+'-wisconsin-errors-'+locale+'-'+cutoff+'.png',animations:'disabled'});
+    }
+  }
+
   await wi.getByTestId('wi-reset').click();
   // Valid-first alternative: loss objective at prevalence 25%, cost 10.
   await wi.getByTestId('wi-objective').selectOption('loss');
