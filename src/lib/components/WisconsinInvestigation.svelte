@@ -67,6 +67,11 @@
  <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} stroke="var(--text-secondary)" stroke-dasharray="4 4"/><path d={curve} stroke="var(--accent-pk)" fill="none" stroke-width="2"/><circle cx={x(p.fpr)} cy={y(p.se)} r="5" fill="var(--accent-ai)" stroke="var(--text-primary)"/>
  </svg><div><h4>{t('Cohorte observée','Observed cohort')}</h4><p>AUC = {fmt(r.auc,4)} · {t('abscisse : 1 − Sp ; ordonnée : Se','x: 1 − Sp; y: Se')}</p>
  <table data-testid="wi-observed"><thead><tr><th></th><th scope="col">{t('Malin','Malignant')}</th><th scope="col">{t('Bénin','Benign')}</th></tr></thead><tbody><tr><th scope="row">Test +</th><td>{p.tp}</td><td>{p.fp}</td></tr><tr><th scope="row">Test −</th><td>{p.fn}</td><td>{p.tn}</td></tr></tbody></table>
+ <div data-testid="wi-error-tradeoff"><p>{t('Erreurs observées dans la cohorte de développement (569 cas, PMID 7748089). Chaque barre utilise le même dénominateur : 569 cas.','Observed errors in the development cohort (569 cases, PMID 7748089). Both bars use the same denominator: 569 cases.')}</p>
+ {#each [[p.fn,t('Faux négatifs','False negatives')],[p.fp,t('Faux positifs','False positives')]] as [count,label]}
+ <p>{label} : {count}/569 ({pct(count/569)})</p><progress max="569" value={count} aria-label={label}></progress>
+ {/each}
+ <p>{t('Abaisser le seuil peut réduire les faux négatifs au prix de davantage de faux positifs. Ces effectifs observés ne sont pas les erreurs projetées dans une population cible fictive.','Lowering the cutoff can reduce false negatives at the cost of more false positives. These observed counts are not projected errors in a hypothetical target population.')}</p></div>
  <p data-testid="wi-accuracy">Se {pct(p.se)} · Sp {pct(p.sp)}</p></div></div>
  <h4>{t('Projection fictive pour 1 000 personnes','Hypothetical projection per 1,000 people')}</h4>
  <table><thead><tr><th></th><th scope="col">{t('Malin','Malignant')}</th><th scope="col">{t('Bénin','Benign')}</th></tr></thead><tbody><tr><th scope="row">Test +</th><td>{fmt(projected.tp,1)}</td><td>{fmt(projected.fp,1)}</td></tr><tr><th scope="row">Test −</th><td>{fmt(projected.fn,1)}</td><td>{fmt(projected.tn,1)}</td></tr></tbody></table>
