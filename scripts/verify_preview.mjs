@@ -542,7 +542,7 @@ try {
     await setLang(locale);
     for(const [cutoff,counts] of [['15.000',[51,13]],['13.610',[21,75]]]){
       await wi.getByTestId('wi-stage-0').click();
-      await wi.getByTestId('wi-cutoff').selectOption({label:cutoff});
+      await wi.getByTestId('wi-cutoff').selectOption({label:Number(cutoff).toLocaleString(locale==='fr'?'fr-FR':'en-US',{minimumFractionDigits:3,maximumFractionDigits:3})});
       await wi.getByTestId('wi-run').click();
       const panel=wi.getByTestId('wi-error-tradeoff');
       assert.equal(await panel.locator('progress').count(),2);
