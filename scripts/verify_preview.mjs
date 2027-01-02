@@ -1878,10 +1878,12 @@ try {
       await transfer.getByRole('button',{name:'Check bounds',exact:true}).click();
       assert.match(await transfer.innerText(),/prevent point identification/);
       assert.equal(await ri.getByTestId('rec-freeze').isEnabled(),false);
+      assert.equal(await transfer.getByTestId('rec-censor-bounds').count(),0);
     }
     await transfer.locator('[name="rec-informative-transfer"][value="bounds"]').check();
     await transfer.getByRole('button',{name:'Check bounds',exact:true}).click();
     assert.match(await transfer.innerText(),/not a confidence interval/);
+    await transfer.getByTestId('rec-censor-bounds').waitFor({state:'visible'});
   }
   await ri.getByTestId('rec-reset').click();
   assert.equal(await ri.getByTestId('rec-result').count(),0);
@@ -1932,6 +1934,17 @@ try {
       await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
       assert.ok(await page.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'RECOVERY stage heading visible');
       await overflow();await page.screenshot({path:'visual-evidence/'+width+'-recovery-investigation-'+locale+'-'+n+'.png',fullPage:false});
+      if(n===2){
+        const bounds=transfer.getByTestId('rec-censor-bounds');
+        const body=await bounds.innerText();
+        for(const [extra,risk] of [[0,16],[10,26],[20,36]]){
+          assert.ok(body.includes(extra+'/20')&&body.includes('— '+risk+'%'));
+        }
+        assert.match(body,locale==='fr'?/pas aux données RECOVERY.*pas un IC/s:/not RECOVERY data.*not a CI/s);
+        assert.equal(await bounds.locator('.bar span').count(),3);
+        assert.deepEqual(await bounds.locator('.bar span').evaluateAll(nodes=>nodes.map(n=>n.style.width)),['16%','26%','36%']);
+        await bounds.screenshot({path:'visual-evidence/'+width+'-recovery-bounds-'+locale+'.png'});
+      }
     }
   }
   await ri.getByTestId('rec-reason').fill('Revised');
